@@ -14,6 +14,7 @@ use warframe_domain::{
 use crate::{
     AcquisitionError, CatalogIndex, InventoryAuthorization, InventoryTransport, SnapshotDecoder,
     account::{AccountSections, read_account},
+    progression::{Progression, gear, read_progression},
     riven::read_rivens,
 };
 
@@ -175,13 +176,25 @@ struct RawXpEntry {
 #[serde(rename_all = "PascalCase")]
 struct RawInventory {
     last_inventory_sync: serde_json::Value,
-    #[serde(default, deserialize_with = "rows")]
+    /// The gear sections F11's progression facts come from, kept as sent so an unreadable one is
+    /// unknown there; `decode` moves their rows into the fields below for the holdings.
+    #[serde(rename = "Suits", default, deserialize_with = "present")]
+    suits_sent: Option<serde_json::Value>,
+    #[serde(rename = "LongGuns", default, deserialize_with = "present")]
+    long_guns_sent: Option<serde_json::Value>,
+    #[serde(rename = "Pistols", default, deserialize_with = "present")]
+    pistols_sent: Option<serde_json::Value>,
+    #[serde(rename = "Melee", default, deserialize_with = "present")]
+    melee_sent: Option<serde_json::Value>,
+    #[serde(rename = "SpaceGuns", default, deserialize_with = "present")]
+    space_guns_sent: Option<serde_json::Value>,
+    #[serde(skip)]
     suits: Vec<serde_json::Value>,
-    #[serde(default, deserialize_with = "rows")]
+    #[serde(skip)]
     long_guns: Vec<serde_json::Value>,
-    #[serde(default, deserialize_with = "rows")]
+    #[serde(skip)]
     pistols: Vec<serde_json::Value>,
-    #[serde(default, deserialize_with = "rows")]
+    #[serde(skip)]
     melee: Vec<serde_json::Value>,
     #[serde(default, deserialize_with = "rows")]
     sentinels: Vec<serde_json::Value>,
@@ -199,7 +212,7 @@ struct RawInventory {
     space_suits: Vec<serde_json::Value>,
     #[serde(default, deserialize_with = "rows")]
     space_melee: Vec<serde_json::Value>,
-    #[serde(default, deserialize_with = "rows")]
+    #[serde(skip)]
     space_guns: Vec<serde_json::Value>,
     #[serde(default, deserialize_with = "rows")]
     sentinel_weapons: Vec<serde_json::Value>,
@@ -263,6 +276,11 @@ struct RawInventory {
     // costs only itself; `account::read_account` converts them. Named one by one rather than
     // flattened: a flattened struct makes serde buffer every key this does not name. `present`
     // keeps an explicit null apart from an absent key.
+    // Fork-only progression sections; see `progression`.
+    #[serde(default, deserialize_with = "present")]
+    quest_keys: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    evolution_progress: Option<serde_json::Value>,
     #[serde(default, deserialize_with = "present")]
     player_level: Option<serde_json::Value>,
     #[serde(default, deserialize_with = "present")]
@@ -501,8 +519,6 @@ impl InventoryJsonDecoder<'_> {
             );
             return Err(AcquisitionError::SnapshotInvalid);
         }
-        // Before the `add_*` calls below take the sections.
-        let installed = installed_copies(&raw);
         let account = read_account(
             account_sections(&mut raw),
             raw.pending_recipes.as_ref(),
@@ -510,8 +526,28 @@ impl InventoryJsonDecoder<'_> {
         );
         let account = AccountProgress {
             rivens: raw.upgrades.as_ref().and_then(read_rivens),
-            ..account
+            ..read_progression(
+                Progression {
+                    quest_keys: raw.quest_keys.take(),
+                    evolution_progress: raw.evolution_progress.take(),
+                    suits: gear(raw.suits_sent.as_ref()),
+                    weapons: [
+                        gear(raw.long_guns_sent.as_ref()),
+                        gear(raw.pistols_sent.as_ref()),
+                        gear(raw.melee_sent.as_ref()),
+                    ],
+                    archguns: gear(raw.space_guns_sent.as_ref()),
+                },
+                account,
+            )
         };
+        raw.suits = rows_of(raw.suits_sent.take());
+        raw.long_guns = rows_of(raw.long_guns_sent.take());
+        raw.pistols = rows_of(raw.pistols_sent.take());
+        raw.melee = rows_of(raw.melee_sent.take());
+        raw.space_guns = rows_of(raw.space_guns_sent.take());
+        // Before the `add_*` calls below take the sections.
+        let installed = installed_copies(&raw);
         let pending_rows = rows_of(raw.pending_recipes.take());
         let xp_rows = rows_of(raw.xp_info.take());
         let mut entries = BTreeMap::<String, AccumulatedEntry>::new();

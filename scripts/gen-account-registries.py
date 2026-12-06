@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Print the game-content registries the account decoder embeds.
 
-The account read keeps only syndicate tags, star chart regions and riven stat tags the game
-defines, so a string that is not game content never leaves the inventory response. The lists come from
-warframe-public-export-plus (MIT), pinned:
+The account read keeps only syndicate tags, star chart regions, riven stat tags and progenitor
+elements the game defines, so a string that is not game content never leaves the inventory
+response. The lists come from warframe-public-export-plus (MIT), pinned:
 
     npm pack warframe-public-export-plus@0.6.13
     sha256 e9dbe8d994ccc72df2541c3dfa721f859088e62badde98becd2d7ddc3260a319
@@ -12,7 +12,8 @@ Usage: gen-account-registries.py <unpacked package dir>
 
 Paste the output over `SYNDICATES` in crates/warframe-domain/src/account.rs, over `JUNCTIONS`
 and `NAMED_REGIONS` in crates/warframe-acquisition/src/account.rs and over `RIVEN_STATS` in
-crates/warframe-acquisition/src/riven.rs, then bump the version above.
+crates/warframe-acquisition/src/riven.rs and `PROGENITOR_ELEMENTS` in
+crates/warframe-acquisition/src/progression.rs, then bump the version above.
 Numbered nodes (SolNode<n> and its siblings) are matched by family in the decoder, not listed.
 """
 
@@ -77,6 +78,11 @@ def main() -> int:
     )
     print("const RIVEN_STATS: &[&str] = &[")
     for tag in riven_stats:
+        print(f'    "{tag}",')
+    print("];")
+    innate = upgrades["/Lotus/Weapons/Grineer/KuvaLich/Upgrades/InnateDamageRandomMod"]
+    print("const PROGENITOR_ELEMENTS: &[&str] = &[")
+    for tag in sorted(entry["tag"] for entry in innate["upgradeEntries"]):
         print(f'    "{tag}",')
     print("];")
     print(

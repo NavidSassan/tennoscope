@@ -49,6 +49,24 @@ pub struct AccountProgress {
     /// outside the allowlist proposed upstream.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rivens: Option<Vec<Riven>>,
+    /// Quest key path to whether it is completed (`QuestKeys`); a started quest is `false`, an
+    /// unreadable `Completed` is `None`. Fork-only, as are the fields below.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quests: Option<BTreeMap<String, Option<bool>>>,
+    /// Kuva, Tenet and Coda weapons with their progenitor bonus, one per copy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nemesis_weapons: Option<Vec<NemesisWeapon>>,
+    /// Incarnon evolution rank per base weapon path (`EvolutionProgress`); `None` for an
+    /// unreadable rank.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub incarnon_evolution: Option<BTreeMap<String, Option<u32>>>,
+    /// Every held primary, secondary and melee path, with whether an Incarnon Genesis is installed
+    /// (`Features` bit 512). `None` when a copy's `Features` cannot be read and no copy has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub incarnon_installed: Option<BTreeMap<String, Option<bool>>>,
+    /// Archon shards installed in Warframes (`Suits[].ArchonCrystalUpgrades`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub installed_shards: Option<Vec<InstalledShard>>,
 }
 
 impl AccountProgress {
@@ -153,6 +171,31 @@ pub struct Riven {
     /// integer roll, not a percentage.
     pub buffs: Vec<(String, i64)>,
     pub curses: Vec<(String, i64)>,
+}
+
+/// A Kuva, Tenet or Coda weapon's progenitor bonus, as the game stores it.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct NemesisWeapon {
+    pub path: String,
+    /// The bonus element's tag, such as `InnateHeatDamage`. `None` when unreadable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<String>,
+    /// The raw roll; the bonus is 25% + value / 0x3FFFFFFF × 35%. `None` when unreadable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<u32>,
+}
+
+/// One Archon shard in a Warframe.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct InstalledShard {
+    /// The Warframe's path.
+    pub suit: String,
+    /// The shard colour tag, such as `ACC_RED`. `None` when absent or unreadable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// The upgrade it grants. `None` when the slot does not name a readable one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upgrade: Option<String>,
 }
 
 /// Balances the response keeps as top-level numbers rather than as item rows. Ducats, Aya and

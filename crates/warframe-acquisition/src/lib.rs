@@ -16,6 +16,7 @@ mod linux_proc;
 mod market;
 mod mastery;
 mod orchestrator;
+mod progression;
 mod relic_catalog;
 mod reward_memory;
 mod reward_ui_memory;

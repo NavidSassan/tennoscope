@@ -66,8 +66,8 @@ pub(crate) fn read_account(
             endo: u64_of(sections.fusion_points),
             regal_aya: u64_of(sections.prime_tokens),
         },
-        // Read from `Upgrades` by the fork-only `riven` module.
-        rivens: None,
+        // Rivens and the progression sections are read by the fork-only modules.
+        ..AccountProgress::default()
     }
 }
 

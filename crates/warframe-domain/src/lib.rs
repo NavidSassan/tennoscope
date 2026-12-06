@@ -8,8 +8,8 @@ mod mastery;
 mod rewards;
 
 pub use account::{
-    AccountProgress, Currencies, FoundryBuild, Helminth, NodeProgress, Riven, SyndicateStanding,
-    daily_limit_bin, is_known_syndicate,
+    AccountProgress, Currencies, FoundryBuild, Helminth, InstalledShard, NemesisWeapon,
+    NodeProgress, Riven, SyndicateStanding, daily_limit_bin, is_known_syndicate,
 };
 pub use catalog::{CatalogItem, Category, ItemId};
 pub use error::DomainError;

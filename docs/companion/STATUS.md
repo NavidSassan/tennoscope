@@ -170,6 +170,34 @@ after the decoder, are read from the same parse, and are stored only in the F3 f
   - Absent, null or another shape is unknown, and one unreadable riven makes the list unknown.
     `Some([])` means none owned.
 
+- **F11's progression sections (coordinator, 2026-12-06).** Shapes come from SNS
+  `inventoryTypes.ts` (L251-262 quests, L1252-1256 evolution) and `equipmentTypes.ts` (L30
+  `INCARNON_GENESIS: 512`, L105-108 shards), and `nemesisController.ts` L50-65 for the innate buff.
+  Shapes follow F11's review: an unreadable value stays on its row as `None`.
+  - `quests`: `QuestKeys[{ItemType, Completed?}]` → path → `Option<bool>`; a row without
+    `Completed` is a started quest (false).
+  - `incarnon_evolution`: `EvolutionProgress[{ItemType, Rank}]` → base weapon path →
+    `Option<u32>`.
+  - `nemesis_weapons`: one per `LongGuns`/`Pistols`/`Melee`/`SpaceGuns` copy whose `UpgradeType`
+    is `.../KuvaLich/Upgrades/InnateDamageRandomMod`, as
+    `{path, element: Option<buffs[0].Tag>, value: Option<u32>}`.
+  - `incarnon_installed`: every held `LongGuns`/`Pistols`/`Melee` path → `Option<bool>` from
+    `Features & 512`. Copies combine: true if any copy is, unknown if any copy cannot say.
+  - `installed_shards`: `Suits[].ArchonCrystalUpgrades[{Color?, UpgradeType?}]` →
+    `{suit, color: Option, upgrade: Option}`; empty `{}` slots are padding and skipped.
+  - Quests and evolution are their own sections: absent, null or another shape is unknown. The
+    gear facts come from holdings sections, kept as sent on this path only: absent is none owned
+    (the endpoint omits an empty section, and the item rows read it so), while null, another
+    shape or a row that is not an object makes every fact read from that section unknown. A
+    well-formed `[]` is known-empty.
+  - A row that cannot be keyed, or a repeated key, makes its fact unknown. A path that is not a
+    Lotus path reads as `None`. The element must be one of the 7 `InnateDamageRandomMod`
+    `upgradeEntries` tags (`PROGENITOR_ELEMENTS`, export 0.6.13) and the colour one of the 12
+    `ACC_*` colours (`SHARD_COLOURS`, SNS `shardHelper.ts` L1-13, with `_MYTHIC`); anything else,
+    a name- or id-shaped string included, reads as `None`, never as text.
+  - Never read or kept: `ItemName` or other player-entered text, instance ids, and the raw
+    `UpgradeFingerprint`.
+
 ### Checks
 
 Each commit is checked on its own in a scratch worktree. The checks are `cargo fmt --all --check`,

@@ -71,6 +71,16 @@ fn every_allowlisted_section_is_read() {
         "FusionPoints": 91000,
         "PrimeTokens": 7
     }));
+    // The upstream-candidate fields only; the fork-only ones have their own tests.
+    let account = AccountProgress {
+        rivens: None,
+        quests: None,
+        nemesis_weapons: None,
+        incarnon_evolution: None,
+        incarnon_installed: None,
+        installed_shards: None,
+        ..account
+    };
 
     assert_eq!(
         account,
@@ -150,7 +160,7 @@ fn every_allowlisted_section_is_read() {
                 endo: Some(91_000),
                 regal_aya: Some(7),
             },
-            rivens: None,
+            ..AccountProgress::default()
         }
     );
 }
