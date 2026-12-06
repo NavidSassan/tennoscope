@@ -5,6 +5,7 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::Value;
+use serde_json::error::Category;
 use thiserror::Error;
 
 /// Marks a file as a duo needs list, so an import can tell it from any other JSON.
@@ -23,7 +24,7 @@ pub enum NeedsError {
     NotJson { line: usize, column: usize },
     #[error("this is not a TennoScope duo needs file")]
     NotADuoFile,
-    #[error("the needs file is version {0}; this build reads version {VERSION}")]
+    #[error("the needs file is from a newer version; this build reads version {VERSION}")]
     UnsupportedVersion(u64),
     #[error("the needs file has missing, extra or mistyped fields")]
     Malformed,
@@ -66,17 +67,17 @@ impl NeedList {
         if text.len() > MAX_IMPORT_BYTES {
             return Err(NeedsError::TooLarge);
         }
-        // Parsed as a `Value` first for the syntax errors and the not-an-object case, then again
-        // as an ordered field list: a `Value` map keeps only the last of two equal keys, which
-        // would let `"version":2,"version":1` pass as version 1.
-        let value: Value = serde_json::from_str(text).map_err(|error| NeedsError::NotJson {
-            line: error.line(),
-            column: error.column(),
-        })?;
-        if !value.is_object() {
-            return Err(NeedsError::NotADuoFile);
-        }
-        let Fields(fields) = serde_json::from_str(text).map_err(|_| NeedsError::Malformed)?;
+        // One bounded decode into an ordered field list: a `Value` map keeps only the last of two
+        // equal keys, which would let `"version":2,"version":1` pass as version 1. A data error
+        // here can only be a top level that isn't an object; every value inside is a `Value`.
+        let Fields(fields) =
+            serde_json::from_str(text).map_err(|error| match error.classify() {
+                Category::Data => NeedsError::NotADuoFile,
+                _ => NeedsError::NotJson {
+                    line: error.line(),
+                    column: error.column(),
+                },
+            })?;
         let field = |name: &str| fields.iter().find(|(key, _)| key == name).map(|(_, v)| v);
         if field("format").and_then(Value::as_str) != Some(FORMAT) {
             return Err(NeedsError::NotADuoFile);
