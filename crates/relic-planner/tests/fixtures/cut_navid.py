@@ -3,7 +3,7 @@
 Inputs (never committed): `navid_dump.json`, Navid's needed part paths and labels on the DB copy
 (written by navid_dump.py, a read-only run of his tennoscope.analyze_sets), his
 `relics-verbose.txt` on the same copy, and the official drop tables (`all.json` from
-drops.warframestat.us). Output: navid-needs.json and expected-navid.json here.
+drops.warframestat.us; mission and bounty sections only). Output: navid-needs.json and expected-navid.json here.
 
     python3 -I cut_navid.py NAVID_DUMP_JSON RELICS_VERBOSE_TXT DROPS_ALL_JSON OUT_DIR
 
@@ -23,9 +23,12 @@ rewards = {w["path"] for r in table for w in r["rewards"]}
 
 label_path = {label: path for path, label in dump["needed"].items()}
 drops = json.load(open(drops_path))
-del drops["relics"]  # the relic reward table itself is not a drop location
+# The lead's rule counts mission and bounty rewards only; other sections (transient, key,
+# sortie rewards, the relic table itself) never unvault a relic.
+MISSION_AND_BOUNTY = ("missionRewards", "cetusBountyRewards", "solarisBountyRewards",
+                      "deimosRewards", "zarimanRewards", "entratiLabRewards", "hexRewards")
 dropped_anywhere = set(re.findall(r'"((?:Lith|Meso|Neo|Axi|Requiem) [A-Z]*\d+) Relic',
-                                  json.dumps(drops)))
+                                  json.dumps([drops[k] for k in MISSION_AND_BOUNTY])))
 
 lines = open(verbose_path).read().splitlines()
 header = lines[0]
