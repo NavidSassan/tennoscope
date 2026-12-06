@@ -28,6 +28,7 @@ tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"
 app-core = { path = "../../crates/app-core" }
 local-store = { path = "../../crates/local-store" }
+overlay-contexts = { path = "../../crates/overlay-contexts" }
 warframe-acquisition = { path = "../../crates/warframe-acquisition" }
 warframe-domain = { path = "../../crates/warframe-domain" }
 tauri-plugin-single-instance = "2"

@@ -5810,6 +5810,7 @@ dependencies = [
  "libwayshot-xcap",
  "local-store",
  "log",
+ "overlay-contexts",
  "pipewire",
  "regex",
  "rustix 1.1.4",

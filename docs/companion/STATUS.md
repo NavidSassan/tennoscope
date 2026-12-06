@@ -169,3 +169,44 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
 - The scrubbed DB copy in the eyes bundle has no `market_credential` table, so
   `SqliteStore::open` refuses it (`QueryReturnedNoRows` in the v5 → v6 migration). Read it with
   plain SQL, as the ignored test does.
+
+## F9. Overlay contexts (surface-independent part)
+
+Branch `feat/planner-f9-overlay-contexts`. On Hyprland the drawing surface stays Dominik's Python
+layer-shell overlay: an override-redirect `Utility` X11 window is not drawn over a fullscreen
+XWayland window (live result on Hyprland 0.49.0; review-notes amendment 6).
+
+- **New crate `crates/overlay-contexts`** (pure, no Tauri):
+  - `eelog`: port of `eelog.py`'s `LogContext`. Contexts: menu, loading, orbiter, dojo, relay,
+    mission, relic picker, reward screen, end of mission, and **Foundry** (new: open from
+    `DiegeticFoundry.lua: InitializeGrid()`, survives its own popups, ends when another screen
+    takes focus or the level changes; the close is inferred, so it is marked unverified). Host and
+    client: `Host loading` Lua blocks and `Client loaded` JSON blocks, host migration, client exit
+    without `SS_ENDING`.
+  - Privacy is stricter than the Python: the player's own name, squadmates' names, the host name,
+    the IP and every 24-hex account/clan id are never captured (the regexes have no group for
+    them). No raw log line is kept. Pick detection (own reward, vote ids: F15) is not ported.
+  - `follower`: port of `EELogFollower` (silent bootstrap, head+bridge+tail for big logs,
+    rotation by file identity or shrink, partial lines, 4 MiB read cap).
+  - `cards`: port of `Director` (picker with Omnia = any era and Requiem only, equipped relic's
+    rewards, loading, in-mission panel with the reactant line, Orbiter, Foundry, used-relic
+    counter until the plan reflects the sync), plus **O2** (`best_reward`: needed > last part of a
+    set > platinum > ducats) and **O3** (next relic for the fissure's era after a reward screen,
+    12 s, until a picker or a load takes over). The Orbiter NOW line counts F8 entries down
+    locally from `expires`; it falls back to the planner's `today` lines.
+  - `feed`: `overlay-feed.json` v1 (context, anonymous squad count and role, mission facts, the
+    card as text and Pango markup). Written atomically, on change plus a 5 s heartbeat.
+- **App wiring** (`app/src-tauri/src/overlay_feed.rs`): one worker thread per monitor generation,
+  only when the access mode observes EE.log (Overlay and Full). 1 poll/s; never on the UI thread.
+  It reads the plan from `overlay-plan.json` in the app data directory (summary.json shape, so the
+  Python planner's output works as is) and gets the reward card names from the existing reward
+  publication for O2. TennoScope's own reward and kiosk overlays are unchanged.
+- **Parity tests** on the four Python fixtures: `eelog_parity` (30), `follower` (6),
+  `cards_parity` (25, including `test_triggers`' one-poll-per-second picker windows), `feed` (3,
+  including a scan of every feed a whole run produces for names, ids, IPs and log lines).
+  Deliberate differences from the Python, asserted as such: the Foundry context in the context
+  sequence, and no own-reward or name data.
+- **Open:** adapters from F5 (`RankedRelic`/`Wants`), F8 (`now_feed::Feed`) and F10
+  (`foundry::card`) to `Plan` once they are merged (APIs agreed in their threads). The Python
+  overlay still has to read `overlay-feed.json` (a change in Dominik's repo, not made here). Live
+  check of the Foundry close on a real log. The host forms are still synthetic.
