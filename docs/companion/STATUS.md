@@ -184,24 +184,36 @@ rebase.
   unknown), prices (live lowest sell, relics.run daily), in-stock vendor offers (F8's now-feed)
   and F3's sources toggle. `Source` and `Need` mirror F1's and F4's types field for field and
   become re-exports on the rebase.
-- **Routes**, serialised for F7 (tag `kind`, chances 0–1, refinement lowercase): relic (best
-  refinement you hold; a vaulted relic only while held; runs = count ÷ chance), farm (mission,
-  bounty, activity, enemy; runs = count ÷ (stack × chance)), buy (whenever any price exists:
-  WFCD marks Stropha's Stock untradeable though relics.run prices it), vendor (only from live
-  stock: Baro/Varzia in the catalog alone is no route), standing (with held standing and rank),
-  Market blueprint credits, Dojo research, events (quest, invasion, Circuit, Nightwave, Lich,
-  Sister, Coda), the catalog's resource "Location:" line, and the credited wiki text (only when
-  nothing but a price exists). Order: runs first, then in-game currencies and standing, then plat,
-  then wiki text. (V): only vaulted relics drop it and you hold none of them. Summary line:
-  cheapest in-game route, the plat price, the build cost: "~50 runs of Axi A3 Intact or 27p".
-  Build cost (credits, time, resources with held counts) is counted per missing copy. Relics-only
-  hides items no relic drops (`hidden_by_sources`); items with no route land in `no_source`.
+- **Routes**, serialised for F7 (tag `kind`, chances 0–1, refinement lowercase). Every cost is
+  per unit and each route says how many units the missing count takes, so totals are explicit:
+  - relic: the refinement you hold with the best chance for that reward (a common reward cracks
+    Intact even if a Radiant is held), with the stock at that refinement (`None` = unknown); a
+    vaulted relic only while you may hold one;
+  - farm (mission, bounty with its stage, activity, enemy): runs = ⌈missing ÷ stack⌉ ÷ chance;
+  - buy: the live total for the whole count (F13's `executable_cost`, lots kept whole) and the
+    relics.run daily price per unit and in total, marked `~` as an estimate; offered whenever any
+    price exists (WFCD marks Stropha's Stock untradeable though relics.run prices it);
+  - vendor: live stock (Baro with ducats and credits, Varzia) and permanent offers
+    (`Source::Vendor`, F14); a Varzia relic is joined to the reward you need, with its odds and
+    the relics it takes;
+  - standing, in-game Market (blueprint credits or platinum), Dojo research, events (with
+    Nightwave cred), the catalog's resource "Location:" line, craft (a known recipe alone), and
+    the credited wiki text.
+  Order: runs first, then in-game currencies and standing, then plat, then wiki text. (V) is the
+  reference's `vault_status`: relics drop it and all are vaulted, whatever you hold. Summary:
+  "2× ~33 runs of Axi A3 Flawless or ~24p · build 30,000cr". The build carries its blueprint,
+  credits, time and resources per missing copy. A path the graph lacks still gets its price or
+  stock before it counts as `no_source`; relics-only keeps relic and Varzia-relic routes
+  (`hidden_by_sources`).
 - **Wiki fallback** (`source_planner::wiki`), ported from `wiki_acq.py`: `clean` (Acquisition
   wrappers, data templates, one-level Transclude, PAGENAME), `hint`, `stale` (14 days minus a
   per-name jitter, empty answers after a day, polluted text right away), `fetch` (sections, search
   fallback, intro fallback), `refresh` (budget, missing first, stops at a 429 or three failures in
   a row), an atomic JSON cache `wiki-acquisition.json` in the cache dir, and `freshness()` for
   F7's strip. `WikiHttp` talks only to `wiki.warframe.com` (400 ms gap, 8 s timeout, 4 MiB cap).
+  Only `missingtitle`/`invalidtitle` count as "no page"; any other API error or an answer
+  without wikitext is transient and keeps the last good entry. After one failed transclusion no
+  further request is sent for that page. HTTP redirects are refused (one host).
   Differences from Python: a 429 ends the run at once (no 30 s back-off), and a section that
   comes from a template falls back to the intro instead of scraping rendered HTML. Test wikitext
   is synthetic; no wiki content is committed.
@@ -209,7 +221,7 @@ rebase.
   decision): `wiki::typed_sources` reads them from the cached acquisition text (the Dojo's labs by
   name, research only when the Dojo or a lab is named; quests from "completing ... quest").
   F1's own source of the same kind wins; the wiki text stays next to the typed route as its
-  credited source.
+  credited source; the text is shown next to every route read out of it.
 - **New host named:** `wiki.warframe.com` in the README. The access screen's single "Network
   hosts" list is F1's; F6 adds the host to it on the rebase (no second list).
 - **Agreed APIs:** F7 (RoutesView shape, `for_items` as a list), F4 (`completion::Need`,
@@ -225,6 +237,18 @@ rebase.
 - **Vendors (F14):** F14 fills `Source::Vendor` (Teshin, Arbitration Honors, Ergo Glast; all
   permanent stock, so no `StockOffer`s) from `planner_resets::buy::vendor_offers`; currency names
   come from `planner_resets::buy::currency_display` on the rebase.
+- **Rebase notes:** F8's `now_feed::offers` gives `Offer { item, vendor: Vendor, currency:
+  Currency { Ducats | Aya | RegalAya }, cost: u64, credits: Option<u64>, until }`: `StockOffer`'s
+  currency becomes that enum (Regal Aya has no path; its held count is F2's
+  `currencies.regal_aya`), and `live_sources` adds invasions and the Circuit. F13's
+  `economy::live_offers` + `executable_cost` fill `Prices.live_total`, and `buy_verdict` (daily
+  price only decides when no farm route exists) marks where buying wins.
+- **Review round 1** (GPT-6.2 Astra, on 9b7583a): findings 1–6 fixed with a regression test each
+  (stack rounding and bounty stage; refinement by reward odds and stock at that refinement, (V)
+  as vault_status; totals with every currency; Varzia relic joins and permanent vendors; sources
+  evaluated before `no_source`, craft routes, blank wiki entries; wiki credit, transclusion
+  short-circuit, transient errors, no redirects). Finding 7 (app wiring, access-screen host,
+  account-level coverage check on the eyes data) is the rebase gate.
 - **Open:** rebase on F1/F2/F4 and replace the mirrored types; build `ItemFacts` from the graph;
   wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
   parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate
