@@ -3,6 +3,7 @@ members = [
   "app/src-tauri",
   "crates/app-core",
   "crates/completion",
+  "crates/duo-planner",
   "crates/item-graph",
   "crates/local-store",
   "crates/planner-state",
