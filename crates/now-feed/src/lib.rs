@@ -27,8 +27,8 @@ pub use cache::{
     Snapshot, WORLDSTATE_HOST, WORLDSTATE_URL, WorldStateCache, WorldStateSource,
 };
 pub use feed::{
-    Activity, ActivityDrop, Catalog, Entry, Feed, Holdings, ItemRef, Kind, Need, Needs, RelicDrop,
-    RelicInfo, RelicValue, build_feed, mission_minutes,
+    Activity, ActivityDrop, Catalog, Entry, Feed, Holdings, ItemRef, Kind, NIGHTWAVE_EVERGREENS,
+    Need, Needs, RelicDrop, RelicInfo, RelicValue, build_feed, mission_minutes,
 };
 pub use sources::{LiveSource, live_sources, nightwave_source};
 pub use time::{next_weekly_reset, parse_timestamp, time_left};

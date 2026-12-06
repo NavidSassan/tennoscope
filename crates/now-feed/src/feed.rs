@@ -180,6 +180,7 @@ pub enum Kind {
     ArchonHunt,
     Arbitration,
     Teshin,
+    Nightwave,
 }
 
 impl Kind {
@@ -199,6 +200,7 @@ impl Kind {
             Self::ArchonHunt => 35,
             Self::Arbitration => 31,
             Self::Teshin => 30,
+            Self::Nightwave => 25,
         }
     }
 }
@@ -271,6 +273,43 @@ pub fn mission_minutes(mission_type: &str, storm: bool) -> f64 {
 
 /// Fissures shown at most: the rest are worse ways to crack the same relics.
 pub const FISSURE_ENTRIES: usize = 3;
+/// Nora's permanent Nightwave offerings ("Recovered Artifacts (Always Available)") with their
+/// Cred cost: the only Nightwave stock the feed can prove, since the worldstate lists the
+/// season's challenges and not its rotating offerings. Paths checked against the WFCD catalog;
+/// listing from https://wiki.warframe.com/w/Nightwave/Offerings (2026-12-06).
+pub const NIGHTWAVE_EVERGREENS: [(&str, &str, u32); 7] = [
+    (
+        "/Lotus/Types/Items/MiscItems/Alertium",
+        "5 Nitain Extract",
+        15,
+    ),
+    ("/Lotus/Types/Items/MiscItems/Kuva", "10,000 Kuva", 50),
+    (
+        "/Lotus/Types/Items/MiscItems/OrokinCatalyst",
+        "Orokin Catalyst",
+        75,
+    ),
+    (
+        "/Lotus/Types/Items/MiscItems/OrokinReactor",
+        "Orokin Reactor",
+        75,
+    ),
+    (
+        "/Lotus/Types/Recipes/WarframeRecipes/TrapperChassisComponent",
+        "Vauban Chassis Blueprint",
+        25,
+    ),
+    (
+        "/Lotus/Types/Recipes/WarframeRecipes/TrapperHelmetComponent",
+        "Vauban Neuroptics Blueprint",
+        25,
+    ),
+    (
+        "/Lotus/Types/Recipes/WarframeRecipes/TrapperSystemsComponent",
+        "Vauban Systems Blueprint",
+        25,
+    ),
+];
 /// The eras an Omnia fissure accepts.
 const OMNIA_ERAS: [&str; 4] = ["Lith", "Meso", "Neo", "Axi"];
 /// A fissure closing sooner than this cannot be finished.
@@ -1084,6 +1123,37 @@ fn weekly(
                 steel.expiry,
                 weight_of(&serving),
                 paths_of(&serving),
+            ));
+        }
+    }
+    if let Some(nightwave) = world
+        .nightwave
+        .as_ref()
+        .filter(|n| running(n.activation, n.expiry, now))
+    {
+        let hits: Vec<(&Need, u32)> = NIGHTWAVE_EVERGREENS
+            .iter()
+            .filter_map(|(path, _, cred)| needs.get(path).map(|need| (need, *cred)))
+            .collect();
+        if let Some((first, _)) = hits.first() {
+            let season = nightwave
+                .season
+                .map(|s| format!(" season {s}"))
+                .unwrap_or_default();
+            let list: Vec<String> = hits
+                .iter()
+                .map(|(need, cred)| format!("{} ({cred} Cred)", need.name))
+                .collect();
+            out.push(entry(
+                Kind::Nightwave,
+                format!("Nightwave: {}", first.name),
+                format!(
+                    "Nightwave{season}: Nora's permanent offerings include {}.",
+                    list.join(", ")
+                ),
+                nightwave.expiry,
+                hits.iter().map(|(need, _)| need.weight).sum(),
+                hits.iter().map(|(need, _)| need.path.clone()).collect(),
             ));
         }
     }

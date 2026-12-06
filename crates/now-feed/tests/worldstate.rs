@@ -180,3 +180,15 @@ fn offers_lists_present_vendors_in_their_currencies() {
 fn offers_at(world: &WorldState, now: i64) -> Vec<Offer> {
     offers(world, now)
 }
+
+#[test]
+fn bounty_minimum_mastery_rank_is_read() {
+    let world = WorldState::parse(LIVE).unwrap();
+    let job = world
+        .syndicate_missions
+        .iter()
+        .flat_map(|m| &m.jobs)
+        .find(|j| j.title.as_deref() == Some("Capture the Grineer Commander"))
+        .expect("captured job");
+    assert_eq!(job.min_mr, Some(3));
+}

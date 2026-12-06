@@ -649,3 +649,72 @@ fn serialises_in_the_shape_the_frontend_reads() {
     assert_eq!(varzia["expiresAt"], NOW + 30 * 86_400);
     assert!(varzia["paths"].is_array());
 }
+
+// ---- Nightwave: only Nora's permanent offerings ------------------------------------------
+
+const NITAIN: &str = "/Lotus/Types/Items/MiscItems/Alertium";
+const VAUBAN_CHASSIS: &str = "/Lotus/Types/Recipes/WarframeRecipes/TrapperChassisComponent";
+
+#[test]
+fn nightwave_matches_a_needed_permanent_offering_while_the_season_runs() {
+    let mut list = need_list();
+    list.push(whole(NITAIN, "Nitain Extract", 1.0));
+    list.push(part(
+        VAUBAN_CHASSIS,
+        "Vauban Chassis",
+        ("/Lotus/Powersuits/Trapper/Trapper", "Vauban"),
+        1.0,
+    ));
+    let feed = feed_with(
+        &world(),
+        &fresh(),
+        &Needs::new(list.clone()),
+        &relic_values(),
+    );
+    let nightwave = kind(&feed, Kind::Nightwave);
+    assert_eq!(nightwave.len(), 1, "{nightwave:?}");
+    let entry = nightwave[0];
+    assert!(
+        entry.text.contains("Nitain Extract (15 Cred)"),
+        "{}",
+        entry.text
+    );
+    assert!(
+        entry.text.contains("Vauban Chassis (25 Cred)"),
+        "{}",
+        entry.text
+    );
+    assert_eq!(entry.expires_at, Some(NOW + 86_400), "the season's end");
+    let mut paths = entry.paths.clone();
+    paths.sort();
+    assert_eq!(paths, [NITAIN, VAUBAN_CHASSIS]);
+
+    // Season over: nothing.
+    let mut w = world();
+    w["nightwave"]["expiry"] = json!(iso(NOW - 1));
+    assert!(
+        kind(
+            &feed_with(&w, &fresh(), &Needs::new(list), &relic_values()),
+            Kind::Nightwave
+        )
+        .is_empty()
+    );
+}
+
+#[test]
+fn nightwave_ignores_needs_that_are_not_permanent_offerings() {
+    // The default needs include a rotating-looking item and resources Nora does not sell.
+    let mut list = need_list();
+    list.push(whole(
+        "/Lotus/Types/Items/MiscItems/Plastids",
+        "Plastids",
+        1.0,
+    ));
+    list.push(whole(
+        "/Lotus/Upgrades/Mods/Aura/EnemyRadarAura",
+        "Enemy Radar",
+        1.0,
+    ));
+    let feed = feed_with(&world(), &fresh(), &Needs::new(list), &relic_values());
+    assert!(kind(&feed, Kind::Nightwave).is_empty());
+}

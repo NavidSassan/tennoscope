@@ -199,7 +199,9 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
   - Varzia relics ranked by value for the goal, not by the count of needed parts.
   - Weekly entries (sortie, Archon Hunt, arbitration, Teshin) shown only when they give
     something the goal needs. Python always listed Teshin's offer and the Archon Hunt.
-    Nightwave is not matched: the worldstate does not say which rotating offerings Nora sells.
+    Nightwave matches only Nora's permanent offerings (`NIGHTWAVE_EVERGREENS`: Nitain, Kuva,
+    Orokin Catalyst and Reactor, Vauban's parts; paths checked in the WFCD catalog) while a
+    season runs, expiring with the season. The rotating offerings are not in the worldstate.
   - Invasions are matched by path whatever their reward type (Python's gear-type gate hid a
     needed Fieldron), and say "N% done, end unknown": the feed gives no end time.
   - Names from name-only feeds (bounties, the Circuit, Teshin) are used only when they resolve to
@@ -223,6 +225,5 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
   items lacked) and F1 (`Catalog`: `paths_named` over items plus `part_name` components,
   `relics()`; `Source::Activity` for Sortie/Arbitration/Archon) land. So the app shows no entries
   yet. Every matcher is tested with synthetic needs.
-- Nightwave offerings are not in the worldstate; the feed shows no Nightwave entry until a
-  source lists what Nora sells this rotation. `nightwave_source` only says which season runs.
+- Nora's rotating offerings are not in the worldstate; only the permanent ones are matched.
 - Map `LiveSource` onto F1's `Source` variants after the rebase.

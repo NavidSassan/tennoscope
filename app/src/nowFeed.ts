@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core'
 /** Mirrors `now_feed::Kind`. */
 export type NowKind =
   | 'baro' | 'invasion' | 'fissure' | 'varzia_relics' | 'circuit' | 'darvo' | 'varzia_items'
-  | 'bounty' | 'sortie' | 'archon_hunt' | 'arbitration' | 'teshin'
+  | 'bounty' | 'sortie' | 'archon_hunt' | 'arbitration' | 'teshin' | 'nightwave'
 
 export interface NowEntry {
   kind: NowKind

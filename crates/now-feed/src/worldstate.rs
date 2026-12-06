@@ -330,6 +330,7 @@ pub struct Bounty {
     #[serde(with = "iso")]
     pub expiry: Option<i64>,
     pub enemy_levels: Vec<u32>,
+    #[serde(rename = "minMR")]
     pub min_mr: Option<u32>,
     /// Every stage's rotation, flattened: an item recurs once per stage it can drop at.
     #[serde(deserialize_with = "lenient_vec")]
@@ -410,8 +411,8 @@ impl Vendor {
 pub enum Currency {
     Ducats,
     Aya,
-    /// Bought with platinum. Not an inventory item: the inventory carries it as the
-    /// top-level `PrimeTokens` count.
+    /// Varzia's second currency, separate from Aya and from platinum. Not an inventory item:
+    /// the inventory carries it as the top-level `PrimeTokens` count.
     RegalAya,
 }
 
