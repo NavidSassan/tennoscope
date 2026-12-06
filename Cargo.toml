@@ -5,6 +5,7 @@ members = [
   "crates/completion",
   "crates/duo-planner",
   "crates/item-graph",
+  "crates/economy",
   "crates/local-store",
   "crates/planner-state",
   "crates/relic-planner",

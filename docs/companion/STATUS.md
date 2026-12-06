@@ -602,3 +602,39 @@ Void Traces):
 **Checks**: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace` and `pnpm check`, run on the whole workspace including the app crate
 (CI's apt dependencies installed in the orb).
+
+## F13 Economy
+
+Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet wired into the app.
+
+- **Sell list** (`economy::sell_list`): port of plan.py:753-783 and the verdict at :1303. Spare =
+  held − F4's `SetsReport::reserved()` (agreed with F4), by path only. Parity: plan.py's 144 rows and
+  1,637p on the eyes DB copy, captured by wrapping `allocate_needs`/`write_html` read-only
+  (`tests/fixtures/sell_plan_py.json`).
+- **G4 selectable** (`economy::EconomyMode`, `DUCATS_PER_PLAT = 10.0`): Both is plan.py's rule,
+  Platinum sells anything priced, Ducats trades in anything with ducats. Stored by F3 as
+  `Settings.economy`; F17's G4 scoring reuses the enum.
+- **Buy list**: per F7, not a second list. `economy::buy_verdict` decides buy against farm
+  (runs × the player's plat-per-run) and F6's Routes view calls it. Live prices come from
+  `economy::live_lowest_sells` (v2 `/orders/itemId/{id}/top`, path → id via `MarketItems` gameRef)
+  through the existing `MarketTransport`, which paces on the shared 3 req/s `RequestPacer`. A 429
+  becomes `MarketError::RateLimited` and stops the batch.
+- **Liquidity**: open orders and in-game owners from v2 `/orders/itemId/{id}`, read on request,
+  plus monthly trades from the daily dump's `trade_rate`.
+- **Rivens**: owned rivens from F2/F3 (`Riven{path, compat, level, rerolls, buffs, curses}`,
+  approved by the coordinator, fork-only), priced against v1 `/auctions/search?type=riven`
+  (deprecated; direct sales only, 4 s apart for the contract-search limit). Owner names and ids
+  have no field in the parse structs. Veiled rivens keep the daily-dump price.
+
+### Trade ledger *(verify)*: settled, source is EE.log
+
+- warframe.market v2 has no history of the player's trades: `/orders/my` lists open orders, and
+  `POST /order/{id}/close` returns one Transaction with no list endpoint
+  (docs.warframe.market/docs/api/orders, checked 2026-12-06). v1's `/profile/{user}/statistics` is
+  deprecated, is per user name, and only covers orders closed on the site.
+- An inventory diff sees counts move but not which trade moved them, or for how much plat.
+- EE.log writes the trade confirmation with both sides' items and platinum quantities, followed by
+  "The trade was successful!", "The trade failed" or "The trade was cancelled by …". Seen in plan.py's
+  sanitized fixture `eelog_host_orbiter_dojo.log:206-224` and documented at wiki.warframe.com/w/Chat.
+  `economy::TradeLog` parses it. The partner-name line is matched and dropped; the key is the
+  session's UTC start plus the dialog's log offset, so a re-read after a restart dedupes.
