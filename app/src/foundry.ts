@@ -79,7 +79,8 @@ export function timeLeft(completesAt: number, now: number): string {
   return `${minutes}m`
 }
 
-const startable = (b: NextBuild) => b.start.length > 0 && b.short.length === 0 && !b.credits_short
+/** Has something to start and the resources and credits for it (matches Rust `startable`). */
+export const startable = (b: NextBuild) => b.start.length > 0 && b.short.length === 0 && !b.credits_short
 
 /** What to put in the Foundry now (matches Rust `start_names`): ready sets, then waiting sets'
  * sibling components. When they compete for stock, only the first set plus how many alternatives. */

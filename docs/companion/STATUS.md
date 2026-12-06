@@ -63,5 +63,12 @@ for field. Wiring is a conversion done on rebase.
     when its resources and credits cover it.
   - When the startable sets compete for stock (`ready_together = false`), the card, the Orbiter
     line and the headline show one set's starts plus "(or N more)".
+- **Review round 3 fixes.**
+  - The Foundry runs one build per recipe at a time, claimed or not
+    (wiki.warframe.com/w/Foundry#Forging). A recipe in the timer list or in F4's `awaiting` is
+    never an immediate start; a later copy (Akbronco's second Bronco Prime) becomes an awaited
+    part. Repeated recipes are suggested once.
+  - The tab's waiting row uses the same affordability check as the card and shows the shortage
+    instead of "start".
 - **Open.** Wire `PlannerView.foundry` in app-core (F7), F9's card hook, and a parity run on the
   eyes DB once F4 lands.

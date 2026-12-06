@@ -158,28 +158,49 @@ fn product(recipe: &str, input: &FoundryInput<'_>) -> String {
 }
 
 fn next_build(set: &SetProgress, input: &FoundryInput<'_>) -> NextBuild {
-    let awaiting: Vec<Awaited> = set
-        .awaiting
+    // The Foundry runs one build per recipe at a time, claimed or not (wiki: Foundry, Forging), so
+    // a recipe already in it can't start again. F4's `awaiting` covers it when the timer list is
+    // unknown.
+    let in_foundry: Vec<&str> = input
+        .builds
+        .unwrap_or_default()
+        .iter()
+        .map(|b| b.recipe.as_str())
+        .chain(set.awaiting.iter().map(String::as_str))
+        .collect();
+    let mut awaited: Vec<&str> = set.awaiting.iter().map(String::as_str).collect();
+    let mut startable: Vec<&str> = Vec::new();
+    for recipe in &set.to_build {
+        if in_foundry.contains(&recipe.as_str()) {
+            // A later copy: it waits for the one in the Foundry.
+            if !awaited.contains(&recipe.as_str()) {
+                awaited.push(recipe);
+            }
+        } else if !startable.contains(&recipe.as_str()) {
+            startable.push(recipe);
+        }
+    }
+    let awaiting: Vec<Awaited> = awaited
         .iter()
         .map(|recipe| Awaited {
-            recipe: recipe.clone(),
+            recipe: (*recipe).to_owned(),
             name: product(recipe, input),
             completes_at_ms: input
                 .builds
                 .unwrap_or_default()
                 .iter()
-                .filter(|b| &b.recipe == recipe)
+                .filter(|b| b.recipe == *recipe)
                 .filter_map(|b| b.completes_at_ms)
                 .min(),
         })
         .collect();
-    // While a part is in the Foundry, the main blueprint waits for it, but components held as
-    // blueprints can still start (F4 lists a recipe in both only when a second copy is needed).
+    // While a part is in the Foundry the main blueprint waits for it, but other components held
+    // as blueprints can start.
     let start = if !awaiting.is_empty() || !set.to_build.is_empty() {
-        set.to_build
+        startable
             .iter()
             .map(|p| Named {
-                path: p.clone(),
+                path: (*p).to_owned(),
                 name: product(p, input),
             })
             .collect()

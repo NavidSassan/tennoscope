@@ -15,6 +15,7 @@ impl Catalog for TestCatalog {
         let name = match path {
             "/Lotus/Powersuits/Gauss/GaussPrime" => "Gauss Prime",
             "/Lotus/Powersuits/Garuda/Garuda" => "Garuda",
+            "/Lotus/Weapons/BroncoPrime" => "Bronco Prime",
             "/Lotus/Powersuits/Garuda/GarudaSystemsComponent" => "Garuda Systems",
             "/Lotus/Types/Recipes/Garuda/GarudaBlueprint" => "Garuda Blueprint",
             "/Lotus/Types/Recipes/Garuda/GarudaChassisBlueprint" => "Garuda Chassis Blueprint",
@@ -32,6 +33,7 @@ impl Catalog for TestCatalog {
             "/Lotus/Types/Recipes/FormaBlueprint" => "/Lotus/Types/Items/Forma",
             // Known recipe whose result the catalog can't name.
             "/Lotus/Types/Recipes/OddThingBlueprint" => "/Lotus/Types/Items/OddThing",
+            "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint" => "/Lotus/Weapons/BroncoPrime",
             "/Lotus/Types/Recipes/Garuda/GarudaSystemsBlueprint" => {
                 "/Lotus/Powersuits/Garuda/GarudaSystemsComponent"
             }
@@ -384,6 +386,89 @@ fn a_sibling_component_starts_while_another_part_builds() {
     // Short on resources: nothing to start yet.
     case.sets[0].build_resources = vec![res("Morphics", 0, 1)];
     assert_eq!(orbiter_line(&case.view(), NOW), None);
+}
+
+const BRONCO: &str = "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint";
+
+#[test]
+fn a_recipe_in_the_foundry_cannot_start_again_but_a_different_one_can() {
+    // Akbronco Prime needs two Bronco Prime: one is building, the second is still a blueprint.
+    // Garuda's Chassis is a different recipe and can start next to the building Systems.
+    let mut case = Case::new();
+    case.builds = Some(vec![
+        build(BRONCO, Some(NOW + HOUR)),
+        build(SYSTEMS, Some(NOW + HOUR)),
+    ]);
+    let mut akbronco = set("Akbronco Prime", SetState::AllParts);
+    akbronco.awaiting = names([BRONCO]);
+    akbronco.to_build = names([BRONCO, BRONCO]);
+    let mut garuda = set("Garuda", SetState::AllParts);
+    garuda.awaiting = names([SYSTEMS]);
+    garuda.to_build = names([CHASSIS]);
+    case.sets = vec![akbronco, garuda];
+    let v = case.view();
+    let starts: Vec<(&str, Vec<&str>)> = v
+        .waiting
+        .iter()
+        .map(|w| {
+            (
+                w.name.as_str(),
+                w.start.iter().map(|s| s.name.as_str()).collect(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        starts,
+        vec![
+            ("Akbronco Prime", vec![]),
+            ("Garuda", vec!["Garuda Chassis"]),
+        ]
+    );
+    assert_eq!(v.waiting[0].awaiting.len(), 1, "one awaited row per recipe");
+    assert_eq!(
+        orbiter_line(&v, NOW).as_deref(),
+        Some("Build Garuda Chassis")
+    );
+}
+
+#[test]
+fn a_finished_unclaimed_build_still_blocks_its_recipe() {
+    // A claimable copy still occupies its recipe, and a set without `awaiting` from F4 learns it
+    // from the timer list.
+    let mut case = Case::new();
+    case.builds = Some(vec![build(BRONCO, Some(NOW - HOUR))]);
+    let mut akbronco = set("Akbronco Prime", SetState::AllParts);
+    akbronco.to_build = names([BRONCO, BRONCO]);
+    case.sets = vec![akbronco];
+    let v = case.view();
+    assert!(v.ready.is_empty());
+    assert!(v.waiting[0].start.is_empty());
+    assert_eq!(
+        card(&v, NOW).expect("card").rows,
+        vec![("READY".to_owned(), "Bronco Prime".to_owned())]
+    );
+}
+
+#[test]
+fn an_unknown_build_list_still_respects_awaiting() {
+    let mut case = Case::new();
+    case.builds = None;
+    let mut akbronco = set("Akbronco Prime", SetState::AllParts);
+    akbronco.awaiting = names([BRONCO]);
+    akbronco.to_build = names([BRONCO]);
+    case.sets = vec![akbronco];
+    assert!(case.view().waiting[0].start.is_empty());
+}
+
+#[test]
+fn repeated_component_blueprints_are_one_start() {
+    let mut case = Case::new();
+    let mut akbronco = set("Akbronco Prime", SetState::AllParts);
+    akbronco.to_build = names([BRONCO, BRONCO]);
+    case.sets = vec![akbronco];
+    let v = case.view();
+    let start: Vec<_> = v.ready[0].start.iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(start, vec!["Bronco Prime"]);
 }
 
 #[test]

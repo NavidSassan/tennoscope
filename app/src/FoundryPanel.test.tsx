@@ -81,6 +81,12 @@ describe('FoundryPanel', () => {
     const garuda = { ...sample.ready[0], start: [{ path: '/Lotus/Types/Recipes/Garuda/GarudaChassisBlueprint', name: 'Garuda Chassis' }], awaiting: [{ recipe: '/Lotus/Types/Recipes/Garuda/GarudaSystemsBlueprint', name: 'Garuda Systems', completes_at_ms: NOW + HOUR }] }
     render(<FoundryPanel view={{ ...sample, ready: [], waiting: [garuda] }} now={NOW} />)
     expect(within(screen.getByRole('list', { name: 'Waiting on the Foundry' })).getByText('Garuda').closest('li')).toHaveTextContent('start Garuda Chassis now')
+    cleanup()
+    // Short on credits: the row shows the shortage, like the headline and the card, not a start.
+    render(<FoundryPanel view={{ ...sample, ready: [], waiting: [{ ...garuda, credits_short: 15_000 }] }} now={NOW} />)
+    const row = within(screen.getByRole('list', { name: 'Waiting on the Foundry' })).getByText('Garuda').closest('li')
+    expect(row).not.toHaveTextContent('start Garuda Chassis now')
+    expect(row).toHaveTextContent('Garuda Chassis needs 15,000 credits')
   })
 
   it('says competing ready sets are a choice', () => {
