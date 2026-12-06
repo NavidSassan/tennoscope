@@ -116,7 +116,10 @@ Branch `feat/planner-f3-planner-state`, new crate `crates/planner-state`.
 - **Rivens** (coordinator decision): own upgrades only, with path, compat, level, rerolls and
   buffs/curses as `(tag, value)`. No instance id, and never the raw fingerprint string.
 - **F11's sections** (coordinator decision): quests, nemesis innate buffs, Incarnon evolution and
-  installed adapters, and Archon shards, under the same rules as rivens. They went into v2 rather
+  installed adapters, and Archon shards, under the same rules as rivens. Unknown is kept per entry
+  (F2, after F11's review): a quest's completion, an evolution rank, a held weapon's adapter
+  flag, a nemesis element or value, and a shard colour can each be `None` inside a known
+  section. Nemesis weapons are one per copy, so a path can repeat. They went into v2 rather
   than a later migration because v2 has not shipped.
 - **Later sections are later migrations.** Several features want tables here: F16's partner
   list, F13's trade ledger and `buy_plat_per_run`, F14's reset marks and weekly-progress keys

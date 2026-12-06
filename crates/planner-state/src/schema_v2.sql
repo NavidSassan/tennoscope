@@ -122,11 +122,12 @@ CREATE TABLE snapshot_riven_stat (
 ) WITHOUT ROWID;
 
 -- F11's sections (coordinator decision): quest completion, Kuva/Tenet/Coda innate buffs, Incarnon
--- evolution and installed adapters, and Archon shards in Warframes.
+-- evolution and installed adapters, and Archon shards in Warframes. A NULL value inside a known
+-- section is one unreadable entry: the entry is kept, its value is unknown.
 CREATE TABLE snapshot_quest (
     snapshot_id INTEGER NOT NULL REFERENCES snapshot_account (snapshot_id) ON DELETE CASCADE,
     key TEXT NOT NULL,
-    completed INTEGER NOT NULL CHECK (completed IN (0, 1)),
+    completed INTEGER CHECK (completed IS NULL OR completed IN (0, 1)),
     PRIMARY KEY (snapshot_id, key)
 ) WITHOUT ROWID;
 
@@ -134,21 +135,23 @@ CREATE TABLE snapshot_nemesis_weapon (
     snapshot_id INTEGER NOT NULL REFERENCES snapshot_account (snapshot_id) ON DELETE CASCADE,
     ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
     item_path TEXT NOT NULL,
-    element TEXT NOT NULL,
-    value INTEGER NOT NULL CHECK (value >= 0),
+    element TEXT,
+    value INTEGER CHECK (value IS NULL OR value >= 0),
     PRIMARY KEY (snapshot_id, ordinal)
 ) WITHOUT ROWID;
 
 CREATE TABLE snapshot_incarnon_evolution (
     snapshot_id INTEGER NOT NULL REFERENCES snapshot_account (snapshot_id) ON DELETE CASCADE,
     item_path TEXT NOT NULL,
-    rank INTEGER NOT NULL CHECK (rank >= 0),
+    rank INTEGER CHECK (rank IS NULL OR rank >= 0),
     PRIMARY KEY (snapshot_id, item_path)
 ) WITHOUT ROWID;
 
+-- One row per held weapon path: installed, not installed, or unknown (Features unreadable).
 CREATE TABLE snapshot_incarnon_installed (
     snapshot_id INTEGER NOT NULL REFERENCES snapshot_account (snapshot_id) ON DELETE CASCADE,
     item_path TEXT NOT NULL,
+    installed INTEGER CHECK (installed IS NULL OR installed IN (0, 1)),
     PRIMARY KEY (snapshot_id, item_path)
 ) WITHOUT ROWID;
 
@@ -156,7 +159,7 @@ CREATE TABLE snapshot_archon_shard (
     snapshot_id INTEGER NOT NULL REFERENCES snapshot_account (snapshot_id) ON DELETE CASCADE,
     ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
     suit TEXT NOT NULL,
-    color TEXT NOT NULL,
+    color TEXT,
     upgrade TEXT,
     PRIMARY KEY (snapshot_id, ordinal)
 ) WITHOUT ROWID;

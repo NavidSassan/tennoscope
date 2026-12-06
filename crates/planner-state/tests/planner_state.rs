@@ -1,7 +1,7 @@
 //! The planner's own file, driven through its public API. TennoScope's side is upstream's real
 //! `SqliteStore` (schema v6), committing first as app-core does, never a hand-written imitation.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
@@ -528,30 +528,41 @@ fn unknown_known_empty_and_zero_account_fields_stay_apart() {
             },
         ]),
         quests: Some(BTreeMap::from([
-            ("/Lotus/Types/Keys/VorsPrizeQuestKeyChain".to_owned(), true),
-            ("/Lotus/Types/Keys/NewWarQuest/NewWarQuestKeyChain".to_owned(), false),
+            ("/Lotus/Types/Keys/VorsPrizeQuestKeyChain".to_owned(), Some(true)),
+            ("/Lotus/Types/Keys/NewWarQuest/NewWarQuestKeyChain".to_owned(), Some(false)),
+            ("/Lotus/Types/Keys/ArchwingQuest/ArchwingQuestKeyChain".to_owned(), None),
         ])),
-        nemesis_weapons: Some(vec![NemesisWeapon {
-            path: "/Lotus/Weapons/Grineer/KuvaLich/LongGuns/Karak/KuvaKarak".to_owned(),
-            element: "InnateHeatDamage".to_owned(),
-            value: 60,
-        }]),
-        incarnon_evolution: Some(BTreeMap::from([(
-            "/Lotus/Weapons/Tenno/Pistol/LatoPrime".to_owned(),
-            0,
-        )])),
-        incarnon_installed: Some(BTreeSet::from([
-            "/Lotus/Weapons/Tenno/Pistol/LatoPrime".to_owned(),
+        // Two copies of one path, one with an unreadable fingerprint.
+        nemesis_weapons: Some(vec![
+            NemesisWeapon {
+                path: "/Lotus/Weapons/Grineer/KuvaLich/LongGuns/Karak/KuvaKarak".to_owned(),
+                element: Some("InnateHeatDamage".to_owned()),
+                value: Some(60),
+            },
+            NemesisWeapon {
+                path: "/Lotus/Weapons/Grineer/KuvaLich/LongGuns/Karak/KuvaKarak".to_owned(),
+                element: None,
+                value: None,
+            },
+        ]),
+        incarnon_evolution: Some(BTreeMap::from([
+            ("/Lotus/Weapons/Tenno/Pistol/LatoPrime".to_owned(), Some(0)),
+            ("/Lotus/Weapons/Tenno/Pistol/BoltoPrime".to_owned(), None),
+        ])),
+        incarnon_installed: Some(BTreeMap::from([
+            ("/Lotus/Weapons/Tenno/Pistol/LatoPrime".to_owned(), Some(true)),
+            ("/Lotus/Weapons/Tenno/Pistol/BoltoPrime".to_owned(), Some(false)),
+            ("/Lotus/Weapons/Tenno/Melee/Skana".to_owned(), None),
         ])),
         installed_shards: Some(vec![
             InstalledShard {
                 suit: VOIDRIG.to_owned(),
-                color: "ACC_RED".to_owned(),
+                color: Some("ACC_RED".to_owned()),
                 upgrade: Some("/Lotus/Upgrades/Invigorations/ArchonCrystalUpgrades/ArchonCrystalUpgradeWarframeStrength".to_owned()),
             },
             InstalledShard {
                 suit: VOIDRIG.to_owned(),
-                color: "ACC_RED".to_owned(),
+                color: None,
                 upgrade: None,
             },
         ]),
@@ -571,7 +582,7 @@ fn unknown_known_empty_and_zero_account_fields_stay_apart() {
         quests: Some(BTreeMap::new()),
         nemesis_weapons: Some(vec![]),
         incarnon_evolution: Some(BTreeMap::new()),
-        incarnon_installed: Some(BTreeSet::new()),
+        incarnon_installed: Some(BTreeMap::new()),
         installed_shards: Some(vec![]),
         ..AccountRecord::default()
     };

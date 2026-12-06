@@ -430,19 +430,20 @@ pub struct Riven {
     pub curses: Vec<(String, i64)>,
 }
 
-/// A Kuva, Tenet or Coda weapon's innate bonus element and value.
+/// A Kuva, Tenet or Coda weapon's innate bonus, one per weapon copy (a path can repeat).
+/// `None` is an unreadable element or value.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NemesisWeapon {
     pub path: String,
-    pub element: String,
-    pub value: u32,
+    pub element: Option<String>,
+    pub value: Option<u32>,
 }
 
-/// An Archon shard in a Warframe. `upgrade` is `None` when the sync did not name it.
+/// An Archon shard in a Warframe. `color` and `upgrade` are `None` when unreadable.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InstalledShard {
     pub suit: String,
-    pub color: String,
+    pub color: Option<String>,
     pub upgrade: Option<String>,
 }
 
@@ -473,13 +474,13 @@ pub struct AccountRecord {
     /// Affinity per item path from XPInfo, an input to F11's mastery total.
     pub affinity: Option<BTreeMap<String, u64>>,
     pub rivens: Option<Vec<Riven>>,
-    /// Quest key path -> completed.
-    pub quests: Option<BTreeMap<String, bool>>,
+    /// Quest key path -> completed; `None` when that quest's entry is unreadable.
+    pub quests: Option<BTreeMap<String, Option<bool>>>,
     pub nemesis_weapons: Option<Vec<NemesisWeapon>>,
-    /// Incarnon evolution rank per item path.
-    pub incarnon_evolution: Option<BTreeMap<String, u32>>,
-    /// Item paths with the Incarnon adapter installed.
-    pub incarnon_installed: Option<BTreeSet<String>>,
+    /// Incarnon evolution rank per item path; `None` when unreadable.
+    pub incarnon_evolution: Option<BTreeMap<String, Option<u32>>>,
+    /// Every held weapon path -> Incarnon adapter installed; `None` when unreadable.
+    pub incarnon_installed: Option<BTreeMap<String, Option<bool>>>,
     pub installed_shards: Option<Vec<InstalledShard>>,
 }
 
@@ -1297,11 +1298,11 @@ fn insert_account(
             &[&id, path, rank],
         )?;
     }
-    for path in account.incarnon_installed.iter().flatten() {
+    for (path, installed) in account.incarnon_installed.iter().flatten() {
         insert(
             "incarnon",
-            "INSERT INTO snapshot_incarnon_installed VALUES (?1, ?2)",
-            &[&id, path],
+            "INSERT INTO snapshot_incarnon_installed VALUES (?1, ?2, ?3)",
+            &[&id, path, installed],
         )?;
     }
     for (ordinal, shard) in account.installed_shards.iter().flatten().enumerate() {
@@ -1561,8 +1562,9 @@ fn read_account(connection: &Connection, id: i64) -> Result<AccountRecord, Plann
                 section_rows(
                     connection,
                     id,
-                    "SELECT item_path FROM snapshot_incarnon_installed WHERE snapshot_id = ?1",
-                    |row| row.get(0),
+                    "SELECT item_path, installed FROM snapshot_incarnon_installed \
+                     WHERE snapshot_id = ?1",
+                    |row| Ok((row.get(0)?, row.get(1)?)),
                 )
                 .map(|rows| rows.into_iter().collect())
             })
