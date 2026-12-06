@@ -611,6 +611,11 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
   held − F4's `SetsReport::reserved()` (agreed with F4), by path only. Parity: plan.py's 144 rows and
   1,637p on the eyes DB copy, captured by wrapping `allocate_needs`/`write_html` read-only
   (`tests/fixtures/sell_plan_py.json`).
+- **Scope guard, from F4's review:** `reserved()` covers part reservations only. A held weapon that
+  a pending set uses as an ingredient (Vasto Prime for Akvasto Prime) is counted as held but is not
+  in the map. The sell list only lists `prime_part` rows, so it is unaffected. If F13 ever
+  recommends selling weapons, it must exclude ingredients itself, using
+  `SetProgress.missing_parts[].held` for that path.
 - **G4 selectable** (`economy::EconomyMode`, `DUCATS_PER_PLAT = 10.0`): Both is plan.py's rule,
   Platinum sells anything priced, Ducats trades in anything with ducats. Stored by F3 as
   `Settings.economy`; F17's G4 scoring reuses the enum.
