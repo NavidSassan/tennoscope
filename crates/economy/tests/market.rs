@@ -1,6 +1,10 @@
-use std::sync::Mutex;
+use std::{
+    sync::{Arc, Mutex},
+    time::{Duration, Instant},
+};
 
-use economy::{fetch_order_book, live_lowest_sells};
+use economy::{LotOffer, RIVEN_SEARCH_GAP, fetch_order_book, fetch_riven_auctions, live_offers};
+use warframe_acquisition::{MARKET_MIN_GAP, RequestPacer};
 use warframe_market::{MarketError, MarketItems, MarketRequest, MarketResponse, MarketTransport};
 
 struct FakeTransport {
@@ -69,10 +73,17 @@ fn live_prices_are_keyed_by_path_and_asked_anonymously() {
         // Not listed on warframe.market: skipped without a request.
         "/Lotus/Types/Recipes/Weapons/Unlisted".to_owned(),
     ];
-    let (prices, error) = live_lowest_sells(&transport, &items(), &paths);
+    let (offers, error) = live_offers(&transport, &items(), &paths);
     assert_eq!(error, None);
-    assert_eq!(prices.len(), 1);
-    assert_eq!(prices[&paths[0]], 4);
+    assert_eq!(offers.len(), 1);
+    assert_eq!(
+        offers[&paths[0]],
+        [LotOffer {
+            platinum: 4,
+            per_trade: 1,
+            quantity: 1
+        }]
+    );
     assert_eq!(
         transport.urls(),
         ["https://api.warframe.market/v2/orders/itemId/braton_bp/top"]
@@ -84,8 +95,8 @@ fn live_prices_are_keyed_by_path_and_asked_anonymously() {
 fn a_refined_relic_is_asked_about_its_own_subtype() {
     let transport = FakeTransport::new(vec![reply(200, r#"{"data":{"sell":[]}}"#)]);
     let paths = vec!["/Lotus/Types/Game/Projections/T4VoidProjectionAPlatinum".to_owned()];
-    let (prices, _) = live_lowest_sells(&transport, &items(), &paths);
-    assert!(prices.is_empty());
+    let (offers, _) = live_offers(&transport, &items(), &paths);
+    assert!(offers.is_empty());
     assert_eq!(
         transport.urls(),
         ["https://api.warframe.market/v2/orders/itemId/axi_a1/top?subtype=radiant"]
@@ -105,9 +116,9 @@ fn a_rate_limit_stops_the_batch_and_keeps_what_was_priced() {
         "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeSystemsBlueprint".to_owned(),
         "/Lotus/Types/Game/Projections/T4VoidProjectionA".to_owned(),
     ];
-    let (prices, error) = live_lowest_sells(&transport, &items(), &paths);
+    let (offers, error) = live_offers(&transport, &items(), &paths);
     assert_eq!(error, Some(MarketError::RateLimited));
-    assert_eq!(prices.len(), 1);
+    assert_eq!(offers.len(), 1);
     assert_eq!(transport.urls().len(), 2);
 }
 
@@ -130,4 +141,64 @@ fn the_order_book_is_read_for_a_listed_path_only() {
         None
     );
     assert_eq!(transport.urls().len(), 1);
+}
+
+/// A bulk seller's lot is kept whole: 18p buys six, not 3p one.
+#[test]
+fn a_bulk_lot_keeps_its_price_and_size() {
+    let body = r#"{"data":{"sell":[
+      {"platinum":18,"perTrade":6,"quantity":12,"visible":true,"user":{"ingameName":"SquadmateB","status":"ingame"}},
+      {"platinum":2,"perTrade":1,"quantity":3,"visible":true,"user":{"status":"offline"}}]}}"#;
+    let transport = FakeTransport::new(vec![reply(200, body)]);
+    let paths = vec!["/Lotus/Types/Recipes/Weapons/BratonPrimeBlueprint".to_owned()];
+    let (offers, _) = live_offers(&transport, &items(), &paths);
+    assert_eq!(
+        offers[&paths[0]],
+        [LotOffer {
+            platinum: 18,
+            per_trade: 6,
+            quantity: 12
+        }]
+    );
+}
+
+/// Sends like `MarketHttp`: claims its own slot on the shared pacer, then records when it sent.
+struct PacedTransport {
+    pacer: RequestPacer,
+    sent: Mutex<Vec<Instant>>,
+}
+
+impl MarketTransport for PacedTransport {
+    fn send(&self, _request: MarketRequest) -> Result<MarketResponse, MarketError> {
+        self.pacer.take_slot(MARKET_MIN_GAP);
+        self.sent.lock().unwrap().push(Instant::now());
+        reply(200, r#"{"payload":{"auctions":[]}}"#)
+    }
+}
+
+/// The reviewer's race: two searches started together must still leave 4 s apart, measured at the
+/// transport, not at the search's own claim.
+#[test]
+fn concurrent_riven_searches_leave_at_least_the_search_gap_apart() {
+    let pacer = RequestPacer::new();
+    let transport = Arc::new(PacedTransport {
+        pacer: pacer.clone(),
+        sent: Mutex::new(Vec::new()),
+    });
+    let searches: Vec<_> = ["soma", "braton"]
+        .into_iter()
+        .map(|slug| {
+            let (transport, pacer) = (Arc::clone(&transport), pacer.clone());
+            std::thread::spawn(move || fetch_riven_auctions(&*transport, &pacer, slug).unwrap())
+        })
+        .collect();
+    for search in searches {
+        search.join().unwrap();
+    }
+    let mut sent = transport.sent.lock().unwrap().clone();
+    sent.sort();
+    assert_eq!(sent.len(), 2);
+    let gap = sent[1] - sent[0];
+    assert!(gap >= RIVEN_SEARCH_GAP, "searches left {gap:?} apart");
+    assert!(gap < RIVEN_SEARCH_GAP + Duration::from_secs(2));
 }

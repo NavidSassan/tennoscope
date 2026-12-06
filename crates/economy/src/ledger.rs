@@ -16,67 +16,87 @@
 //! 475.453 Script [Info]: Dialog.lua: Dialog::CreateOk(description=The trade was successful!, title= leftItem=/Menu/Confirm_Item_Ok)
 //! ```
 //!
-//! The partner's name is on exactly one line, which is recognised and dropped whole; it never
-//! reaches a field. A cancellation line also names a player and is likewise only matched, never
-//! kept. Item names are what the dialog prints; the caller resolves them to paths through the
-//! catalog, because the log carries no path.
+//! The partner's name sits on the separator line, which is matched and dropped whole. The reader
+//! fails closed: a dialog without exactly one separator, an item line the catalog cannot resolve
+//! to a path, or a log without its session header yields no trade at all. Nothing but resolved
+//! paths, quantities, plat and the time ever leaves this module, so unrecognized text (which is
+//! where a name would hide if the game changed its wording) is never persisted.
 
 use serde::Serialize;
 
 const CONFIRM: &str = "Dialog::CreateOkCancel(description=Are you sure you want to accept this trade? You are offering:";
-const RECEIVE: &str = "and will receive from ";
+const RECEIVE_HEAD: &str = "and will receive from ";
+const RECEIVE_TAIL: &str = " the following:";
 const SUCCESS: &str = "The trade was successful!";
 const FAILED: &str = "The trade failed";
 const CANCELLED: &str = "The trade was cancelled";
 const SESSION: &str = "Sys [Diag]: Current time:";
 
+/// A dialog item name to its catalog path.
+type Resolver = Box<dyn Fn(&str) -> Option<String> + Send>;
+
+/// One item line of a trade, by catalog path.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct TradeLine {
-    pub name: String,
+    pub path: String,
     pub quantity: u32,
 }
 
+/// A completed trade, in exactly the shape the ledger stores.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Trade {
     /// Stable across re-reads of the same log: the session's UTC start and the dialog's offset.
     pub key: String,
-    /// Unix seconds of the confirmation, when the session start was read.
-    pub observed_unix: Option<i64>,
+    /// Unix seconds of the confirmation.
+    pub observed_unix: i64,
     pub offered: Vec<TradeLine>,
     pub received: Vec<TradeLine>,
     /// Platinum received minus platinum offered.
     pub platinum_delta: i64,
 }
 
+#[derive(Clone, Copy, PartialEq)]
 enum Side {
     Offered,
     Received,
 }
 
+/// A dialog being read. Its raw text lives only here, only until the dialog resolves or fails.
 struct Pending {
     log_seconds: f64,
     side: Side,
-    offered: Vec<TradeLine>,
-    received: Vec<TradeLine>,
+    separators: u32,
+    /// Raw item text, kept only until the trade completes and every line resolves.
+    offered: Vec<String>,
+    received: Vec<String>,
     /// The dialog text has ended; the trade waits for its result.
     closed: bool,
 }
 
 /// Follows EE.log line by line and yields each completed trade once.
-#[derive(Default)]
+///
+/// Read the log from its start: the session header on its first lines is what makes a trade's key
+/// stable, and a trade seen without it is not returned.
 pub struct TradeLog {
+    resolve: Resolver,
     session_unix: Option<i64>,
     pending: Option<Pending>,
 }
 
 impl TradeLog {
-    pub fn new() -> Self {
-        Self::default()
+    /// `resolve` maps the dialog's printed item name to a catalog path, or `None` when it is not
+    /// a known item. Platinum is recognized here and never passed to it.
+    pub fn new(resolve: impl Fn(&str) -> Option<String> + Send + 'static) -> Self {
+        Self {
+            resolve: Box::new(resolve),
+            session_unix: None,
+            pending: None,
+        }
     }
 
     pub fn observe_line(&mut self, line: &str) -> Option<Trade> {
         let line = line.trim_end_matches(['\r', '\n']);
-        if let Some(rest) = line.split_once(SESSION).map(|(_, rest)| rest) {
+        if let Some((_, rest)) = line.split_once(SESSION) {
             self.session_unix = rest
                 .split_once("[UTC: ")
                 .and_then(|(_, utc)| parse_ctime(utc.trim_end_matches(']')));
@@ -87,6 +107,7 @@ impl TradeLog {
             self.pending = log_seconds(line).map(|log_seconds| Pending {
                 log_seconds,
                 side: Side::Offered,
+                separators: 0,
                 offered: Vec::new(),
                 received: Vec::new(),
                 closed: false,
@@ -102,7 +123,8 @@ impl TradeLog {
                 return None;
             }
             let text = line.trim();
-            if text.starts_with(RECEIVE) {
+            if text.starts_with(RECEIVE_HEAD) && text.ends_with(RECEIVE_TAIL) {
+                pending.separators += 1;
                 pending.side = Side::Received;
                 return None;
             }
@@ -110,10 +132,11 @@ impl TradeLog {
                 Some(at) => (&text[..at], true),
                 None => (text, false),
             };
-            if let Some(item) = parse_item(item) {
+            let item = item.trim();
+            if !item.is_empty() {
                 match pending.side {
-                    Side::Offered => pending.offered.push(item),
-                    Side::Received => pending.received.push(item),
+                    Side::Offered => pending.offered.push(item.to_owned()),
+                    Side::Received => pending.received.push(item.to_owned()),
                 }
             }
             pending.closed = end;
@@ -121,7 +144,7 @@ impl TradeLog {
         }
         if line.contains(SUCCESS) {
             let pending = self.pending.take()?;
-            return Some(self.finish(pending));
+            return self.finish(pending);
         }
         if line.contains(FAILED) || line.contains(CANCELLED) {
             self.pending = None;
@@ -129,53 +152,58 @@ impl TradeLog {
         None
     }
 
-    fn finish(&self, pending: Pending) -> Trade {
-        let platinum = |lines: &[TradeLine]| -> i64 {
-            lines
-                .iter()
-                .filter(|line| line.name.eq_ignore_ascii_case("platinum"))
-                .map(|line| i64::from(line.quantity))
-                .sum()
-        };
-        let millis = (pending.log_seconds * 1000.0).round() as i64;
-        Trade {
-            key: format!("{}:{millis}", self.session_unix.unwrap_or(0)),
-            observed_unix: self
-                .session_unix
-                .map(|start| start + pending.log_seconds.floor() as i64),
-            platinum_delta: platinum(&pending.received) - platinum(&pending.offered),
-            offered: pending.offered,
-            received: pending.received,
+    /// The trade as it may be stored, or `None` when anything about it is not recognized.
+    fn finish(&self, pending: Pending) -> Option<Trade> {
+        let session = self.session_unix?;
+        if pending.separators != 1 || pending.side != Side::Received {
+            return None;
         }
+        let (offered, offered_plat) = self.resolve_side(&pending.offered)?;
+        let (received, received_plat) = self.resolve_side(&pending.received)?;
+        let millis = (pending.log_seconds * 1000.0).round() as i64;
+        Some(Trade {
+            key: format!("{session}:{millis}"),
+            observed_unix: session + pending.log_seconds.floor() as i64,
+            offered,
+            received,
+            platinum_delta: received_plat - offered_plat,
+        })
+    }
+
+    /// Every line resolved to a path or to platinum, or `None` if any one does not.
+    fn resolve_side(&self, raw: &[String]) -> Option<(Vec<TradeLine>, i64)> {
+        let mut lines = Vec::new();
+        let mut platinum = 0i64;
+        for text in raw {
+            let (name, quantity) = split_quantity(&strip_rank_glyphs(text));
+            if name.eq_ignore_ascii_case("platinum") {
+                platinum += i64::from(quantity);
+                continue;
+            }
+            let path = (self.resolve)(&name).filter(|path| path.starts_with("/Lotus/"))?;
+            lines.push(TradeLine { path, quantity });
+        }
+        Some((lines, platinum))
     }
 }
 
-/// `"PLATINUM x 100"` → Platinum ×100; `"Lavos Prime Neuroptics Blueprint"` → ×1.
-///
-/// Arcane ranks arrive as Private Use Area characters the game embeds in the name; they are
-/// dropped so the name matches the catalog's.
-fn parse_item(text: &str) -> Option<TradeLine> {
-    let text: String = text
-        .chars()
+/// Arcane ranks arrive as Private Use Area characters the game embeds in the name.
+fn strip_rank_glyphs(text: &str) -> String {
+    text.chars()
         .filter(|character| !('\u{e000}'..='\u{f8ff}').contains(character))
-        .collect();
-    let text = text.trim();
-    if text.is_empty() {
-        return None;
+        .collect::<String>()
+        .trim()
+        .to_owned()
+}
+
+/// `"PLATINUM x 100"` → (`PLATINUM`, 100); anything else is one copy.
+fn split_quantity(text: &str) -> (String, u32) {
+    if let Some((name, count)) = text.rsplit_once(" x ")
+        && let Ok(count) = count.trim().parse::<u32>()
+    {
+        return (name.trim().to_owned(), count);
     }
-    let (name, quantity) = match text.rsplit_once(" x ") {
-        Some((name, count)) => match count.trim().parse::<u32>() {
-            Ok(count) => (name.trim(), count),
-            Err(_) => (text, 1),
-        },
-        None => (text, 1),
-    };
-    let name = if name.eq_ignore_ascii_case("platinum") {
-        "Platinum".to_owned()
-    } else {
-        name.to_owned()
-    };
-    Some(TradeLine { name, quantity })
+    (text.to_owned(), 1)
 }
 
 /// The seconds-since-launch prefix every EE.log line starts with.

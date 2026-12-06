@@ -13,7 +13,7 @@
 use serde::{Deserialize, Serialize};
 
 mod buy;
-pub use buy::{BuyQuote, BuyReason, BuyVerdict, buy_verdict};
+pub use buy::{BuyQuote, BuyReason, BuyVerdict, LotOffer, buy_verdict, executable_cost};
 
 mod sell;
 pub use sell::{Holding, SellList, SellRow, Verdict, sell_list};
@@ -22,7 +22,10 @@ mod liquidity;
 pub use liquidity::{Liquidity, OrderBookDepth};
 
 mod market;
-pub use market::{fetch_order_book, fetch_riven_auctions, fetch_riven_catalog, live_lowest_sells};
+pub use market::{
+    RIVEN_SEARCH_GAP, fetch_order_book, fetch_riven_auctions, fetch_riven_catalog, live_offers,
+    sell_offers_top,
+};
 
 mod ledger;
 pub use ledger::{Trade, TradeLine, TradeLog};

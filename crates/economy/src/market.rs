@@ -5,19 +5,27 @@
 //! TennoScope, and a batch stops at the first one rather than spending the rest of its requests
 //! against a server that has asked it to stop.
 
-use std::{collections::BTreeMap, time::Duration};
+use std::{collections::BTreeMap, sync::Mutex, time::Duration};
 
-use warframe_acquisition::{PriceLookup, RequestPacer, lowest_sell_top};
+use serde::Deserialize;
+use warframe_acquisition::RequestPacer;
 use warframe_market::{
     API_V1, API_V2, MarketError, MarketItems, MarketRequest, MarketResponse, MarketTransport,
     Method,
 };
 
-use crate::{OrderBookDepth, RivenAuction, RivenCatalog};
+use crate::{LotOffer, OrderBookDepth, RivenAuction, RivenCatalog};
 
 /// warframe.market expects its contract (auction) search to see roughly 10 to 20 requests a
 /// minute (docs.warframe.market, Rules). Four seconds apart is fifteen a minute at most.
 pub const RIVEN_SEARCH_GAP: Duration = Duration::from_secs(4);
+
+/// Held for the whole of one auction search: the gap claim and the send it spaces.
+///
+/// Claiming the 4 s slot and then sending are two steps, and the transport claims its own 334 ms
+/// slot in between. Without one lock over both, two searches can each clear the 4 s claim before
+/// either sends and then leave 334 ms apart. Process-wide, like the pacer it guards.
+static AUCTION_SEARCH: Mutex<()> = Mutex::new(());
 
 fn get(transport: &dyn MarketTransport, url: String) -> Result<MarketResponse, MarketError> {
     let response = transport.send(MarketRequest {
@@ -43,17 +51,80 @@ fn variant_query(subtype: Option<&str>, rank: Option<u32>) -> String {
     }
 }
 
-/// The lowest in-game sell price for each path, from each listing's top orders.
+#[derive(Deserialize)]
+struct TopResponse {
+    data: TopOrders,
+}
+
+#[derive(Deserialize)]
+struct TopOrders {
+    #[serde(default)]
+    sell: Vec<TopOrder>,
+}
+
+/// A sell order with only what prices it. No field for the seller's name or id.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TopOrder {
+    platinum: u32,
+    #[serde(default)]
+    visible: bool,
+    #[serde(default)]
+    per_trade: Option<u32>,
+    #[serde(default)]
+    quantity: Option<u32>,
+    #[serde(default)]
+    subtype: Option<String>,
+    #[serde(default)]
+    user: Option<TopUser>,
+}
+
+#[derive(Deserialize)]
+struct TopUser {
+    #[serde(default)]
+    status: String,
+}
+
+/// The visible in-game sell lots in a `/top` body, for `subtype` when one is named.
 ///
-/// Paths warframe.market does not list, and listings nobody in game is selling, are simply absent.
-/// The error, when there is one, is why the batch stopped early; what was priced before it is
-/// still returned.
-pub fn live_lowest_sells(
+/// The subtype is filtered here as well as asked for in the query, because warframe.market ignores
+/// a query parameter it does not recognize and would answer with every variant.
+pub fn sell_offers_top(body: &[u8], subtype: Option<&str>) -> Result<Vec<LotOffer>, MarketError> {
+    let response: TopResponse = serde_json::from_slice(body).map_err(|_| MarketError::Malformed)?;
+    Ok(response
+        .data
+        .sell
+        .into_iter()
+        .filter(|order| order.visible && order.platinum > 0)
+        .filter(|order| {
+            order
+                .user
+                .as_ref()
+                .is_some_and(|user| user.status == "ingame")
+        })
+        .filter(|order| subtype.is_none_or(|wanted| order.subtype.as_deref() == Some(wanted)))
+        .map(|order| {
+            let per_trade = order.per_trade.unwrap_or(1).max(1);
+            LotOffer {
+                platinum: order.platinum,
+                per_trade,
+                quantity: order.quantity.unwrap_or(per_trade).max(per_trade),
+            }
+        })
+        .collect())
+}
+
+/// The live in-game sell lots for each path, from each listing's top orders.
+///
+/// Paths warframe.market does not list, and listings nobody in game is selling, are absent. The
+/// error, when there is one, is why the batch stopped early; what was read before it is still
+/// returned.
+pub fn live_offers(
     transport: &dyn MarketTransport,
     items: &MarketItems,
     paths: &[String],
-) -> (BTreeMap<String, u32>, Option<MarketError>) {
-    let mut prices = BTreeMap::new();
+) -> (BTreeMap<String, Vec<LotOffer>>, Option<MarketError>) {
+    let mut offers = BTreeMap::new();
     for path in paths {
         let Some(listing) = items.listing_for(path, false) else {
             continue;
@@ -63,17 +134,17 @@ pub fn live_lowest_sells(
             listing.item_id,
             variant_query(listing.subtype, listing.rank)
         );
-        match get(transport, url) {
-            Ok(response) => {
-                if let PriceLookup::Priced(price) = lowest_sell_top(&response.body, listing.subtype)
-                {
-                    prices.insert(path.clone(), price);
-                }
+        let read = get(transport, url)
+            .and_then(|response| sell_offers_top(&response.body, listing.subtype));
+        match read {
+            Ok(found) if !found.is_empty() => {
+                offers.insert(path.clone(), found);
             }
-            Err(error) => return (prices, Some(error)),
+            Ok(_) => {}
+            Err(error) => return (offers, Some(error)),
         }
     }
-    (prices, None)
+    (offers, None)
 }
 
 /// The open orders for one path's listing.
@@ -102,7 +173,8 @@ pub fn fetch_riven_catalog(transport: &dyn MarketTransport) -> Result<RivenCatal
 /// Open direct-sale riven auctions for one weapon, cheapest first.
 ///
 /// v1 is deprecated and the only API with auctions at all. `pacer` must be the one the transport
-/// paces with, so the stricter contract-search gap is measured from the last request of any kind.
+/// paces with: the 4 s claim is measured from the last request of any kind, and the search lock
+/// keeps the claim and the send together, so two searches always leave at least 4 s apart.
 pub fn fetch_riven_auctions(
     transport: &dyn MarketTransport,
     pacer: &RequestPacer,
@@ -115,6 +187,10 @@ pub fn fetch_riven_auctions(
     {
         return Err(MarketError::Malformed);
     }
+    // A poisoned lock only means an earlier search panicked; the spacing it guards still holds.
+    let _search = AUCTION_SEARCH
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     pacer.take_slot(RIVEN_SEARCH_GAP);
     let response = get(
         transport,

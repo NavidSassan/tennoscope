@@ -615,15 +615,19 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
   Platinum sells anything priced, Ducats trades in anything with ducats. Stored by F3 as
   `Settings.economy`; F17's G4 scoring reuses the enum.
 - **Buy list**: per F7, not a second list. `economy::buy_verdict` decides buy against farm
-  (runs × the player's plat-per-run) and F6's Routes view calls it. Live prices come from
-  `economy::live_lowest_sells` (v2 `/orders/itemId/{id}/top`, path → id via `MarketItems` gameRef)
+  (runs × the player's plat-per-run) and F6's Routes view calls it. Only an executable price can
+  win against farming: `executable_cost` takes the least the live lots charge for the count in
+  whole lots (6 for 18p never sells one for 3p). The daily price is marked `estimate` and only
+  stands in where trading is the only route. Live lots come from `economy::live_offers`
+  (v2 `/orders/itemId/{id}/top`, path → id via `MarketItems` gameRef)
   through the existing `MarketTransport`, which paces on the shared 3 req/s `RequestPacer`. A 429
   becomes `MarketError::RateLimited` and stops the batch.
 - **Liquidity**: open orders and in-game owners from v2 `/orders/itemId/{id}`, read on request,
   plus monthly trades from the daily dump's `trade_rate`.
 - **Rivens**: owned rivens from F2/F3 (`Riven{path, compat, level, rerolls, buffs, curses}`,
   approved by the coordinator, fork-only), priced against v1 `/auctions/search?type=riven`
-  (deprecated; direct sales only, 4 s apart for the contract-search limit). Owner names and ids
+  (deprecated; direct sales only, 4 s apart for the contract-search limit, claimed and sent under one
+  process-wide lock so concurrent searches cannot slip under it). Owner names and ids
   have no field in the parse structs. Veiled rivens keep the daily-dump price.
 
 ### Trade ledger *(verify)*: settled, source is EE.log
@@ -636,17 +640,26 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
 - EE.log writes the trade confirmation with both sides' items and platinum quantities, followed by
   "The trade was successful!", "The trade failed" or "The trade was cancelled by …". Seen in plan.py's
   sanitized fixture `eelog_host_orbiter_dojo.log:206-224` and documented at wiki.warframe.com/w/Chat.
-  `economy::TradeLog` parses it. The partner-name line is matched and dropped; the key is the
-  session's UTC start plus the dialog's log offset, so a re-read after a restart dedupes.
+  `economy::TradeLog` parses it and fails closed. It needs exactly one exact separator line (the
+  partner's line, matched and dropped), every item resolved to a catalog path, and the session
+  header read first. Otherwise it records nothing, so unrecognized text never persists. The key is
+  the session's UTC start plus the dialog's log offset. A read that starts mid-file yields nothing,
+  and a full replay yields the same keys, so restarts dedupe.
+- Coordinator rule (accepted 2026-12-06): only item names, quantities, plat and the time are
+  parsed. The counterpart's name and any id are discarded as the line is read and never stored,
+  logged or used in a test; fixtures use `SquadmateB`. `a_stored_trade_has_no_counterpart_field`
+  pins the stored shape to `key, observed_unix, offered, platinum_delta, received`.
 
 ### F13 checks and open items
 
 - Checks on 256b84a and after: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
   -- -D warnings`, `cargo test --workspace` and `cd app && pnpm check` all pass. 31 tests in
   `crates/economy`.
-- Open, waiting on merges: the app wiring (Tauri commands and the Economy view; F7 asked for it on
-  the Orders page or its own page, not in the Planner tab), and a planner-state migration on F3's
+- Open, waiting on merges: the app wiring (Tauri commands and the Economy view, which the
+  coordinator placed as a section inside the Orders page), and a planner-state migration on F3's
   schema for `buy_plat_per_run` and the ledger table (UNIQUE trade key, `INSERT OR IGNORE`).
-  Until F4 merges, the sell list takes `reserved` as input.
-- Open, needs a decision: the access screen has no list of network hosts yet. F13's hosts are
-  named in the README; one shared list on the access screen should cover F1, F8 and F13 together.
+  Until F4 merges, the sell list takes `reserved` as input. That migration adds a test reading back
+  the stored ledger rows to assert no counterpart column or value.
+- Network hosts: F1 owns the access screen's single shared host list (coordinator decision).
+  F13's reads (`api.warframe.market` v2 orders/riven tables, deprecated v1 `/auctions/search`) are
+  named in the README now and get appended to F1's list on the rebase.
