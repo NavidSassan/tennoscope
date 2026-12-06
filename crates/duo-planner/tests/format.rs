@@ -7,8 +7,17 @@ use serde_json::{Value, json};
 const BARREL: &str = "/Lotus/Weapons/Tenno/LongGuns/PrimeBraton/PrimeBratonBarrel";
 const SYSTEMS: &str = "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeSystemsBlueprint";
 
+/// Stands in for the catalog lookup the app passes: only these paths are real items.
+fn known(path: &str) -> bool {
+    [BARREL, SYSTEMS, "/Lotus/A_1/b"].contains(&path)
+        || path.starts_with("/Lotus/0")
+        || path
+            .strip_prefix("/Lotus/P")
+            .is_some_and(|n| n.parse::<usize>().is_ok())
+}
+
 fn import(value: Value) -> Result<NeedList, NeedsError> {
-    NeedList::import(&value.to_string())
+    NeedList::import(&value.to_string(), known)
 }
 
 fn path_of_len(len: usize, n: usize) -> String {
@@ -18,7 +27,7 @@ fn path_of_len(len: usize, n: usize) -> String {
 
 #[test]
 fn export_is_sorted_versioned_and_holds_only_paths() {
-    let needs = NeedList::from_paths([BARREL, SYSTEMS, BARREL]).unwrap();
+    let needs = NeedList::from_paths([BARREL, SYSTEMS, BARREL], known).unwrap();
     let text = needs.export();
 
     // Byte order: `/Lotus/Types/...` before `/Lotus/Weapons/...`, whatever the input order.
@@ -30,14 +39,14 @@ fn export_is_sorted_versioned_and_holds_only_paths() {
     let mut keys: Vec<_> = value.as_object().unwrap().keys().cloned().collect();
     keys.sort();
     assert_eq!(keys, ["format", "parts", "version"]);
-    assert_eq!(NeedList::import(&text).unwrap(), needs);
+    assert_eq!(NeedList::import(&text, known).unwrap(), needs);
 }
 
 #[test]
 fn an_empty_list_round_trips() {
-    let empty = NeedList::from_paths(Vec::<String>::new()).unwrap();
+    let empty = NeedList::from_paths(Vec::<String>::new(), known).unwrap();
     assert!(empty.is_empty());
-    assert_eq!(NeedList::import(&empty.export()).unwrap(), empty);
+    assert_eq!(NeedList::import(&empty.export(), known).unwrap(), empty);
 }
 
 #[test]
@@ -45,17 +54,17 @@ fn the_largest_list_export_can_make_is_one_import_accepts() {
     let paths: Vec<String> = (0..MAX_PARTS)
         .map(|n| path_of_len(MAX_PATH_BYTES, n))
         .collect();
-    let needs = NeedList::from_paths(&paths).unwrap();
+    let needs = NeedList::from_paths(&paths, known).unwrap();
     let text = needs.export();
     assert!(text.len() <= MAX_IMPORT_BYTES);
-    assert_eq!(NeedList::import(&text).unwrap().len(), MAX_PARTS);
+    assert_eq!(NeedList::import(&text, known).unwrap().len(), MAX_PARTS);
 }
 
 #[test]
 fn only_game_item_paths_are_accepted() {
     let max = path_of_len(MAX_PATH_BYTES, 0);
-    assert!(NeedList::from_paths([max.as_str()]).is_ok());
-    assert!(NeedList::from_paths(["/Lotus/A_1/b"]).is_ok());
+    assert!(NeedList::from_paths([max.as_str()], known).is_ok());
+    assert!(NeedList::from_paths(["/Lotus/A_1/b"], known).is_ok());
 
     let too_long = path_of_len(MAX_PATH_BYTES + 1, 0);
     for bad in [
@@ -78,7 +87,7 @@ fn only_game_item_paths_are_accepted() {
         too_long.as_str(),
     ] {
         assert_eq!(
-            NeedList::from_paths([BARREL, bad]),
+            NeedList::from_paths([BARREL, bad], known),
             Err(NeedsError::InvalidPath { index: 1 }),
             "{bad:?}"
         );
@@ -118,7 +127,10 @@ fn duplicates_and_oversized_lists_are_refused() {
         Err(NeedsError::DuplicatePath { index: 2 })
     );
     let paths: Vec<String> = (0..=MAX_PARTS).map(|n| format!("/Lotus/P{n}")).collect();
-    assert_eq!(NeedList::from_paths(&paths), Err(NeedsError::TooManyParts));
+    assert_eq!(
+        NeedList::from_paths(&paths, known),
+        Err(NeedsError::TooManyParts)
+    );
     assert_eq!(
         import(json!({"format": FORMAT, "version": 1, "parts": paths})),
         Err(NeedsError::TooManyParts)
@@ -127,16 +139,16 @@ fn duplicates_and_oversized_lists_are_refused() {
 
 #[test]
 fn the_byte_limit_is_checked_before_parsing() {
-    let valid = NeedList::from_paths([BARREL]).unwrap().export();
+    let valid = NeedList::from_paths([BARREL], known).unwrap().export();
     let at_limit = format!("{valid}{}", " ".repeat(MAX_IMPORT_BYTES - valid.len()));
-    assert!(NeedList::import(&at_limit).is_ok());
+    assert!(NeedList::import(&at_limit, known).is_ok());
     assert_eq!(
-        NeedList::import(&format!("{at_limit} ")),
+        NeedList::import(&format!("{at_limit} "), known),
         Err(NeedsError::TooLarge)
     );
     // Invalid JSON past the limit still reports the size: nothing was parsed.
     assert_eq!(
-        NeedList::import(&"[".repeat(MAX_IMPORT_BYTES + 1)),
+        NeedList::import(&"[".repeat(MAX_IMPORT_BYTES + 1), known),
         Err(NeedsError::TooLarge)
     );
 }
@@ -144,16 +156,19 @@ fn the_byte_limit_is_checked_before_parsing() {
 #[test]
 fn other_files_and_newer_versions_are_told_apart() {
     assert!(matches!(
-        NeedList::import("{\"format\":"),
+        NeedList::import("{\"format\":", known),
         Err(NeedsError::NotJson { line: 1, .. })
     ));
     assert!(matches!(
-        NeedList::import(""),
+        NeedList::import("", known),
         Err(NeedsError::NotJson { .. })
     ));
     // Deep nesting hits serde_json's recursion limit, not the stack.
     assert!(matches!(
-        NeedList::import(&format!("{}{}", "[".repeat(10_000), "]".repeat(10_000))),
+        NeedList::import(
+            &format!("{}{}", "[".repeat(10_000), "]".repeat(10_000)),
+            known
+        ),
         Err(NeedsError::NotJson { .. })
     ));
     for other in [
@@ -197,9 +212,42 @@ fn other_files_and_newer_versions_are_told_apart() {
 
 #[test]
 fn contains_matches_exact_paths_only() {
-    let needs = NeedList::from_paths([BARREL]).unwrap();
+    let needs = NeedList::from_paths([BARREL], known).unwrap();
     assert!(needs.contains(BARREL));
     assert!(!needs.contains(&BARREL.to_lowercase()));
     assert!(!needs.contains("/Lotus/Weapons"));
     assert_eq!(needs.parts().collect::<Vec<_>>(), [BARREL]);
+}
+
+#[test]
+fn well_formed_paths_that_are_not_items_are_refused() {
+    // A handle dressed up as a path has the right shape; only the catalog can tell.
+    let handle = "/Lotus/TestTenno";
+    assert_eq!(
+        NeedList::from_paths([BARREL, handle], known),
+        Err(NeedsError::UnknownPath { index: 1 })
+    );
+    let err =
+        import(json!({"format": FORMAT, "version": 1, "parts": [handle, BARREL]})).unwrap_err();
+    assert_eq!(err, NeedsError::UnknownPath { index: 0 });
+    assert!(!err.to_string().contains("TestTenno"));
+}
+
+#[test]
+fn repeated_top_level_fields_are_refused() {
+    // Literal text: `json!` and `Value` keep only the last of two equal keys.
+    for text in [
+        format!(r#"{{"format":"{FORMAT}","version":2,"version":1,"parts":[]}}"#),
+        format!(r#"{{"format":"{FORMAT}","version":1,"version":1,"parts":[]}}"#),
+        format!(r#"{{"format":"{FORMAT}","version":1,"parts":7,"parts":["{BARREL}"]}}"#),
+        format!(r#"{{"format":"{FORMAT}","format":"{FORMAT}","version":1,"parts":[]}}"#),
+    ] {
+        assert_eq!(
+            NeedList::import(&text, known),
+            Err(NeedsError::Malformed),
+            "{text}"
+        );
+    }
+    let once = format!(r#"{{"format":"{FORMAT}","version":1,"parts":["{BARREL}"]}}"#);
+    assert_eq!(NeedList::import(&once, known).unwrap().len(), 1);
 }

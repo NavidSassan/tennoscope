@@ -1,6 +1,9 @@
 use std::collections::BTreeSet;
 
+use std::fmt;
+
 use serde::Serialize;
+use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::Value;
 use thiserror::Error;
 
@@ -26,6 +29,8 @@ pub enum NeedsError {
     Malformed,
     #[error("entry {index} is not a game item path")]
     InvalidPath { index: usize },
+    #[error("entry {index} is not an item in the catalog")]
+    UnknownPath { index: usize },
     #[error("entry {index} repeats an earlier item path")]
     DuplicatePath { index: usize },
     #[error("the needs file lists more than {MAX_PARTS} item paths")]
@@ -37,7 +42,7 @@ pub struct NeedList(BTreeSet<String>);
 
 impl NeedList {
     /// Builds my own list; repeated paths collapse, since my needs are a set.
-    pub fn from_paths<I, S>(paths: I) -> Result<Self, NeedsError>
+    pub fn from_paths<I, S>(paths: I, known: impl Fn(&str) -> bool) -> Result<Self, NeedsError>
     where
         I: IntoIterator<Item = S>,
         S: AsRef<str>,
@@ -45,9 +50,7 @@ impl NeedList {
         let mut parts = BTreeSet::new();
         for (index, path) in paths.into_iter().enumerate() {
             let path = path.as_ref();
-            if !is_item_path(path) {
-                return Err(NeedsError::InvalidPath { index });
-            }
+            check_path(path, index, &known)?;
             parts.insert(path.to_owned());
             if parts.len() > MAX_PARTS {
                 return Err(NeedsError::TooManyParts);
@@ -59,30 +62,39 @@ impl NeedList {
     /// Reads a partner's file. Unlike [`NeedList::from_paths`] it refuses duplicates and any
     /// field it doesn't know: a file written by this format never has either, so one that does
     /// was edited or made by something else.
-    pub fn import(text: &str) -> Result<Self, NeedsError> {
+    pub fn import(text: &str, known: impl Fn(&str) -> bool) -> Result<Self, NeedsError> {
         if text.len() > MAX_IMPORT_BYTES {
             return Err(NeedsError::TooLarge);
         }
+        // Parsed as a `Value` first for the syntax errors and the not-an-object case, then again
+        // as an ordered field list: a `Value` map keeps only the last of two equal keys, which
+        // would let `"version":2,"version":1` pass as version 1.
         let value: Value = serde_json::from_str(text).map_err(|error| NeedsError::NotJson {
             line: error.line(),
             column: error.column(),
         })?;
-        let Value::Object(file) = value else {
-            return Err(NeedsError::NotADuoFile);
-        };
-        if file.get("format").and_then(Value::as_str) != Some(FORMAT) {
+        if !value.is_object() {
             return Err(NeedsError::NotADuoFile);
         }
+        let Fields(fields) = serde_json::from_str(text).map_err(|_| NeedsError::Malformed)?;
+        let field = |name: &str| fields.iter().find(|(key, _)| key == name).map(|(_, v)| v);
+        if field("format").and_then(Value::as_str) != Some(FORMAT) {
+            return Err(NeedsError::NotADuoFile);
+        }
+        let mut names = BTreeSet::new();
+        if !fields.iter().all(|(key, _)| names.insert(key.as_str())) {
+            return Err(NeedsError::Malformed);
+        }
         // The version is read before the other fields: a newer version may add fields.
-        match file.get("version").and_then(Value::as_u64) {
+        match field("version").and_then(Value::as_u64) {
             Some(VERSION) => {}
             Some(0) | None => return Err(NeedsError::Malformed),
             Some(newer) => return Err(NeedsError::UnsupportedVersion(newer)),
         }
-        if file.len() != 3 {
+        if fields.len() != 3 {
             return Err(NeedsError::Malformed);
         }
-        let Some(Value::Array(entries)) = file.get("parts") else {
+        let Some(Value::Array(entries)) = field("parts") else {
             return Err(NeedsError::Malformed);
         };
         if entries.len() > MAX_PARTS {
@@ -91,9 +103,7 @@ impl NeedList {
         let mut parts = BTreeSet::new();
         for (index, entry) in entries.iter().enumerate() {
             let path = entry.as_str().ok_or(NeedsError::Malformed)?;
-            if !is_item_path(path) {
-                return Err(NeedsError::InvalidPath { index });
-            }
+            check_path(path, index, &known)?;
             if !parts.insert(path.to_owned()) {
                 return Err(NeedsError::DuplicatePath { index });
             }
@@ -133,6 +143,18 @@ impl NeedList {
     }
 }
 
+/// The shape is checked first, so the catalog lookup only ever sees a plausible path; the lookup
+/// then refuses paths that are well formed but no item, such as a handle written as a path.
+fn check_path(path: &str, index: usize, known: impl Fn(&str) -> bool) -> Result<(), NeedsError> {
+    if !is_item_path(path) {
+        return Err(NeedsError::InvalidPath { index });
+    }
+    if !known(path) {
+        return Err(NeedsError::UnknownPath { index });
+    }
+    Ok(())
+}
+
 /// A game path: `/Lotus/` and one or more non-empty segments of ASCII letters, digits and `_`.
 /// Every path in DE's and WFCD's catalogs has that shape; it rules out names, separators that
 /// could mean something to a file system or SQL, and control characters.
@@ -146,4 +168,31 @@ fn is_item_path(path: &str) -> bool {
                         .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
             })
         })
+}
+
+/// A JSON object's fields in file order, repeats kept.
+struct Fields(Vec<(String, Value)>);
+
+impl<'de> Deserialize<'de> for Fields {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct FieldsVisitor;
+
+        impl<'de> Visitor<'de> for FieldsVisitor {
+            type Value = Fields;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+                formatter.write_str("a JSON object")
+            }
+
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Fields, A::Error> {
+                let mut fields = Vec::new();
+                while let Some(field) = map.next_entry()? {
+                    fields.push(field);
+                }
+                Ok(Fields(fields))
+            }
+        }
+
+        deserializer.deserialize_map(FieldsVisitor)
+    }
 }

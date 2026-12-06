@@ -470,9 +470,12 @@ Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet
   `/Lotus/` plus non-empty `[A-Za-z0-9_]` segments, at most 256 bytes (every `/Lotus/` path in the
   eyes catalog, 20,361 of them, has that shape).
 - **Import treats the file as untrusted.** Checked in this order: at most 4 MiB before parsing,
-  JSON (serde_json's depth limit), the `format` marker, the version (a newer version is reported
-  as such even with fields this build doesn't know), then exactly the three fields, at most 8192
-  paths, each a valid path, no duplicates. Unknown fields (`name`, `accountId`, ...) are refused,
+  JSON (serde_json's depth limit), the `format` marker, no repeated top-level field (decoded as an
+  ordered field list, since `serde_json::Value` keeps only the last of two equal keys), the version
+  (a newer version is reported as such even with fields this build doesn't know), then exactly the
+  three fields, at most 8192 paths, each a valid path and an item the caller's catalog knows, no
+  duplicates. The catalog check runs on export too, so a well-formed path that is no item (a
+  handle written as `/Lotus/TestTenno`) never enters a list. The app passes F1's lookup. Unknown fields (`name`, `accountId`, ...) are refused,
   not ignored. Error messages give positions only and never repeat the rejected text.
 - **Ranking** (`rank`): my held relics, valued as my score plus my partner's at each refinement.
   Both players see both rolls and each takes a copy of the card they pick, so the values add.
