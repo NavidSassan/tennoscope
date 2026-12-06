@@ -2,7 +2,9 @@
 //! each ranks their own relics by both lists.
 //!
 //! Only paths cross between players: no names, account IDs, weights or timestamps, so the file
-//! says what someone needs and nothing about who they are. An imported file is untrusted input.
+//! says what someone needs and nothing about who they are. Every path must be an item the
+//! caller's catalog knows, which keeps a name written as a path out. An imported file is untrusted
+//! input.
 
 mod needs;
 mod rank;
