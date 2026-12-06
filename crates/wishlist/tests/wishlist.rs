@@ -4,9 +4,11 @@
 
 use std::collections::HashMap;
 
+use planner_state::{GearType, ItemPath};
+
 use wishlist::{
-    Ducats, Economy, Goal, GoalEntry, Held, ItemState, Prices, Refinement, Relic, Reward, Values,
-    Want, rank, resolve, reward_value, run_value,
+    Ducats, Economy, Goal, GoalEntry, Held, ItemState, PlannerState, Prices, Refinement, Relic,
+    Reward, Values, Want, rank, resolve, reward_value, run_value,
 };
 
 fn relic(path: &str, name: &str, rewards: &[(Option<&str>, [f64; 4])]) -> Relic {
@@ -46,34 +48,44 @@ fn order(ranked: &[wishlist::WishRelic]) -> Vec<&str> {
 
 // ---- G5: resolve --------------------------------------------------------------------------------
 
+fn target(path: &str) -> Goal {
+    Goal::Target {
+        item: ItemPath::new(path.to_owned()).unwrap(),
+    }
+}
+
+/// The goal list as F3 stores it: `goals` in order, with F3's default Completion kept only when
+/// `goals` starts with it. Goal ids only come from F3, so the list is built through a real file.
+fn stored(goals: &[Goal]) -> (tempfile::TempDir, Vec<GoalEntry>) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = PlannerState::open(&dir.path().join("planner.sqlite3")).unwrap();
+    let completion = state.goals().unwrap()[0].id;
+    for goal in goals.iter().filter(|g| **g != Goal::Completion) {
+        state.add_goal(goal.clone()).unwrap();
+    }
+    if goals.first() != Some(&Goal::Completion) {
+        state.remove_goal(completion).unwrap();
+    }
+    let list = state.goals().unwrap();
+    assert_eq!(
+        list.iter().map(|e| &e.goal).collect::<Vec<_>>(),
+        goals.iter().collect::<Vec<_>>()
+    );
+    (dir, list)
+}
+
 #[test]
 fn finished_targets_leave_the_list_and_g1_is_appended() {
-    let list = vec![
-        GoalEntry {
-            id: 1,
-            goal: Goal::Target { item: "/X".into() },
-        },
-        GoalEntry {
-            id: 2,
-            goal: Goal::Target { item: "/Y".into() },
-        },
-        GoalEntry {
-            id: 3,
-            goal: Goal::NextOfType {
-                gear: "warframe".into(),
-            },
-        },
-        GoalEntry {
-            id: 4,
-            goal: Goal::Target { item: "/Z".into() },
-        },
-        GoalEntry {
-            id: 5,
-            goal: Goal::Target {
-                item: "/Unknown".into(),
-            },
-        },
-    ];
+    let warframe = Goal::NextOfType {
+        gear: GearType::Warframe,
+    };
+    let (_dir, list) = stored(&[
+        target("/X"),
+        target("/Y"),
+        warframe.clone(),
+        target("/Z"),
+        target("/Unknown"),
+    ]);
     let state = |path: &str| match path {
         "/X" => Some(ItemState::Built),
         // Still in the Foundry: not finished until it is built.
@@ -82,19 +94,10 @@ fn finished_targets_leave_the_list_and_g1_is_appended() {
         _ => None,
     };
     let resolved = resolve(&list, state);
-    assert_eq!(resolved.finished, vec![1, 4]);
+    assert_eq!(resolved.finished, vec![list[0].id, list[3].id]);
     assert_eq!(
         resolved.goals,
-        vec![
-            Goal::Target { item: "/Y".into() },
-            Goal::NextOfType {
-                gear: "warframe".into()
-            },
-            Goal::Target {
-                item: "/Unknown".into()
-            },
-            Goal::Completion,
-        ]
+        vec![target("/Y"), warframe, target("/Unknown"), Goal::Completion]
     );
     assert!(resolved.fallback);
 }
@@ -103,28 +106,11 @@ fn finished_targets_leave_the_list_and_g1_is_appended() {
 fn a_pin_on_the_default_list_outranks_g1() {
     // F3's default is [Completion]; a pinned goal is appended after it. G1 must move last, or it
     // claims every part the pin wants.
-    let list = vec![
-        GoalEntry {
-            id: 1,
-            goal: Goal::Completion,
-        },
-        GoalEntry {
-            id: 9,
-            goal: Goal::Target { item: "/X".into() },
-        },
-        GoalEntry {
-            id: 7,
-            goal: Goal::MaxValue,
-        },
-    ];
+    let (_dir, list) = stored(&[Goal::Completion, target("/X"), Goal::MaxValue]);
     let resolved = resolve(&list, |_| Some(ItemState::SomeParts));
     assert_eq!(
         resolved.goals,
-        vec![
-            Goal::Target { item: "/X".into() },
-            Goal::MaxValue,
-            Goal::Completion
-        ]
+        vec![target("/X"), Goal::MaxValue, Goal::Completion]
     );
     assert!(resolved.finished.is_empty());
     assert!(!resolved.fallback);
@@ -160,22 +146,16 @@ fn a_pin_on_the_default_list_outranks_g1() {
     assert_eq!(order(&ranked), vec!["Axi A1", "Lith B1"]);
     assert_eq!(ranked[0].scores.len(), resolved.goals.len());
     // Unpriced parts are worth nothing to G4, so B serves only the G1 fallback.
-    assert_eq!(
-        resolved.goals[ranked[0].serves],
-        Goal::Target { item: "/X".into() }
-    );
+    assert_eq!(resolved.goals[ranked[0].serves], target("/X"));
     assert_eq!(resolved.goals[ranked[1].serves], Goal::Completion);
 }
 
 #[test]
 fn a_list_of_only_finished_targets_falls_back_to_g1() {
-    let list = vec![GoalEntry {
-        id: 3,
-        goal: Goal::Target { item: "/X".into() },
-    }];
+    let (_dir, list) = stored(&[target("/X")]);
     let resolved = resolve(&list, |_| Some(ItemState::Mastered));
     assert_eq!(resolved.goals, vec![Goal::Completion]);
-    assert_eq!(resolved.finished, vec![3]);
+    assert_eq!(resolved.finished, vec![list[0].id]);
     assert!(resolved.fallback);
 }
 
@@ -536,10 +516,7 @@ fn wire_shapes_match_the_agreed_contract() {
         serde_json::json!({"kind": "max_value"})
     );
     assert_eq!(
-        serde_json::to_value(Goal::Target {
-            item: "/Lotus/X".into()
-        })
-        .unwrap(),
+        serde_json::to_value(target("/Lotus/X")).unwrap(),
         serde_json::json!({"kind": "target", "item": "/Lotus/X"})
     );
     assert_eq!(

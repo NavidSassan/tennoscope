@@ -3,9 +3,9 @@
 //! The goal list is F3's prioritised list. G1–G3 are one-entry lists; the wishlist is the same
 //! list with more entries, walked in order, with G1 (game completion) as the fallback once the
 //! list runs dry. G4 is the `MaxValue` goal: a relic is worth the plat, ducats or both it pays per
-//! run, in the currency F13's economy setting selects.
+//! run, in the currency F3's economy setting (shared with F13's sell list) selects.
 //!
-//! The crate is pure: callers hand it the relic table, held copies, one set of part weights per
+//! Apart from [`sync_goals`], which prunes F3's planner file, the crate is pure: callers hand it the relic table, held copies, one set of part weights per
 //! goal (F5's `Wants`), prices and ducat values, all keyed by item path.
 #![forbid(unsafe_code)]
 
@@ -14,30 +14,15 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
+// ---- Goals and settings: F3's planner state ------------------------------------------------------
+
+/// The stored goal list and the economy setting, as F3 keeps them. `Economy` is the setting F13's
+/// sell list reads too, so G4 and the sell list always agree on the currency.
+pub use planner_state::{Economy, Goal, GoalEntry, GoalId, PlannerError, PlannerState};
+
 // ---- Mirrors of sibling crates ----------------------------------------------------------------
-// F3 (planner-state), F5 (relic-planner) and F13 (economy) are not merged yet. These mirror their
-// agreed shapes and become re-exports on the rebase.
-
-/// F3's goal list entry kinds, with the same wire shape.
-#[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum Goal {
-    /// G1: every item you neither own nor mastered.
-    Completion,
-    /// G2: one item, by path.
-    Target { item: String },
-    /// G3: the next new item of a gear type.
-    NextOfType { gear: String },
-    /// G4: the most value per run, in the currency [`Economy`] selects.
-    MaxValue,
-}
-
-/// One entry of F3's goal list.
-#[derive(Clone, Debug, PartialEq)]
-pub struct GoalEntry {
-    pub id: i64,
-    pub goal: Goal,
-}
+// F4 (completion) and F5 (relic-planner) are not on feat/planner yet. These mirror their shapes
+// and become re-exports once they merge.
 
 /// F4's per-item state.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -49,17 +34,6 @@ pub enum ItemState {
     Building,
     Built,
     Mastered,
-}
-
-/// F13's economy setting, stored by F3: which currency a part is worth.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Economy {
-    /// Whichever pays more, with ducats converted at [`DUCATS_PER_PLAT`].
-    #[default]
-    Both,
-    Platinum,
-    Ducats,
 }
 
 /// plan.py's rule of thumb (plan.py:1303): at 10 ducats per plat or more, Baro beats the market.
@@ -121,8 +95,8 @@ pub type Ducats = HashMap<String, u32>;
 pub struct Resolved {
     /// The goals still open, in priority order, ending in `Completion`.
     pub goals: Vec<Goal>,
-    /// Targets that are built or mastered: the app removes these from the stored list.
-    pub finished: Vec<i64>,
+    /// Targets that are built or mastered, which [`sync_goals`] removes from the stored list.
+    pub finished: Vec<GoalId>,
     /// Whether `Completion` was added because the stored list lacks it.
     pub fallback: bool,
 }
@@ -140,7 +114,10 @@ pub fn resolve(list: &[GoalEntry], state: impl Fn(&str) -> Option<ItemState>) ->
     let mut finished = Vec::new();
     for entry in list {
         if let Goal::Target { item } = &entry.goal
-            && matches!(state(item), Some(ItemState::Built | ItemState::Mastered))
+            && matches!(
+                state(item.as_str()),
+                Some(ItemState::Built | ItemState::Mastered)
+            )
         {
             finished.push(entry.id);
             continue;
@@ -156,6 +133,29 @@ pub fn resolve(list: &[GoalEntry], state: impl Fn(&str) -> Option<ItemState>) ->
         finished,
         fallback,
     }
+}
+
+/// Resolves the stored list and removes its finished targets from the planner file, so a
+/// finished target leaves the list for good (F17: "a finished target leaves the list").
+///
+/// F3 refuses to remove the last goal. When a finished target is the only one left, G1 is added
+/// first, which is what [`resolve`] already plans for, so the stored list and the plan agree.
+pub fn sync_goals(
+    state: &mut PlannerState,
+    item_state: impl Fn(&str) -> Option<ItemState>,
+) -> Result<Resolved, PlannerError> {
+    let resolved = resolve(&state.goals()?, item_state);
+    for id in &resolved.finished {
+        match state.remove_goal(*id) {
+            Ok(_) => {}
+            Err(PlannerError::LastGoal) => {
+                state.add_goal(Goal::Completion)?;
+                state.remove_goal(*id)?;
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(resolved)
 }
 
 // ---- G4 and the wishlist ranking ---------------------------------------------------------------

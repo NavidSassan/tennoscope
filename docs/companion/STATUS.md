@@ -194,6 +194,13 @@ network host, nothing touches the game or TennoScope's database.
   same drops in another order cannot outrank a real difference on a later goal.
 - **Parity:** expected plat per run matches plan.py's `ev` (plan.py:720) at Intact and Radiant on
   34 real relics from the eyes bundle (fixture cut by `tests/fixtures/cut_fixture.py`).
-- **Open:** F3, F4, F5 and F13 types are mirrored locally until those branches merge; on the
-  rebase they become re-exports, and the app wiring (`PlannerView.wishlist`, the "Most value" goal
-  kind in F7's GoalPanel, the fixture sample) follows F7's merge.
+- **Persistence:** `sync_goals` resolves F3's stored list and removes finished targets from the
+  planner file, adding G1 first when the finished target is the last goal (F3 refuses an empty
+  list). Tests on a real file show the removal survives a reopen, a second sync is a no-op and a
+  fresh file keeps the `[Completion]` default. `Goal`, `GoalEntry`, `GoalId` and `Economy` are F3's
+  own types now.
+- **Open:** F4 and F5 types are still mirrored until those branches merge. The app wiring
+  (`PlannerView.wishlist`, the "Most value" goal kind in F7's GoalPanel, the economy selector,
+  calling `sync_goals` after a sync) needs a `PlannerState` handle on AppCore and the goal and
+  settings Tauri commands, which nobody has wired yet on planner-integration 81d9103; asked the
+  coordinator who owns it.

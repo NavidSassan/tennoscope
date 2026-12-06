@@ -7378,8 +7378,10 @@ dependencies = [
 name = "wishlist"
 version = "0.14.0"
 dependencies = [
+ "planner-state",
  "serde",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]
