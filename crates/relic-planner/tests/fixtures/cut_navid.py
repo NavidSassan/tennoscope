@@ -1,23 +1,31 @@
 """Cut the parity fixtures for Navid's relics.py (the default chance ranking and trace plan).
 
-Inputs (never committed): `navid_dump.json`, Navid's needed part paths on the DB copy (written by
-a read-only run of his tennoscope.analyze_sets, see STATUS.md), and his `relics-verbose.txt` on
-the same copy. Output: navid-needs.json and expected-navid.json here.
+Inputs (never committed): `navid_dump.json`, Navid's needed part paths and labels on the DB copy
+(written by navid_dump.py, a read-only run of his tennoscope.analyze_sets), his
+`relics-verbose.txt` on the same copy, and the official drop tables (`all.json` from
+drops.warframestat.us). Output: navid-needs.json and expected-navid.json here.
 
-    python3 -I cut_navid.py NAVID_DUMP_JSON RELICS_VERBOSE_TXT OUT_DIR
+    python3 -I cut_navid.py NAVID_DUMP_JSON RELICS_VERBOSE_TXT DROPS_ALL_JSON OUT_DIR
 
 Only needed paths that some relic in relics.json drops are kept: nothing else can match a reward.
-The catalog's vaulted flags, which relics.py reads, are kept where they differ from relics.json.
+`dropped` lists the relics with a current mission or bounty drop location in the official drop
+tables: the lead's vault rule (unvaulted if and only if such a location exists).
 """
 import json
 import os
 import re
 import sys
 
-dump_path, verbose_path, out = sys.argv[1:4]
+dump_path, verbose_path, drops_path, out = sys.argv[1:5]
 dump = json.load(open(dump_path))
 table = json.load(open(os.path.join(out, "relics.json")))
 rewards = {w["path"] for r in table for w in r["rewards"]}
+
+label_path = {label: path for path, label in dump["needed"].items()}
+drops = json.load(open(drops_path))
+del drops["relics"]  # the relic reward table itself is not a drop location
+dropped_anywhere = set(re.findall(r'"((?:Lith|Meso|Neo|Axi|Requiem) [A-Z]*\d+) Relic',
+                                  json.dumps(drops)))
 
 lines = open(verbose_path).read().splitlines()
 header = lines[0]
@@ -30,9 +38,9 @@ def field(line, i):
 
 
 def part(text):
-    """'Khora Prime Systems 25% (V)' -> [25.0, True]: the chance and the (V) mark."""
-    m = re.fullmatch(r".* (\d+)%( \(V\))?", text)
-    return [float(m[1]), bool(m[2])]
+    """'Khora Prime Systems 25% (V)' -> [part path, 25.0, True]."""
+    m = re.fullmatch(r"(.*) (\d+)%( \(V\))?", text)
+    return [label_path[m[1]], float(m[2]), bool(m[3])]
 
 
 rows = []
@@ -63,12 +71,9 @@ for line in lines[1:]:
     rows.append(row)
 left = int(re.search(r"tr: Void Traces, (\d+) of (\d+) left", lines[-1])[1])
 
-# relics.py reads vaulted from the catalog; relics.json follows relic-generation.json (F1's rule).
-# Only the relics where the two disagree are listed.
-vaulted = {r["name"]: dump["vaulted"][r["name"]] for r in table
-           if r["name"] in dump["vaulted"] and dump["vaulted"][r["name"]] != r["vaulted"]}
 needs = {"needed": sorted(p for p in dump["needed"] if p in rewards),
-         "vaulted": vaulted, "void_traces": dump["void_traces"]}
+         "dropped": sorted(r["name"] for r in table if r["name"] in dropped_anywhere),
+         "void_traces": dump["void_traces"]}
 expected = {"rows": rows, "traces_left": left}
 for name, doc in (("navid-needs.json", needs), ("expected-navid.json", expected)):
     with open(os.path.join(out, name), "w") as f:

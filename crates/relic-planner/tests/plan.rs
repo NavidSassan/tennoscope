@@ -2,7 +2,7 @@
 
 use relic_planner::{
     Goal, Held, Location, NeededItem, NeededPart, Prices, Rarity, Refinement, Relic, Reward,
-    Scoring, Verdict, Wants, plan, squad,
+    Scoring, Verdict, Wants, expected_runs, plan, squad,
 };
 
 const COMMON: [f64; 4] = [25.33, 23.33, 20.0, 16.67];
@@ -56,6 +56,7 @@ fn part(name: &str) -> NeededPart {
             format!("/Lotus/Types/Recipes/Test/{name}Component"),
             bp(name),
         ],
+        copies: 1,
     }
 }
 
@@ -777,4 +778,44 @@ fn goal_next_of_type_takes_the_item_with_the_fewest_expected_runs() {
     );
     assert_eq!(w.weight(&bp("NoRelic")), Some(1.0));
     assert_eq!(w.weight(&bp("NoRelic2")), None);
+}
+
+#[test]
+fn goal_next_of_type_counts_every_missing_copy() {
+    // A needs two copies of a 25.33% common (~7.9 runs), B one copy of another (~3.9 runs). A
+    // comes first in F4's order; with copies ignored they would tie and A would win.
+    let relics = vec![
+        relic6("Lith C3", false, "Twice", "X1", "X2"),
+        relic6("Lith C4", false, "Once", "X3", "X4"),
+    ];
+    let mut a = item("A", "Melee", false, &["Twice"]);
+    a.missing[0].copies = 2;
+    let needs = vec![a.clone(), item("B", "Melee", false, &["Once"])];
+    assert!((expected_runs(&a, &relics).unwrap() - 2.0 / 0.2533).abs() < 1e-9);
+    let w = Wants::new(
+        &needs,
+        &Goal::NextOfType("Melee".into()),
+        Scoring::Weighted,
+        &Prices::new(),
+        &relics,
+    );
+    assert_eq!(w.weight(&bp("Twice")), None);
+    assert!(w.weight(&bp("Once")).is_some());
+
+    // Two copies are still one missing kind: the last part, ×2 under weighted scoring.
+    let w = Wants::new(
+        &needs[..1],
+        &Goal::Completion,
+        Scoring::Weighted,
+        &Prices::new(),
+        &relics,
+    );
+    assert!(w.is_last(&bp("Twice")));
+    assert_eq!(w.weight(&bp("Twice")), Some(20.0));
+
+    // No unvaulted relic drops it: unknown, never 0.
+    assert_eq!(
+        expected_runs(&item("C", "Melee", false, &["NoRelic"]), &relics),
+        None
+    );
 }

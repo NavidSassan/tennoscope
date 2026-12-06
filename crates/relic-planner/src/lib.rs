@@ -98,6 +98,9 @@ pub struct NeededPart {
     /// Every path that counts as holding this part (F1 `part_ids`): built component, then
     /// blueprint. A relic reward matches the part when its path is one of these.
     pub held_as: Vec<String>,
+    /// Copies still missing (F4's needed − held), at least 1. Only G3's run estimate reads it;
+    /// "last part" counts missing kinds, not copies.
+    pub copies: u32,
 }
 
 /// What the plan works towards.
@@ -107,10 +110,8 @@ pub enum Goal {
     Completion,
     /// G2: one item, by path.
     Target(String),
-    /// G3: the next new item of a kind: the one with the fewest expected relic runs, summed over
-    /// its missing parts at the best Intact chance of an unvaulted relic. Items with a part no
-    /// such relic drops have no estimate. Ties, and a kind where no item has an estimate, go by
-    /// F4's order.
+    /// G3: the next new item of a kind: the one with the fewest [`expected_runs`]. Items with a
+    /// part no unvaulted relic drops have no estimate and rank last. Ties go by F4's order.
     NextOfType(String),
 }
 
@@ -420,32 +421,47 @@ fn next_of_type<'a>(
     kind: &str,
     relics: &[Relic],
 ) -> Option<&'a NeededItem> {
-    let mut best_chance: HashMap<&str, f64> = HashMap::new();
+    let best = best_open_chance(relics);
+    let of_kind = || needs.iter().filter(|i| i.kind == kind);
+    of_kind()
+        .filter_map(|i| runs_with(&best, i).map(|r| (r, i)))
+        // min_by keeps the first of equal elements: F4's order on ties.
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, i)| i)
+        // No item of the kind has an estimate: they all rank last, in F4's order.
+        .or_else(|| of_kind().next())
+}
+
+/// Best Intact chance (0–1) per reward path among unvaulted relics.
+fn best_open_chance(relics: &[Relic]) -> HashMap<&str, f64> {
+    let mut best: HashMap<&str, f64> = HashMap::new();
     for relic in relics.iter().filter(|r| !r.vaulted) {
         for reward in &relic.rewards {
             if let Some(path) = reward.path.as_deref() {
-                let c = best_chance.entry(path).or_insert(0.0);
+                let c = best.entry(path).or_insert(0.0);
                 *c = c.max(reward.chances[0] / 100.0);
             }
         }
     }
-    let runs = |item: &NeededItem| -> Option<f64> {
-        item.missing.iter().try_fold(0.0, |sum, part| {
-            let chance = part
-                .held_as
-                .iter()
-                .filter_map(|p| best_chance.get(p.as_str()).copied())
-                .fold(0.0, f64::max);
-            (chance > 0.0).then(|| sum + 1.0 / chance)
-        })
-    };
-    let of_kind = || needs.iter().filter(|i| i.kind == kind);
-    of_kind()
-        .filter_map(|i| runs(i).map(|r| (r, i)))
-        // min_by keeps the first of equal elements: F4's order on ties.
-        .min_by(|a, b| a.0.total_cmp(&b.0))
-        .map(|(_, i)| i)
-        .or_else(|| of_kind().next())
+    best
+}
+
+fn runs_with(best: &HashMap<&str, f64>, item: &NeededItem) -> Option<f64> {
+    item.missing.iter().try_fold(0.0, |sum, part| {
+        let chance = part
+            .held_as
+            .iter()
+            .filter_map(|p| best.get(p.as_str()).copied())
+            .fold(0.0, f64::max);
+        (chance > 0.0).then(|| sum + f64::from(part.copies) / chance)
+    })
+}
+
+/// G3's estimate: expected relic runs to finish `item`, summing missing copies ÷ the best Intact
+/// chance of an unvaulted relic per part. `None` (unknown, never 0) when a part has no such
+/// relic.
+pub fn expected_runs(item: &NeededItem, relics: &[Relic]) -> Option<f64> {
+    runs_with(&best_open_chance(relics), item)
 }
 
 /// What one relic is worth to a goal at each refinement.

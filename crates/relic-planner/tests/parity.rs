@@ -50,6 +50,8 @@ struct FixItem {
 struct FixPart {
     path: String,
     ids: Vec<String>,
+    need: u32,
+    have: u32,
 }
 
 #[derive(Deserialize)]
@@ -153,6 +155,7 @@ fn fixture() -> Fixture {
                     .map(|p| NeededPart {
                         path: p.path,
                         held_as: p.ids,
+                        copies: p.need - p.have,
                     })
                     .collect(),
             })
@@ -337,8 +340,8 @@ fn farm_matches_plan_py() {
 #[derive(Deserialize)]
 struct NavidNeeds {
     needed: Vec<String>,
-    /// relics.py's (catalog) vaulted flag where it differs from relics.json.
-    vaulted: HashMap<String, bool>,
+    /// Relics with a current mission or bounty drop location in the official drop tables.
+    dropped: Vec<String>,
     void_traces: u32,
 }
 
@@ -359,8 +362,8 @@ struct NavidRow {
     to: Option<String>,
     copies: u32,
     traces: u32,
-    /// Needed parts at the refinement it is run at: [chance %, (V)].
-    parts: Vec<(f64, bool)>,
+    /// Needed parts at the refinement it is run at: (part path, chance %, (V)).
+    parts: Vec<(String, f64, bool)>,
 }
 
 fn percent(chance: f64) -> f64 {
@@ -371,13 +374,17 @@ fn percent(chance: f64) -> f64 {
 fn navid_plan() -> (relic_planner::RelicPlan, NavidExpected, u32) {
     let mut f = fixture();
     let needs: NavidNeeds = load("navid-needs.json");
-    // Test F5 alone: relics.py's needed parts and its vaulted source. The vaulted source is F1's
-    // merge rule; STATUS.md lists what it changes.
+    // relics.py's needed parts, so this tests F5 alone. Vaulted follows the lead's rule (F1 owns
+    // it): unvaulted if and only if the official drop tables list a current drop location.
     for r in &mut f.relics {
-        if let Some(v) = needs.vaulted.get(&r.name) {
-            r.vaulted = *v;
-        }
+        r.vaulted = !needs.dropped.contains(&r.name);
     }
+    let vaulted = |name: &str| f.relics.iter().find(|r| r.name == name).unwrap().vaulted;
+    // Relic-generation.json calls these unvaulted, the newer catalog vaulted; no drop location.
+    for name in ["Axi S20", "Lith A12", "Meso L5", "Neo T11", "Neo Y1"] {
+        assert!(vaulted(name), "{name}");
+    }
+    assert!(!vaulted("Axi S21") && !vaulted("Neo A16"));
     let wants = Wants::from_paths(needs.needed, Scoring::Chance, &Prices::new(), &f.relics);
     let p = plan(
         &f.relics,
@@ -412,15 +419,20 @@ fn navid_ranking_matches_relics_py() {
             e.name
         );
         // Each needed part's chance at the run refinement and its own (V) mark.
-        let mut got: Vec<_> = r
+        let got: HashMap<_, _> = r
             .rewards
             .iter()
             .filter(|w| w.needed)
-            .map(|w| (percent(w.chances[r.run_refinement.index()]), w.vaulted_only))
+            .map(|w| {
+                let chance = percent(w.chances[r.run_refinement.index()]);
+                (w.path.clone().unwrap(), (chance, w.vaulted_only))
+            })
             .collect();
-        let mut want = e.parts.clone();
-        got.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        want.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let want: HashMap<_, _> = e
+            .parts
+            .iter()
+            .map(|(p, c, v)| (p.clone(), (*c, *v)))
+            .collect();
         assert_eq!(got, want, "{} parts", e.name);
     }
 }
