@@ -198,6 +198,23 @@ after the decoder, are read from the same parse, and are stored only in the F3 f
   - Never read or kept: `ItemName` or other player-entered text, instance ids, and the raw
     `UpgradeFingerprint`.
 
+### Fork persistence (F2 → F3)
+
+- `SqliteStore::replace_collection` returns the `snapshot_audit` rowid
+  (`last_insert_rowid()` on the same connection), and only after the commit succeeds.
+- `app_core::account_record(&AccountProgress)` maps the decoded account to F3's `AccountRecord`
+  field for field: `None` stays unknown, `Some` of nothing stays known-empty. It is a function
+  rather than a `From`, because both types are foreign to app-core.
+- F7 owns the planner handle on `AppCore` and the call after the main commit. This branch does
+  not open the planner file. The wiring that passes `account_record` and the audit rowid to F7's
+  `record_planner_sync`, and retries a failed write under the same `SyncId`, lives on top of
+  `planner-integration` (branch `feat/planner-f2-on-integration`), because `feat/planner` has no
+  F7 spine yet.
+- If the main commit fails, F3 gets nothing. If the F3 write fails, the main sync stands and the
+  record waits in memory for a retry under its sync id, a no-op once stored.
+- `tennoscope.sqlite3` gains no table or column. Affinity and the other account fields exist only
+  in `<app_data>/tennoscope-planner.sqlite3`.
+
 ### Checks
 
 Each commit is checked on its own in a scratch worktree. The checks are `cargo fmt --all --check`,

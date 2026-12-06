@@ -115,6 +115,7 @@ version = "0.14.0"
 dependencies = [
  "local-store",
  "log",
+ "planner-state",
  "serde",
  "serde_json",
  "tempfile",
