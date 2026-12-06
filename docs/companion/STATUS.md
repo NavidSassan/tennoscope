@@ -28,7 +28,7 @@ Branch `feat/planner-f3-planner-state`, new crate `crates/planner-state`.
   old one; clearing a value hands the item back to the synced count.
 - **One snapshot per sync**, written by `record_sync(&SyncRecord)` right after TennoScope's own
   commit, from the same decoded response. It holds the inventory rows (quantity, mastered,
-  rank, pending) and F2's account fields: MR, standing and the daily standing left, star chart
+  rank, max rank, equipped, pending; each `None` stays unknown) and F2's account fields: MR, standing and the daily standing left, star chart
   and Steel Path nodes, junctions (same shape as nodes), intrinsics, Helminth (each member
   separately unknown), Foundry builds with finish times, currencies, per-item affinity (XPInfo),
   the player's own rivens (parsed fields only; level and rerolls unknown while veiled), and
@@ -57,7 +57,13 @@ Branch `feat/planner-f3-planner-state`, new crate `crates/planner-state`.
 - **Complete or absent, never mixed.** One IMMEDIATE transaction per sync. Reads go through
   `latest_sync()` / `load_sync(id)`, which return one snapshot's info, rows and account in one
   read transaction. "Latest" means the newest `observed_at`, so a late retry of an older sync
-  does not replace a newer one.
+  does not replace a newer one. A record strictly older than every snapshot a full retention
+  window keeps returns `Recorded::NotRetained` and writes nothing, instead of an id that the same
+  transaction evicts. Item names and categories are interned as immutable (id, name, category)
+  triples, so a later sync that renames an item never rewrites an older snapshot.
+- **No reset helper.** Resetting is deleting the file. An earlier `PlannerState::reset(path)`
+  would unlink whatever path it was given, `tennoscope.sqlite3` included, so it was removed
+  (review round 1).
 - **Unknown, known-empty and zero stay apart.** Scalars are NULL when unknown. Each list section
   has a `*_known` flag, so "known to be empty" is flag 1 with no rows. A snapshot from before
   version 2 has no account row and reads as all unknown. A section that names an entry twice
@@ -89,19 +95,22 @@ Branch `feat/planner-f3-planner-state`, new crate `crates/planner-state`.
 ### Checks
 
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
-`cargo test --workspace` and `cd app && pnpm check` pass. planner-state has 27 tests plus 1
+`cargo test --workspace` and `cd app && pnpm check` pass. planner-state has 30 tests plus 1
 ignored test against a DB copy. The orb has no system Tauri libraries, so the checks ran in a
 Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sudo.
 
 - "Deleting the file resets only the planner": `deleting_the_file_resets_only_the_planner`
   fills every part of the file, deletes it by hand, and asserts defaults on reopen. It also
   asserts that TennoScope's database is byte-identical and that its collection and audit count
-  are unchanged. `reset_removes_the_planner_file_and_nothing_else` covers `PlannerState::reset`,
-  journal leftovers included.
+  are unchanged.
 - The coordinator's required cases: an F3 failure between commits (the planner file locked
   after TennoScope commits; the planner keeps showing the previous whole snapshot; the retry
   succeeds), a duplicate retry, an upstream-only sync, the v1 → v2 migration, a failed migration
-  step rolling back, and a failure before commit storing nothing.
+  step rolling back, and a failure before commit storing nothing. Review round 1 added: two
+  syncs naming one path differently read back as recorded, a sync older than a full window is
+  not retained (repeated), `max_rank`/`equipped` round-trip None/Some(0)/Some(n), and goal
+  removal from two handles cannot empty the list (move and remove read and write under one
+  IMMEDIATE transaction).
 - Real data: `PLANNER_TEST_DB=<copy> cargo test -p planner-state -- --ignored` records the
   2,242-row copy from the eyes bundle in 19 ms on the orb and leaves the copy byte-identical.
 

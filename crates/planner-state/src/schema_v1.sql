@@ -54,11 +54,14 @@ CREATE TABLE snapshot (
 );
 CREATE INDEX snapshot_by_time ON snapshot (observed_at, id);
 
+-- Interned as immutable (item id, name, category) triples: a later sync that renames or
+-- recategorises an item gets a new triple, so older snapshots keep reading what they recorded.
 CREATE TABLE item (
     id INTEGER PRIMARY KEY,
-    item_id TEXT NOT NULL UNIQUE,
+    item_id TEXT NOT NULL,
     name TEXT NOT NULL,
-    category TEXT NOT NULL
+    category TEXT NOT NULL,
+    UNIQUE (item_id, name, category)
 );
 
 CREATE TABLE snapshot_row (
@@ -67,6 +70,8 @@ CREATE TABLE snapshot_row (
     quantity INTEGER NOT NULL CHECK (quantity >= 0),
     mastered INTEGER NOT NULL CHECK (mastered IN (0, 1)),
     rank INTEGER CHECK (rank IS NULL OR rank >= 0),
+    max_rank INTEGER CHECK (max_rank IS NULL OR max_rank >= 0),
+    equipped INTEGER CHECK (equipped IS NULL OR equipped >= 0),
     pending INTEGER CHECK (pending IS NULL OR pending >= 0),
     PRIMARY KEY (snapshot_id, item)
 ) WITHOUT ROWID;

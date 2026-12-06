@@ -866,6 +866,126 @@ fn the_session_baseline_follows_history_py() {
 }
 
 #[test]
+fn each_snapshot_keeps_the_name_and_category_it_was_recorded_with() {
+    // Reviewer probe: a newer sync, then a late retry of an older one naming the same path
+    // differently. Neither may rewrite what the other reads back.
+    let dirs = Dirs::new();
+    let mut store = dirs.store();
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    const SAME: &str = "/Lotus/Types/Items/Renamed";
+    let newer = upstream_sync(
+        &mut store,
+        vec![entry(SAME, "New", Category::Weapon, 1)],
+        account(27),
+        LOGIN + 600,
+    );
+    let older = upstream_sync(
+        &mut store,
+        vec![entry(SAME, "Old", Category::Resource, 1)],
+        account(26),
+        LOGIN + 20,
+    );
+    let newer_id = stored(state.record_sync(&newer.record()).unwrap());
+    let older_id = stored(state.record_sync(&older.record()).unwrap());
+    let latest = state.latest_sync().unwrap().unwrap();
+    assert_eq!(latest.info.id, newer_id);
+    let read = |id| {
+        let row = state.load_sync(id).unwrap().rows[SAME].clone();
+        (row.name, row.category)
+    };
+    assert_eq!(read(newer_id), ("New".to_owned(), Category::Weapon));
+    assert_eq!(read(older_id), ("Old".to_owned(), Category::Resource));
+    assert_eq!(
+        (latest.rows[SAME].name.as_str(), latest.rows[SAME].category),
+        ("New", Category::Weapon)
+    );
+}
+
+#[test]
+fn a_sync_older_than_a_full_retention_window_is_not_stored() {
+    let dirs = Dirs::new();
+    let mut store = dirs.store();
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    state.set_retention(NonZeroUsize::new(1).unwrap());
+    let older = upstream_sync(&mut store, with_kuva(1000), account(26), LOGIN + 20);
+    let newer = upstream_sync(&mut store, with_kuva(1300), account(27), LOGIN + 600);
+    let kept = stored(state.record_sync(&newer.record()).unwrap());
+    // Repeated, it stays not retained: no id that never loads, no churn of snapshot ids.
+    for _ in 0..2 {
+        assert_eq!(
+            state.record_sync(&older.record()).unwrap(),
+            Recorded::NotRetained
+        );
+    }
+    assert_eq!(state.snapshots().unwrap().len(), 1);
+    assert_eq!(state.latest_sync().unwrap().unwrap().info.id, kept);
+    // Same time as the oldest kept is not strictly older: it is stored and evicts that one.
+    let tie = upstream_sync(&mut store, with_kuva(1400), account(27), LOGIN + 600);
+    let tie_id = stored(state.record_sync(&tie.record()).unwrap());
+    assert_eq!(state.load_sync(tie_id).unwrap().rows[KUVA].quantity, 1400);
+    // While the window is not full, an older sync is still welcome.
+    state.set_retention(NonZeroUsize::new(5).unwrap());
+    stored(state.record_sync(&older.record()).unwrap());
+}
+
+#[test]
+fn equipped_and_max_rank_round_trip_with_unknown_apart_from_zero() {
+    let dirs = Dirs::new();
+    let mut store = dirs.store();
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    let entries = vec![
+        entry("/Lotus/Upgrades/Mods/A", "A", Category::Mod, 1),
+        entry("/Lotus/Upgrades/Mods/B", "B", Category::Mod, 1)
+            .with_rank(0, Some(0))
+            .with_equipped(Some(0)),
+        entry("/Lotus/Upgrades/Mods/C", "C", Category::Mod, 1)
+            .with_rank(3, Some(10))
+            .with_equipped(Some(2)),
+    ];
+    let sync = upstream_sync(&mut store, entries, account(27), LOGIN + 20);
+    let id = stored(state.record_sync(&sync.record()).unwrap());
+    let rows = state.load_sync(id).unwrap().rows;
+    let got: Vec<_> = ["A", "B", "C"]
+        .iter()
+        .map(|name| {
+            let row = &rows[&format!("/Lotus/Upgrades/Mods/{name}")];
+            (row.max_rank, row.equipped)
+        })
+        .collect();
+    assert_eq!(
+        got,
+        vec![(None, None), (Some(0), Some(0)), (Some(10), Some(2))]
+    );
+}
+
+#[test]
+fn moving_and_removing_goals_from_two_handles_keeps_a_valid_list() {
+    let dirs = Dirs::new();
+    let mut first = PlannerState::open(&dirs.planner()).unwrap();
+    let mut second = PlannerState::open(&dirs.planner()).unwrap();
+    let target = first
+        .add_goal(Goal::Target {
+            item: path(VOIDRIG),
+        })
+        .unwrap();
+    let completion = first.goals().unwrap()[0].id;
+    // Each handle sees two goals and removes a different one; the second removal must see the
+    // first under its write lock and refuse to empty the list.
+    assert!(first.remove_goal(completion).unwrap());
+    assert!(matches!(
+        second.remove_goal(target),
+        Err(PlannerError::LastGoal)
+    ));
+    second.move_goal(target, 5).unwrap();
+    assert_eq!(
+        goals(&first),
+        vec![Goal::Target {
+            item: path(VOIDRIG)
+        }]
+    );
+}
+
+#[test]
 fn deleting_the_file_resets_only_the_planner() {
     let dirs = Dirs::new();
     let mut store = dirs.store();
@@ -901,32 +1021,6 @@ fn deleting_the_file_resets_only_the_planner() {
     let store = dirs.store();
     assert_eq!(store.load_collection().unwrap(), collection_before);
     assert_eq!(store.audit_count().unwrap(), 1);
-}
-
-#[test]
-fn reset_removes_the_planner_file_and_nothing_else() {
-    let dirs = Dirs::new();
-    let mut store = dirs.store();
-    let mut state = PlannerState::open(&dirs.planner()).unwrap();
-    let sync = upstream_sync(&mut store, base_entries(), account(27), LOGIN + 20);
-    stored(state.record_sync(&sync.record()).unwrap());
-    drop(state);
-    drop(store);
-    let bytes_before = fs::read(dirs.tennoscope()).unwrap();
-    let journal = PathBuf::from(format!("{}-journal", dirs.planner().display()));
-    fs::write(&journal, b"left by a crash").unwrap();
-
-    PlannerState::reset(&dirs.planner()).unwrap();
-    assert!(!dirs.planner().exists());
-    assert!(!journal.exists());
-    PlannerState::reset(&dirs.planner()).unwrap(); // nothing to delete is fine
-    let mut names: Vec<_> = fs::read_dir(&dirs.app_data)
-        .unwrap()
-        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .collect();
-    names.sort();
-    assert_eq!(names, vec!["tennoscope.sqlite3"]);
-    assert_eq!(fs::read(dirs.tennoscope()).unwrap(), bytes_before);
 }
 
 #[test]

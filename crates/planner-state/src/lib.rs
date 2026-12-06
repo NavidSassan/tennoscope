@@ -12,7 +12,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::fs;
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -58,8 +57,6 @@ pub fn path_in(app_data: &Path) -> PathBuf {
 pub enum PlannerError {
     #[error("planner file error: {0}")]
     Database(#[from] rusqlite::Error),
-    #[error("planner file could not be removed: {0}")]
-    Io(#[from] std::io::Error),
     #[error("this file is not a planner file")]
     NotAPlannerFile,
     #[error("the planner file was written by a newer version (schema {0})")]
@@ -495,6 +492,9 @@ pub enum Recorded {
     Stored(SnapshotId),
     /// The sync id was stored before; nothing changed.
     AlreadyStored(SnapshotId),
+    /// Older than every snapshot a full retention window keeps, so storing it would only evict it
+    /// again at once. Nothing was written.
+    NotRetained,
 }
 
 /// One stored sync. Times are Unix seconds.
@@ -526,6 +526,9 @@ pub struct SnapshotRow {
     pub quantity: u32,
     pub mastered: bool,
     pub rank: Option<u32>,
+    /// `None` is unknown, as `equipped` is: neither is zero.
+    pub max_rank: Option<u32>,
+    pub equipped: Option<u32>,
     pub pending: Option<u32>,
 }
 
@@ -577,19 +580,6 @@ impl PlannerState {
         })
     }
 
-    /// Deletes the planner file and any journal SQLite left beside it. Touches nothing else.
-    pub fn reset(path: &Path) -> Result<(), PlannerError> {
-        for suffix in ["", "-journal", "-wal", "-shm"] {
-            let file = PathBuf::from(format!("{}{suffix}", path.display()));
-            match fs::remove_file(&file) {
-                Ok(()) => {}
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(error) => return Err(error.into()),
-            }
-        }
-        Ok(())
-    }
-
     pub fn set_retention(&mut self, keep: NonZeroUsize) {
         self.retention = keep;
     }
@@ -598,26 +588,7 @@ impl PlannerState {
 
     /// The goal list, highest priority first.
     pub fn goals(&self) -> Result<Vec<GoalEntry>, PlannerError> {
-        let mut statement = self
-            .connection
-            .prepare("SELECT id, kind, argument FROM goal ORDER BY position")?;
-        let rows = statement
-            .query_map([], |row| {
-                Ok((
-                    row.get::<_, i64>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                ))
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        rows.into_iter()
-            .map(|(id, kind, argument)| {
-                Ok(GoalEntry {
-                    id: GoalId(id),
-                    goal: Goal::decode(&kind, argument)?,
-                })
-            })
-            .collect()
+        read_goals(&self.connection)
     }
 
     /// Appends a goal at the lowest priority.
@@ -641,14 +612,20 @@ impl PlannerState {
 
     /// Moves a goal to `index` (0 = highest priority); an index past the end means last.
     pub fn move_goal(&mut self, id: GoalId, index: usize) -> Result<(), PlannerError> {
-        let mut order: Vec<GoalId> = self.goals()?.into_iter().map(|entry| entry.id).collect();
+        // Read and rewrite under one write lock, so a second handle cannot interleave.
+        let transaction = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut order: Vec<GoalId> = read_goals(&transaction)?
+            .into_iter()
+            .map(|entry| entry.id)
+            .collect();
         let from = order
             .iter()
             .position(|goal| *goal == id)
             .ok_or(PlannerError::UnknownGoal)?;
         order.remove(from);
         order.insert(index.min(order.len()), id);
-        let transaction = self.connection.transaction()?;
         // Out of the way first: `position` is UNIQUE, and the rewrite below swaps values.
         transaction.execute("UPDATE goal SET position = -1 - position", [])?;
         for (position, goal) in order.iter().enumerate() {
@@ -664,15 +641,18 @@ impl PlannerState {
     /// Removes a goal. The last one stays: an empty list would leave the views planning for
     /// nothing, so the caller gets `LastGoal` instead.
     pub fn remove_goal(&mut self, id: GoalId) -> Result<bool, PlannerError> {
-        let goals = self.goals()?;
+        let transaction = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let goals = read_goals(&transaction)?;
         if !goals.iter().any(|entry| entry.id == id) {
             return Ok(false);
         }
         if goals.len() == 1 {
             return Err(PlannerError::LastGoal);
         }
-        self.connection
-            .execute("DELETE FROM goal WHERE id = ?1", [id.0])?;
+        transaction.execute("DELETE FROM goal WHERE id = ?1", [id.0])?;
+        transaction.commit()?;
         Ok(true)
     }
 
@@ -855,6 +835,19 @@ impl PlannerState {
         if let Some(id) = existing {
             return Ok(Recorded::AlreadyStored(SnapshotId(id)));
         }
+        // The oldest snapshot a full window keeps. A record strictly older would be inserted and
+        // evicted by the same transaction, handing the caller an id that never loads.
+        let oldest_kept: Option<i64> = transaction
+            .query_row(
+                "SELECT observed_at FROM snapshot ORDER BY observed_at DESC, id DESC \
+                 LIMIT 1 OFFSET ?1",
+                [keep - 1],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if oldest_kept.is_some_and(|oldest| record.meta.observed_at().unix_seconds() < oldest) {
+            return Ok(Recorded::NotRetained);
+        }
         let entries = record.inventory.entries();
         transaction.execute(
             "INSERT INTO snapshot \
@@ -872,28 +865,28 @@ impl PlannerState {
         let id = transaction.last_insert_rowid();
         {
             let mut item = transaction.prepare(
-                "INSERT INTO item (item_id, name, category) VALUES (?1, ?2, ?3) \
-                 ON CONFLICT (item_id) DO UPDATE SET name = excluded.name, \
-                 category = excluded.category \
-                 WHERE name IS NOT excluded.name OR category IS NOT excluded.category",
+                "INSERT OR IGNORE INTO item (item_id, name, category) VALUES (?1, ?2, ?3)",
             )?;
             let mut row = transaction.prepare(
-                "INSERT INTO snapshot_row (snapshot_id, item, quantity, mastered, rank, pending) \
-                 SELECT ?1, id, ?3, ?4, ?5, ?6 FROM item WHERE item_id = ?2",
+                "INSERT INTO snapshot_row (snapshot_id, item, quantity, mastered, rank, \
+                 max_rank, equipped, pending) \
+                 SELECT ?1, id, ?5, ?6, ?7, ?8, ?9, ?10 FROM item \
+                 WHERE item_id = ?2 AND name = ?3 AND category = ?4",
             )?;
             for entry in entries {
                 let item_id = entry.item.id.as_str();
-                item.execute(params![
-                    item_id,
-                    entry.item.name,
-                    encode_category(entry.item.category)?
-                ])?;
+                let category = encode_category(entry.item.category)?;
+                item.execute(params![item_id, entry.item.name, category])?;
                 row.execute(params![
                     id,
                     item_id,
+                    entry.item.name,
+                    category,
                     entry.quantity,
                     entry.mastered,
                     entry.rank,
+                    entry.max_rank,
+                    entry.equipped,
                     entry.pending
                 ])?;
             }
@@ -1000,7 +993,8 @@ fn query_snapshots(connection: &Connection, tail: &str) -> Result<Vec<SnapshotIn
 
 fn load_view(connection: &Connection, info: SnapshotInfo) -> Result<SyncView, PlannerError> {
     let mut statement = connection.prepare(
-        "SELECT i.item_id, i.name, i.category, r.quantity, r.mastered, r.rank, r.pending \
+        "SELECT i.item_id, i.name, i.category, r.quantity, r.mastered, r.rank, r.max_rank, \
+         r.equipped, r.pending \
          FROM snapshot_row r JOIN item i ON i.id = r.item WHERE r.snapshot_id = ?1",
     )?;
     let raw = statement
@@ -1013,13 +1007,15 @@ fn load_view(connection: &Connection, info: SnapshotInfo) -> Result<SyncView, Pl
                 row.get::<_, bool>(4)?,
                 row.get::<_, Option<u32>>(5)?,
                 row.get::<_, Option<u32>>(6)?,
+                row.get::<_, Option<u32>>(7)?,
+                row.get::<_, Option<u32>>(8)?,
             ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
     let rows = raw
         .into_iter()
         .map(
-            |(item_id, name, category, quantity, mastered, rank, pending)| {
+            |(item_id, name, category, quantity, mastered, rank, max_rank, equipped, pending)| {
                 Ok((
                     item_id,
                     SnapshotRow {
@@ -1028,6 +1024,8 @@ fn load_view(connection: &Connection, info: SnapshotInfo) -> Result<SyncView, Pl
                         quantity,
                         mastered,
                         rank,
+                        max_rank,
+                        equipped,
                         pending,
                     },
                 ))
@@ -1617,6 +1615,29 @@ fn read_rivens(connection: &Connection, id: i64) -> Result<Vec<Riven>, PlannerEr
         list.push((tag, value));
     }
     Ok(rivens)
+}
+
+fn read_goals(connection: &Connection) -> Result<Vec<GoalEntry>, PlannerError> {
+    let mut statement =
+        connection.prepare("SELECT id, kind, argument FROM goal ORDER BY position")?;
+
+    let rows = statement
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    rows.into_iter()
+        .map(|(id, kind, argument)| {
+            Ok(GoalEntry {
+                id: GoalId(id),
+                goal: Goal::decode(&kind, argument)?,
+            })
+        })
+        .collect()
 }
 
 fn migrate(
