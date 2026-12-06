@@ -169,3 +169,33 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
 - The scrubbed DB copy in the eyes bundle has no `market_credential` table, so
   `SqliteStore::open` refuses it (`QueryReturnedNoRows` in the v5 → v6 migration). Read it with
   plain SQL, as the ignored test does.
+
+## F16: duo planner
+
+Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet.
+
+- **Needs file, version 1.** `{"format":"tennoscope-duo-needs","version":1,"parts":[...]}`, parts
+  sorted and unique. Only item paths: no names, account IDs, weights or timestamps. A path is
+  `/Lotus/` plus non-empty `[A-Za-z0-9_]` segments, at most 256 bytes (every `/Lotus/` path in the
+  eyes catalog, 20,361 of them, has that shape).
+- **Import treats the file as untrusted.** Checked in this order: at most 4 MiB before parsing,
+  JSON (serde_json's depth limit), the `format` marker, the version (a newer version is reported
+  as such even with fields this build doesn't know), then exactly the three fields, at most 8192
+  paths, each a valid path, no duplicates. Unknown fields (`name`, `accountId`, ...) are refused,
+  not ignored. Error messages give positions only and never repeat the rejected text.
+- **Ranking** (`rank`): my held relics, valued as my score plus my partner's at each refinement.
+  Both players see both rolls and each takes a copy of the card they pick, so the values add.
+  F5's rule on that sum: the held refinement with the best combined score (cheaper on a tie),
+  relics neither player needs dropped, sorted by score, chance, name (F5 dropped copies held as a
+  tie-break). With no partner it's F5's order with no trace plan (`void_traces: None`). Squad relics never enter it (review note 3).
+- **Card proposal** (`propose_picks`): each player takes the card worth most to them; both may
+  take the same card. Who rolled which card isn't used, since that needs other players' names.
+- **Agreed with F5:** `Wants::iter()` gives the export paths (every `held_as` path of each missing
+  part); `Wants::from_paths(paths, scoring, prices, relics)` builds the partner's wants (Weighted:
+  price rule without x1.5/x2, since flags aren't exported); `relic_value` gives the per-refinement
+  values `rank` takes. `RelicValue` here mirrors F5's until the rebase.
+- **Agreed with F3:** the imported list is kept in the planner file as the next free migration
+  (`duo_partner_part`, `duo_partner`), written here after F3 merges.
+- **Checks:** fmt, clippy, `cargo test --workspace` and `pnpm check` pass on the whole workspace.
+- **Open, waiting on F3/F5 in feat/planner:** switch to F5's types, the parity test against
+  `plan().ranked` with an empty partner, the planner-state migration, Tauri commands and the F7 UI.

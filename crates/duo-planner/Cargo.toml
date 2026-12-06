@@ -1,0 +1,15 @@
+[package]
+name = "duo-planner"
+version.workspace = true
+description = "Duo planner: exchange needed-part lists and rank relics by two players' combined need"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+# Internal workspace crate: the shipped artifact is the TennoScope bundle, not a crates.io release.
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json = "1"
+thiserror.workspace = true
