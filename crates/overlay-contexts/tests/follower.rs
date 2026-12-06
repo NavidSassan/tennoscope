@@ -115,7 +115,7 @@ fn head_and_tail_bootstrap_for_big_logs() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("EE.log");
     fs::write(&path, CLIENT).unwrap();
-    let mut fol = Follower::new(&path).with_limits(30_000, 2_000);
+    let mut fol = Follower::new(&path).with_limits(30_000, 2_000, 1 << 20);
     let (status, _) = fol.poll();
     assert!(matches!(
         status,
@@ -139,4 +139,76 @@ fn missing_file_is_quiet() {
     let (status, events) = fol.poll();
     assert_eq!(status, Poll::Missing);
     assert!(events.is_empty());
+}
+
+/// A 4 MiB log whose middle holds none of the markers: every poll stays within its byte budget,
+/// the bootstrap reads each byte of the log at most about once, and the state is still bridged.
+#[test]
+fn bootstrap_and_backlog_stay_within_the_budget_per_poll() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("EE.log");
+    let mut log = String::from(CLIENT);
+    let mut t = 3000.0;
+    while log.len() < 4 << 20 {
+        t += 0.001;
+        log.push_str(&format!(
+            "{t:.3} Net [Info]: Reusing id=12445, previously had OrokinRocketLauncher, new object: \
+             CreditsMediumItem. Packet=27650 (seq=306530)\r\n"
+        ));
+    }
+    fs::write(&path, &log).unwrap();
+    let budget = 128 << 10;
+    let mut fol = Follower::new(&path).with_limits(512 << 10, 16 << 10, budget);
+    let (mut polls, mut total) = (0, 0);
+    loop {
+        let (status, events) = fol.poll();
+        polls += 1;
+        total += fol.last_poll_bytes();
+        assert!(
+            fol.last_poll_bytes() <= budget,
+            "poll {polls} read {}",
+            fol.last_poll_bytes()
+        );
+        assert!(events.is_empty(), "the bootstrap is silent");
+        match status {
+            Poll::Restoring => {}
+            Poll::Restored { head_and_tail, .. } => {
+                assert!(head_and_tail);
+                break;
+            }
+            other => panic!("{other:?}"),
+        }
+        assert!(polls < 200);
+    }
+    assert!(
+        total <= log.len() as u64 + (64 << 10),
+        "read {total} of {}",
+        log.len()
+    );
+    assert_eq!(fol.state().context(), Context::Mission);
+    assert_eq!(
+        fol.state().mission.as_ref().unwrap().node.as_deref(),
+        Some("SolNode309")
+    );
+    assert_eq!(fol.position(), log.len() as u64);
+    // A backlog of new lines is read one budget per poll too.
+    let backlog: String = (0..20_000)
+        .map(|i| {
+            format!(
+                "{:.3} Sys [Info]: noise line {i}\r\n",
+                t + 1.0 + f64::from(i) / 1000.0
+            )
+        })
+        .collect();
+    append(&path, &backlog);
+    let mut caught_up = false;
+    for _ in 0..50 {
+        fol.poll();
+        assert!(fol.last_poll_bytes() <= budget);
+        if fol.position() == (log.len() + backlog.len()) as u64 {
+            caught_up = true;
+            break;
+        }
+    }
+    assert!(caught_up);
 }

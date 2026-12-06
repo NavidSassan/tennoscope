@@ -119,6 +119,8 @@ pub struct FeedWriter {
     path: PathBuf,
     last: Option<Feed>,
     heartbeat: f64,
+    /// The file is known to be gone (no I/O to clear it again).
+    cleared: bool,
 }
 
 impl FeedWriter {
@@ -127,6 +129,7 @@ impl FeedWriter {
             path: path.into(),
             last: None,
             heartbeat,
+            cleared: false,
         }
     }
 
@@ -144,7 +147,24 @@ impl FeedWriter {
         }
         write_atomic(&self.path, &serde_json::to_vec_pretty(&feed)?)?;
         self.last = Some(feed);
+        self.cleared = false;
         Ok(true)
+    }
+
+    /// Nothing is live (no game, no log, or a state still rebuilding): remove the file, so no
+    /// reader draws stale content. The first call also removes one an earlier run left.
+    pub fn clear(&mut self) -> std::io::Result<()> {
+        self.last = None;
+        if self.cleared {
+            return Ok(());
+        }
+        match fs::remove_file(&self.path) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+            _ => {
+                self.cleared = true;
+                Ok(())
+            }
+        }
     }
 }
 

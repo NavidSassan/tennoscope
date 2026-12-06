@@ -107,3 +107,42 @@ fn writer_writes_on_change_and_on_heartbeat_only() {
     assert_eq!(v["squad"]["count"], 3);
     assert!(!dir.path().join("sub/overlay-feed.json.tmp").exists());
 }
+
+#[test]
+fn mission_blocks_keep_no_ids_even_incomplete_or_as_fallbacks() {
+    const ID: &str = "0123456789abcdef01234567";
+    let log = format!(
+        "100.000 Sys [Info]: Logged in TestTenno (aaaaaaaaaaaaaaaaaaaa0001)\r\n\
+         101.000 Script [Info]: ThemedSquadOverlay.lua: Host loading \
+         {{\"difficulty\":\"\",\"name\":\"{ID}_HUB\",\"quest\":\"\"}} with MissionInfo: \r\n\
+         info={{\r\n\
+         \x20   missionType=MT_PVP\r\n\
+         \x20   faction=FC_OROKIN\r\n\
+         \x20   location={ID}\r\n\
+         }}\r\n\
+         \r\n\
+         102.000 Script [Info]: ThemedSquadOverlay.lua: Host loading \
+         {{\"difficulty\":\"\",\"name\":\"{ID}\",\"quest\":\"\"}} with MissionInfo: \r\n\
+         info={{\r\n\
+         \x20   missionType=MT_PVP\r\n\
+         \x20   location={ID}\r\n\
+         \x20   clan={ID}\r\n\
+         103.000 Game [Info]: FrameworkCmd::OpenLevel - /Lotus/Levels/ClanDojo/{ID}.lp\r\n\
+         104.000 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/ClanDojo/{ID}.lp ]===\r\n"
+    );
+    let all = feeds(&log);
+    assert!(!all.is_empty());
+    for json in all {
+        assert!(!json.contains(ID), "{json}");
+        assert!(!json.contains("0123456789abcdef"), "{json}");
+    }
+    // The context still flows: the incomplete block ended at the next timestamped line.
+    let mut ctx = LogContext::new();
+    for line in log.split('\n') {
+        ctx.feed(line);
+    }
+    let debug = format!("{:?}", ctx.state());
+    assert!(!debug.contains(ID), "{debug}");
+    let mission = ctx.state().mission.as_ref().expect("the block was parsed");
+    assert_eq!(mission.node.as_deref(), Some("dojo"));
+}

@@ -104,7 +104,8 @@ re!(HUDVIS_RE, r"(\w+)\.lua: DBG: HudVis (\d)");
 re!(FILTER_RE, r"and filter (\S+)$");
 re!(LUA_KV_RE, r"^\s+(\w+)=(.*?)\s*$");
 re!(JSON_KV_RE, r#"^\s*"(\w+)" : (.*?),?\s*$"#);
-re!(HEX24_RE, r"^[0-9a-fA-F]{24}$");
+// Anywhere in a value: a 24-hex account or clan id. Such a value is never kept.
+re!(HEX24_RE, r"[0-9a-fA-F]{24}");
 
 /// A squad countdown ticks once a second and the level load follows the last digit within about
 /// 1.2 s (verified 899.352 -> LOAD_LEVEL 900.543). No digit for longer than this and no load: it
@@ -731,11 +732,103 @@ pub struct Event {
     pub verified: bool,
 }
 
+/// A MissionInfo block being read. Only the allowed fields are kept, as each line arrives: the
+/// lines themselves are never stored (a dojo's block holds the clan's id).
 struct Block {
     role: LoadRole,
-    header: Map<String, Value>,
-    lines: Vec<String>,
     t: f64,
+    header_name: Option<String>,
+    header_void_tier: Option<String>,
+    /// Lua table (host) or JSON (client), decided by the first line.
+    lua: Option<bool>,
+    /// Keys of the nested tables open below the root.
+    open: Vec<String>,
+    lines: usize,
+    fields: BlockFields,
+}
+
+#[derive(Default)]
+struct BlockFields {
+    name: Option<String>,
+    void_tier: Option<String>,
+    active_mission_tag: Option<String>,
+    mission_type: Option<String>,
+    faction: Option<String>,
+    location: Option<String>,
+    /// The location was there but held an id (a dojo's clan), so it was dropped.
+    location_private: bool,
+    desc_text: Option<String>,
+    randomized_items: Option<String>,
+    min_enemy_level: Option<i64>,
+    max_enemy_level: Option<i64>,
+}
+
+impl Block {
+    /// One continuation line. Returns true at the block's closing brace.
+    fn line(&mut self, line: &str) -> bool {
+        self.lines += 1;
+        if line == "}" {
+            return true;
+        }
+        let s = line.trim();
+        let Some(lua) = self.lua else {
+            // `{` opens a client's JSON block, `info={` a host's Lua table.
+            self.lua = Some(s != "{");
+            return false;
+        };
+        if s.starts_with('}') || s.starts_with(']') {
+            self.open.pop();
+            return false;
+        }
+        let caps = if lua {
+            LUA_KV_RE.captures(line)
+        } else {
+            JSON_KV_RE.captures(line)
+        };
+        let Some(caps) = caps else {
+            return false; // array items, blanks
+        };
+        let (key, raw) = (&caps[1], caps[2].trim());
+        if raw == "{" || raw == "[" {
+            self.open.push(key.to_owned());
+            return false;
+        }
+        let text = || {
+            let text = if lua {
+                raw.to_owned()
+            } else {
+                serde_json::from_str::<String>(raw)
+                    .unwrap_or_else(|_| raw.trim_matches('"').to_owned())
+            };
+            keepable(&text)
+        };
+        let f = &mut self.fields;
+        match (self.open.as_slice(), key) {
+            ([], "name") => f.name = text(),
+            ([], "voidTier") => f.void_tier = text(),
+            ([], "activeMissionTag") => f.active_mission_tag = text(),
+            ([], "missionType") => f.mission_type = text(),
+            ([], "faction") => f.faction = text(),
+            ([], "location") => {
+                f.location = text();
+                f.location_private = f.location.is_none() && !raw.trim_matches('"').is_empty();
+            }
+            ([], "descText") => f.desc_text = text(),
+            ([], "minEnemyLevel") => f.min_enemy_level = raw.parse().ok(),
+            ([], "maxEnemyLevel") => f.max_enemy_level = raw.parse().ok(),
+            ([outer], "randomizedItems") if outer == "missionReward" => {
+                f.randomized_items = text();
+            }
+            _ => {}
+        }
+        false
+    }
+}
+
+/// A value from the log that may be kept: never one holding a 24-hex account or clan id.
+fn keepable(text: &str) -> Option<String> {
+    let text = text.trim();
+    (!text.is_empty() && text.len() <= 256 && !HEX24_RE.is_match(text)).then(|| text.to_owned())
 }
 
 enum DialogKind {
@@ -814,11 +907,10 @@ impl LogContext {
         let line = line.trim_end_matches(['\r', '\n']);
         let before = self.state.context();
         if !line.starts_with(|c: char| c.is_ascii_digit()) || !TS_RE.is_match(line) {
-            if let Some(block) = &mut self.block {
-                block.lines.push(line.to_owned());
-                if line == "}" || block.lines.len() > BLOCK_MAX_LINES {
-                    self.finish_block();
-                }
+            if let Some(block) = &mut self.block
+                && (block.line(line) || block.lines > BLOCK_MAX_LINES)
+            {
+                self.finish_block();
             }
             return self.flush(before);
         }
@@ -1060,7 +1152,8 @@ impl LogContext {
         let Some(caps) = OPENLEVEL_RE.captures(line) else {
             return;
         };
-        let target = &caps[1];
+        let target = keepable(&caps[1]).unwrap_or_else(|| "level".to_owned());
+        let target = target.as_str();
         let st = &self.state;
         if st.location == Location::Loading
             && st
@@ -1088,7 +1181,7 @@ impl LogContext {
         let Some(caps) = LEVEL_RE.captures(line) else {
             return;
         };
-        let path = caps[1].to_owned();
+        let path = keepable(&caps[1]).unwrap_or_else(|| "/level".to_owned());
         let is_hub = self
             .state
             .mission
@@ -1152,7 +1245,9 @@ impl LogContext {
         let Some(caps) = CACHED_RE.captures(line) else {
             return;
         };
-        let (display, node) = (caps[1].to_owned(), caps[2].to_owned());
+        let (Some(display), Some(node)) = (keepable(&caps[1]), keepable(&caps[2])) else {
+            return;
+        };
         let pending = self
             .state
             .pending_mission
@@ -1171,13 +1266,14 @@ impl LogContext {
             .state
             .pending_mission
             .get_or_insert_with(Default::default);
-        if let Some(name) = non_empty_str(&header, "name") {
-            pending.name = Some(name);
+        let name = non_empty_str(&header, "name").and_then(|n| keepable(&n));
+        if let Some(name) = &name {
+            pending.name = Some(name.clone());
         }
-        if let Some(tier) = non_empty_str(&header, "voidTier") {
+        if let Some(tier) = non_empty_str(&header, "voidTier").and_then(|t| keepable(&t)) {
             pending.void_tier = Some(tier);
         }
-        let target = non_empty_str(&header, "name").unwrap_or_else(|| "mission".to_owned());
+        let target = name.unwrap_or_else(|| "mission".to_owned());
         self.set_host(false, "LOAD_LEVEL", true);
         self.begin_loading(target);
     }
@@ -1192,6 +1288,8 @@ impl LogContext {
             LoadRole::ClientLoaded
         };
         let header = parse_object(&caps[2]);
+        let header_name = non_empty_str(&header, "name").and_then(|n| keepable(&n));
+        let header_void_tier = non_empty_str(&header, "voidTier").and_then(|n| keepable(&n));
         self.set_host(
             role == LoadRole::HostLoading,
             if role == LoadRole::HostLoading {
@@ -1203,9 +1301,13 @@ impl LogContext {
         );
         self.block = Some(Block {
             role,
-            header,
-            lines: Vec::new(),
             t: self.t,
+            header_name,
+            header_void_tier,
+            lua: None,
+            open: Vec::new(),
+            lines: 0,
+            fields: BlockFields::default(),
         });
     }
 
@@ -1213,26 +1315,24 @@ impl LogContext {
         let Some(block) = self.block.take() else {
             return;
         };
-        let info = parse_mission_block(&block.lines);
-        let header = &block.header;
-        let field = |key: &str| non_empty_str(&info, key).or_else(|| non_empty_str(header, key));
-        let name = field("name");
+        let f = block.fields;
+        let name = f.name.or(block.header_name);
         let name_text = name.clone().unwrap_or_default();
         let name_head = name_text.split('_').next().unwrap_or_default().to_owned();
-        let mut node = non_empty_str(&info, "location")
-            .or_else(|| (!name_head.is_empty()).then(|| name_head.clone()));
-        if node.as_deref().is_some_and(|n| HEX24_RE.is_match(n)) {
-            // Dojo: the location is the clan's 24-hex id. Never keep it.
-            node = Some(if name_head.is_empty() {
+        let node = match f.location {
+            Some(location) => Some(location),
+            // Dojo: the location was the clan's id and was dropped on read.
+            None if f.location_private => Some(if name_head.is_empty() {
                 "dojo".to_owned()
             } else {
                 name_head.clone()
-            });
-        }
-        let void_tier = field("voidTier");
+            }),
+            None => (!name_head.is_empty()).then(|| name_head.clone()),
+        };
+        let void_tier = f.void_tier.or(block.header_void_tier);
         let tier = void_tier
             .as_deref()
-            .or(non_empty_str(&info, "activeMissionTag").as_deref())
+            .or(f.active_mission_tag.as_deref())
             .and_then(Era::from_void_tier);
         let kind = if name_text.to_ascii_uppercase().ends_with("_HUB") {
             MissionKind::Hub
@@ -1242,15 +1342,15 @@ impl LogContext {
         let mut mission = Mission::blank(kind);
         mission.name = name.clone();
         mission.node = node.clone();
-        mission.mission_type = non_empty_str(&info, "missionType");
-        mission.faction = non_empty_str(&info, "faction");
-        mission.min_enemy_level = info.get("minEnemyLevel").and_then(Value::as_i64);
-        mission.max_enemy_level = info.get("maxEnemyLevel").and_then(Value::as_i64);
+        mission.mission_type = f.mission_type;
+        mission.faction = f.faction;
+        mission.min_enemy_level = f.min_enemy_level;
+        mission.max_enemy_level = f.max_enemy_level;
         mission.void_tier = void_tier;
         mission.tier = tier;
         mission.fissure = tier.is_some();
-        mission.randomized_items = non_empty_str(&info, "randomizedItems");
-        mission.desc_text = non_empty_str(&info, "descText");
+        mission.randomized_items = f.randomized_items;
+        mission.desc_text = f.desc_text;
         mission.role = Some(block.role);
         mission.loaded_t = Some(block.t);
         if let Some(pending) = &self.state.pending_mission
@@ -1735,7 +1835,9 @@ impl LogContext {
         let Some(caps) = FILTER_RE.captures(line) else {
             return;
         };
-        let filter = caps[1].to_owned();
+        let Some(filter) = keepable(&caps[1]) else {
+            return;
+        };
         let tenno = filter == SHIP_FILTER || filter == TENNO_FILTER;
         if self.state.input_filter.as_deref() != Some(filter.as_str()) {
             self.state.input_filter = Some(filter.clone());
@@ -1879,93 +1981,6 @@ fn non_empty_str(map: &Map<String, Value>, key: &str) -> Option<String> {
         Value::String(s) if !s.is_empty() => Some(s.clone()),
         _ => None,
     }
-}
-
-/// MissionInfo continuation lines -> a flat map. JSON (`{`) as client, a Lua table (`info={`) as
-/// host. `missionReward.randomizedItems` is lifted to the top.
-pub fn parse_mission_block(lines: &[String]) -> Map<String, Value> {
-    let Some(first) = lines.first() else {
-        return Map::new();
-    };
-    let mut info = if first.trim() == "{" {
-        match serde_json::from_str::<Value>(&lines.join("\n")) {
-            Ok(Value::Object(map)) => map,
-            Ok(_) => Map::new(),
-            Err(_) => {
-                // A truncated or odd block: keep what its scalar lines say.
-                let mut map = Map::new();
-                for line in lines {
-                    if let Some(caps) = JSON_KV_RE.captures(line) {
-                        let raw = &caps[2];
-                        let value = serde_json::from_str(raw)
-                            .unwrap_or_else(|_| Value::String(raw.trim_matches('"').to_owned()));
-                        map.insert(caps[1].to_owned(), value);
-                    }
-                }
-                map
-            }
-        }
-    } else {
-        parse_lua_table(&lines[1..])
-    };
-    let lifted = info
-        .get("missionReward")
-        .and_then(|reward| reward.get("randomizedItems"))
-        .cloned();
-    if let Some(items) = lifted {
-        info.insert("randomizedItems".to_owned(), items);
-    }
-    info
-}
-
-fn parse_lua_table(lines: &[String]) -> Map<String, Value> {
-    // A stack of (key, table): the root has no key.
-    let mut stack: Vec<(Option<String>, Map<String, Value>)> = vec![(None, Map::new())];
-    for line in lines {
-        let s = line.trim();
-        if let Some(key) = s.strip_suffix("={") {
-            stack.push((Some(key.trim().to_owned()), Map::new()));
-        } else if s.starts_with('}') {
-            if stack.len() > 1
-                && let Some((Some(key), table)) = stack.pop()
-                && let Some((_, parent)) = stack.last_mut()
-            {
-                parent.insert(key, Value::Object(table));
-            }
-        } else if let Some(caps) = LUA_KV_RE.captures(line)
-            && let Some((_, table)) = stack.last_mut()
-        {
-            table.insert(caps[1].to_owned(), lua_value(&caps[2]));
-        }
-    }
-    // An unclosed nested table still counts.
-    while stack.len() > 1 {
-        if let Some((Some(key), table)) = stack.pop()
-            && let Some((_, parent)) = stack.last_mut()
-        {
-            parent.insert(key, Value::Object(table));
-        }
-    }
-    stack.pop().map(|(_, table)| table).unwrap_or_default()
-}
-
-fn lua_value(v: &str) -> Value {
-    match v {
-        "true" => return Value::Bool(true),
-        "false" => return Value::Bool(false),
-        _ => {}
-    }
-    if let Ok(n) = v.parse::<i64>() {
-        return Value::from(n);
-    }
-    if v.contains('.')
-        && let Ok(f) = v.parse::<f64>()
-        && v.chars()
-            .all(|c| c.is_ascii_digit() || c == '.' || c == '-')
-    {
-        return Value::from(f);
-    }
-    Value::String(v.to_owned())
 }
 
 /// `Sun Dec  6 18:45:49 2026` (C `asctime`, UTC) -> unix seconds.

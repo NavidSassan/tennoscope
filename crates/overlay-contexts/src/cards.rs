@@ -126,7 +126,8 @@ pub struct PartInfo {
 #[serde(default)]
 pub struct NowLine {
     pub short: String,
-    /// Unix seconds.
+    /// Unix seconds. F8's `Entry` serializes it as `expiresAt`: its entries load as they are.
+    #[serde(alias = "expiresAt", alias = "expires_at")]
     pub expires: Option<i64>,
 }
 
@@ -364,7 +365,7 @@ fn era_in_display(display: &str) -> Option<Era> {
 /// "3h 20m", "41m", or "ending".
 pub fn time_left(expires: i64, now: f64) -> String {
     let left = expires - now as i64;
-    if left <= 60 {
+    if left < 60 {
         return "ending".to_owned();
     }
     let (d, h, m) = (left / 86_400, left % 86_400 / 3600, left % 3600 / 60);
@@ -379,12 +380,69 @@ pub fn time_left(expires: i64, now: f64) -> String {
 
 // --- O2: the best reward card for the goal --------------------------------------------------
 
-/// Which of the reward cards (display names, as TennoScope's reward recognition reads them) is
-/// best for the goal: a part the goal needs, the last part of a set first, then platinum, then
-/// ducats. `None` when the plan knows none of them.
-pub fn best_reward(plan: &Plan, cards: &[String]) -> Option<usize> {
-    let key = |i: usize, name: &String| {
-        let p = plan.parts.get(name)?;
+/// One reward card on screen: its display name as TennoScope's reward recognition read it, and
+/// the catalog paths that name resolves to (empty when the catalog doesn't know it).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RewardCard {
+    pub name: String,
+    pub paths: Vec<String>,
+}
+
+impl RewardCard {
+    /// A card from its display name and every catalog path with that name. Paths that are not
+    /// one part (the same path, or its `…Component`/`…Blueprint` sibling) make the name
+    /// ambiguous: the card keeps no paths and stays unknown to O2.
+    pub fn resolved(name: impl Into<String>, mut paths: Vec<String>) -> Self {
+        paths.sort();
+        paths.dedup();
+        let one_part = paths
+            .first()
+            .is_some_and(|first| paths.iter().all(|p| path_aliases(first).contains(p)));
+        if !one_part {
+            paths.clear();
+        }
+        Self {
+            name: name.into(),
+            paths,
+        }
+    }
+}
+
+/// A part path and its `…Component`/`…Blueprint` sibling: a relic drops the blueprint, the plan
+/// may list either.
+fn path_aliases(path: &str) -> [String; 2] {
+    let other = if let Some(stem) = path.strip_suffix("Component") {
+        format!("{stem}Blueprint")
+    } else if let Some(stem) = path.strip_suffix("Blueprint") {
+        format!("{stem}Component")
+    } else {
+        path.to_owned()
+    };
+    [path.to_owned(), other]
+}
+
+/// The plan's part a reward card is, joined on catalog paths (`PartInfo.ids`), never on the
+/// display name. `None` when no plan part matches, or when the card's paths match more than one
+/// (an ambiguous name stays unknown).
+pub fn reward_part<'a>(plan: &'a Plan, card: &RewardCard) -> Option<&'a PartInfo> {
+    let wanted: Vec<String> = card.paths.iter().flat_map(|p| path_aliases(p)).collect();
+    let mut found: Option<&PartInfo> = None;
+    for part in plan.parts.values() {
+        if part.ids.iter().any(|id| wanted.contains(id)) {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(part);
+        }
+    }
+    found
+}
+
+/// Which of the reward cards (in screen order) is best for the goal: a part the goal needs, the
+/// last part of a set first, then platinum, then ducats. `None` when the plan knows none of them.
+pub fn best_reward(plan: &Plan, cards: &[RewardCard]) -> Option<usize> {
+    let key = |i: usize, card: &RewardCard| {
+        let p = reward_part(plan, card)?;
         let rank = (
             p.need,
             p.need && p.last,
@@ -397,7 +455,7 @@ pub fn best_reward(plan: &Plan, cards: &[String]) -> Option<usize> {
     cards
         .iter()
         .enumerate()
-        .filter_map(|(i, name)| key(i, name).map(|k| (k, i)))
+        .filter_map(|(i, card)| key(i, card).map(|k| (k, i)))
         .max_by(|a, b| a.0.cmp(&b.0))
         .map(|(_, i)| i)
 }
@@ -445,6 +503,9 @@ struct NextView {
 #[derive(Clone, Debug, Default)]
 pub struct Director {
     plan: Plan,
+    /// Whether a plan was loaded at all: without one, the plan's cards say so instead of
+    /// claiming nothing is needed.
+    plan_loaded: bool,
     plan_at: Option<f64>,
     relic_by_base: HashMap<String, usize>,
     /// Relic name -> copies used that the plan doesn't show yet.
@@ -463,7 +524,7 @@ pub struct Director {
     orbiter_until: Option<f64>,
     mission_panel_due: bool,
     next: Option<NextView>,
-    reward_cards: Vec<String>,
+    reward_cards: Vec<RewardCard>,
 }
 
 impl Director {
@@ -487,11 +548,22 @@ impl Director {
             .collect();
         self.plan = plan;
         self.plan_at = plan_at;
+        self.plan_loaded = true;
         self.settle_used();
     }
 
-    /// The reward cards on screen, by display name, from TennoScope's reward recognition (O2).
-    pub fn set_reward_cards(&mut self, cards: Vec<String>) {
+    /// No plan (none written yet, or unreadable): the cards that need one stay unknown.
+    pub fn clear_plan(&mut self) {
+        self.set_plan(Plan::default(), None);
+        self.plan_loaded = false;
+    }
+
+    pub fn plan_loaded(&self) -> bool {
+        self.plan_loaded
+    }
+
+    /// The reward cards on screen, from TennoScope's reward recognition (O2).
+    pub fn set_reward_cards(&mut self, cards: Vec<RewardCard>) {
         self.reward_cards = cards;
     }
 
@@ -536,8 +608,13 @@ impl Director {
             std::mem::take(&mut self.used_log),
             std::mem::take(&mut self.sync_pending),
         );
-        let (plan, plan_at) = (std::mem::take(&mut self.plan), self.plan_at);
+        let (plan, plan_at, loaded) = (
+            std::mem::take(&mut self.plan),
+            self.plan_at,
+            self.plan_loaded,
+        );
         *self = Self::new(plan, plan_at);
+        self.plan_loaded = loaded;
         (self.used, self.used_log, self.sync_pending) = keep;
     }
 
@@ -635,6 +712,15 @@ impl Director {
                             at: IN_MISSION,
                         });
                     }
+                }
+            }
+            EventKind::FoundryClose { .. } => {
+                if self
+                    .timed
+                    .as_ref()
+                    .is_some_and(|t| t.kind == TimedKind::Foundry)
+                {
+                    self.timed = None;
                 }
             }
             EventKind::FoundryOpen => {
@@ -880,7 +966,13 @@ impl Director {
                     .row(if i == 0 { "CRACK" } else { "" })
             })
             .collect();
-        if best.is_empty() {
+        if !self.plan_loaded {
+            rows.push(
+                Line::default()
+                    .dim("no plan loaded: ranking unknown")
+                    .row("CRACK"),
+            );
+        } else if best.is_empty() {
             let era_name = era.map_or("", Era::name);
             rows.push(
                 Line::default()
@@ -981,7 +1073,12 @@ impl Director {
                 rows.push(Line::default().star("★ ").plain(nm).row(""));
             }
             if rows.is_empty() {
-                rows.push(Line::default().dim("nothing you need").row(""));
+                let unknown = if self.plan_loaded {
+                    "nothing you need"
+                } else {
+                    "no plan loaded: needs unknown"
+                };
+                rows.push(Line::default().dim(unknown).row(""));
             }
         }
         Card {
@@ -1075,7 +1172,9 @@ impl Director {
                 .plain(" ")
                 .dim(own.refinement.map_or("", Refinement::abbr));
             let need = self.own_relic_need(st);
-            if need.is_empty() {
+            if !self.plan_loaded {
+                // Without a plan the needs are unknown, not empty.
+            } else if need.is_empty() {
                 line = line.plain("  ").dim("nothing you need");
             } else {
                 for (i, (nm, ch)) in need.iter().take(2).enumerate() {
@@ -1161,8 +1260,10 @@ impl Director {
 
     fn reward_card(&self) -> Option<Card> {
         let best = best_reward(&self.plan, &self.reward_cards)?;
-        let name = &self.reward_cards[best];
-        let part = self.plan.parts.get(name).cloned().unwrap_or_default();
+        let name = &self.reward_cards[best].name;
+        let part = reward_part(&self.plan, &self.reward_cards[best])
+            .cloned()
+            .unwrap_or_default();
         let why = if part.need && part.last {
             format!(
                 "last part{}",
@@ -1189,8 +1290,8 @@ impl Director {
             .reward_cards
             .iter()
             .enumerate()
-            .filter(|(i, nm)| *i != best && self.is_needed(nm))
-            .map(|(_, nm)| nm.clone())
+            .filter(|(i, card)| *i != best && reward_part(&self.plan, card).is_some_and(|p| p.need))
+            .map(|(_, card)| card.name.clone())
             .collect();
         if !others.is_empty() {
             rows.push(names_list(&others, 3).dim("  (also needed)").row("ALSO"));
@@ -1229,7 +1330,8 @@ impl Director {
 
     // --- orbiter and foundry ------------------------------------------------------------------
 
-    /// The NOW line: F8's entries with their time left, else the planner's `today` lines.
+    /// The NOW line: F8's entries with their time left. The planner's `today` lines only when no
+    /// F8 entries were supplied at all: expired entries show nothing rather than older text.
     pub fn now_line(&self, now: f64, n: usize) -> Option<String> {
         let live: Vec<String> = self
             .plan
@@ -1239,16 +1341,17 @@ impl Director {
             .filter(|e| !e.short.is_empty() && e.expires.is_none_or(|x| (x as f64) > now))
             .take(n)
             .map(|e| match e.expires {
-                Some(x) => format!("{}, {}", e.short, time_left(x, now)),
+                Some(x) => format!("{} ({})", e.short, time_left(x, now)),
                 None => e.short.clone(),
             })
             .collect();
-        let lines = if live.is_empty() {
+        let lines = if self.plan.now.is_empty() {
             self.plan.today.iter().take(n).cloned().collect()
         } else {
             live
         };
-        (!lines.is_empty()).then(|| lines.join("  /  "))
+        // F8's `Feed::orbiter_line` format, so TennoScope and the overlay read the same.
+        (!lines.is_empty()).then(|| lines.join(" · "))
     }
 
     fn orbiter_card(&self, now: f64) -> Option<Card> {

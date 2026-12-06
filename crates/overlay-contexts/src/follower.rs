@@ -1,13 +1,15 @@
 //! Tails the live EE.log around [`LogContext`], ported from `eelog.py`'s `EELogFollower`.
 //!
-//! [`Follower::poll`] returns new events. The first poll rebuilds the state from the existing log
-//! without replaying its history as live events (one [`Poll::Restored`] instead). A new log (a game
-//! restart: another file identity, or a shrink) starts over with a fresh state. A partial last line
-//! waits for the next poll. Call it about once a second from a worker thread, never the UI thread.
+//! [`Follower::poll`] returns new events. The first polls rebuild the state from the existing log
+//! without replaying its history as live events ([`Poll::Restoring`], then one [`Poll::Restored`]).
+//! A new log (a game restart: another file identity, or a shrink) starts over with a fresh state.
+//! A partial last line waits for the next poll. Call it about once a second from a worker thread,
+//! never the UI thread.
 //!
-//! Cost: one `metadata` call per poll plus a read of the bytes appended since the last one. A big
-//! log is bootstrapped from its head, the last line of each kind the state depends on, and its tail
-//! (at most about 8 MiB), never as a whole.
+//! Cost: every poll reads at most `budget` bytes (4 MiB by default), whatever it is doing: the
+//! bootstrap's head, the backward scan for the markers the state depends on, the replay of the
+//! tail, or a backlog of new lines. A big log is never read whole: the head, the last line of each
+//! marker kind found by one backward scan of the middle, and at most `replay_max` bytes of tail.
 
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom};
@@ -19,9 +21,11 @@ use crate::eelog::{Event, LogContext, RelicNameFn, State};
 /// What one poll saw, besides the events.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Poll {
-    /// The log could not be read (it doesn't exist yet, or the game isn't running).
+    /// The log could not be read (it doesn't exist, or the game isn't running).
     Missing,
-    /// The first poll: the state was rebuilt from the existing log.
+    /// The state is still being rebuilt from the existing log: it is incomplete.
+    Restoring,
+    /// The bootstrap finished on this poll: the state was rebuilt from the existing log.
     Restored {
         head_and_tail: bool,
         bytes: u64,
@@ -34,14 +38,62 @@ pub enum Poll {
     Tail,
 }
 
+/// The lines the state depends on, found in the skipped middle of a big log.
+const NEEDLES: [&[u8]; 7] = [
+    b"Game successfully connected to:",
+    b"with MissionInfo:",
+    b"Logged in ",
+    b"Cached mission name=",
+    b"squadCount=",
+    b"OnStateStarted, mission type=",
+    b"HandleSquadMessage from ",
+];
+const BRIDGE_LINE_MAX: u64 = 1 << 16;
+const BRIDGE_BLOCK_LINES: usize = 600;
+const LINE_START_BACK: u64 = 4096;
+const BRIDGE_SLICE: u64 = 4096;
+
+#[derive(Clone, Debug)]
+enum Phase {
+    /// No bootstrap started for the current file.
+    Start,
+    /// Scanning the middle `[lo, cursor)` backward for the markers.
+    Bridge {
+        lo: u64,
+        cursor: u64,
+        tail: u64,
+        size: u64,
+        found: [Option<u64>; NEEDLES.len()],
+    },
+    /// Feeding the markers' lines, in file order.
+    BridgeFeed {
+        lo: u64,
+        tail: u64,
+        size: u64,
+        offsets: Vec<u64>,
+    },
+    /// Replaying `[pos, end)` silently.
+    Replay {
+        pos: u64,
+        end: u64,
+        skip_partial: bool,
+        size: u64,
+    },
+    Live,
+}
+
 pub struct Follower {
     path: PathBuf,
     ctx: LogContext,
     identity: Option<FileIdentity>,
     pos: u64,
+    phase: Phase,
+    head_and_tail: bool,
+    bootstrap_ms: f64,
     replay_max: u64,
     head_bytes: u64,
-    max_read: u64,
+    budget: u64,
+    last_poll_bytes: u64,
     relic_names: Option<RelicNameFn>,
 }
 
@@ -58,32 +110,27 @@ impl Follower {
             ctx: LogContext::new(),
             identity: None,
             pos: 0,
+            phase: Phase::Start,
+            head_and_tail: false,
+            bootstrap_ms: 0.0,
             replay_max: 8 << 20,
             head_bytes: 256 << 10,
-            max_read: 4 << 20,
+            budget: 4 << 20,
+            last_poll_bytes: 0,
             relic_names: None,
         }
     }
 
-    /// Smaller limits, for tests of the head+tail bootstrap.
-    pub fn with_limits(mut self, replay_max: u64, head_bytes: u64) -> Self {
+    /// Smaller limits, for tests of the bootstrap.
+    pub fn with_limits(mut self, replay_max: u64, head_bytes: u64, budget: u64) -> Self {
         self.replay_max = replay_max;
-        self.head_bytes = head_bytes;
+        self.head_bytes = head_bytes.min(budget);
+        self.budget = budget;
         self
     }
 
     pub fn path(&self) -> &Path {
         &self.path
-    }
-
-    /// Point the follower at another log (the game's EE.log path changed): starts over.
-    pub fn set_path(&mut self, path: PathBuf) {
-        if path != self.path {
-            self.path = path;
-            self.identity = None;
-            self.pos = 0;
-            self.ctx = self.fresh_context();
-        }
     }
 
     /// The projection-path -> relic-name resolver, kept across log resets.
@@ -100,91 +147,236 @@ impl Follower {
         self.pos
     }
 
-    fn fresh_context(&self) -> LogContext {
-        let mut ctx = LogContext::new();
-        ctx.set_relic_names(self.relic_names.clone());
-        ctx
+    /// Bytes the last poll read from the log (at most the budget).
+    pub fn last_poll_bytes(&self) -> u64 {
+        self.last_poll_bytes
+    }
+
+    fn start_over(&mut self) {
+        self.pos = 0;
+        self.phase = Phase::Start;
+        self.bootstrap_ms = 0.0;
+        self.ctx = LogContext::new();
+        self.ctx.set_relic_names(self.relic_names.clone());
     }
 
     pub fn poll(&mut self) -> (Poll, Vec<Event>) {
+        self.last_poll_bytes = 0;
         let Ok(meta) = fs::metadata(&self.path) else {
             return (Poll::Missing, Vec::new());
         };
         let size = meta.len();
         let identity = identity_of(&meta);
-        let mut events = Vec::new();
-        let status;
-        if self.identity.is_none() {
-            self.identity = Some(identity);
-            match self.bootstrap(size) {
-                Ok(restored) => status = restored,
-                Err(_) => {
-                    self.identity = None;
-                    return (Poll::Missing, Vec::new());
+        let mut reset = false;
+        match self.identity {
+            None => {
+                self.identity = Some(identity);
+                self.start_over();
+            }
+            Some(known) if known != identity || size < self.pos => {
+                self.identity = Some(identity);
+                let restoring = !matches!(self.phase, Phase::Live);
+                self.start_over();
+                if restoring {
+                    // A new file during the bootstrap: rebuild it silently instead.
+                } else {
+                    // A live follower meets a new log: read it from the top as live lines.
+                    self.phase = Phase::Live;
+                    reset = true;
                 }
             }
-        } else if self.identity != Some(identity) || size < self.pos {
-            self.identity = Some(identity);
-            self.pos = 0;
-            self.ctx = self.fresh_context();
-            status = Poll::Reset;
-        } else {
-            status = Poll::Tail;
+            Some(_) => {}
         }
-        // A read error mid-tail keeps what was read; the next poll retries from `pos`.
-        let _ = self.read_tail(size, &mut events);
-        (status, events)
-    }
-
-    fn read_tail(&mut self, size: u64, events: &mut Vec<Event>) -> Result<(), ()> {
-        while size > self.pos {
-            let want = (size - self.pos).min(self.max_read);
-            let chunk = read_range(&self.path, self.pos, want).map_err(|_| ())?;
-            let Some(last) = chunk.iter().rposition(|&b| b == b'\n') else {
-                if chunk.len() as u64 >= self.max_read {
-                    // An absurd line: skip it rather than stall.
-                    self.pos += chunk.len() as u64;
-                    continue;
-                }
-                break; // a partial line: wait for the rest
+        if !matches!(self.phase, Phase::Live) {
+            return match self.bootstrap_step(size) {
+                Ok(status) => (status, Vec::new()),
+                Err(_) => (Poll::Missing, Vec::new()),
             };
-            self.pos += last as u64 + 1;
-            for raw in chunk[..last].split(|&b| b == b'\n') {
-                events.extend(self.ctx.feed(&String::from_utf8_lossy(raw)));
-            }
-            if (chunk.len() as u64) < self.max_read {
-                break;
-            }
         }
-        Ok(())
+        let mut events = Vec::new();
+        // A read error keeps what was read; the next poll retries from `pos`.
+        let _ = self.read_tail(size, &mut events);
+        (if reset { Poll::Reset } else { Poll::Tail }, events)
     }
 
-    fn bootstrap(&mut self, size: u64) -> std::io::Result<Poll> {
+    fn charge(&mut self, bytes: u64) -> u64 {
+        let left = self.budget.saturating_sub(self.last_poll_bytes);
+        let take = bytes.min(left);
+        self.last_poll_bytes += take;
+        take
+    }
+
+    fn left(&self) -> u64 {
+        self.budget.saturating_sub(self.last_poll_bytes)
+    }
+
+    /// One poll's worth of bootstrap, at most `budget` bytes.
+    fn bootstrap_step(&mut self, size: u64) -> std::io::Result<Poll> {
         let started = Instant::now();
         let mut file = File::open(&self.path)?;
-        let head_and_tail = size > self.replay_max;
-        if head_and_tail {
-            let head_end = self.replay(&mut file, 0, self.head_bytes)?;
-            self.ctx.gap();
-            let tail = head_end.max(size - self.replay_max);
-            self.bridge(&mut file, head_end, tail)?;
-            self.pos = self.replay(&mut file, tail, size)?;
-        } else {
-            self.pos = self.replay(&mut file, 0, size)?;
+        loop {
+            match self.phase.clone() {
+                Phase::Start => {
+                    self.head_and_tail = size > self.replay_max;
+                    if !self.head_and_tail {
+                        self.phase = Phase::Replay {
+                            pos: 0,
+                            end: size,
+                            skip_partial: false,
+                            size,
+                        };
+                        continue;
+                    }
+                    let want = self.charge(self.head_bytes);
+                    let head_end = self.replay_range(&mut file, 0, want, false)?;
+                    self.ctx.gap();
+                    let tail = head_end.max(size - self.replay_max);
+                    self.phase = Phase::Bridge {
+                        lo: head_end,
+                        cursor: tail,
+                        tail,
+                        size,
+                        found: [None; NEEDLES.len()],
+                    };
+                }
+                Phase::Bridge {
+                    lo,
+                    cursor,
+                    tail,
+                    size: boot_size,
+                    mut found,
+                } => {
+                    let done = cursor <= lo || found.iter().all(Option::is_some);
+                    if done {
+                        let mut offsets: Vec<u64> = found.iter().flatten().copied().collect();
+                        offsets.sort_unstable_by(|a, b| b.cmp(a)); // popped last-first: file order
+                        self.phase = Phase::BridgeFeed {
+                            lo,
+                            tail,
+                            size: boot_size,
+                            offsets,
+                        };
+                        continue;
+                    }
+                    let left = self.left();
+                    if left == 0 {
+                        break;
+                    }
+                    let start = lo.max(cursor.saturating_sub(left));
+                    let overlap = NEEDLES.iter().map(|n| n.len() as u64).max().unwrap_or(0);
+                    let end = (cursor + overlap).min(tail);
+                    let buf = read_at(&mut file, start, end - start)?;
+                    self.charge(cursor - start);
+                    for (i, needle) in NEEDLES.iter().enumerate() {
+                        if found[i].is_none()
+                            && let Some(at) = rfind(&buf, needle)
+                        {
+                            found[i] = Some(start + at as u64);
+                        }
+                    }
+                    self.phase = Phase::Bridge {
+                        lo,
+                        cursor: start,
+                        tail,
+                        size: boot_size,
+                        found,
+                    };
+                }
+                Phase::BridgeFeed {
+                    lo,
+                    tail,
+                    size: boot_size,
+                    mut offsets,
+                } => {
+                    let Some(&at) = offsets.last() else {
+                        self.phase = Phase::Replay {
+                            pos: tail,
+                            end: boot_size,
+                            skip_partial: tail > 0,
+                            size: boot_size,
+                        };
+                        continue;
+                    };
+                    // One marker line costs up to LINE_START_BACK + BRIDGE_LINE_MAX bytes.
+                    if self.left() < LINE_START_BACK + BRIDGE_LINE_MAX && self.last_poll_bytes > 0 {
+                        break;
+                    }
+                    let read = self.feed_bridge_line(&mut file, lo, tail, at)?;
+                    self.charge(read);
+                    offsets.pop();
+                    self.phase = Phase::BridgeFeed {
+                        lo,
+                        tail,
+                        size: boot_size,
+                        offsets,
+                    };
+                }
+                Phase::Replay {
+                    pos,
+                    end,
+                    skip_partial,
+                    size: boot_size,
+                } => {
+                    if pos >= end {
+                        self.pos = pos;
+                        self.phase = Phase::Live;
+                        self.bootstrap_ms += started.elapsed().as_secs_f64() * 1000.0;
+                        return Ok(Poll::Restored {
+                            head_and_tail: self.head_and_tail,
+                            bytes: boot_size,
+                            lines: self.ctx.lines(),
+                            ms: (self.bootstrap_ms * 10.0).round() / 10.0,
+                        });
+                    }
+                    let left = self.left();
+                    if left == 0 {
+                        break;
+                    }
+                    let want = (end - pos).min(left);
+                    let mut next = self.replay_range(&mut file, pos, want, skip_partial)?;
+                    self.charge(want);
+                    if next == pos {
+                        if want < end - pos {
+                            // No line end in a whole budget: an absurd line, skip it.
+                            next = pos + want;
+                        } else {
+                            // A partial last line: the live tail reads it once it ends.
+                            self.pos = pos;
+                            self.phase = Phase::Live;
+                            self.bootstrap_ms += started.elapsed().as_secs_f64() * 1000.0;
+                            return Ok(Poll::Restored {
+                                head_and_tail: self.head_and_tail,
+                                bytes: boot_size,
+                                lines: self.ctx.lines(),
+                                ms: (self.bootstrap_ms * 10.0).round() / 10.0,
+                            });
+                        }
+                    }
+                    self.phase = Phase::Replay {
+                        pos: next,
+                        end,
+                        skip_partial: false,
+                        size: boot_size,
+                    };
+                }
+                Phase::Live => unreachable!("bootstrap_step runs only before Live"),
+            }
         }
-        Ok(Poll::Restored {
-            head_and_tail,
-            bytes: size,
-            lines: self.ctx.lines(),
-            ms: (started.elapsed().as_secs_f64() * 1000.0 * 10.0).round() / 10.0,
-        })
+        self.bootstrap_ms += started.elapsed().as_secs_f64() * 1000.0;
+        Ok(Poll::Restoring)
     }
 
-    /// Feed the complete lines of `[start, end)` silently; return the offset after the last one.
-    fn replay(&mut self, file: &mut File, start: u64, end: u64) -> std::io::Result<u64> {
-        let data = read_at(file, start, end - start)?;
-        let skip = if start > 0 {
-            // Tail: drop the partial first line.
+    /// Feed the complete lines of `[start, start + len)` silently; return the offset after the
+    /// last one (`start` when there is none).
+    fn replay_range(
+        &mut self,
+        file: &mut File,
+        start: u64,
+        len: u64,
+        skip_partial: bool,
+    ) -> std::io::Result<u64> {
+        let data = read_at(file, start, len)?;
+        let skip = if skip_partial {
             match data.iter().position(|&b| b == b'\n') {
                 Some(nl) => nl + 1,
                 None => return Ok(start),
@@ -193,7 +385,7 @@ impl Follower {
             0
         };
         let Some(last) = data.iter().rposition(|&b| b == b'\n') else {
-            return Ok(start + skip as u64);
+            return Ok(start);
         };
         if last < skip {
             return Ok(start + skip as u64);
@@ -205,46 +397,85 @@ impl Follower {
         Ok(start + last as u64 + 1)
     }
 
-    /// Feed, in file order, the last line of each kind the state depends on (location, mission
-    /// block and name, squad size, host flag, start) from the skipped middle of a big log.
-    fn bridge(&mut self, file: &mut File, lo: u64, hi: u64) -> std::io::Result<()> {
-        const NEEDLES: [&[u8]; 7] = [
-            b"Game successfully connected to:",
-            b"with MissionInfo:",
-            b"Logged in ",
-            b"Cached mission name=",
-            b"squadCount=",
-            b"OnStateStarted, mission type=",
-            b"HandleSquadMessage from ",
-        ];
-        let mut found = Vec::new();
-        for needle in NEEDLES {
-            if let Some(off) = rfind_line(file, needle, lo, hi)? {
-                found.push(off);
+    /// Feed the line holding the marker at `at` (and a MissionInfo block's continuation lines).
+    /// Reads small slices and grows them only as far as the line (or block) goes, so a marker
+    /// usually costs a few KiB. Returns the bytes it read.
+    fn feed_bridge_line(
+        &mut self,
+        file: &mut File,
+        lo: u64,
+        hi: u64,
+        at: u64,
+    ) -> std::io::Result<u64> {
+        let mut read = 0;
+        // Back to the line start, in growing slices up to LINE_START_BACK.
+        let mut start = lo.max(at.saturating_sub(LINE_START_BACK));
+        let mut back = BRIDGE_SLICE / 8;
+        loop {
+            let from = at.saturating_sub(back).max(lo);
+            let before = read_at(file, from, at - from)?;
+            read += before.len() as u64;
+            if let Some(nl) = before.iter().rposition(|&b| b == b'\n') {
+                start = from + nl as u64 + 1;
+                break;
+            }
+            if from <= start {
+                break;
+            }
+            back *= 4;
+        }
+        // Forward until the next timestamped line starts (the end of the line or block).
+        let limit = BRIDGE_LINE_MAX.min(hi - start);
+        let mut data = Vec::new();
+        while (data.len() as u64) < limit {
+            let want = BRIDGE_SLICE.min(limit - data.len() as u64);
+            let more = read_at(file, start + data.len() as u64, want)?;
+            read += more.len() as u64;
+            if more.is_empty() {
+                break;
+            }
+            data.extend_from_slice(&more);
+            if block_ends(&data) {
+                break;
             }
         }
-        found.sort_unstable();
-        for off in found {
-            let data = read_at(file, off, (1u64 << 16).min(hi - off))?;
-            let mut lines = data.split(|&b| b == b'\n');
-            if let Some(first) = lines.next() {
-                self.ctx.feed(&String::from_utf8_lossy(first));
+        let mut lines = data.split(|&b| b == b'\n');
+        if let Some(first) = lines.next() {
+            self.ctx.feed(&String::from_utf8_lossy(first));
+        }
+        for raw in lines.take(BRIDGE_BLOCK_LINES) {
+            if raw.first().is_some_and(u8::is_ascii_digit) {
+                break;
             }
-            // A MissionInfo block's continuation lines, up to its closing brace.
-            for raw in lines.take(BRIDGE_BLOCK_LINES) {
-                let text = String::from_utf8_lossy(raw);
-                if text.starts_with(|c: char| c.is_ascii_digit()) {
-                    break;
-                }
-                self.ctx.feed(&text);
+            self.ctx.feed(&String::from_utf8_lossy(raw));
+        }
+        self.ctx.gap();
+        Ok(read)
+    }
+
+    /// New lines at the end of the log, at most one budget per poll.
+    fn read_tail(&mut self, size: u64, events: &mut Vec<Event>) -> std::io::Result<()> {
+        if size <= self.pos {
+            return Ok(());
+        }
+        let want = self.charge(size - self.pos);
+        if want == 0 {
+            return Ok(());
+        }
+        let chunk = read_range(&self.path, self.pos, want)?;
+        let Some(last) = chunk.iter().rposition(|&b| b == b'\n') else {
+            if chunk.len() as u64 >= self.budget {
+                self.pos += chunk.len() as u64; // an absurd line: skip it rather than stall
             }
-            self.ctx.gap();
+            return Ok(()); // a partial line: wait for the rest
+        };
+        self.pos += last as u64 + 1;
+        for raw in chunk[..last].split(|&b| b == b'\n') {
+            events.extend(self.ctx.feed(&String::from_utf8_lossy(raw)));
         }
         Ok(())
     }
 }
-
-const BRIDGE_BLOCK_LINES: usize = 600;
 
 #[cfg(unix)]
 fn identity_of(meta: &fs::Metadata) -> FileIdentity {
@@ -281,45 +512,24 @@ fn read_at(file: &mut File, start: u64, len: u64) -> std::io::Result<Vec<u8>> {
     Ok(buf)
 }
 
-/// Offset of the start of the last line in `[lo, hi)` that contains `needle`.
-fn rfind_line(file: &mut File, needle: &[u8], lo: u64, hi: u64) -> std::io::Result<Option<u64>> {
-    const CHUNK: u64 = 1 << 20;
-    let mut end = hi;
-    while end > lo {
-        let start = lo.max(end.saturating_sub(CHUNK));
-        // Overlap by the needle's length so a match across the chunk border is found.
-        let buf = read_at(
-            file,
-            start,
-            (end - start + needle.len() as u64).min(hi - start),
-        )?;
-        if let Some(i) = rfind(&buf, needle)
-            && start + (i as u64) < hi
-        {
-            if let Some(nl) = buf[..i].iter().rposition(|&b| b == b'\n') {
-                return Ok(Some(start + nl as u64 + 1));
+/// Whether `data` holds a complete first line followed by the start of a timestamped line, or
+/// more than a block's worth of lines.
+fn block_ends(data: &[u8]) -> bool {
+    let mut newlines = 0;
+    for (i, &b) in data.iter().enumerate() {
+        if b == b'\n' {
+            newlines += 1;
+            if newlines > BRIDGE_BLOCK_LINES {
+                return true;
             }
-            if start == 0 {
-                return Ok(Some(0));
+            if data.get(i + 1).is_some_and(u8::is_ascii_digit) {
+                return true;
             }
-            // The line began in an earlier chunk.
-            let back = start.saturating_sub(4096).max(lo);
-            let prev = read_at(file, back, start - back)?;
-            return Ok(Some(match prev.iter().rposition(|&b| b == b'\n') {
-                Some(nl) => back + nl as u64 + 1,
-                None => back,
-            }));
         }
-        end = start;
     }
-    Ok(None)
+    false
 }
 
 fn rfind(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if needle.is_empty() || haystack.len() < needle.len() {
-        return None;
-    }
-    (0..=haystack.len() - needle.len())
-        .rev()
-        .find(|&i| &haystack[i..i + needle.len()] == needle)
+    memchr::memmem::rfind(haystack, needle)
 }

@@ -3713,6 +3713,7 @@ dependencies = [
 name = "overlay-contexts"
 version = "0.14.0"
 dependencies = [
+ "memchr",
  "regex",
  "serde",
  "serde_json",

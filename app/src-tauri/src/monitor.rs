@@ -1375,7 +1375,12 @@ pub(crate) fn run(
             .set_collection_ducats(Arc::new(catalog.ducat_table()));
         // A clone of the index reward recognition keeps, so a mark and a price never answer
         // from two parses of the catalogue.
-        runtime.core.set_mastery_catalog(Arc::new(catalog.clone()));
+        let shared_catalog = Arc::new(catalog.clone());
+        runtime
+            .core
+            .set_mastery_catalog(Arc::clone(&shared_catalog));
+        // The same index resolves O2's reward card names to paths, on the overlay feed's thread.
+        reward_cards.set_catalog(Some(shared_catalog));
         let _ = runtime.core.enrich_collection_from_catalog(catalog);
     }
     let reward_catalog = catalog

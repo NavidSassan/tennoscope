@@ -4,7 +4,7 @@
 
 use overlay_contexts::cards::{
     CardKind, Director, EQUIP_VIEW, FOUNDRY_SHOW, MISSION_SHOW, NEXT_SHOW, ORBITER_SHOW,
-    ORBITER_WAIT, Plan, Surface, best_reward,
+    ORBITER_WAIT, PartInfo, Plan, RewardCard, Surface, best_reward,
 };
 use overlay_contexts::eelog::{
     Era, Event, EventKind, Location, LogContext, Mission, MissionKind, PendingMission, Picker,
@@ -373,7 +373,7 @@ fn orbiter_card_falls_back_when_the_planner_is_slow() {
 fn orbiter_now_line_counts_f8_entries_down_locally() {
     let mut plan = summary();
     plan.now = serde_json::from_str(
-        r#"[{"short": "Axi Survival fissure", "expires": 10000},
+        r#"[{"short": "Axi Survival fissure", "expiresAt": 10000, "kind": "fissure"},
             {"short": "Baro: Primed Chamber", "expires": 300000},
             {"short": "", "expires": 300000},
             {"short": "gone", "expires": 100}]"#,
@@ -382,17 +382,19 @@ fn orbiter_now_line_counts_f8_entries_down_locally() {
     let d = Director::new(plan, None);
     assert_eq!(
         d.now_line(10000.0 - 41.0 * 60.0 - 30.0, 2).as_deref(),
-        Some("Axi Survival fissure, 41m  /  Baro: Primed Chamber, 3d 9h")
+        Some("Axi Survival fissure (41m) · Baro: Primed Chamber (3d 9h)")
     );
     // Expired entries drop out; without F8 entries the planner's `today` lines show.
     assert_eq!(
         d.now_line(20000.0, 2).as_deref(),
-        Some("Baro: Primed Chamber, 3d 5h")
+        Some("Baro: Primed Chamber (3d 5h)")
     );
+    // Every F8 entry expired: no NOW line, not the older `today` text.
+    assert_eq!(d.now_line(400_000.0, 2), None);
     let d = Director::new(summary(), None);
     assert_eq!(
         d.now_line(0.0, 2).as_deref(),
-        Some("Varzia relics: Meso E8  /  Omnia (any relic) Survival · Circulus")
+        Some("Varzia relics: Meso E8 · Omnia (any relic) Survival · Circulus")
     );
 }
 
@@ -404,22 +406,95 @@ fn foundry_card_timed() {
 }
 
 #[test]
-fn o2_best_reward_card_for_the_goal() {
-    let plan = summary();
-    let cards: Vec<String> = [
-        "Forma Blueprint",
-        "Trinity Prime Systems Blueprint", // 9p, not needed
-        "Akstiletto Prime Barrel",         // needed, 14p
-        "Kronen Prime Blade",              // needed, last part, 12p
+fn foundry_card_ends_when_the_foundry_closes() {
+    // Foundry open, then another screen (TopMenu) takes focus in the Orbiter: the Foundry card
+    // goes at once instead of running out FOUNDRY_SHOW.
+    let mut d = Director::new(summary(), None);
+    let st = State {
+        location: Location::Orbiter,
+        ..State::default()
+    };
+    d.on_event(&ev(EventKind::FoundryOpen), &st, 10.0);
+    assert_eq!(d.card(&st, 11.0).unwrap().kind, CardKind::Foundry);
+    d.on_event(&ev(EventKind::FoundryClose { why: "screen" }), &st, 12.0);
+    assert_ne!(d.card(&st, 13.0).map(|c| c.kind), Some(CardKind::Foundry));
+}
+
+#[test]
+fn without_a_plan_the_cards_claim_nothing() {
+    let mut d = Director::default();
+    let st = picker_state(Era::Axi);
+    let c = d.card(&st, 1.0).unwrap();
+    assert_eq!(c.kind, CardKind::Picker);
+    let t = c.text();
+    assert!(!t.contains("none of your"), "{t}");
+    assert!(t.contains("no plan loaded"), "{t}");
+    // A loaded plan that holds nothing for the era says so.
+    let mut d = Director::new(Plan::default(), None);
+    assert!(
+        d.card(&st, 1.0)
+            .unwrap()
+            .text()
+            .contains("none of your Axi relics")
+    );
+    // Unloading the plan makes it unknown again.
+    d.clear_plan();
+    assert!(d.card(&st, 1.0).unwrap().text().contains("no plan loaded"));
+    // The equipped relic's needs are unknown too, not "nothing you need".
+    d.on_event(&equip("Axi C5", Refinement::Intact), &st, 2.0);
+    let t = d.card(&st, 2.5).unwrap().text();
+    assert!(!t.contains("nothing you need"), "{t}");
+}
+
+const RECIPES: &str = "/Lotus/Types/Recipes";
+
+fn card(name: &str, paths: &[&str]) -> RewardCard {
+    RewardCard::resolved(
+        name,
+        paths.iter().map(|p| format!("{RECIPES}{p}")).collect(),
+    )
+}
+
+/// The overlay summary with catalog paths on every part O2 tests use.
+fn o2_plan() -> Plan {
+    let mut plan = summary();
+    plan.parts.get_mut("Akstiletto Prime Barrel").unwrap().ids = vec![format!(
+        "{RECIPES}/Weapons/WeaponParts/AkstilettoPrimeBarrel"
+    )];
+    plan
+}
+
+fn o2_cards() -> Vec<RewardCard> {
+    vec![
+        card("Forma Blueprint", &["/Components/FormaBlueprint"]),
+        // 9p, not needed
+        card(
+            "Trinity Prime Systems Blueprint",
+            &["/WarframeRecipes/TrinityPrimeSystemsBlueprint"],
+        ),
+        // needed, 14p
+        card(
+            "Akstiletto Prime Barrel",
+            &["/Weapons/WeaponParts/AkstilettoPrimeBarrel"],
+        ),
+        // needed, last part, 12p
+        card(
+            "Kronen Prime Blade",
+            &["/Weapons/WeaponParts/KronenPrimeBlade"],
+        ),
     ]
-    .map(String::from)
-    .to_vec();
+}
+
+#[test]
+fn o2_best_reward_card_for_the_goal() {
+    let plan = o2_plan();
+    let cards = o2_cards();
     assert_eq!(best_reward(&plan, &cards), Some(3)); // the last part beats more platinum
     assert_eq!(best_reward(&plan, &cards[..3]), Some(2)); // needed beats more valuable
     assert_eq!(best_reward(&plan, &cards[..2]), Some(1)); // nothing needed: platinum
     assert_eq!(best_reward(&plan, &cards[..1]), None); // unknown to the plan
 
-    let (mut d, st) = replay(CLIENT, 1580.0);
+    let (mut d, st) = replay_with(CLIENT, 1580.0, Director::new(plan, None));
     d.set_reward_cards(cards);
     let c = d.card(&st, 1580.0).unwrap();
     assert_eq!(c.kind, CardKind::Reward);
@@ -433,6 +508,82 @@ fn o2_best_reward_card_for_the_goal() {
             .text()
             .contains("Akstiletto Prime Barrel")
     );
+}
+
+#[test]
+fn o2_joins_on_catalog_paths_not_display_names() {
+    let mut plan = summary();
+    // The plan's name for the part differs from the card's; both of its ids are listed.
+    plan.parts.insert(
+        "Baruuk Prime Systems Blueprint".to_owned(),
+        PartInfo {
+            need: true,
+            plat: Some(20.0),
+            ids: vec![
+                format!("{RECIPES}/WarframeRecipes/BaruukPrimeSystemsComponent"),
+                format!("{RECIPES}/WarframeRecipes/BaruukPrimeSystemsBlueprint"),
+            ],
+            ..PartInfo::default()
+        },
+    );
+    // The card's name resolves to the Component path only: the alias still joins.
+    let cards = vec![
+        card(
+            "Trinity Prime Systems Blueprint",
+            &["/WarframeRecipes/TrinityPrimeSystemsBlueprint"],
+        ),
+        card(
+            "Baruuk Prime Systems",
+            &["/WarframeRecipes/BaruukPrimeSystemsComponent"],
+        ),
+    ];
+    assert_eq!(best_reward(&plan, &cards), Some(1));
+    // A display name that equals a plan key but has no catalog path is not joined by name.
+    let by_name_only = vec![
+        card("Kronen Prime Blade", &[]),
+        card(
+            "Trinity Prime Systems Blueprint",
+            &["/WarframeRecipes/TrinityPrimeSystemsBlueprint"],
+        ),
+    ];
+    assert_eq!(best_reward(&plan, &by_name_only), Some(1));
+    // Screen order breaks ties: the first of two equal cards wins.
+    let twice = vec![cards[1].clone(), cards[1].clone()];
+    assert_eq!(best_reward(&plan, &twice), Some(0));
+}
+
+#[test]
+fn o2_ambiguous_names_stay_unknown() {
+    let plan = o2_plan();
+    // One name, two different parts in the catalog: no paths, so not joined.
+    let ambiguous = card(
+        "Kronen Prime Blade",
+        &[
+            "/Weapons/WeaponParts/KronenPrimeBlade",
+            "/Weapons/WeaponParts/AkstilettoPrimeBarrel",
+        ],
+    );
+    assert!(ambiguous.paths.is_empty());
+    assert_eq!(best_reward(&plan, &[ambiguous]), None);
+    // A part and its blueprint sibling are one part, not ambiguous.
+    let alias = card(
+        "Trinity Prime Systems",
+        &[
+            "/WarframeRecipes/TrinityPrimeSystemsComponent",
+            "/WarframeRecipes/TrinityPrimeSystemsBlueprint",
+        ],
+    );
+    assert_eq!(alias.paths.len(), 2);
+    assert_eq!(best_reward(&plan, &[alias]), Some(0));
+    // Paths matching two plan parts leave the card unknown too.
+    let mut plan = plan;
+    plan.parts.get_mut("Corinth Prime Barrel").unwrap().ids =
+        vec![format!("{RECIPES}/Weapons/WeaponParts/KronenPrimeBlade")];
+    let kronen = card(
+        "Kronen Prime Blade",
+        &["/Weapons/WeaponParts/KronenPrimeBlade"],
+    );
+    assert_eq!(best_reward(&plan, &[kronen]), None);
 }
 
 #[test]
