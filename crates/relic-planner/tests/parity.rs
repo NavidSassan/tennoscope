@@ -337,6 +337,8 @@ fn farm_matches_plan_py() {
 #[derive(Deserialize)]
 struct NavidNeeds {
     needed: Vec<String>,
+    /// relics.py's (catalog) vaulted flag where it differs from relics.json.
+    vaulted: HashMap<String, bool>,
     void_traces: u32,
 }
 
@@ -357,6 +359,8 @@ struct NavidRow {
     to: Option<String>,
     copies: u32,
     traces: u32,
+    /// Needed parts at the refinement it is run at: [chance %, (V)].
+    parts: Vec<(f64, bool)>,
 }
 
 fn percent(chance: f64) -> f64 {
@@ -365,8 +369,15 @@ fn percent(chance: f64) -> f64 {
 }
 
 fn navid_plan() -> (relic_planner::RelicPlan, NavidExpected, u32) {
-    let f = fixture();
+    let mut f = fixture();
     let needs: NavidNeeds = load("navid-needs.json");
+    // Test F5 alone: relics.py's needed parts and its vaulted source. The vaulted source is F1's
+    // merge rule; STATUS.md lists what it changes.
+    for r in &mut f.relics {
+        if let Some(v) = needs.vaulted.get(&r.name) {
+            r.vaulted = *v;
+        }
+    }
     let wants = Wants::from_paths(needs.needed, Scoring::Chance, &Prices::new(), &f.relics);
     let p = plan(
         &f.relics,
@@ -400,6 +411,17 @@ fn navid_ranking_matches_relics_py() {
             "{} after",
             e.name
         );
+        // Each needed part's chance at the run refinement and its own (V) mark.
+        let mut got: Vec<_> = r
+            .rewards
+            .iter()
+            .filter(|w| w.needed)
+            .map(|w| (percent(w.chances[r.run_refinement.index()]), w.vaulted_only))
+            .collect();
+        let mut want = e.parts.clone();
+        got.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        want.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        assert_eq!(got, want, "{} parts", e.name);
     }
 }
 
@@ -411,11 +433,12 @@ fn navid_trace_plan_matches_relics_py() {
         .refining
         .advice
         .iter()
-        .map(|a| (a.name.as_str(), a))
+        .map(|a| ((a.name.as_str(), a.from), a))
         .collect();
+    // One row per held stack, as relics.py.
     assert_eq!(advice.len(), exp.rows.len());
     for e in &exp.rows {
-        let a = advice[e.name.as_str()];
+        let a = advice[&(e.name.as_str(), refinement(&e.refinement))];
         let verdict = match a.verdict {
             Verdict::Refine => "Refine",
             Verdict::Later => "Later",
