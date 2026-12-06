@@ -13,11 +13,11 @@
 //! for 3p. The daily price is an estimate; it may stand in when buying is the only route, marked
 //! as such, but never wins against farming.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// One live in-game sell order, as warframe.market lists it: `platinum` buys `per_trade` units,
 /// and `quantity` units are on offer in total.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct LotOffer {
     pub platinum: u32,
     pub per_trade: u32,

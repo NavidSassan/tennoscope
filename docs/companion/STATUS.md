@@ -631,6 +631,12 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
   process-wide lock so concurrent searches cannot slip under it). Owner names and ids
   have no field in the parse structs. Veiled rivens keep the daily-dump price.
 
+- **Offline cache** (`economy::MarketQuoteCache`): live lots, riven auctions and the riven catalog
+  in `economy-quotes.json` next to the collection-price cache, not the F3 file, so a planner reset
+  keeps it (F3's rule). Each answer carries its age; past an hour it is still shown, marked stale,
+  and asked again when online. A missing, corrupt or other-schema file reads as empty. Only parsed
+  fields are written; a test checks no seller name or id reaches the file.
+
 ### Trade ledger *(verify)*: settled, source is EE.log
 
 - warframe.market v2 has no history of the player's trades: `/orders/my` lists open orders, and
@@ -658,6 +664,9 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
 - Checks on 256b84a and after: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
   -- -D warnings`, `cargo test --workspace` and `cd app && pnpm check` all pass. 31 tests in
   `crates/economy`.
+- Review: the library (rounds 1-3) is accepted by the reviewer at 05683b7. Feature approval waits
+  on the integrated F3/F4/F6 wiring, the Orders-page UI with selectable G4, the stored-row privacy
+  test, offline freshness shown in the UI, and F13's hosts on F1's access-screen list.
 - Open, waiting on merges: the app wiring (Tauri commands and the Economy view, which the
   coordinator placed as a section inside the Orders page), and a planner-state migration on F3's
   schema for `buy_plat_per_run` and the ledger table (UNIQUE trade key, `INSERT OR IGNORE`).

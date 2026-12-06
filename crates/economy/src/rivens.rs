@@ -36,7 +36,7 @@ impl OwnedRiven {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct RivenWeapon {
     pub path: String,
     pub slug: String,
@@ -45,7 +45,7 @@ pub struct RivenWeapon {
 }
 
 /// warframe.market's riven vocabulary, joined to the game's by `gameRef`.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 pub struct RivenCatalog {
     weapons: HashMap<String, RivenWeapon>,
     /// Fingerprint tag → auction attribute slug.
@@ -130,7 +130,7 @@ impl RivenCatalog {
 }
 
 /// One direct-sale riven auction, with nothing about who listed it.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct RivenAuction {
     pub weapon_slug: String,
     pub buyout: u32,

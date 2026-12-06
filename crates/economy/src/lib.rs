@@ -27,6 +27,9 @@ pub use market::{
     sell_offers_top,
 };
 
+mod cache;
+pub use cache::{CacheAge, MARKET_QUOTE_MAX_AGE_SECS, MarketQuoteCache, QUOTE_CACHE_FILE};
+
 mod ledger;
 pub use ledger::{Trade, TradeLine, TradeLog};
 
