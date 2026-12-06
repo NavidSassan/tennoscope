@@ -169,3 +169,64 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
 - The scrubbed DB copy in the eyes bundle has no `market_credential` table, so
   `SqliteStore::open` refuses it (`QueryReturnedNoRows` in the v5 → v6 migration). Read it with
   plain SQL, as the ignored test does.
+
+
+## F6: source planner (route model, wiki fallback)
+
+2026-12-06, branch `feat/planner-f6-sources` (off `feat/planner` at 54bdcc0). F1 (item graph) and
+F2/F4 (account, needs) have not merged, so F6 is the route model and the wiki fallback, built
+tests-first against values cut from the eyes bundle; the wiring to the real graph comes with the
+rebase.
+
+- **Crate `crates/source-planner`.** `plan(&PlanInput) -> RoutesView` is pure: needs (F4's
+  `Need { path, count, for_items, last }`), facts per path (`ItemFacts { name, sources, build,
+  location, wiki }`, from F1's graph), holdings (counts, credits, Regal Aya, standing; `None` =
+  unknown), prices (live lowest sell, relics.run daily), in-stock vendor offers (F8's now-feed)
+  and F3's sources toggle. `Source` and `Need` mirror F1's and F4's types field for field and
+  become re-exports on the rebase.
+- **Routes**, serialised for F7 (tag `kind`, chances 0–1, refinement lowercase): relic (best
+  refinement you hold; a vaulted relic only while held; runs = count ÷ chance), farm (mission,
+  bounty, activity, enemy; runs = count ÷ (stack × chance)), buy (whenever any price exists:
+  WFCD marks Stropha's Stock untradeable though relics.run prices it), vendor (only from live
+  stock: Baro/Varzia in the catalog alone is no route), standing (with held standing and rank),
+  Market blueprint credits, Dojo research, events (quest, invasion, Circuit, Nightwave, Lich,
+  Sister, Coda), the catalog's resource "Location:" line, and the credited wiki text (only when
+  nothing but a price exists). Order: runs first, then in-game currencies and standing, then plat,
+  then wiki text. (V): only vaulted relics drop it and you hold none of them. Summary line:
+  cheapest in-game route, the plat price, the build cost: "~50 runs of Axi A3 Intact or 27p".
+  Build cost (credits, time, resources with held counts) is counted per missing copy. Relics-only
+  hides items no relic drops (`hidden_by_sources`); items with no route land in `no_source`.
+- **Wiki fallback** (`source_planner::wiki`), ported from `wiki_acq.py`: `clean` (Acquisition
+  wrappers, data templates, one-level Transclude, PAGENAME), `hint`, `stale` (14 days minus a
+  per-name jitter, empty answers after a day, polluted text right away), `fetch` (sections, search
+  fallback, intro fallback), `refresh` (budget, missing first, stops at a 429 or three failures in
+  a row), an atomic JSON cache `wiki-acquisition.json` in the cache dir, and `freshness()` for
+  F7's strip. `WikiHttp` talks only to `wiki.warframe.com` (400 ms gap, 8 s timeout, 4 MiB cap).
+  Differences from Python: a 429 ends the run at once (no 30 s back-off), and a section that
+  comes from a template falls back to the intro instead of scraping rendered HTML. Test wikitext
+  is synthetic; no wiki content is committed.
+- **Wiki-typed sources.** F1 leaves Dojo research and quest rewards to F6 (coordinator
+  decision): `wiki::typed_sources` reads them from the cached acquisition text (the Dojo's labs by
+  name, research only when the Dojo or a lab is named; quests from "completing ... quest").
+  F1's own source of the same kind wins; the wiki text stays next to the typed route as its
+  credited source.
+- **New host named:** `wiki.warframe.com` in the README. The access screen's single "Network
+  hosts" list is F1's; F6 adds the host to it on the rebase (no second list).
+- **Agreed APIs:** F7 (RoutesView shape, `for_items` as a list), F4 (`completion::Need`,
+  `resource_shortfall`; route from `report.needs()`, never from `SetProgress.missing_parts`,
+  which lists top-level components for sets.py parity), F8 (`now_feed::offers` → `StockOffer`; F8 owns worldstate freshness),
+  F10 (farm runs and place grouping), F12 (mods and arcanes go through `plan`), F13
+  (`economy::live_lowest_sells` feeds `Prices.live`; `buy_verdict` to be used on the rebase).
+  Asked F1 for a drop stack `quantity` on every drop variant and for typing vendor-less syndicate
+  offerings ("New Loka, Bountiful", 12 syndicates, ~1,240 drops) as `Syndicate`.
+- **Checks:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -D warnings`,
+  `cargo test --workspace` and `pnpm check` pass on the whole workspace (CI's apt dependencies
+  installed in the orb).
+- **Vendors (F14):** F14 fills `Source::Vendor` (Teshin, Arbitration Honors, Ergo Glast; all
+  permanent stock, so no `StockOffer`s) from `planner_resets::buy::vendor_offers`; currency names
+  come from `planner_resets::buy::currency_display` on the rebase.
+- **Open:** rebase on F1/F2/F4 and replace the mirrored types; build `ItemFacts` from the graph;
+  wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
+  parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate
+  tag table *(verify)* against a real `Affiliations` array (tags from SpaceNinjaServer); standing
+  costs, which WFCD doesn't carry.
