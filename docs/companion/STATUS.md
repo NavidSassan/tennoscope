@@ -185,7 +185,8 @@ Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet
   three fields, at most 8192 paths, each a valid path and an item the caller's catalog knows, no
   duplicates. The catalog check runs on export too, so a well-formed path that is no item (a
   handle written as `/Lotus/TestTenno`) never enters a list. The app passes F1's lookup. Unknown fields (`name`, `accountId`, ...) are refused,
-  not ignored. Error messages give positions only and never repeat the rejected text.
+  not ignored. Error messages give positions only and never repeat file content (a newer version's number
+  stays in the error value for the UI, not in the message). The file is decoded once.
 - **Ranking** (`rank`): my held relics, valued as my score plus my partner's at each refinement.
   Both players see both rolls and each takes a copy of the card they pick, so the values add.
   F5's rule on that sum: the held refinement with the best combined score (cheaper on a tie),

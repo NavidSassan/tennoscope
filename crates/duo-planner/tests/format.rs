@@ -163,14 +163,14 @@ fn other_files_and_newer_versions_are_told_apart() {
         NeedList::import("", known),
         Err(NeedsError::NotJson { .. })
     ));
-    // Deep nesting hits serde_json's recursion limit, not the stack.
+    // Deep nesting inside a field hits serde_json's recursion limit, not the stack; at the top
+    // level it is refused as not an object before any nesting is read.
+    let deep = format!("{}{}", "[".repeat(10_000), "]".repeat(10_000));
     assert!(matches!(
-        NeedList::import(
-            &format!("{}{}", "[".repeat(10_000), "]".repeat(10_000)),
-            known
-        ),
+        NeedList::import(&format!(r#"{{"format":"{FORMAT}","x":{deep}}}"#), known),
         Err(NeedsError::NotJson { .. })
     ));
+    assert_eq!(NeedList::import(&deep, known), Err(NeedsError::NotADuoFile));
     for other in [
         json!([BARREL]),
         json!("text"),
@@ -190,6 +190,8 @@ fn other_files_and_newer_versions_are_told_apart() {
         import(json!({"format": FORMAT, "version": 2, "parts": [], "weights": {}})),
         Err(NeedsError::UnsupportedVersion(2))
     );
+    let message = NeedsError::UnsupportedVersion(7_777).to_string();
+    assert!(!message.contains("7777"), "{message}");
     for version in [json!(0), json!(-1), json!(1.5), json!("1"), json!(null)] {
         assert_eq!(
             import(json!({"format": FORMAT, "version": version, "parts": []})),
