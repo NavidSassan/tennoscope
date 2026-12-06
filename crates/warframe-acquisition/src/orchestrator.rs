@@ -49,15 +49,15 @@ where
             .fetch(&authorization)
             .map_err(AcquisitionFailure::from_error)?;
         log::info!("acquisition: fetch ok bytes={}", body.len());
-        let (snapshot, facts) = InventoryJsonDecoder::with_catalog(catalog)
-            .decode_with_facts(&body)
+        let (snapshot, facts, account) = InventoryJsonDecoder::with_catalog(catalog)
+            .decode_with_account(&body)
             .map_err(AcquisitionFailure::from_error)?;
         log::info!(
             "acquisition: decode ok entries={}",
             snapshot.entries().len()
         );
         AcquisitionResult::new(snapshot, AcquisitionHealth::successful())
-            .map(|result| result.with_mastery_facts(facts))
+            .map(|result| result.with_mastery_facts(facts).with_account(account))
             .map_err(AcquisitionFailure::from_error)
     }
 

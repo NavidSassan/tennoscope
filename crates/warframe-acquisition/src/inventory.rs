@@ -7,10 +7,13 @@ use std::{
 use reqwest::{blocking::Client, redirect::Policy};
 use serde::Deserialize;
 use url::Url;
-use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
+use warframe_domain::{
+    AccountProgress, CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId,
+};
 
 use crate::{
     AcquisitionError, CatalogIndex, InventoryAuthorization, InventoryTransport, SnapshotDecoder,
+    account::{AccountSections, read_account},
 };
 
 pub const INVENTORY_ENDPOINT: &str = "https://mobile.warframe.com/api/inventory.php";
@@ -185,10 +188,12 @@ struct RawInventory {
     misc_items: Vec<serde_json::Value>,
     #[serde(default, deserialize_with = "rows")]
     recipes: Vec<serde_json::Value>,
-    #[serde(default, deserialize_with = "rows")]
-    pending_recipes: Vec<serde_json::Value>,
-    #[serde(rename = "XPInfo", default, deserialize_with = "rows")]
-    xp_info: Vec<serde_json::Value>,
+    /// Kept as sent, unlike the sections around it, because the account read tells an absent or
+    /// unreadable section from an empty one. The holdings read it through `rows_of`.
+    #[serde(default, deserialize_with = "present")]
+    pending_recipes: Option<serde_json::Value>,
+    #[serde(rename = "XPInfo", default, deserialize_with = "present")]
+    xp_info: Option<serde_json::Value>,
     #[serde(default, deserialize_with = "rows")]
     space_suits: Vec<serde_json::Value>,
     #[serde(default, deserialize_with = "rows")]
@@ -252,6 +257,110 @@ struct RawInventory {
     adult_operator_load_outs: Vec<serde_json::Value>,
     #[serde(default, deserialize_with = "rows")]
     kahl_load_outs: Vec<serde_json::Value>,
+    // The account sections, read in this same pass and kept as raw values so one unreadable value
+    // costs only itself; `account::read_account` converts them. Named one by one rather than
+    // flattened: a flattened struct makes serde buffer every key this does not name. `present`
+    // keeps an explicit null apart from an absent key.
+    #[serde(default, deserialize_with = "present")]
+    player_level: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    affiliations: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    missions: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    player_skills: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    infested_foundry: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    regular_credits: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    premium_credits: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    premium_credits_free: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    fusion_points: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    prime_tokens: Option<serde_json::Value>,
+    // One key per standing limit bin, as the game client names them.
+    #[serde(rename = "DailyAffiliation", default, deserialize_with = "present")]
+    daily_affiliation: Option<serde_json::Value>,
+    #[serde(rename = "DailyAffiliationPvp", default, deserialize_with = "present")]
+    daily_affiliation_pvp: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationLibrary",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_library: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationCetus",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_cetus: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationQuills",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_quills: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationSolaris",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_solaris: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationVentkids",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_ventkids: Option<serde_json::Value>,
+    #[serde(rename = "DailyAffiliationVox", default, deserialize_with = "present")]
+    daily_affiliation_vox: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationEntrati",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_entrati: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationNecraloid",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_necraloid: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationZariman",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_zariman: Option<serde_json::Value>,
+    #[serde(rename = "DailyAffiliationKahl", default, deserialize_with = "present")]
+    daily_affiliation_kahl: Option<serde_json::Value>,
+    #[serde(
+        rename = "DailyAffiliationCavia",
+        default,
+        deserialize_with = "present"
+    )]
+    daily_affiliation_cavia: Option<serde_json::Value>,
+    #[serde(rename = "DailyAffiliationHex", default, deserialize_with = "present")]
+    daily_affiliation_hex: Option<serde_json::Value>,
+}
+
+/// A key as sent, so an explicit `null` reads as `Some(Null)` rather than as absent.
+fn present<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<serde_json::Value>, D::Error> {
+    serde_json::Value::deserialize(deserializer).map(Some)
+}
+
+/// What `rows` makes of a section kept as sent: its rows if it is a list, otherwise none.
+fn rows_of(section: Option<serde_json::Value>) -> Vec<serde_json::Value> {
+    match section {
+        Some(serde_json::Value::Array(rows)) => rows,
+        _ => Vec::new(),
+    }
 }
 
 /// A section, tolerating the two shapes that are not a list of rows.
@@ -358,7 +467,17 @@ impl InventoryJsonDecoder<'_> {
         &self,
         response: &[u8],
     ) -> Result<(InventorySnapshot, MasteryFacts), AcquisitionError> {
-        let raw: RawInventory = match serde_json::from_slice(response) {
+        self.decode_with_account(response)
+            .map(|(snapshot, facts, _)| (snapshot, facts))
+    }
+
+    /// Everything `decode_with_facts` returns plus the account sections, from the same single
+    /// parse. The account never decides whether the read counts: the holdings do.
+    pub fn decode_with_account(
+        &self,
+        response: &[u8],
+    ) -> Result<(InventorySnapshot, MasteryFacts, AccountProgress), AcquisitionError> {
+        let mut raw: RawInventory = match serde_json::from_slice(response) {
             Ok(raw) => raw,
             Err(error) => {
                 // Not `{error}`: serde's type-error text quotes the offending value, which
@@ -382,6 +501,13 @@ impl InventoryJsonDecoder<'_> {
         }
         // Before the `add_*` calls below take the sections.
         let installed = installed_copies(&raw);
+        let account = read_account(
+            account_sections(&mut raw),
+            raw.pending_recipes.as_ref(),
+            raw.xp_info.as_ref(),
+        );
+        let pending_rows = rows_of(raw.pending_recipes.take());
+        let xp_rows = rows_of(raw.xp_info.take());
         let mut entries = BTreeMap::<String, AccumulatedEntry>::new();
         let report = &mut DecodeReport::default();
 
@@ -434,7 +560,7 @@ impl InventoryJsonDecoder<'_> {
         let mut pending_holdings = BTreeMap::<String, AccumulatedEntry>::new();
         add_stackable_section(
             &mut pending_holdings,
-            raw.pending_recipes.clone(),
+            pending_rows.clone(),
             Category::Blueprint,
             1,
             None,
@@ -447,7 +573,7 @@ impl InventoryJsonDecoder<'_> {
 
         add_stackable_section(
             &mut entries,
-            raw.pending_recipes,
+            pending_rows,
             Category::Blueprint,
             -1,
             self.catalog,
@@ -523,7 +649,7 @@ impl InventoryJsonDecoder<'_> {
         );
 
         let mut affinity = BTreeMap::<String, u64>::new();
-        for row in raw.xp_info {
+        for row in xp_rows {
             report.rows_seen += 1;
             let Ok(xp_row) = serde_json::from_value::<RawXpEntry>(row.clone()) else {
                 report.skip("row does not have an item type and XP", &row);
@@ -627,7 +753,64 @@ impl InventoryJsonDecoder<'_> {
         }
         let snapshot = InventorySnapshot::coherent(domain_entries)
             .map_err(|_| AcquisitionError::SnapshotInvalid)?;
-        Ok((snapshot, MasteryFacts::from_parts(affinity, pending)))
+        Ok((
+            snapshot,
+            MasteryFacts::from_parts(affinity, pending),
+            account,
+        ))
+    }
+}
+
+/// The account sections out of a parsed response, leaving `None` behind.
+fn account_sections(raw: &mut RawInventory) -> AccountSections {
+    AccountSections {
+        player_level: raw.player_level.take(),
+        affiliations: raw.affiliations.take(),
+        missions: raw.missions.take(),
+        player_skills: raw.player_skills.take(),
+        infested_foundry: raw.infested_foundry.take(),
+        regular_credits: raw.regular_credits.take(),
+        premium_credits: raw.premium_credits.take(),
+        premium_credits_free: raw.premium_credits_free.take(),
+        fusion_points: raw.fusion_points.take(),
+        prime_tokens: raw.prime_tokens.take(),
+        daily_bins: vec![
+            ("DailyAffiliation", raw.daily_affiliation.take()),
+            ("DailyAffiliationPvp", raw.daily_affiliation_pvp.take()),
+            (
+                "DailyAffiliationLibrary",
+                raw.daily_affiliation_library.take(),
+            ),
+            ("DailyAffiliationCetus", raw.daily_affiliation_cetus.take()),
+            (
+                "DailyAffiliationQuills",
+                raw.daily_affiliation_quills.take(),
+            ),
+            (
+                "DailyAffiliationSolaris",
+                raw.daily_affiliation_solaris.take(),
+            ),
+            (
+                "DailyAffiliationVentkids",
+                raw.daily_affiliation_ventkids.take(),
+            ),
+            ("DailyAffiliationVox", raw.daily_affiliation_vox.take()),
+            (
+                "DailyAffiliationEntrati",
+                raw.daily_affiliation_entrati.take(),
+            ),
+            (
+                "DailyAffiliationNecraloid",
+                raw.daily_affiliation_necraloid.take(),
+            ),
+            (
+                "DailyAffiliationZariman",
+                raw.daily_affiliation_zariman.take(),
+            ),
+            ("DailyAffiliationKahl", raw.daily_affiliation_kahl.take()),
+            ("DailyAffiliationCavia", raw.daily_affiliation_cavia.take()),
+            ("DailyAffiliationHex", raw.daily_affiliation_hex.take()),
+        ],
     }
 }
 
@@ -948,7 +1131,7 @@ fn add_stackable_item(
 ///
 /// A row failing this is a row we cannot key, name, or price, so it is dropped, but the account
 /// around it is untouched. Rejecting the snapshot over one such path is what a real read hit.
-fn validate_item_type(path: &str) -> bool {
+pub(crate) fn validate_item_type(path: &str) -> bool {
     path.starts_with("/Lotus/")
         && path.len() <= 512
         && path
