@@ -1,12 +1,18 @@
+use std::cmp::Ordering;
+
+use relic_planner::{Held, Relic, RelicValue, Wants, relic_value};
 use serde::Serialize;
 
-/// One player's value of a relic at each refinement (Intact, Exceptional, Flawless, Radiant).
-/// Mirrors F5's `relic_planner::RelicValue`; computed once with my wants and once with my
-/// partner's.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
-pub struct RelicValue {
-    pub chance: [f64; 4],
-    pub score: [f64; 4],
+/// F5's tolerance: summed chances (25.33 + 11 + 2 ...) differ by float noise far below this, and
+/// such a difference is a tie, as in `relic_planner::plan`.
+const EPS: f64 = 1e-12;
+
+fn desc(a: f64, b: f64) -> Ordering {
+    if (a - b).abs() < EPS {
+        Ordering::Equal
+    } else {
+        b.total_cmp(&a)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -53,7 +59,7 @@ pub fn rank(relics: impl IntoIterator<Item = HeldRelic>) -> Vec<DuoRelic> {
         .filter_map(|relic| {
             let combined = |i: usize| relic.mine.score[i] + relic.partner.score[i];
             let refinement = (0..4).filter(|&i| relic.held[i] > 0).reduce(|best, i| {
-                if combined(i) > combined(best) {
+                if desc(combined(i), combined(best)) == Ordering::Less {
                     i
                 } else {
                     best
@@ -75,12 +81,26 @@ pub fn rank(relics: impl IntoIterator<Item = HeldRelic>) -> Vec<DuoRelic> {
         })
         .collect();
     ranked.sort_by(|a, b| {
-        b.score
-            .total_cmp(&a.score)
-            .then((b.mine + b.partner).total_cmp(&(a.mine + a.partner)))
+        desc(a.score, b.score)
+            .then(desc(a.mine + a.partner, b.mine + b.partner))
             .then_with(|| a.name.cmp(&b.name))
     });
     ranked
+}
+
+/// [`rank`] over the relics I hold, valued with F5's [`relic_value`] for my wants and for my
+/// partner's (`Wants::from_paths` over their imported list).
+pub fn rank_held(relics: &[Relic], mine: &Wants, partner: &Wants, held: &Held) -> Vec<DuoRelic> {
+    rank(relics.iter().filter_map(|relic| {
+        let counts = held.get(&relic.path).copied()?;
+        Some(HeldRelic {
+            path: relic.path.clone(),
+            name: relic.name.clone(),
+            held: counts,
+            mine: relic_value(relic, mine),
+            partner: relic_value(relic, partner),
+        })
+    }))
 }
 
 /// Proposes a card for each player: the one worth most to them, the first on a tie, or none
