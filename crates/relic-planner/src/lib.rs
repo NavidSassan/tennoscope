@@ -107,8 +107,10 @@ pub enum Goal {
     Completion,
     /// G2: one item, by path.
     Target(String),
-    /// G3: the next new item of a kind: the first item of that kind in F4's order (most parts
-    /// held relative to needed, then fewest missing).
+    /// G3: the next new item of a kind: the one with the fewest expected relic runs, summed over
+    /// its missing parts at the best Intact chance of an unvaulted relic. Items with a part no
+    /// such relic drops have no estimate. Ties, and a kind where no item has an estimate, go by
+    /// F4's order.
     NextOfType(String),
 }
 
@@ -128,8 +130,10 @@ pub struct Wants {
     weight: HashMap<String, f64>,
     /// Paths that are the last missing part of some item.
     last: HashSet<String>,
-    /// Needed paths that no unvaulted relic drops: (V) parts.
+    /// Needed paths whose part no unvaulted relic drops under any of its paths: (V) parts.
     vaulted_only: HashSet<String>,
+    /// Every needed part as the paths it is held as (one logical part per entry).
+    groups: Vec<Vec<String>>,
 }
 
 /// Relics held, by Intact relic path: copies at Intact, Exceptional, Flawless, Radiant.
@@ -155,8 +159,8 @@ pub struct RankedRelic {
     pub held: [u32; 4],
     /// The held refinement with the best score: the one to run without refining.
     pub use_refinement: Refinement,
-    /// The refinement it is run at after the trace plan: the planned target when copies are
-    /// refined now, else `use_refinement`. `ranked` is sorted by the score here.
+    /// The refinement it is run at after the trace plan: the best-scoring refinement among the
+    /// copies held once the planned refinements are done. `ranked` is sorted by the score here.
     pub run_refinement: Refinement,
     /// Summed chance (0–1) of a needed part at each refinement.
     pub chance: [f64; 4],
@@ -181,6 +185,8 @@ pub struct RewardView {
     pub needed: bool,
     /// It is the last missing part of some item the goal needs.
     pub last_part: bool,
+    /// A needed part that only vaulted relics drop: (V).
+    pub vaulted_only: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -208,8 +214,8 @@ pub struct TracePlan {
     /// `None` when the inventory doesn't say; nothing is refined then.
     pub traces_held: Option<u32>,
     pub traces_planned: u32,
-    /// One row per held relic that drops a needed part: refine first (in greedy order), then
-    /// later, then no.
+    /// One row per held stack (relic and refinement) of a relic that drops a needed part:
+    /// refine first (in greedy order), then later, then no.
     pub advice: Vec<RefineAdvice>,
 }
 
@@ -225,6 +231,9 @@ pub struct RefineAdvice {
     pub copies: u32,
     /// Traces for the copies refined now; for later, the cost of one copy.
     pub traces: u32,
+    /// Chance (0–1) of a needed part per run before and after: what the traces buy.
+    pub chance_before: f64,
+    pub chance_after: f64,
     /// Value per run before and after, under the chosen scoring.
     pub score_before: f64,
     pub score_after: f64,
@@ -267,12 +276,13 @@ impl Wants {
         let selected: Vec<&NeededItem> = match goal {
             Goal::Completion => needs.iter().collect(),
             Goal::Target(path) => needs.iter().filter(|i| &i.path == path).collect(),
-            Goal::NextOfType(kind) => needs.iter().find(|i| &i.kind == kind).into_iter().collect(),
+            Goal::NextOfType(kind) => next_of_type(needs, kind, relics).into_iter().collect(),
         };
         let mut wants = Wants::default();
         for item in selected {
             let last = item.missing.len() == 1;
             for part in &item.missing {
+                wants.groups.push(part.held_as.clone());
                 let w = match scoring {
                     Scoring::Chance => 1.0,
                     Scoring::Weighted => {
@@ -320,6 +330,7 @@ impl Wants {
                 Scoring::Chance => 1.0,
                 Scoring::Weighted => price_weight(prices.get(&path).copied()),
             };
+            wants.groups.push(vec![path.clone()]);
             wants.weight.insert(path, w);
         }
         wants.mark_vaulted_only(relics);
@@ -331,19 +342,27 @@ impl Wants {
         let mut in_vaulted = HashSet::new();
         for relic in relics {
             for path in relic.rewards.iter().filter_map(|r| r.path.as_deref()) {
-                if self.weight.contains_key(path) {
-                    if relic.vaulted {
-                        in_vaulted.insert(path);
-                    } else {
-                        in_open.insert(path);
-                    }
+                if relic.vaulted {
+                    in_vaulted.insert(path);
+                } else {
+                    in_open.insert(path);
                 }
             }
         }
-        self.vaulted_only = in_vaulted
-            .difference(&in_open)
-            .map(|p| (*p).to_owned())
-            .collect();
+        // Per logical part: a relic may drop the blueprint while another drops the built
+        // component, and either makes the part farmable.
+        for group in &self.groups {
+            let dropped = group.iter().any(|p| in_vaulted.contains(p.as_str()));
+            let farmable = group.iter().any(|p| in_open.contains(p.as_str()));
+            if dropped && !farmable {
+                self.vaulted_only.extend(group.iter().cloned());
+            }
+        }
+    }
+
+    /// The path is a needed part that only vaulted relics drop: a (V) part.
+    pub fn is_vaulted_only(&self, path: &str) -> bool {
+        self.vaulted_only.contains(path)
     }
 
     /// The weight of a reward path, `None` when the goal doesn't need it.
@@ -393,6 +412,40 @@ impl Wants {
 /// 0p price counts as unknown.
 fn price_weight(price: Option<f64>) -> f64 {
     price.filter(|p| *p > 0.0).unwrap_or(10.0).max(5.0)
+}
+
+/// G3's pick: the item of `kind` with the fewest expected runs (see [`Goal::NextOfType`]).
+fn next_of_type<'a>(
+    needs: &'a [NeededItem],
+    kind: &str,
+    relics: &[Relic],
+) -> Option<&'a NeededItem> {
+    let mut best_chance: HashMap<&str, f64> = HashMap::new();
+    for relic in relics.iter().filter(|r| !r.vaulted) {
+        for reward in &relic.rewards {
+            if let Some(path) = reward.path.as_deref() {
+                let c = best_chance.entry(path).or_insert(0.0);
+                *c = c.max(reward.chances[0] / 100.0);
+            }
+        }
+    }
+    let runs = |item: &NeededItem| -> Option<f64> {
+        item.missing.iter().try_fold(0.0, |sum, part| {
+            let chance = part
+                .held_as
+                .iter()
+                .filter_map(|p| best_chance.get(p.as_str()).copied())
+                .fold(0.0, f64::max);
+            (chance > 0.0).then(|| sum + 1.0 / chance)
+        })
+    };
+    let of_kind = || needs.iter().filter(|i| i.kind == kind);
+    of_kind()
+        .filter_map(|i| runs(i).map(|r| (r, i)))
+        // min_by keeps the first of equal elements: F4's order on ties.
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, i)| i)
+        .or_else(|| of_kind().next())
 }
 
 /// What one relic is worth to a goal at each refinement.
@@ -477,6 +530,7 @@ fn reward_views(relic: &Relic, wants: &Wants) -> Vec<RewardView> {
             chances: r.chances.map(|c| c / 100.0),
             needed: wants.reward_weight(r).is_some(),
             last_part: r.path.as_deref().is_some_and(|p| wants.is_last(p)),
+            vaulted_only: r.path.as_deref().is_some_and(|p| wants.is_vaulted_only(p)),
         })
         .collect();
     views.sort_by(|a, b| desc(a.chances[0], b.chances[0]));
@@ -512,17 +566,7 @@ pub fn plan(
         }
         // Deviation from plan.py (which runs Radiant whenever one is held): run the held
         // refinement that scores best; on a tie, the cheaper one.
-        let use_refinement = Refinement::ALL
-            .into_iter()
-            .filter(|r| counts[r.index()] > 0)
-            .reduce(|best, r| {
-                if desc(v.score[r.index()], v.score[best.index()]) == Ordering::Less {
-                    r
-                } else {
-                    best
-                }
-            })
-            .unwrap_or(Refinement::Intact);
+        let use_refinement = best_held(&v.score, &counts);
         vaulted_part.push(wants.drops_vaulted_part(relic));
         ranked.push(RankedRelic {
             path: relic.path.clone(),
@@ -539,16 +583,9 @@ pub fn plan(
             rewards: reward_views(relic, wants),
         });
     }
-    let refining = trace_plan(&ranked, &vaulted_part, void_traces);
-    for advice in refining
-        .advice
-        .iter()
-        .filter(|a| a.verdict == Verdict::Refine)
-    {
-        if let (Some(r), Some(to)) = (ranked.iter_mut().find(|r| r.path == advice.path), advice.to)
-        {
-            r.run_refinement = to;
-        }
+    let (refining, after) = trace_plan(&ranked, &vaulted_part, void_traces);
+    for (r, counts) in ranked.iter_mut().zip(after) {
+        r.run_refinement = best_held(&r.score, &counts);
     }
     // By the value at the refinement it is run at, refined relics after refining (relics.py).
     ranked.sort_by(|a, b| {
@@ -569,6 +606,21 @@ pub fn plan(
     }
 }
 
+/// The held refinement with the best score; on a tie, the cheaper one.
+fn best_held(score: &[f64; 4], counts: &[u32; 4]) -> Refinement {
+    Refinement::ALL
+        .into_iter()
+        .filter(|r| counts[r.index()] > 0)
+        .reduce(|best, r| {
+            if desc(score[r.index()], score[best.index()]) == Ordering::Less {
+                r
+            } else {
+                best
+            }
+        })
+        .unwrap_or(Refinement::Intact)
+}
+
 /// One refinement step for one copy.
 struct Step {
     to: Refinement,
@@ -582,29 +634,31 @@ impl Step {
     }
 }
 
-/// The step up from `from` with the best gain per trace; on a tie, the higher target (the bigger
-/// gain). `None` when no step raises the value.
-fn best_step(score: &[f64; 4], from: Refinement) -> Option<Step> {
+/// The step up from `from` with the best chance gained per trace (the spec's rule, in both
+/// scoring modes); on a tie, the higher target (the bigger gain). `None` when no step raises the
+/// chance of a needed part.
+fn best_step(chance: &[f64; 4], from: Refinement) -> Option<Step> {
     Refinement::ALL
         .into_iter()
         .filter(|to| *to > from)
         .map(|to| Step {
             to,
             cost: to.traces_from_intact() - from.traces_from_intact(),
-            gain: score[to.index()] - score[from.index()],
+            gain: chance[to.index()] - chance[from.index()],
         })
         .filter(|s| s.gain > EPS)
         .min_by(|a, b| desc(a.per_trace(), b.per_trace()).then(desc(a.gain, b.gain)))
 }
 
-/// Greedy Void Trace plan, as relics.py: every held copy gets its best step. Copies of relics
-/// that drop a (V) part go first (they are the only source left), then the best gain per trace,
-/// then by name. Each copy is refined once, in that order, while its step fits the traces left.
+/// Greedy Void Trace plan, as relics.py: every held stack (relic and refinement) gets its best
+/// step. Copies of relics that drop a (V) part go first (they are the only source left), then the
+/// best gain per trace, then by name. Each copy is refined once, in that order, while its step
+/// fits the traces left. Returns the plan and, per ranked relic, the copies held after it.
 fn trace_plan(
     ranked: &[RankedRelic],
     vaulted_part: &[bool],
     void_traces: Option<u32>,
-) -> TracePlan {
+) -> (TracePlan, Vec<[u32; 4]>) {
     struct Candidate<'a> {
         relic: usize,
         from: Refinement,
@@ -619,7 +673,7 @@ fn trace_plan(
             if copies == 0 {
                 continue;
             }
-            if let Some(step) = best_step(&r.score, from) {
+            if let Some(step) = best_step(&r.chance, from) {
                 candidates.push(Candidate {
                     relic: i,
                     from,
@@ -639,79 +693,78 @@ fn trace_plan(
     });
 
     let mut left = void_traces.unwrap_or(0);
-    /// What the plan does to one relic's copies.
-    #[derive(Clone, Copy)]
-    struct Planned {
-        /// Greedy position of its first refined copy.
-        first: usize,
-        from: Refinement,
-        to: Refinement,
-        copies: u32,
-        traces: u32,
-    }
-    let mut planned: Vec<Option<Planned>> = vec![None; ranked.len()];
+    let mut after: Vec<[u32; 4]> = ranked.iter().map(|r| r.held).collect();
+    // Refined stacks: (greedy position, relic, from, to, copies).
+    let mut refined = Vec::new();
     for (pos, c) in candidates.iter().enumerate() {
         let n = c.copies.min(left / c.step.cost);
         if n == 0 {
             continue;
         }
         left -= n * c.step.cost;
-        let e = planned[c.relic].get_or_insert(Planned {
-            first: pos,
-            from: c.from,
-            to: c.step.to,
-            copies: 0,
-            traces: 0,
-        });
-        e.from = e.from.min(c.from);
-        e.to = e.to.max(c.step.to);
-        e.copies += n;
-        e.traces += n * c.step.cost;
+        after[c.relic][c.from.index()] -= n;
+        after[c.relic][c.step.to.index()] += n;
+        refined.push((pos, c.relic, c.from, c.step.to, n));
     }
 
-    let mut advice: Vec<(u8, usize, f64, RefineAdvice)> = Vec::new();
-    for (i, r) in ranked.iter().enumerate() {
-        let row =
-            |verdict, from: Refinement, to: Option<Refinement>, copies, traces| RefineAdvice {
-                path: r.path.clone(),
-                name: r.name.clone(),
-                verdict,
-                from,
-                to,
-                copies,
-                traces,
-                score_before: r.score[from.index()],
-                score_after: r.score[to.unwrap_or(from).index()],
-                vaulted_part: vaulted_part[i],
-            };
-        if let Some(p) = planned[i] {
-            let refine = row(Verdict::Refine, p.from, Some(p.to), p.copies, p.traces);
-            advice.push((0, p.first, 0.0, refine));
-            continue;
+    let row = |i: usize, verdict, from: Refinement, to: Option<Refinement>, copies, traces| {
+        let r = &ranked[i];
+        let end = to.unwrap_or(from).index();
+        RefineAdvice {
+            path: r.path.clone(),
+            name: r.name.clone(),
+            verdict,
+            from,
+            to,
+            copies,
+            traces,
+            chance_before: r.chance[from.index()],
+            chance_after: r.chance[end],
+            score_before: r.score[from.index()],
+            score_after: r.score[end],
+            vaulted_part: vaulted_part[i],
         }
-        let from = r.use_refinement;
-        match best_step(&r.score, from) {
-            Some(step) => advice.push((
-                1,
-                usize::from(!vaulted_part[i]),
-                step.per_trace(),
-                row(Verdict::Later, from, Some(step.to), 0, step.cost),
-            )),
-            None => advice.push((2, 0, 0.0, row(Verdict::No, from, None, 0, 0))),
+    };
+    let mut advice: Vec<RefineAdvice> = refined
+        .iter()
+        .map(|&(_, i, from, to, n)| {
+            let cost = to.traces_from_intact() - from.traces_from_intact();
+            row(i, Verdict::Refine, from, Some(to), n, n * cost)
+        })
+        .collect();
+    // Stacks with nothing refined: later ((V) first, best gain per trace), then no; by name.
+    let mut rest: Vec<(u8, bool, f64, RefineAdvice)> = Vec::new();
+    for (i, r) in ranked.iter().enumerate() {
+        for from in Refinement::ALL {
+            if r.held[from.index()] == 0 || refined.iter().any(|&(_, j, f, ..)| j == i && f == from)
+            {
+                continue;
+            }
+            match best_step(&r.chance, from) {
+                Some(step) => rest.push((
+                    1,
+                    !vaulted_part[i],
+                    step.per_trace(),
+                    row(i, Verdict::Later, from, Some(step.to), 0, step.cost),
+                )),
+                None => rest.push((2, false, 0.0, row(i, Verdict::No, from, None, 0, 0))),
+            }
         }
     }
-    // Refine in greedy order, then later ((V) first, best gain per trace), then no; by name.
-    advice.sort_by(|a, b| {
+    rest.sort_by(|a, b| {
         a.0.cmp(&b.0)
             .then(a.1.cmp(&b.1))
             .then(desc(a.2, b.2))
             .then(a.3.name.cmp(&b.3.name))
+            .then(a.3.from.cmp(&b.3.from))
     });
-    TracePlan {
+    advice.extend(rest.into_iter().map(|(.., a)| a));
+    let plan = TracePlan {
         traces_held: void_traces,
         traces_planned: void_traces.unwrap_or(0) - left,
-        advice: advice.into_iter().map(|(.., a)| a).collect(),
-    }
+        advice,
+    };
+    (plan, after)
 }
 
 /// What squadmates' relics drop for you. `equipped` is (Intact relic path, refinement).

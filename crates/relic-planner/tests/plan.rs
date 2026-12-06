@@ -592,3 +592,189 @@ fn bare_paths_get_the_price_rule_without_started_or_last_factors() {
     assert!(!w.is_last(&bp("Dear")));
     assert_eq!(w.iter().count(), 3);
 }
+
+fn stacks(
+    p: &relic_planner::RelicPlan,
+) -> Vec<(Verdict, Refinement, Option<Refinement>, u32, u32)> {
+    p.refining
+        .advice
+        .iter()
+        .map(|a| (a.verdict, a.from, a.to, a.copies, a.traces))
+        .collect()
+}
+
+#[test]
+fn each_held_stack_gets_its_own_advice() {
+    use Refinement::*;
+    let (relics, needs) = trace_fixture();
+    let needs = vec![NeededItem {
+        missing: vec![part("Open")],
+        ..needs[0].clone()
+    }];
+    // Exceptional→Flawless gains 4 points for 25, Intact→Flawless 6 for 50: both fit in 75.
+    let h = held(&[(&relics[1], [1, 1, 0, 0])]);
+    let p = plan(
+        &relics,
+        &wants(&needs, &relics),
+        &h,
+        Some(75),
+        &Prices::new(),
+    );
+    assert_eq!(
+        stacks(&p),
+        [
+            (Verdict::Refine, Exceptional, Some(Flawless), 1, 25),
+            (Verdict::Refine, Intact, Some(Flawless), 1, 50),
+        ]
+    );
+    assert_eq!(p.refining.traces_planned, 75);
+    let a = &p.refining.advice[0];
+    assert!(close(a.chance_before, 0.13) && close(a.chance_after, 0.17));
+}
+
+#[test]
+fn a_relic_runs_at_its_best_copy_after_refining() {
+    use Refinement::*;
+    let (relics, needs) = trace_fixture();
+    let needs = vec![NeededItem {
+        missing: vec![part("Open")],
+        ..needs[0].clone()
+    }];
+    // Intact→Flawless is planned (17%), but the held Radiant copy (20%) is still the best run.
+    let h = held(&[(&relics[1], [1, 0, 0, 1])]);
+    let p = plan(
+        &relics,
+        &wants(&needs, &relics),
+        &h,
+        Some(50),
+        &Prices::new(),
+    );
+    assert_eq!(p.ranked[0].run_refinement, Radiant);
+    assert_eq!(
+        stacks(&p),
+        [
+            (Verdict::Refine, Intact, Some(Flawless), 1, 50),
+            (Verdict::No, Radiant, None, 0, 0),
+        ]
+    );
+    // Unknown traces spend nothing; the Radiant copy is still the one to run.
+    let p = plan(&relics, &wants(&needs, &relics), &h, None, &Prices::new());
+    assert_eq!(p.refining.traces_planned, 0);
+    assert_eq!(p.ranked[0].run_refinement, Radiant);
+    assert_eq!(
+        stacks(&p)[0],
+        (Verdict::Later, Intact, Some(Flawless), 0, 50)
+    );
+}
+
+#[test]
+fn traces_go_by_chance_gained_even_under_weighted_scoring() {
+    // A needed 5p common and a needed 100p rare: refining raises the weighted score but not the
+    // chance of a needed part (27.33% at Intact and Exceptional, then lower).
+    let r = relic6("Axi W1", false, "Cheap", "X1", "Dear");
+    let relics = vec![r.clone()];
+    let needs = vec![item("Gun", "Primary", false, &["Cheap", "Dear"])];
+    let mut prices = Prices::new();
+    prices.insert(bp("Cheap"), 5.0);
+    prices.insert(bp("Dear"), 100.0);
+    let w = Wants::new(
+        &needs,
+        &Goal::Completion,
+        Scoring::Weighted,
+        &prices,
+        &relics,
+    );
+    let p = plan(
+        &relics,
+        &w,
+        &held(&[(&r, [1, 0, 0, 0])]),
+        Some(100),
+        &prices,
+    );
+    assert!(
+        p.ranked[0].score[3] > p.ranked[0].score[0],
+        "weighted score does rise"
+    );
+    assert_eq!(p.refining.traces_planned, 0);
+    assert_eq!(stacks(&p), [(Verdict::No, Refinement::Intact, None, 0, 0)]);
+}
+
+#[test]
+fn each_reward_carries_its_own_vaulted_mark() {
+    // A: only the vaulted relic drops it. B: the open relic drops it too. C: the open relic
+    // drops it under its other held-as path (the built component), so it isn't (V) either.
+    let mut open = relic6("Lith O1", false, "B", "X1", "X2");
+    open.rewards[1].path = Some("/Lotus/Types/Recipes/Test/CComponent".into());
+    let vaulted = relic6("Lith V1", true, "A", "B", "C");
+    let relics = vec![open, vaulted.clone()];
+    let needs = vec![item("Gun", "Primary", false, &["A", "B", "C"])];
+    let w = wants(&needs, &relics);
+    let p = plan(
+        &relics,
+        &w,
+        &held(&[(&vaulted, [1, 0, 0, 0])]),
+        Some(0),
+        &Prices::new(),
+    );
+    let marks: Vec<_> = p.ranked[0]
+        .rewards
+        .iter()
+        .filter(|r| r.needed)
+        .map(|r| (r.name.as_str(), r.vaulted_only))
+        .collect();
+    assert_eq!(
+        marks,
+        [
+            ("A Blueprint", true),
+            ("B Blueprint", false),
+            ("C Blueprint", false)
+        ]
+    );
+    assert!(
+        !p.ranked[0]
+            .rewards
+            .iter()
+            .any(|r| !r.needed && r.vaulted_only)
+    );
+    assert!(w.is_vaulted_only(&bp("A")) && !w.is_vaulted_only(&bp("C")));
+}
+
+#[test]
+fn goal_next_of_type_takes_the_item_with_the_fewest_expected_runs() {
+    // Gun1 comes first in F4's order but its one missing part drops at 2% (50 runs); Gun2's two
+    // parts drop at 25.33% each (about 8 runs).
+    let relics = vec![
+        relic6("Neo G2", false, "Gun2a", "X1", "Gun1"),
+        relic6("Neo G3", false, "Gun2b", "X2", "X3"),
+    ];
+    let needs = vec![
+        item("Gun1", "Primary", true, &["Gun1"]),
+        item("Gun2", "Primary", false, &["Gun2a", "Gun2b"]),
+        item("Gun3", "Primary", false, &["NoRelic"]),
+    ];
+    let w = Wants::new(
+        &needs,
+        &Goal::NextOfType("Primary".into()),
+        Scoring::Chance,
+        &Prices::new(),
+        &relics,
+    );
+    assert_eq!(w.weight(&bp("Gun1")), None);
+    assert_eq!(w.weight(&bp("Gun2a")), Some(1.0));
+    assert_eq!(w.weight(&bp("Gun2b")), Some(1.0));
+
+    // With no estimate for any item (no relic drops them), F4's order decides.
+    let needs = vec![
+        item("Gun3", "Primary", false, &["NoRelic"]),
+        item("Gun4", "Primary", false, &["NoRelic2"]),
+    ];
+    let w = Wants::new(
+        &needs,
+        &Goal::NextOfType("Primary".into()),
+        Scoring::Chance,
+        &Prices::new(),
+        &relics,
+    );
+    assert_eq!(w.weight(&bp("NoRelic")), Some(1.0));
+    assert_eq!(w.weight(&bp("NoRelic2")), None);
+}
