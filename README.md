@@ -96,6 +96,15 @@ no longer permits before the switch completes.
 > memory. TennoScope never writes to the game or automates an action. It is an unofficial
 > project and is not endorsed by Digital Extremes.
 
+The planner (this fork) also fetches reference data at every access level. It sends nothing about
+your account:
+
+- `cdn.jsdelivr.net`: syndicate offerings, rank ladders and vendor stock from
+  [warframe-public-export-plus](https://github.com/calamity-inc/warframe-public-export-plus)
+  (MIT), pinned to one version and cached locally.
+- `wiki.warframe.com`: the Circuit's reward rotations and Ergo Glast's reroll timer, fetched on
+  your machine, cached, and credited in the app. Wiki content (CC BY-NC-SA 3.0) is never bundled.
+
 <div align="center">
 
 ## Install

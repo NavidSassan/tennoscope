@@ -19,6 +19,22 @@ a bundle that includes one.
 
 Warframe names, artwork, and game data are associated with Digital Extremes. This project is unofficial and does not claim ownership of them.
 
+## warframe-public-export-plus (planner, fork only)
+
+The planner fetches `ExportSyndicates.json` and `ExportVendors.json` from
+[calamity-inc/warframe-public-export-plus](https://github.com/calamity-inc/warframe-public-export-plus)
+at runtime, through `cdn.jsdelivr.net`, at the npm version pinned in
+`crates/warframe-domain/src/peplus.rs` (`PEPLUS_VERSION`), and caches them locally. The package is
+published under the MIT License. It supplies syndicate rank ladders, daily standing bins and
+offerings, and the stock of Teshin's and Ergo Glast's shops, keyed by `/Lotus/` path.
+
+## Warframe Wiki (planner, fork only)
+
+The planner fetches the wikitext of the wiki's *The Circuit* and *Tenet Weapons* pages from
+`wiki.warframe.com` on the player's machine, caches it, and credits it in the app. It reads only
+the Circuit's two reward rotations and Ergo Glast's reroll countdown. Wiki content is licensed
+CC BY-NC-SA 3.0; none of it is committed to this repository or bundled with the application.
+
 ## Bundled currency icons
 
 `app/src/assets/platinum.png` and `app/src/assets/ducats.png` are Digital Extremes' own in-game icons for Platinum and Orokin Ducats, and `app/src/MetalMark.tsx` is the component that draws them. They are bundled rather than fetched because they label which currency a figure is quoted in, and that must not depend on the network.
