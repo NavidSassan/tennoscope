@@ -39,6 +39,8 @@ pub struct ItemRoutes {
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Build {
+    /// The blueprint the build consumes, where the recipe names one.
+    pub blueprint: Option<ResourceUse>,
     /// For every missing copy; `None` when the recipe doesn't say.
     pub credits: Option<u64>,
     /// One build; `None` when the recipe doesn't say.
@@ -122,18 +124,31 @@ pub enum Credit {
     Wiki,
 }
 
+/// A relic a vendor sells, joined to the reward you need from it.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RelicOffer {
+    pub relic_path: String,
+    pub relic_name: String,
+    /// The reward's chance at Intact, the refinement a bought relic comes in.
+    pub chance: f64,
+}
+
+/// Every cost is per unit (one copy, one relic, one offering). `units` says how many units the
+/// missing count takes, so a total is cost × units in every route that carries both.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Route {
-    /// Crack a relic.
+    /// Crack a relic you hold, or (unknown inventory) may hold.
     Relic {
         relic_path: String,
         relic_name: String,
-        /// The best refinement you hold, else Intact.
+        /// The refinement you hold with the best chance for this reward; Intact when you hold
+        /// none or the inventory is unknown.
         refinement: Refinement,
         chance: f64,
         /// Expected cracks for the missing copies.
         runs: f64,
+        /// Copies held at `refinement`; `None` while the inventory is unknown.
         held: Option<u64>,
         vaulted: bool,
     },
@@ -144,45 +159,72 @@ pub enum Route {
         place: String,
         /// The mission type or the bounty tier.
         activity: Option<String>,
+        /// The bounty stage whose reward roll the chance belongs to.
+        stage: Option<String>,
         rotation: Option<String>,
         chance: f64,
+        /// The stack one drop gives.
         quantity: u32,
-        /// Expected runs (rotations where one is named) for the missing units.
+        /// Expected runs (rotations where one is named): ⌈missing ÷ quantity⌉ ÷ chance.
         runs: f64,
     },
     /// Trade on warframe.market.
     Buy {
-        platinum_live: Option<u32>,
-        platinum_daily: Option<f64>,
+        /// What the live sell orders cost for the whole missing count, lots kept whole.
+        total_live: Option<u32>,
+        /// relics.run's daily price for one copy: an estimate, not an order.
+        unit_daily: Option<f64>,
+        total_daily: Option<f64>,
     },
-    /// A vendor with the item in stock right now.
+    /// A vendor: in stock now (Baro, Varzia), or a permanent offer.
     Vendor {
         vendor: String,
         currency: String,
         currency_name: String,
-        cost: u32,
+        /// Per unit: one copy, or one relic where `relic` is set.
+        cost: u64,
+        /// Credits per unit on top, which Baro charges.
+        credits: Option<u64>,
+        /// Units the missing count takes: copies, or expected relics to crack.
+        units: f64,
+        /// The currency you hold; `None` when unknown.
         held: Option<u64>,
+        /// Unix seconds when the offer leaves; `None` for a permanent one.
         until: Option<i64>,
+        /// Set when the vendor sells a relic that drops the item, not the item itself.
+        relic: Option<RelicOffer>,
     },
     Standing {
         syndicate: String,
         vendor: Option<String>,
         rank: String,
+        /// Per copy, where a source says.
         standing: Option<u32>,
         held_standing: Option<i64>,
         rank_held: Option<i32>,
     },
-    /// A blueprint the in-game Market sells for credits.
-    Market { credits: u32 },
+    /// The in-game Market, per copy: a blueprint for credits, or the item for platinum.
+    Market {
+        credits: Option<u32>,
+        platinum: Option<u32>,
+    },
     Research {
         lab: Option<String>,
         hours: Option<f64>,
     },
-    /// A typed source with no cost of its own: a quest, an invasion, an adversary's weapon.
-    Event { event: Event, name: Option<String> },
+    /// A typed source with no farmable odds: a quest, an invasion, an adversary's weapon.
+    Event {
+        event: Event,
+        name: Option<String>,
+        /// Nightwave cred per copy, where known.
+        cost: Option<u32>,
+    },
     /// The catalog's "Location:" line, which resources carry instead of drop tables.
     Location { places: String },
-    /// The wiki's acquisition text, the fallback where nothing structured exists. Credited.
+    /// Craft it: its recipe is known (see the item's `build`) though nothing drops it whole.
+    Craft,
+    /// The wiki's acquisition text: the fallback where nothing structured exists, and the
+    /// credited source of any route read out of it.
     Text {
         text: String,
         credit: Credit,

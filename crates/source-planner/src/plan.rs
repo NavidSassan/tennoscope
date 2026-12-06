@@ -3,12 +3,14 @@ use std::collections::BTreeMap;
 
 use crate::input::{Holdings, ItemFacts, Need, Prices, Recipe, Source, Sources, StockOffer};
 use crate::route::{
-    Build, Credit, Event, FarmSource, ItemRoutes, Named, Refinement, ResourceUse, Route, RoutesView,
+    Build, Credit, Event, FarmSource, ItemRoutes, Named, Refinement, RelicOffer, ResourceUse,
+    Route, RoutesView,
 };
 
 const DUCATS: &str = "/Lotus/Types/Items/MiscItems/PrimeBucks";
 const AYA: &str = "/Lotus/Types/Items/MiscItems/SchismKey";
-/// Regal Aya is an account counter (`PrimeTokens`), not an inventory row.
+/// Regal Aya is an account counter (`PrimeTokens`), not an inventory row; this stands for it
+/// until F8's `Currency` enum replaces the string on the rebase.
 const REGAL_AYA: &str = "/Lotus/Types/Items/MiscItems/PrimeTokens";
 
 /// Everything one planning pass reads.
@@ -30,16 +32,13 @@ pub fn plan(input: &PlanInput<'_>) -> RoutesView {
         available: true,
         ..RoutesView::default()
     };
+    let unknown = ItemFacts::default();
     for need in input.needs {
         let name = name_of(input.facts, &need.path);
-        let Some(facts) = input.facts.get(&need.path) else {
-            view.no_source.push(Named {
-                path: need.path.clone(),
-                name,
-            });
-            continue;
-        };
-        let (mut routes, vaulted) = routes_for(input, need, facts);
+        // A path the graph doesn't know may still have a price or stock: every source is
+        // evaluated before an item is called sourceless.
+        let facts = input.facts.get(&need.path).unwrap_or(&unknown);
+        let mut routes = routes_for(input, need, facts);
         if routes.is_empty() {
             view.no_source.push(Named {
                 path: need.path.clone(),
@@ -48,16 +47,22 @@ pub fn plan(input: &PlanInput<'_>) -> RoutesView {
             continue;
         }
         if input.sources == Sources::RelicsOnly {
-            routes.retain(|r| matches!(r, Route::Relic { .. }));
+            routes.retain(|r| {
+                matches!(
+                    r,
+                    Route::Relic { .. } | Route::Vendor { relic: Some(_), .. }
+                )
+            });
             if routes.is_empty() {
                 view.hidden_by_sources += 1;
                 continue;
             }
         }
+        let vaulted = only_vaulted_relics(facts);
         let build = facts
             .build
             .as_ref()
-            .map(|recipe| build_for(recipe, need.count, input.holdings));
+            .map(|recipe| build_for(recipe, need.count, input));
         view.items.push(ItemRoutes {
             path: need.path.clone(),
             name,
@@ -71,7 +76,7 @@ pub fn plan(input: &PlanInput<'_>) -> RoutesView {
                 })
                 .collect(),
             vaulted,
-            summary: summary(&routes, vaulted, build.as_ref()),
+            summary: summary(&routes, need.count, vaulted, build.as_ref()),
             routes,
             build,
         });
@@ -85,16 +90,31 @@ fn name_of(facts: &BTreeMap<String, ItemFacts>, path: &str) -> String {
         .map_or_else(|| path.to_owned(), |f| f.name.clone())
 }
 
-/// Every route for one need, cheapest first, and whether it is a (V) buy candidate: only
-/// vaulted relics drop it and you hold none of them.
-fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> (Vec<Route>, bool) {
+/// (V), as the Python reference's `vault_status`: relics drop it and every one of them is
+/// vaulted. What you hold doesn't change it; it says the relic farm is closed.
+fn only_vaulted_relics(facts: &ItemFacts) -> bool {
+    let mut relics = facts
+        .sources
+        .iter()
+        .filter_map(|s| match s {
+            Source::Relic { vaulted, .. } => Some(*vaulted),
+            _ => None,
+        })
+        .peekable();
+    relics.peek().is_some() && relics.all(|vaulted| vaulted)
+}
+
+/// Every route for one need, cheapest first.
+fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Route> {
     let count = f64::from(need.count.max(1));
     let mut routes = Vec::new();
-    let mut any_relic = false;
-    let mut open_relic = false;
     // Dojo research and quest rewards the wiki states, where the item graph doesn't type that
-    // kind of source itself. Each becomes exactly one route.
-    let from_wiki: Vec<Source> = facts.wiki.as_ref().map_or_else(Vec::new, |wiki| {
+    // kind of source itself.
+    let wiki = facts
+        .wiki
+        .as_ref()
+        .filter(|w| !w.text.trim().is_empty() && !w.url.is_empty());
+    let from_wiki: Vec<Source> = wiki.map_or_else(Vec::new, |wiki| {
         crate::wiki::typed_sources(&wiki.text)
             .into_iter()
             .filter(|typed| {
@@ -114,26 +134,28 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> (Vec<Rou
                 vaulted,
                 ..
             } => {
-                any_relic = true;
-                let (held, refinement) = relic_holding(input.holdings, relic);
-                // A vaulted relic is only a route while you hold one; unknown holdings keep it.
-                if *vaulted && held == Some(0) {
-                    continue;
+                if let Some(route) =
+                    relic_route(input.holdings, relic, name, chances, *vaulted, count)
+                {
+                    routes.push(route);
                 }
-                let chance = chances[refinement as usize] / 100.0;
-                if chance <= 0.0 {
-                    continue;
+                // A vendor selling the relic itself (Varzia's Prime Resurgence) is a route to
+                // its rewards, vaulted or not.
+                let chance = chances[0] / 100.0;
+                for offer in input.stock.iter().filter(|o| o.item == *relic) {
+                    if chance > 0.0 {
+                        routes.push(vendor_route(
+                            input.holdings,
+                            offer,
+                            count / chance,
+                            Some(RelicOffer {
+                                relic_path: relic.clone(),
+                                relic_name: name.clone(),
+                                chance,
+                            }),
+                        ));
+                    }
                 }
-                open_relic = true;
-                routes.push(Route::Relic {
-                    relic_path: relic.clone(),
-                    relic_name: name.clone(),
-                    refinement,
-                    chance,
-                    runs: count / chance,
-                    held,
-                    vaulted: *vaulted,
-                });
             }
             Source::Mission {
                 node,
@@ -141,76 +163,76 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> (Vec<Rou
                 rotation,
                 chance,
                 quantity,
-            } => push_farm(
-                &mut routes,
+            } => routes.extend(farm(
                 FarmSource::Mission,
                 node,
                 Some(mission_type),
+                None,
                 *rotation,
                 *chance,
                 *quantity,
-                count,
-            ),
+                need.count,
+            )),
             Source::Bounty {
                 place,
                 bounty,
                 rotation,
+                stage,
                 chance,
                 quantity,
-                ..
-            } => push_farm(
-                &mut routes,
+            } => routes.extend(farm(
                 FarmSource::Bounty,
                 place,
                 Some(bounty),
+                stage.as_ref(),
                 *rotation,
                 *chance,
                 *quantity,
-                count,
-            ),
+                need.count,
+            )),
             Source::Activity {
                 name,
                 rotation,
                 chance,
                 quantity,
-            } => push_farm(
-                &mut routes,
+            } => routes.extend(farm(
                 FarmSource::Activity,
                 name,
+                None,
                 None,
                 *rotation,
                 *chance,
                 *quantity,
-                count,
-            ),
+                need.count,
+            )),
             Source::Enemy {
                 enemy,
                 chance,
                 quantity,
-            } => push_farm(
-                &mut routes,
+            } => routes.extend(farm(
                 FarmSource::Enemy,
                 enemy,
                 None,
                 None,
+                None,
                 *chance,
                 *quantity,
-                count,
-            ),
+                need.count,
+            )),
             Source::Other {
                 location,
                 chance,
                 quantity,
-            } => push_farm(
-                &mut routes,
+            } => routes.extend(farm(
                 FarmSource::Other,
                 location,
                 None,
                 None,
+                None,
                 *chance,
                 *quantity,
-                count,
-            ),
+                need.count,
+            )),
             Source::Syndicate {
                 syndicate,
                 vendor,
@@ -228,21 +250,42 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> (Vec<Rou
                 });
             }
             Source::Market {
-                blueprint_credits: Some(credits),
-                ..
-            } => routes.push(Route::Market { credits: *credits }),
-            Source::Market { .. } => {}
+                platinum,
+                blueprint_credits,
+            } => {
+                if platinum.is_some() || blueprint_credits.is_some() {
+                    routes.push(Route::Market {
+                        credits: *blueprint_credits,
+                        platinum: *platinum,
+                    });
+                }
+            }
             Source::DojoResearch { lab } => routes.push(Route::Research {
                 lab: lab.clone(),
                 hours: None,
             }),
-            Source::Quest { quest } => routes.push(Route::Event {
-                event: Event::Quest,
-                name: Some(quest.clone()),
-            }),
-            Source::Invasion => push_event(&mut routes, Event::Invasion),
-            Source::Circuit => push_event(&mut routes, Event::Circuit),
-            Source::Nightwave { .. } => push_event(&mut routes, Event::Nightwave),
+            // Permanent vendor stock (F14: Teshin, Arbitration Honors, Ergo Glast).
+            Source::Vendor {
+                vendor,
+                currency,
+                cost,
+            } => routes.push(vendor_route(
+                input.holdings,
+                &StockOffer {
+                    item: need.path.clone(),
+                    vendor: vendor.clone(),
+                    currency: currency.clone(),
+                    cost: u64::from(*cost),
+                    credits: None,
+                    until: None,
+                },
+                count,
+                None,
+            )),
+            Source::Quest { quest } => push_event(&mut routes, Event::Quest, Some(quest), None),
+            Source::Invasion => push_event(&mut routes, Event::Invasion, None, None),
+            Source::Circuit => push_event(&mut routes, Event::Circuit, None, None),
+            Source::Nightwave { cred } => push_event(&mut routes, Event::Nightwave, None, *cred),
             Source::Adversary { kind } => push_event(
                 &mut routes,
                 match kind {
@@ -250,47 +293,40 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> (Vec<Rou
                     crate::Adversary::SisterOfParvos => Event::SisterOfParvos,
                     crate::Adversary::TechnocyteCoda => Event::TechnocyteCoda,
                 },
+                None,
+                None,
             ),
-            // Only live stock (below) makes these a route.
-            Source::Vendor { .. } | Source::Baro { .. } | Source::Varzia { .. } => {}
+            // Only live stock (below) makes these a route: the catalog saying Baro once sold it
+            // is no route while he is away.
+            Source::Baro { .. } | Source::Varzia { .. } => {}
         }
     }
     for offer in input.stock.iter().filter(|o| o.item == need.path) {
-        routes.push(Route::Vendor {
-            vendor: offer.vendor.clone(),
-            currency: offer.currency.clone(),
-            currency_name: currency_name(&offer.currency),
-            cost: offer.cost,
-            held: if offer.currency == REGAL_AYA {
-                input.holdings.regal_aya
-            } else {
-                input.holdings.count(&offer.currency)
-            },
-            until: offer.until,
-        });
+        routes.push(vendor_route(input.holdings, offer, count, None));
     }
     if let Some(places) = &facts.location {
         routes.push(Route::Location {
             places: places.clone(),
         });
     }
+    if facts.build.is_some() && !routes.iter().any(|r| !matches!(r, Route::Location { .. })) {
+        routes.push(Route::Craft);
+    }
     // A price proves the item trades, whatever the catalog's flag says (Stropha's Stock).
-    let live = input.prices.live.get(&need.path).copied();
-    let daily = input.prices.daily.get(&need.path).copied();
-    if live.is_some() || daily.is_some() {
+    let total_live = input.prices.live_total.get(&need.path).copied();
+    let unit_daily = input.prices.daily.get(&need.path).copied();
+    if total_live.is_some() || unit_daily.is_some() {
         routes.push(Route::Buy {
-            platinum_live: live,
-            platinum_daily: daily,
+            total_live,
+            unit_daily,
+            total_daily: unit_daily.map(|p| p * count),
         });
     }
-    // The wiki's text shows where nothing but the wiki says how to get it, and stays next to
-    // the routes typed from it as their credited source.
-    let structured = routes
-        .iter()
-        .filter(|r| !matches!(r, Route::Buy { .. }))
-        .count();
-    if structured == from_wiki.len()
-        && let Some(wiki) = &facts.wiki
+    // The wiki's text shows where nothing but the wiki says how to get the item, and next to
+    // every route read out of it, as that route's credited source.
+    let structured = routes.iter().any(|r| !matches!(r, Route::Buy { .. }));
+    if let Some(wiki) = wiki
+        && (!structured || !from_wiki.is_empty())
     {
         routes.push(Route::Text {
             text: wiki.text.clone(),
@@ -299,52 +335,104 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> (Vec<Rou
         });
     }
     routes.sort_by(cheapest_first);
-    (routes, any_relic && !open_relic)
+    routes
+}
+
+/// Crack a relic: at the refinement you hold with the best chance for this reward. A vaulted
+/// relic is a route only while you may hold one; an unvaulted one also when you hold none,
+/// because you can farm it.
+fn relic_route(
+    holdings: &Holdings,
+    relic: &str,
+    name: &str,
+    chances: &[f64; 4],
+    vaulted: bool,
+    count: f64,
+) -> Option<Route> {
+    let held_at =
+        |refinement: Refinement| holdings.count(&format!("{relic}{}", refinement.path_suffix()));
+    let best = Refinement::ALL
+        .into_iter()
+        .filter(|r| held_at(*r).unwrap_or(0) > 0)
+        // Ties go to the lower refinement: it costs fewer traces to have.
+        .max_by(|a, b| {
+            chances[*a as usize]
+                .total_cmp(&chances[*b as usize])
+                .then(b.cmp(a))
+        });
+    let known = holdings.counts.is_some();
+    if vaulted && known && best.is_none() {
+        return None;
+    }
+    let refinement = best.unwrap_or(Refinement::Intact);
+    let chance = chances[refinement as usize] / 100.0;
+    (chance > 0.0).then(|| Route::Relic {
+        relic_path: relic.to_owned(),
+        relic_name: name.to_owned(),
+        refinement,
+        chance,
+        runs: count / chance,
+        held: held_at(refinement),
+        vaulted,
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
-fn push_farm(
-    routes: &mut Vec<Route>,
+fn farm(
     source: FarmSource,
     place: &str,
     activity: Option<&String>,
+    stage: Option<&String>,
     rotation: Option<char>,
     percent: f64,
     quantity: u32,
-    count: f64,
-) {
+    missing: u32,
+) -> Option<Route> {
     let chance = percent / 100.0;
     let quantity = quantity.max(1);
-    if chance <= 0.0 {
-        return;
-    }
-    routes.push(Route::Farm {
+    // Drops come in whole stacks: one unit short of 500/drop still takes one drop.
+    let drops = missing.max(1).div_ceil(quantity);
+    (chance > 0.0).then(|| Route::Farm {
         source,
         place: place.to_owned(),
         activity: activity.cloned(),
+        stage: stage.cloned(),
         rotation: rotation.map(String::from),
         chance,
         quantity,
-        runs: count / (f64::from(quantity) * chance),
+        runs: f64::from(drops) / chance,
+    })
+}
+
+fn push_event(routes: &mut Vec<Route>, event: Event, name: Option<&String>, cost: Option<u32>) {
+    routes.push(Route::Event {
+        event,
+        name: name.cloned(),
+        cost,
     });
 }
 
-fn push_event(routes: &mut Vec<Route>, event: Event) {
-    routes.push(Route::Event { event, name: None });
-}
-
-/// Held copies across all refinements, and the best refinement you hold (Intact when none).
-fn relic_holding(holdings: &Holdings, relic: &str) -> (Option<u64>, Refinement) {
-    let mut total = Some(0);
-    let mut best = Refinement::Intact;
-    for refinement in Refinement::ALL {
-        let held = holdings.count(&format!("{relic}{}", refinement.path_suffix()));
-        if held.unwrap_or(0) > 0 {
-            best = refinement;
-        }
-        total = total.zip(held).map(|(a, b)| a + b);
+fn vendor_route(
+    holdings: &Holdings,
+    offer: &StockOffer,
+    units: f64,
+    relic: Option<RelicOffer>,
+) -> Route {
+    Route::Vendor {
+        vendor: offer.vendor.clone(),
+        currency: offer.currency.clone(),
+        currency_name: currency_name(&offer.currency),
+        cost: offer.cost,
+        credits: offer.credits,
+        units,
+        held: if offer.currency == REGAL_AYA {
+            holdings.regal_aya
+        } else {
+            holdings.count(&offer.currency)
+        },
+        until: offer.until,
+        relic,
     }
-    (total, best)
 }
 
 /// The inventory's affiliation tag per syndicate display name, as WFCD writes the name.
@@ -403,14 +491,23 @@ fn cheapest_first(a: &Route, b: &Route) -> Ordering {
     fn tier(route: &Route) -> (u8, f64) {
         match route {
             Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, *runs),
-            Route::Vendor { .. } => (1, 0.0),
-            Route::Standing { .. } => (2, 0.0),
-            Route::Market { credits } => (3, f64::from(*credits)),
-            Route::Research { .. } => (4, 0.0),
-            Route::Event { .. } => (5, 0.0),
-            Route::Location { .. } => (6, 0.0),
-            Route::Buy { .. } => (7, 0.0),
-            Route::Text { .. } => (8, 0.0),
+            Route::Vendor {
+                relic: Some(_),
+                units,
+                ..
+            } => (1, *units),
+            Route::Vendor { .. } => (2, 0.0),
+            Route::Standing { .. } => (3, 0.0),
+            Route::Market {
+                credits: Some(c), ..
+            } => (4, f64::from(*c)),
+            Route::Research { .. } => (5, 0.0),
+            Route::Craft => (6, 0.0),
+            Route::Event { .. } => (7, 0.0),
+            Route::Location { .. } => (8, 0.0),
+            Route::Market { .. } => (9, 0.0),
+            Route::Buy { .. } => (10, 0.0),
+            Route::Text { .. } => (11, 0.0),
         }
     }
     let (ta, ca) = tier(a);
@@ -418,9 +515,16 @@ fn cheapest_first(a: &Route, b: &Route) -> Ordering {
     ta.cmp(&tb).then(ca.total_cmp(&cb))
 }
 
-fn build_for(recipe: &Recipe, count: u32, holdings: &Holdings) -> Build {
+fn build_for(recipe: &Recipe, count: u32, input: &PlanInput<'_>) -> Build {
     let copies = u64::from(count.max(1));
+    let holdings = input.holdings;
     Build {
+        blueprint: recipe.blueprint.as_ref().map(|path| ResourceUse {
+            path: path.clone(),
+            name: name_of(input.facts, path),
+            held: holdings.count(path),
+            needed: copies,
+        }),
         credits: recipe.credits.map(|c| u64::from(c) * copies),
         build_secs: recipe.build_secs.map(u64::from),
         resources: recipe
@@ -436,26 +540,30 @@ fn build_for(recipe: &Recipe, count: u32, holdings: &Holdings) -> Build {
     }
 }
 
-/// \"~50 runs of Axi A3 Intact or 27p · build 30,000cr\": the cheapest in-game route, then the
-/// plat price, then the build cost.
-fn summary(routes: &[Route], vaulted: bool, build: Option<&Build>) -> String {
+/// "2× ~33 runs of Axi A3 Flawless or ~24p · build 30,000cr": the missing count, the cheapest
+/// in-game route, the plat price for all of them (`~` for the daily estimate), the build cost.
+fn summary(routes: &[Route], count: u32, vaulted: bool, build: Option<&Build>) -> String {
     let mut parts = Vec::new();
     if let Some(first) = routes.iter().find(|r| !matches!(r, Route::Buy { .. })) {
-        parts.push(describe(first));
+        parts.push(describe(first, count));
     }
     if let Some(buy) = routes.iter().find_map(|r| match r {
         Route::Buy {
-            platinum_live,
-            platinum_daily,
-        } => platinum_live
-            .map(f64::from)
-            .or(*platinum_daily)
-            .map(|p| format!("{}p", p.round())),
+            total_live: Some(total),
+            ..
+        } => Some(format!("{total}p")),
+        Route::Buy {
+            total_daily: Some(total),
+            ..
+        } => Some(format!("~{}p", total.round())),
         _ => None,
     }) {
         parts.push(buy);
     }
     let mut line = parts.join(" or ");
+    if count > 1 {
+        line.insert_str(0, &format!("{count}× "));
+    }
     if vaulted {
         line.insert_str(0, "(V) ");
     }
@@ -465,7 +573,8 @@ fn summary(routes: &[Route], vaulted: bool, build: Option<&Build>) -> String {
     line
 }
 
-fn describe(route: &Route) -> String {
+fn describe(route: &Route, count: u32) -> String {
+    let copies = u64::from(count.max(1));
     match route {
         Route::Relic {
             relic_name,
@@ -488,27 +597,62 @@ fn describe(route: &Route) -> String {
             vendor,
             currency_name,
             cost,
+            credits,
+            units,
+            relic,
             ..
-        } => format!("{cost} {currency_name} at {vendor}"),
-        Route::Standing {
-            syndicate, rank, ..
-        } => format!("{syndicate} standing ({rank})"),
-        Route::Market { credits } => {
-            format!("Market blueprint {}cr", thousands(u64::from(*credits)))
+        } => {
+            let total = |unit: u64| (unit as f64 * units).ceil() as u64;
+            let credits =
+                credits.map_or_else(String::new, |c| format!(" + {}cr", thousands(total(c))));
+            let price = format!("{} {currency_name}{credits}", thousands(total(*cost)));
+            match relic {
+                Some(relic) => format!(
+                    "~{price} at {vendor} ({}, {})",
+                    relic.relic_name,
+                    runs_text(*units)
+                        .replace("runs", "cracks")
+                        .replace("run", "crack")
+                ),
+                None => format!("{price} at {vendor}"),
+            }
         }
+        Route::Standing {
+            syndicate,
+            rank,
+            standing,
+            ..
+        } => match standing {
+            Some(s) => format!(
+                "{} {syndicate} standing ({rank})",
+                thousands(u64::from(*s) * copies)
+            ),
+            None => format!("{syndicate} standing ({rank})"),
+        },
+        Route::Market {
+            credits: Some(c), ..
+        } => format!("Market blueprint {}cr", thousands(u64::from(*c) * copies)),
+        Route::Market {
+            platinum: Some(p), ..
+        } => format!("{}p at the in-game Market", u64::from(*p) * copies),
+        Route::Market { .. } => "the in-game Market".to_owned(),
         Route::Research { lab: Some(lab), .. } => format!("Dojo research ({lab})"),
         Route::Research { lab: None, .. } => "Dojo research".to_owned(),
-        Route::Event { event, name } => match (event, name) {
+        Route::Event { event, name, cost } => match (event, name) {
             (Event::Quest, Some(quest)) => format!("quest: {quest}"),
             (Event::Quest, None) => "a quest".to_owned(),
             (Event::Invasion, _) => "invasions".to_owned(),
             (Event::Circuit, _) => "the Circuit".to_owned(),
-            (Event::Nightwave, _) => "Nightwave".to_owned(),
+            (Event::Nightwave, _) => match cost {
+                Some(cred) => format!("Nightwave, {} cred", u64::from(*cred) * copies),
+                None => "Nightwave".to_owned(),
+            },
             (Event::KuvaLich, _) => "a Kuva Lich".to_owned(),
             (Event::SisterOfParvos, _) => "a Sister of Parvos".to_owned(),
             (Event::TechnocyteCoda, _) => "a Technocyte Coda".to_owned(),
         },
         Route::Location { places } => places.clone(),
+        Route::Craft => "craft it".to_owned(),
         Route::Text { .. } => "see the wiki".to_owned(),
         Route::Buy { .. } => String::new(),
     }

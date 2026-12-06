@@ -64,7 +64,7 @@ fn holdings(counts: &[(&str, u64)]) -> Holdings {
 
 fn daily(prices: &[(&str, f64)]) -> Prices {
     Prices {
-        live: BTreeMap::new(),
+        live_total: BTreeMap::new(),
         daily: prices.iter().map(|(p, n)| ((*p).to_owned(), *n)).collect(),
     }
 }
@@ -129,6 +129,7 @@ fn akbolto_case() -> Case {
 
 #[test]
 fn a_held_vaulted_relic_is_a_route_and_an_unheld_one_is_not() {
+    // Axi A12 is vaulted and not held: no route. Axi A3 is vaulted and held: a route.
     let view = akbolto_case().run();
     assert!(view.available);
     let item = &view.items[0];
@@ -145,14 +146,15 @@ fn a_held_vaulted_relic_is_a_route_and_an_unheld_one_is_not() {
                 vaulted: true,
             },
             Route::Buy {
-                platinum_live: None,
-                platinum_daily: Some(27.0),
+                total_live: None,
+                unit_daily: Some(27.0),
+                total_daily: Some(27.0),
             },
         ]
     );
-    // A vaulted relic you hold still drops it: not a buy-only (V) part.
-    assert!(!item.vaulted);
-    assert_eq!(item.summary, "~50 runs of Axi A3 Intact or 27p");
+    // (V) says the relic farm is closed, as the reference's vault_status does, whatever you hold.
+    assert!(item.vaulted);
+    assert_eq!(item.summary, "(V) ~50 runs of Axi A3 Intact or ~27p");
     assert_eq!(
         item.for_items,
         vec![Named {
@@ -185,7 +187,8 @@ fn the_best_held_refinement_sets_the_chance() {
     assert_eq!(*chance, 0.06);
     // Two missing copies at 6% each.
     assert!((runs - 2.0 / 0.06).abs() < 1e-9, "{runs}");
-    assert_eq!(*held, Some(7));
+    // Stock at the refinement the route cracks, not across all of them.
+    assert_eq!(*held, Some(1));
 }
 
 #[test]
@@ -215,23 +218,27 @@ fn a_part_only_vaulted_relics_drop_is_a_buy_candidate() {
     assert_eq!(
         item.routes,
         vec![Route::Buy {
-            platinum_live: None,
-            platinum_daily: Some(30.0),
+            total_live: None,
+            unit_daily: Some(30.0),
+            total_daily: Some(30.0),
         }]
     );
-    assert_eq!(item.summary, "(V) 30p");
+    assert_eq!(item.summary, "(V) ~30p");
 }
 
 #[test]
 fn a_live_order_is_quoted_before_the_daily_price() {
     let mut case = akbolto_case();
-    case.prices.live.insert(AKBOLTO_RECEIVER.to_owned(), 25);
+    case.prices
+        .live_total
+        .insert(AKBOLTO_RECEIVER.to_owned(), 25);
     let item = &case.run().items[0];
     assert!(item.routes.contains(&Route::Buy {
-        platinum_live: Some(25),
-        platinum_daily: Some(27.0),
+        total_live: Some(25),
+        unit_daily: Some(27.0),
+        total_daily: Some(27.0),
     }));
-    assert_eq!(item.summary, "~50 runs of Axi A3 Intact or 25p");
+    assert_eq!(item.summary, "(V) ~50 runs of Axi A3 Intact or 25p");
 }
 
 #[test]
@@ -256,6 +263,7 @@ fn a_mission_rotation_gives_expected_runs() {
             source,
             place,
             activity,
+            stage,
             rotation,
             chance,
             quantity,
@@ -268,6 +276,7 @@ fn a_mission_rotation_gives_expected_runs() {
     assert_eq!(*source, FarmSource::Mission);
     assert_eq!(place, "Sedna/Kappa");
     assert_eq!(activity.as_deref(), Some("Disruption"));
+    assert_eq!(*stage, None);
     assert_eq!(rotation.as_deref(), Some("C"));
     assert!((chance - 0.0712).abs() < 1e-12);
     assert_eq!(*quantity, 1);
@@ -309,7 +318,7 @@ fn a_resource_stack_divides_the_runs() {
     // 3000 / (1000 × 14.29%) ≈ 21 runs beats 3000 / (500 × 12.65%) ≈ 47 runs.
     assert!((runs[0] - 3000.0 / 142.9).abs() < 1e-9, "{runs:?}");
     assert!((runs[1] - 3000.0 / 63.25).abs() < 1e-9, "{runs:?}");
-    assert_eq!(item.summary, "~21 runs of Deimos/Formido rot A");
+    assert_eq!(item.summary, "3000× ~21 runs of Deimos/Formido rot A");
 }
 
 #[test]
@@ -335,7 +344,10 @@ fn a_price_proves_an_item_tradeable_even_when_the_catalog_says_no() {
             ..
         }
     ));
-    assert_eq!(item.summary, "~3 runs of Nightmare Granum Void rot C or 2p");
+    assert_eq!(
+        item.summary,
+        "~3 runs of Nightmare Granum Void rot C or ~2p"
+    );
 }
 
 #[test]
@@ -439,11 +451,17 @@ fn baro_is_a_route_only_while_in_stock() {
             currency: DUCATS.to_owned(),
             currency_name: "Orokin Ducats".to_owned(),
             cost: 350,
+            credits: Some(110_000),
+            units: 1.0,
             held: Some(210),
             until: Some(1_796_800_000),
+            relic: None,
         }]
     );
-    assert_eq!(item.summary, "350 Orokin Ducats at Baro Ki'Teer");
+    assert_eq!(
+        item.summary,
+        "350 Orokin Ducats + 110,000cr at Baro Ki'Teer"
+    );
 }
 
 #[test]
@@ -558,7 +576,7 @@ fn a_resource_location_line_is_a_route() {
         }]
     );
     assert_eq!(item.count, 37);
-    assert_eq!(item.summary, "Ceres, Saturn, and Deimos");
+    assert_eq!(item.summary, "37× Ceres, Saturn, and Deimos");
 }
 
 #[test]
@@ -574,6 +592,7 @@ fn build_cost_is_counted_for_every_missing_copy() {
         }],
     );
     neuroptics.build = Some(Recipe {
+        blueprint: None,
         credits: Some(15_000),
         build_secs: Some(43_200),
         ingredients: vec![Ingredient {
@@ -591,6 +610,7 @@ fn build_cost_is_counted_for_every_missing_copy() {
     assert_eq!(
         item.build,
         Some(Build {
+            blueprint: None,
             credits: Some(30_000),
             build_secs: Some(43_200),
             resources: vec![ResourceUse {
@@ -603,7 +623,7 @@ fn build_cost_is_counted_for_every_missing_copy() {
     );
     assert_eq!(
         item.summary,
-        "~28 runs of Sedna/Kappa rot C · build 30,000cr"
+        "2× ~28 runs of Sedna/Kappa rot C · build 30,000cr"
     );
 
     // An unsynced account: held resources are unknown, not zero.
@@ -681,4 +701,391 @@ fn the_item_graph_wins_over_the_wiki_for_the_same_kind() {
             hours: None,
         }]
     );
+}
+
+fn farm_runs(item: &source_planner::ItemRoutes) -> f64 {
+    match &item.routes[0] {
+        Route::Farm { runs, .. } => *runs,
+        other => panic!("expected a farm route first: {other:?}"),
+    }
+}
+
+#[test]
+fn drops_come_in_whole_stacks() {
+    // One unit short of a 500-unit drop at 10% still takes one drop: 10 runs, not 0.02.
+    let spores = facts(
+        "Nano Spores",
+        vec![Source::Mission {
+            node: "Deimos/Formido".to_owned(),
+            mission_type: "Caches".to_owned(),
+            rotation: Some('A'),
+            chance: 10.0,
+            quantity: 500,
+        }],
+    );
+    let case = Case::new(
+        vec![need(NANO_SPORES, 1)],
+        vec![(NANO_SPORES, spores.clone())],
+    );
+    assert!((farm_runs(&case.run().items[0]) - 10.0).abs() < 1e-9);
+    // 501 units take two drops.
+    let case = Case::new(vec![need(NANO_SPORES, 501)], vec![(NANO_SPORES, spores)]);
+    assert!((farm_runs(&case.run().items[0]) - 20.0).abs() < 1e-9);
+}
+
+#[test]
+fn a_bounty_keeps_its_stage() {
+    let bp = facts(
+        "Mandonel Blueprint",
+        vec![Source::Bounty {
+            place: "Deimos/Albrecht's Laboratories".to_owned(),
+            bounty: "Level 95 - 100 Entrati Lab Bounty".to_owned(),
+            rotation: Some('C'),
+            stage: Some("Final Stage".to_owned()),
+            chance: 4.39,
+            quantity: 1,
+        }],
+    );
+    let path = "/Lotus/Types/Recipes/Weapons/TnConcreteArchgunBlueprint";
+    let case = Case::new(vec![need(path, 1)], vec![(path, bp)]);
+    let Route::Farm {
+        stage, activity, ..
+    } = &case.run().items[0].routes[0]
+    else {
+        panic!("expected a farm route");
+    };
+    assert_eq!(stage.as_deref(), Some("Final Stage"));
+    assert_eq!(
+        activity.as_deref(),
+        Some("Level 95 - 100 Entrati Lab Bounty")
+    );
+}
+
+#[test]
+fn a_common_reward_cracks_at_intact_when_radiant_lowers_its_odds() {
+    // Common rewards fall from 25.33% at Intact to 16.67% at Radiant.
+    let mut receiver = facts(
+        "Akbolto Prime Receiver",
+        vec![Source::Relic {
+            relic: AXI_A3.to_owned(),
+            name: "Axi A3".to_owned(),
+            rarity: Some("Common".to_owned()),
+            chances: [25.33, 23.33, 20.0, 16.67],
+            vaulted: false,
+        }],
+    );
+    receiver.name = "Some Common Part".to_owned();
+    let mut case = Case::new(
+        vec![need(AKBOLTO_RECEIVER, 1)],
+        vec![(AKBOLTO_RECEIVER, receiver)],
+    );
+    case.holdings = holdings(&[
+        (&format!("{AXI_A3}Bronze"), 8),
+        (&format!("{AXI_A3}Platinum"), 1),
+    ]);
+    let Route::Relic {
+        refinement,
+        chance,
+        held,
+        ..
+    } = &case.run().items[0].routes[0]
+    else {
+        panic!("expected a relic route");
+    };
+    assert_eq!(*refinement, Refinement::Intact);
+    assert!((chance - 0.2533).abs() < 1e-12);
+    assert_eq!(*held, Some(8));
+}
+
+#[test]
+fn unknown_relic_stock_is_unknown_not_held() {
+    let mut case = akbolto_case();
+    case.holdings = Holdings::default();
+    let routes = &case.run().items[0].routes;
+    // Both vaulted relics may be held: both stay, at Intact, with unknown stock.
+    let relics: Vec<_> = routes
+        .iter()
+        .filter_map(|r| match r {
+            Route::Relic {
+                relic_name,
+                refinement,
+                held,
+                ..
+            } => Some((relic_name.as_str(), *refinement, *held)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        relics,
+        vec![
+            ("Axi A12", Refinement::Intact, None),
+            ("Axi A3", Refinement::Intact, None)
+        ]
+    );
+}
+
+#[test]
+fn prices_are_totals_for_the_missing_count() {
+    let neuroptics = facts(
+        "Gauss Neuroptics",
+        vec![Source::Mission {
+            node: "Sedna/Kappa".to_owned(),
+            mission_type: "Disruption".to_owned(),
+            rotation: Some('C'),
+            chance: 7.12,
+            quantity: 1,
+        }],
+    );
+    let mut case = Case::new(
+        vec![need(GAUSS_NEUROPTICS, 2)],
+        vec![(GAUSS_NEUROPTICS, neuroptics)],
+    );
+    case.prices = daily(&[(GAUSS_NEUROPTICS, 12.0)]);
+    let item = &case.run().items[0];
+    assert!(item.routes.contains(&Route::Buy {
+        total_live: None,
+        unit_daily: Some(12.0),
+        total_daily: Some(24.0),
+    }));
+    assert_eq!(item.summary, "2× ~28 runs of Sedna/Kappa rot C or ~24p");
+}
+
+#[test]
+fn baro_charges_ducats_and_credits_for_every_copy() {
+    let mut case = primed_continuity_case();
+    case.needs[0].count = 2;
+    case.stock = vec![StockOffer {
+        item: PRIMED_CONTINUITY.to_owned(),
+        vendor: "Baro Ki'Teer".to_owned(),
+        currency: DUCATS.to_owned(),
+        cost: 350,
+        credits: Some(110_000),
+        until: None,
+    }];
+    let item = &case.run().items[0];
+    let Route::Vendor { units, credits, .. } = &item.routes[0] else {
+        panic!("expected a vendor route");
+    };
+    assert_eq!((*units, *credits), (2.0, Some(110_000)));
+    assert_eq!(
+        item.summary,
+        "2× 700 Orokin Ducats + 220,000cr at Baro Ki'Teer"
+    );
+}
+
+#[test]
+fn nightwave_cred_is_kept() {
+    let path = "/Lotus/Some/NightwaveItem";
+    let case = Case::new(
+        vec![need(path, 2)],
+        vec![(
+            path,
+            facts("Some Item", vec![Source::Nightwave { cred: Some(25) }]),
+        )],
+    );
+    let item = &case.run().items[0];
+    assert_eq!(
+        item.routes,
+        vec![Route::Event {
+            event: source_planner::Event::Nightwave,
+            name: None,
+            cost: Some(25),
+        }]
+    );
+    assert_eq!(item.summary, "2× Nightwave, 50 cred");
+}
+
+const LITH_A3: &str = "/Lotus/Types/Game/Projections/T1VoidProjectionEquinoxPrimeB";
+
+fn varzia_case() -> Case {
+    let barrel = facts(
+        "Akjagara Prime Barrel",
+        vec![relic(LITH_A3, "Lith A3", true)],
+    );
+    let mut case = Case::new(
+        vec![need(AKJAGARA_BARREL, 1)],
+        vec![(AKJAGARA_BARREL, barrel)],
+    );
+    case.prices = daily(&[(AKJAGARA_BARREL, 30.0)]);
+    case.holdings = holdings(&[("/Lotus/Types/Items/MiscItems/SchismKey", 26)]);
+    case.stock = vec![StockOffer {
+        item: LITH_A3.to_owned(),
+        vendor: "Varzia".to_owned(),
+        currency: "/Lotus/Types/Items/MiscItems/SchismKey".to_owned(),
+        cost: 1,
+        credits: None,
+        until: Some(1_797_000_000),
+    }];
+    case
+}
+
+#[test]
+fn varzia_selling_a_vaulted_relic_is_a_route_to_its_rewards() {
+    let item = &varzia_case().run().items[0];
+    assert_eq!(
+        item.routes[0],
+        Route::Vendor {
+            vendor: "Varzia".to_owned(),
+            currency: "/Lotus/Types/Items/MiscItems/SchismKey".to_owned(),
+            currency_name: "Aya".to_owned(),
+            cost: 1,
+            credits: None,
+            units: 50.0,
+            held: Some(26),
+            until: Some(1_797_000_000),
+            relic: Some(source_planner::RelicOffer {
+                relic_path: LITH_A3.to_owned(),
+                relic_name: "Lith A3".to_owned(),
+                chance: 0.02,
+            }),
+        }
+    );
+    assert!(item.vaulted);
+    assert_eq!(
+        item.summary,
+        "(V) ~50 Aya at Varzia (Lith A3, ~50 cracks) or ~30p"
+    );
+}
+
+#[test]
+fn relics_only_keeps_relics_bought_from_varzia() {
+    let mut case = varzia_case();
+    case.sources = Sources::RelicsOnly;
+    let view = case.run();
+    assert_eq!(view.items.len(), 1);
+    assert!(matches!(
+        view.items[0].routes.as_slice(),
+        [Route::Vendor { relic: Some(_), .. }]
+    ));
+}
+
+#[test]
+fn a_permanent_vendor_offer_is_a_route() {
+    let path = "/Lotus/Some/TeshinItem";
+    let essence = "/Lotus/Types/Items/MiscItems/SteelEssence";
+    let case = Case::new(
+        vec![need(path, 1)],
+        vec![(
+            path,
+            facts(
+                "Some Item",
+                vec![Source::Vendor {
+                    vendor: "Teshin".to_owned(),
+                    currency: essence.to_owned(),
+                    cost: 50,
+                }],
+            ),
+        )],
+    );
+    let item = &case.run().items[0];
+    assert!(matches!(
+        &item.routes[0],
+        Route::Vendor { vendor, cost: 50, until: None, relic: None, .. } if vendor == "Teshin"
+    ));
+}
+
+#[test]
+fn a_platinum_only_market_offer_is_a_route() {
+    let path = "/Lotus/Some/MarketItem";
+    let case = Case::new(
+        vec![need(path, 1)],
+        vec![(
+            path,
+            facts(
+                "Some Item",
+                vec![Source::Market {
+                    platinum: Some(75),
+                    blueprint_credits: None,
+                }],
+            ),
+        )],
+    );
+    let item = &case.run().items[0];
+    assert_eq!(
+        item.routes,
+        vec![Route::Market {
+            credits: None,
+            platinum: Some(75),
+        }]
+    );
+    assert_eq!(item.summary, "75p at the in-game Market");
+}
+
+#[test]
+fn a_price_is_a_route_even_for_a_path_the_graph_lacks() {
+    let mut case = Case::new(vec![need("/Lotus/Unknown/Priced", 1)], vec![]);
+    case.prices = daily(&[("/Lotus/Unknown/Priced", 12.0)]);
+    let view = case.run();
+    assert!(view.no_source.is_empty());
+    assert_eq!(view.items[0].summary, "~12p");
+}
+
+#[test]
+fn a_recipe_alone_is_a_craft_route_with_its_build() {
+    let path = "/Lotus/Some/CraftedPart";
+    let bp = "/Lotus/Some/CraftedPartBlueprint";
+    let mut part = facts("Some Part", vec![]);
+    part.build = Some(Recipe {
+        blueprint: Some(bp.to_owned()),
+        credits: Some(15_000),
+        build_secs: Some(3_600),
+        ingredients: vec![],
+    });
+    let mut case = Case::new(
+        vec![need(path, 1)],
+        vec![(path, part), (bp, facts("Some Part Blueprint", vec![]))],
+    );
+    case.holdings = holdings(&[(bp, 1)]);
+    let item = &case.run().items[0];
+    assert_eq!(item.routes, vec![Route::Craft]);
+    assert_eq!(
+        item.build.as_ref().unwrap().blueprint,
+        Some(ResourceUse {
+            path: bp.to_owned(),
+            name: "Some Part Blueprint".to_owned(),
+            held: Some(1),
+            needed: 1,
+        })
+    );
+    assert_eq!(item.summary, "craft it · build 15,000cr");
+}
+
+#[test]
+fn an_empty_wiki_answer_is_no_source() {
+    let mut bp = facts("Krohkur Blueprint", vec![]);
+    bp.wiki = Some(WikiText::default());
+    let view = Case::new(vec![need(KROHKUR_BP, 1)], vec![(KROHKUR_BP, bp)]).run();
+    assert!(view.items.is_empty());
+    assert_eq!(view.no_source.len(), 1);
+}
+
+#[test]
+fn a_wiki_typed_route_keeps_its_credit_next_to_a_drop() {
+    let mut part = facts(
+        "Gauss Neuroptics",
+        vec![Source::Mission {
+            node: "Sedna/Kappa".to_owned(),
+            mission_type: "Disruption".to_owned(),
+            rotation: Some('C'),
+            chance: 7.12,
+            quantity: 1,
+        }],
+    );
+    part.wiki = Some(WikiText {
+        text: "Also a reward for completing The Second Moon quest.".to_owned(),
+        url: "https://wiki.warframe.com/w/Gauss".to_owned(),
+    });
+    let case = Case::new(
+        vec![need(GAUSS_NEUROPTICS, 1)],
+        vec![(GAUSS_NEUROPTICS, part)],
+    );
+    let routes = &case.run().items[0].routes;
+    assert!(routes.iter().any(|r| matches!(r, Route::Event { .. })));
+    assert!(routes.iter().any(|r| matches!(
+        r,
+        Route::Text {
+            credit: Credit::Wiki,
+            ..
+        }
+    )));
 }

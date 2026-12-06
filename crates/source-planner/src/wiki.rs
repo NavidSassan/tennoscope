@@ -200,7 +200,7 @@ pub fn fetch(
     };
     let page = page.map_or_else(|| name.replace(' ', "_"), str::to_owned);
     let mut sections = parse(api, &page, "sections", None)?;
-    if sections.get("error").is_some() {
+    if missing(&sections)? {
         // Wrong capitalisation and the like: ask the wiki's search for the real title.
         let hits = api.get(&[
             ("action", "opensearch"),
@@ -208,11 +208,16 @@ pub fn fetch(
             ("limit", "1"),
             ("namespace", "0"),
         ])?;
-        let Some(title) = hits[1][0].as_str().filter(|t| t.eq_ignore_ascii_case(name)) else {
+        let titles = hits[1].as_array().ok_or(WikiError::Unavailable)?;
+        let Some(title) = titles
+            .first()
+            .and_then(Value::as_str)
+            .filter(|t| t.eq_ignore_ascii_case(name))
+        else {
             return Ok(empty);
         };
         sections = parse(api, title, "sections", None)?;
-        if sections.get("error").is_some() {
+        if missing(&sections)? {
             return Ok(empty);
         }
     }
@@ -236,13 +241,20 @@ pub fn fetch(
     let mut text = String::new();
     if let Some(index) = index {
         let answer = parse(api, &title, "wikitext", Some(&index))?;
-        let wikitext = answer["parse"]["wikitext"]["*"].as_str().unwrap_or("");
+        let wikitext = wikitext_of(&answer)?;
         let failure = RefCell::new(None);
-        let resolve = |target: &str| match transclude(api, target) {
-            Ok(text) => text,
-            Err(error) => {
-                failure.borrow_mut().get_or_insert(error);
-                None
+        // After one failed transclusion (a 429, a dead network) the page is retried next run,
+        // so no further request is sent for it now.
+        let resolve = |target: &str| {
+            if failure.borrow().is_some() {
+                return None;
+            }
+            match transclude(api, target) {
+                Ok(text) => text,
+                Err(error) => {
+                    *failure.borrow_mut() = Some(error);
+                    None
+                }
             }
         };
         text = clean(wikitext, Some(&resolve), &title);
@@ -253,11 +265,7 @@ pub fn fetch(
     if text.is_empty() {
         // No Acquisition section: keep the intro sentences that say where it comes from.
         let answer = parse(api, &title, "wikitext", Some("0"))?;
-        let intro = clean(
-            answer["parse"]["wikitext"]["*"].as_str().unwrap_or(""),
-            None,
-            &title,
-        );
+        let intro = clean(wikitext_of(&answer)?, None, &title);
         text = sentences(&intro.replace('\n', " "))
             .into_iter()
             .filter(|s| ACQUIRE.is_match(s))
@@ -295,7 +303,7 @@ fn transclude(api: &dyn WikiApi, target: &str) -> Result<Option<String>, WikiErr
         return Ok(None);
     }
     let answer = parse(api, page, "sections", None)?;
-    if answer.get("error").is_some() {
+    if missing(&answer)? {
         return Ok(None);
     }
     let want = norm_anchor(section);
@@ -316,7 +324,26 @@ fn transclude(api: &dyn WikiApi, target: &str) -> Result<Option<String>, WikiErr
     };
     let title = answer["parse"]["title"].as_str().unwrap_or(page).to_owned();
     let text = parse(api, &title, "wikitext", Some(&index))?;
-    Ok(text["parse"]["wikitext"]["*"].as_str().map(str::to_owned))
+    wikitext_of(&text).map(|t| Some(t.to_owned()))
+}
+
+/// Whether the API answered that the page doesn't exist. Any other API error is transient and
+/// keeps the last good cache entry, rather than caching an empty answer for a day.
+fn missing(answer: &Value) -> Result<bool, WikiError> {
+    match answer.get("error") {
+        None => Ok(false),
+        Some(error) => match error["code"].as_str() {
+            Some("missingtitle" | "invalidtitle") => Ok(true),
+            _ => Err(WikiError::Unavailable),
+        },
+    }
+}
+
+/// A section's wikitext; an answer without it is not the API's, so the page is retried.
+fn wikitext_of(answer: &Value) -> Result<&str, WikiError> {
+    answer["parse"]["wikitext"]["*"]
+        .as_str()
+        .ok_or(WikiError::Unavailable)
 }
 
 fn norm_anchor(text: &str) -> String {
@@ -615,6 +642,8 @@ impl WikiHttp {
     pub fn new() -> Option<Self> {
         reqwest::blocking::Client::builder()
             .user_agent(USER_AGENT)
+            // One host only: a redirect elsewhere fails the request instead of being followed.
+            .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(5))
             .timeout(TIMEOUT)
             .build()

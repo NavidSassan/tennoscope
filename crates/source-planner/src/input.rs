@@ -124,6 +124,8 @@ pub struct ItemFacts {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Recipe {
+    /// The blueprint the build consumes, by path.
+    pub blueprint: Option<String>,
     /// `None` where neither DE's export nor WFCD says.
     pub credits: Option<u32>,
     pub build_secs: Option<u32>,
@@ -175,23 +177,27 @@ impl Holdings {
     }
 }
 
-/// Prices by item path: warframe.market's lowest live sell order and relics.run's daily price.
+/// Prices by item path.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Prices {
-    pub live: BTreeMap<String, u32>,
+    /// What warframe.market's live sell orders cost for the need's whole count, lots kept
+    /// whole (F13's `economy::executable_cost`).
+    pub live_total: BTreeMap<String, u32>,
+    /// relics.run's daily price for one copy.
     pub daily: BTreeMap<String, f64>,
 }
 
-/// A vendor offer the worldstate says is in stock right now.
+/// A vendor offer the worldstate says is in stock right now (F8's `now_feed::Offer`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct StockOffer {
+    /// The item's path; for a relic, its path without the refinement suffix.
     pub item: String,
     pub vendor: String,
     /// The currency item's path: ducats, Aya or Regal Aya.
     pub currency: String,
-    pub cost: u32,
+    pub cost: u64,
     /// Credits on top, which Baro charges.
-    pub credits: Option<u32>,
+    pub credits: Option<u64>,
     /// Unix seconds when the vendor leaves.
     pub until: Option<i64>,
 }

@@ -18,5 +18,6 @@ pub use input::{
 };
 pub use plan::{PlanInput, plan};
 pub use route::{
-    Build, Credit, Event, FarmSource, ItemRoutes, Named, Refinement, ResourceUse, Route, RoutesView,
+    Build, Credit, Event, FarmSource, ItemRoutes, Named, Refinement, RelicOffer, ResourceUse,
+    Route, RoutesView,
 };

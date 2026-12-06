@@ -130,6 +130,8 @@ struct FakeWiki {
     pages: BTreeMap<(String, String, Option<String>), Value>,
     calls: RefCell<Vec<BTreeMap<String, String>>>,
     fail: Option<WikiError>,
+    /// Fail only requests for this page.
+    fail_page: Option<(String, WikiError)>,
 }
 
 impl FakeWiki {
@@ -141,6 +143,7 @@ impl FakeWiki {
                 .collect(),
             calls: RefCell::new(Vec::new()),
             fail: None,
+            fail_page: None,
         }
     }
 }
@@ -160,6 +163,11 @@ impl WikiApi for FakeWiki {
             .or_else(|| params.get("search"))
             .cloned()
             .unwrap_or_default();
+        if let Some((page, error)) = &self.fail_page
+            && params.get("page") == Some(page)
+        {
+            return Err(*error);
+        }
         let key = (
             page,
             params
@@ -168,11 +176,17 @@ impl WikiApi for FakeWiki {
                 .unwrap_or_else(|| "search".to_owned()),
             params.get("section").cloned(),
         );
-        Ok(self
-            .pages
-            .get(&key)
-            .cloned()
-            .unwrap_or_else(|| json!({"error": {"code": "missingtitle"}})))
+        let searching = key.1 == "search";
+        let search = key.0.clone();
+        Ok(self.pages.get(&key).cloned().unwrap_or_else(|| {
+            // The wiki answers an unknown title with `missingtitle` and a search without hits
+            // with an empty list.
+            if searching {
+                json!([search, []])
+            } else {
+                json!({"error": {"code": "missingtitle"}})
+            }
+        }))
     }
 }
 
@@ -381,4 +395,72 @@ fn a_quest_reward_names_its_quest() {
         }]
     );
     assert!(typed("A quest-free text about squads.").is_empty());
+}
+
+#[test]
+fn a_rate_limited_transclusion_stops_the_page_without_more_requests() {
+    let page = "==Acquisition==\n{{Transclude|Shared Page#A}}\n{{Transclude|Shared Page#B}}\n{{Transclude|Other Page#C}}\n";
+    let mut api = FakeWiki::new(vec![
+        (
+            ("Some_Item", "sections", None),
+            sections("Some Item", &["Acquisition"]),
+        ),
+        (
+            ("Some Item", "wikitext", Some("1")),
+            wikitext("Some Item", page),
+        ),
+    ]);
+    api.fail_page = Some(("Shared Page".to_owned(), WikiError::RateLimited));
+    assert_eq!(
+        wiki::fetch(&api, "Some Item", None, 1),
+        Err(WikiError::RateLimited)
+    );
+    let shared = api
+        .calls
+        .borrow()
+        .iter()
+        .filter(|c| {
+            c.get("page")
+                .is_some_and(|p| p != "Some_Item" && p != "Some Item")
+        })
+        .count();
+    assert_eq!(shared, 1);
+}
+
+#[test]
+fn a_transient_api_error_keeps_the_last_good_answer() {
+    let mut cache = WikiCache::default();
+    let good = WikiEntry {
+        text: "Old text.".to_owned(),
+        url: "https://wiki.warframe.com/w/Some_Item".to_owned(),
+        fetched: 0,
+        version: CLEAN_VERSION,
+    };
+    cache.insert("Some Item".to_owned(), good.clone());
+    let api = FakeWiki::new(vec![(
+        ("Some_Item", "sections", None),
+        json!({"error": {"code": "internal_api_error_DBQueryError"}}),
+    )]);
+    let names = vec![("Some Item".to_owned(), None)];
+    let report = wiki::refresh(&api, &mut cache, &names, MAX_AGE_SECS * 2, 10);
+    assert_eq!(report.fetched, 0);
+    assert_eq!(cache.get("Some Item"), Some(&good));
+}
+
+#[test]
+fn an_answer_without_wikitext_is_not_cached_as_empty() {
+    let api = FakeWiki::new(vec![
+        (
+            ("Some_Item", "sections", None),
+            sections("Some Item", &["Acquisition"]),
+        ),
+        (
+            ("Some Item", "wikitext", Some("1")),
+            json!({"parse": {"title": "Some Item"}}),
+        ),
+    ]);
+    assert_eq!(
+        wiki::fetch(&api, "Some Item", None, 1),
+        Err(WikiError::Unavailable)
+    );
 }
