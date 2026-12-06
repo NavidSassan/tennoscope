@@ -919,13 +919,55 @@ fn a_sync_older_than_a_full_retention_window_is_not_stored() {
     }
     assert_eq!(state.snapshots().unwrap().len(), 1);
     assert_eq!(state.latest_sync().unwrap().unwrap().info.id, kept);
-    // Same time as the oldest kept is not strictly older: it is stored and evicts that one.
-    let tie = upstream_sync(&mut store, with_kuva(1400), account(27), LOGIN + 600);
-    let tie_id = stored(state.record_sync(&tie.record()).unwrap());
-    assert_eq!(state.load_sync(tie_id).unwrap().rows[KUVA].quantity, 1400);
     // While the window is not full, an older sync is still welcome.
     state.set_retention(NonZeroUsize::new(5).unwrap());
     stored(state.record_sync(&older.record()).unwrap());
+}
+
+/// Two syncs in the same second, retention 1, written in either order, then the losing one
+/// replayed: the kept snapshot is the same in both orders and the replay never resurrects.
+#[test]
+fn a_tie_at_the_retention_cutoff_is_settled_the_same_way_whichever_sync_came_first() {
+    let mut winners = Vec::new();
+    for low_first in [true, false] {
+        let dirs = Dirs::new();
+        let mut store = dirs.store();
+        let mut state = PlannerState::open(&dirs.planner()).unwrap();
+        state.set_retention(NonZeroUsize::new(1).unwrap());
+        let mut low = upstream_sync(&mut store, with_kuva(1000), account(26), LOGIN + 20);
+        let mut high = upstream_sync(&mut store, with_kuva(1300), account(27), LOGIN + 20);
+        low.sync_id = SyncId::new("sync-a").unwrap();
+        high.sync_id = SyncId::new("sync-b").unwrap();
+        let (first, second) = if low_first {
+            (&low, &high)
+        } else {
+            (&high, &low)
+        };
+        state.record_sync(&first.record()).unwrap();
+        state.record_sync(&second.record()).unwrap();
+        // Replay both, the evicted one included, twice.
+        for _ in 0..2 {
+            for sync in [&low, &high] {
+                let outcome = state.record_sync(&sync.record()).unwrap();
+                assert!(
+                    matches!(outcome, Recorded::AlreadyStored(_) | Recorded::NotRetained),
+                    "{outcome:?}"
+                );
+            }
+        }
+        let snapshots = state.snapshots().unwrap();
+        assert_eq!(snapshots.len(), 1);
+        let latest = state.latest_sync().unwrap().unwrap();
+        assert_eq!(latest.info.id, snapshots[0].id);
+        winners.push((latest.info.sync_id.clone(), latest.rows[KUVA].quantity));
+    }
+    assert_eq!(
+        winners,
+        vec![
+            (SyncId::new("sync-b").unwrap(), 1300),
+            (SyncId::new("sync-b").unwrap(), 1300)
+        ]
+    );
 }
 
 #[test]

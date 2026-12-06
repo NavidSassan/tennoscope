@@ -52,7 +52,9 @@ CREATE TABLE snapshot (
     source TEXT NOT NULL,
     item_count INTEGER NOT NULL CHECK (item_count >= 0)
 );
-CREATE INDEX snapshot_by_time ON snapshot (observed_at, id);
+-- Snapshots are ordered by (observed_at, sync_id), never by insertion: a retry must land in the
+-- same place whichever sync was written first.
+CREATE INDEX snapshot_by_time ON snapshot (observed_at, sync_id);
 
 -- Interned as immutable (item id, name, category) triples: a later sync that renames or
 -- recategorises an item gets a new triple, so older snapshots keep reading what they recorded.

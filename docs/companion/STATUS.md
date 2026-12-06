@@ -56,8 +56,11 @@ Branch `feat/planner-f3-planner-state`, new crate `crates/planner-state`.
   TennoScope's `snapshot_audit` rowid is stored as `audit_rowid`, for provenance only.
 - **Complete or absent, never mixed.** One IMMEDIATE transaction per sync. Reads go through
   `latest_sync()` / `load_sync(id)`, which return one snapshot's info, rows and account in one
-  read transaction. "Latest" means the newest `observed_at`, so a late retry of an older sync
-  does not replace a newer one. A record strictly older than every snapshot a full retention
+  read transaction. Snapshots have one stable order, `(observed_at, sync_id)` with the id
+  compared as bytes, used for listings, "latest", the retention cutoff and eviction. It never
+  depends on which record was written first, so a late retry of an older sync does not replace
+  a newer one, and a sync evicted at a same-second tie cannot come back by being replayed
+  (review round 2). A record strictly older than every snapshot a full retention
   window keeps returns `Recorded::NotRetained` and writes nothing, instead of an id that the same
   transaction evicts. Item names and categories are interned as immutable (id, name, category)
   triples, so a later sync that renames an item never rewrites an older snapshot.
@@ -95,7 +98,7 @@ Branch `feat/planner-f3-planner-state`, new crate `crates/planner-state`.
 ### Checks
 
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
-`cargo test --workspace` and `cd app && pnpm check` pass. planner-state has 30 tests plus 1
+`cargo test --workspace` and `cd app && pnpm check` pass. planner-state has 31 tests plus 1
 ignored test against a DB copy. The orb has no system Tauri libraries, so the checks ran in a
 Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sudo.
 

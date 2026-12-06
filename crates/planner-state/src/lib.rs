@@ -49,6 +49,12 @@ const LOGIN_SYNC_WINDOW: i64 = 180;
 const LOGIN_TOLERANCE: i64 = 5;
 const SESSION_GAP: i64 = 2 * 3600;
 
+/// The one order of snapshots, used for listings, "latest", the retention cutoff and eviction.
+/// It depends only on what a record carries (time, then sync id compared as bytes), never on
+/// which record happened to be written first.
+const OLDEST_FIRST: &str = "ORDER BY observed_at, sync_id";
+const NEWEST_FIRST: &str = "ORDER BY observed_at DESC, sync_id DESC";
+
 pub fn path_in(app_data: &Path) -> PathBuf {
     app_data.join(FILE_NAME)
 }
@@ -835,17 +841,24 @@ impl PlannerState {
         if let Some(id) = existing {
             return Ok(Recorded::AlreadyStored(SnapshotId(id)));
         }
-        // The oldest snapshot a full window keeps. A record strictly older would be inserted and
-        // evicted by the same transaction, handing the caller an id that never loads.
-        let oldest_kept: Option<i64> = transaction
+        // The oldest snapshot a full window keeps, in the stable (observed_at, sync_id) order. A
+        // record before it would be inserted and evicted by the same transaction, handing the
+        // caller an id that never loads. Because the order ignores insertion, an evicted sync
+        // replayed later is refused again instead of coming back as the latest.
+        let oldest_kept: Option<(i64, String)> = transaction
             .query_row(
-                "SELECT observed_at FROM snapshot ORDER BY observed_at DESC, id DESC \
-                 LIMIT 1 OFFSET ?1",
+                &format!(
+                    "SELECT observed_at, sync_id FROM snapshot {NEWEST_FIRST} LIMIT 1 OFFSET ?1"
+                ),
                 [keep - 1],
-                |row| row.get(0),
+                |row| Ok((row.get(0)?, row.get(1)?)),
             )
             .optional()?;
-        if oldest_kept.is_some_and(|oldest| record.meta.observed_at().unix_seconds() < oldest) {
+        let position = (
+            record.meta.observed_at().unix_seconds(),
+            record.sync_id.as_str(),
+        );
+        if oldest_kept.is_some_and(|(at, sync_id)| position < (at, sync_id.as_str())) {
             return Ok(Recorded::NotRetained);
         }
         let entries = record.inventory.entries();
@@ -895,8 +908,10 @@ impl PlannerState {
         before_commit()?;
         // Cascades to the rows and account fields of every dropped snapshot.
         transaction.execute(
-            "DELETE FROM snapshot WHERE id IN (SELECT id FROM snapshot \
-             ORDER BY observed_at DESC, id DESC LIMIT -1 OFFSET ?1)",
+            &format!(
+                "DELETE FROM snapshot WHERE id IN (SELECT id FROM snapshot \
+             {NEWEST_FIRST} LIMIT -1 OFFSET ?1)"
+            ),
             [keep],
         )?;
         transaction.commit()?;
@@ -905,13 +920,13 @@ impl PlannerState {
 
     /// Stored snapshots, oldest observation first.
     pub fn snapshots(&self) -> Result<Vec<SnapshotInfo>, PlannerError> {
-        query_snapshots(&self.connection, "ORDER BY observed_at, id")
+        query_snapshots(&self.connection, OLDEST_FIRST)
     }
 
     /// The newest complete snapshot: its own time, inventory and account fields, read together.
     pub fn latest_sync(&self) -> Result<Option<SyncView>, PlannerError> {
         let transaction = self.connection.unchecked_transaction()?;
-        let latest = query_snapshots(&transaction, "ORDER BY observed_at DESC, id DESC LIMIT 1")?;
+        let latest = query_snapshots(&transaction, &format!("{NEWEST_FIRST} LIMIT 1"))?;
         latest
             .into_iter()
             .next()
