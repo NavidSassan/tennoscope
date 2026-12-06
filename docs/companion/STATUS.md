@@ -58,5 +58,10 @@ for field. Wiring is a conversion done on rebase.
   - Mission `unblocks` shares stock, expected yield and wallet between blocked sets.
     `ready_together = false` marks ready sets that compete for stock as a choice.
   - The tab shows "credits needed, balance unknown" when the wallet is unknown.
+- **Review round 2 fixes.**
+  - A waiting set still offers its components held as blueprints (never the main blueprint)
+    when its resources and credits cover it.
+  - When the startable sets compete for stock (`ready_together = false`), the card, the Orbiter
+    line and the headline show one set's starts plus "(or N more)".
 - **Open.** Wire `PlannerView.foundry` in app-core (F7), F9's card hook, and a parity run on the
   eyes DB once F4 lands.

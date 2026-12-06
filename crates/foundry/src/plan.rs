@@ -28,11 +28,11 @@ pub fn view(input: &FoundryInput<'_>) -> FoundryView {
         .collect();
     let mut ready: Vec<(NextBuild, &SetProgress)> = Vec::new();
     let mut blocked: Vec<(NextBuild, &SetProgress)> = Vec::new();
-    let mut waiting = Vec::new();
+    let mut waiting: Vec<(NextBuild, &SetProgress)> = Vec::new();
     for set in &all_parts {
         let next = next_build(set, input);
         if !next.awaiting.is_empty() {
-            waiting.push(next);
+            waiting.push((next, set));
         } else if next.short.is_empty() && next.credits_short.unwrap_or(0) == 0 {
             ready.push((next, set));
         } else {
@@ -46,14 +46,16 @@ pub fn view(input: &FoundryInput<'_>) -> FoundryView {
             .cmp(&shortages(&b.0))
             .then_with(|| a.0.name.cmp(&b.0.name))
     });
-    waiting.sort_by(|a, b| a.name.cmp(&b.name));
-    let ready_together = allocate(
-        ready.iter().map(|(_, s)| *s),
-        &BTreeMap::new(),
-        input.credits,
-    )
-    .into_iter()
-    .all(|fits| fits);
+    waiting.sort_by(|a, b| a.0.name.cmp(&b.0.name));
+    // Everything the surfaces tell you to start, in their order. A waiting set's components are
+    // checked against its whole remaining need, which also reserves what the final build takes.
+    let actionable = ready
+        .iter()
+        .chain(waiting.iter().filter(|(n, _)| startable(n)))
+        .map(|(_, s)| *s);
+    let ready_together = allocate(actionable, &BTreeMap::new(), input.credits)
+        .into_iter()
+        .all(|fits| fits);
 
     // plan.py's scope: builds you could do now or after farming, plus sets one part away that
     // you have started.
@@ -72,7 +74,7 @@ pub fn view(input: &FoundryInput<'_>) -> FoundryView {
         ready: ready.into_iter().map(|(n, _)| n).collect(),
         ready_together,
         blocked: blocked.into_iter().map(|(n, _)| n).collect(),
-        waiting,
+        waiting: waiting.into_iter().map(|(n, _)| n).collect(),
         shortfall,
         credits,
         missions,
@@ -171,23 +173,23 @@ fn next_build(set: &SetProgress, input: &FoundryInput<'_>) -> NextBuild {
                 .min(),
         })
         .collect();
-    let start = if !awaiting.is_empty() {
-        Vec::new()
-    } else if set.to_build.is_empty() {
+    // While a part is in the Foundry, the main blueprint waits for it, but components held as
+    // blueprints can still start (F4 lists a recipe in both only when a second copy is needed).
+    let start = if !awaiting.is_empty() || !set.to_build.is_empty() {
+        set.to_build
+            .iter()
+            .map(|p| Named {
+                path: p.clone(),
+                name: product(p, input),
+            })
+            .collect()
+    } else {
         // The main blueprint builds the set itself.
         set.blueprint
             .iter()
             .map(|p| Named {
                 path: p.clone(),
                 name: set.name.clone(),
-            })
-            .collect()
-    } else {
-        set.to_build
-            .iter()
-            .map(|p| Named {
-                path: p.clone(),
-                name: product(p, input),
             })
             .collect()
     };
@@ -437,9 +439,10 @@ pub fn card(view: &FoundryView, now_ms: i64) -> Option<FoundryCard> {
     if !ready.is_empty() {
         rows.push(("READY".to_owned(), fit(&ready, 4, CARD_TEXT_MAX)));
     }
-    let start = start_names(view);
+    let (start, alternatives) = start_names(view);
     if !start.is_empty() {
-        rows.push(("BUILD NOW".to_owned(), fit(&start, 4, CARD_TEXT_MAX)));
+        let text = fit_choice(&start, alternatives, 4, CARD_TEXT_MAX);
+        rows.push(("BUILD NOW".to_owned(), text));
     }
     if !view.blocked.is_empty() {
         const HELD: &str = " (all parts held)";
@@ -472,18 +475,48 @@ pub fn card(view: &FoundryView, now_ms: i64) -> Option<FoundryCard> {
     })
 }
 
-/// What to put in the Foundry now, across the ready sets: the component, not the eventual set.
-fn start_names(view: &FoundryView) -> Vec<&str> {
-    view.ready
+fn startable(n: &NextBuild) -> bool {
+    !n.start.is_empty() && n.short.is_empty() && n.credits_short.unwrap_or(0) == 0
+}
+
+/// What to put in the Foundry now, named by component, not by the eventual set: the ready sets,
+/// then waiting sets' sibling components. When those sets compete for stock or credits
+/// (`ready_together` false), only the first set's starts, plus how many alternatives remain.
+fn start_names(view: &FoundryView) -> (Vec<&str>, usize) {
+    let sets: Vec<&NextBuild> = view
+        .ready
+        .iter()
+        .chain(view.waiting.iter().filter(|w| startable(w)))
+        .collect();
+    let (shown, alternatives) = if view.ready_together || sets.len() < 2 {
+        (&sets[..], 0)
+    } else {
+        (&sets[..1], sets.len() - 1)
+    };
+    let names = shown
         .iter()
         .flat_map(|b| b.start.iter().map(|s| s.name.as_str()))
-        .collect()
+        .collect();
+    (names, alternatives)
+}
+
+/// `fit` plus \" (or N more)\" when the list is one of several alternatives.
+fn fit_choice(names: &[&str], alternatives: usize, max_names: usize, max_chars: usize) -> String {
+    if alternatives == 0 {
+        return fit(names, max_names, max_chars);
+    }
+    let tail = format!(" (or {alternatives} more)");
+    fit(
+        names,
+        max_names,
+        max_chars.saturating_sub(tail.chars().count()),
+    ) + &tail
 }
 
 /// The Foundry row of F9's Orbiter card: finished builds first, then what to start.
 pub fn orbiter_line(view: &FoundryView, now_ms: i64) -> Option<String> {
     let ready = ready_now(view, now_ms);
-    let build = start_names(view);
+    let (build, alternatives) = start_names(view);
     match (ready.is_empty(), build.is_empty()) {
         (true, true) => None,
         (false, true) => Some(format!(
@@ -492,12 +525,12 @@ pub fn orbiter_line(view: &FoundryView, now_ms: i64) -> Option<String> {
         )),
         (true, false) => Some(format!(
             "Build {}",
-            fit(&build, 4, CARD_TEXT_MAX - "Build ".len())
+            fit_choice(&build, alternatives, 4, CARD_TEXT_MAX - "Build ".len())
         )),
         (false, false) => {
             let head = format!("Ready: {} · build ", fit(&ready, 2, 30));
             let budget = CARD_TEXT_MAX.saturating_sub(head.chars().count());
-            Some(head + &fit(&build, 3, budget))
+            Some(head + &fit_choice(&build, alternatives, 3, budget))
         }
     }
 }

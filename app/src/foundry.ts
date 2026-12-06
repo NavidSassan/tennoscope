@@ -79,9 +79,14 @@ export function timeLeft(completesAt: number, now: number): string {
   return `${minutes}m`
 }
 
-/** What to put in the Foundry now, across the ready sets (matches Rust `start_names`). */
-export function startNames(view: FoundryView): string[] {
-  return view.ready.flatMap(b => b.start.map(s => s.name))
+const startable = (b: NextBuild) => b.start.length > 0 && b.short.length === 0 && !b.credits_short
+
+/** What to put in the Foundry now (matches Rust `start_names`): ready sets, then waiting sets'
+ * sibling components. When they compete for stock, only the first set plus how many alternatives. */
+export function startChoice(view: FoundryView): { names: string[]; alternatives: number } {
+  const sets = [...view.ready, ...view.waiting.filter(startable)]
+  const shown = view.ready_together || sets.length < 2 ? sets : sets.slice(0, 1)
+  return { names: shown.flatMap(b => b.start.map(s => s.name)), alternatives: sets.length - shown.length }
 }
 
 /** "Gauss Prime is ready to claim; start Garuda next; 2 sets short on resources". */
@@ -95,9 +100,9 @@ export function foundryHeadline(view: FoundryView, now: number): string {
   const running = view.builds.filter(b => !isDone(b, now))
   const idle = view.builds_known && running.length === 0
   // Name what goes into the Foundry (the component), not the set it eventually makes.
-  const start = startNames(view)
+  const { names: start, alternatives } = startChoice(view)
   if (start.length > 0) {
-    const more = start.length > 1 ? (view.ready_together ? ` (+${start.length - 1} more)` : ` (or one of ${start.length - 1} more)`) : ''
+    const more = alternatives > 0 ? ` (or ${alternatives} more)` : start.length > 1 ? ` (+${start.length - 1} more)` : ''
     parts.push(idle ? `the Foundry is idle: start ${start[0]}${more}` : `start ${start[0]} next${more}`)
   }
   if (view.blocked.length === 1) parts.push(`${view.blocked[0].name} is short on resources`)

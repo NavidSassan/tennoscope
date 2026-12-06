@@ -77,6 +77,12 @@ describe('FoundryPanel', () => {
     expect(screen.queryByRole('list', { name: 'Build now' })).not.toBeInTheDocument()
   })
 
+  it('names a sibling component that can start while a part builds', () => {
+    const garuda = { ...sample.ready[0], start: [{ path: '/Lotus/Types/Recipes/Garuda/GarudaChassisBlueprint', name: 'Garuda Chassis' }], awaiting: [{ recipe: '/Lotus/Types/Recipes/Garuda/GarudaSystemsBlueprint', name: 'Garuda Systems', completes_at_ms: NOW + HOUR }] }
+    render(<FoundryPanel view={{ ...sample, ready: [], waiting: [garuda] }} now={NOW} />)
+    expect(within(screen.getByRole('list', { name: 'Waiting on the Foundry' })).getByText('Garuda').closest('li')).toHaveTextContent('start Garuda Chassis now')
+  })
+
   it('says competing ready sets are a choice', () => {
     const mios = { ...sample.ready[0], path: '/Lotus/Weapons/Mios', name: 'Mios', start: [{ path: '/x', name: 'Mios' }] }
     render(<FoundryPanel view={{ ...sample, ready: [sample.ready[0], mios], ready_together: false }} now={NOW} />)

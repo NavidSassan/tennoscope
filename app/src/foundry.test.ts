@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyFoundryView, foundryHeadline, readyBuilds, timeLeft, type FoundryView, type NextBuild } from './foundry'
+import { emptyFoundryView, foundryHeadline, startChoice, readyBuilds, timeLeft, type FoundryView, type NextBuild } from './foundry'
 
 const NOW = 1_765_000_000_000
 const HOUR = 3_600_000
@@ -68,13 +68,21 @@ describe('foundryHeadline', () => {
 
   it('says ready sets competing for the same stock are alternatives', () => {
     const v = view({ builds: [timer('Forma', NOW + HOUR)], ready: [next('A'), next('B'), next('C')], ready_together: false })
-    expect(foundryHeadline(v, NOW)).toBe('Start A next (or one of 2 more)')
+    expect(foundryHeadline(v, NOW)).toBe('Start A next (or 2 more)')
   })
 
   it('says a set waits on its part in the Foundry instead of telling you to start it', () => {
     const garuda = { ...next('Garuda', []), awaiting: [{ recipe: '/Lotus/Types/Recipes/GarudaSystemsBlueprint', name: 'Garuda Systems', completes_at_ms: NOW + HOUR }] }
     const v = view({ builds: [timer('Garuda Systems', NOW + HOUR)], waiting: [garuda] })
     expect(foundryHeadline(v, NOW)).toBe('Garuda waits on Garuda Systems')
+  })
+
+  it('offers a waiting set\'s sibling component, never the set itself', () => {
+    const garuda = { ...next('Garuda', ['Garuda Chassis']), awaiting: [{ recipe: '/Lotus/Types/Recipes/GarudaSystemsBlueprint', name: 'Garuda Systems', completes_at_ms: NOW + HOUR }] }
+    const v = view({ builds: [timer('Garuda Systems', NOW + HOUR)], waiting: [garuda] })
+    expect(startChoice(v)).toEqual({ names: ['Garuda Chassis'], alternatives: 0 })
+    expect(foundryHeadline(v, NOW)).toBe('Start Garuda Chassis next; Garuda waits on Garuda Systems')
+    expect(startChoice(view({ waiting: [{ ...garuda, credits_short: 5 }] })).names).toEqual([])
   })
 
   it('says the view is not computed rather than calling the Foundry idle', () => {

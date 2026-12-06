@@ -46,6 +46,7 @@ export function FoundryPanel({ view, now }: { view: FoundryView; now: number }) 
         <small>{b.awaiting.map(a => `${a.name} ${a.completes_at_ms !== null && a.completes_at_ms <= now
           ? 'ready to claim'
           : a.completes_at_ms === null ? 'building' : `in ${timeLeft(a.completes_at_ms, now)}`}`).join(' · ')}</small>
+        {b.start.length > 0 && <small>{' '}· start {b.start.map(s => s.name).join(', ')} now</small>}
       </li>)}
     </ul>}
 

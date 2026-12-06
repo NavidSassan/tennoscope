@@ -358,6 +358,55 @@ fn a_set_waiting_on_a_building_part_is_not_started_anywhere() {
     );
 }
 
+const CHASSIS: &str = "/Lotus/Types/Recipes/Garuda/GarudaChassisBlueprint";
+
+#[test]
+fn a_sibling_component_starts_while_another_part_builds() {
+    // Systems is building; Chassis is held only as a blueprint and needs nothing from Systems.
+    let mut case = Case::new();
+    case.builds = Some(vec![build(SYSTEMS, Some(NOW + 2 * HOUR))]);
+    let mut garuda = set("Garuda", SetState::AllParts);
+    garuda.awaiting = names([SYSTEMS]);
+    garuda.to_build = names([CHASSIS]);
+    case.sets = vec![garuda];
+    let v = case.view();
+    assert!(v.ready.is_empty());
+    let start: Vec<_> = v.waiting[0].start.iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(start, vec!["Garuda Chassis"], "never the main blueprint");
+    assert_eq!(
+        card(&v, NOW).expect("card").rows,
+        vec![("BUILD NOW".to_owned(), "Garuda Chassis".to_owned())]
+    );
+    assert_eq!(
+        orbiter_line(&v, NOW).as_deref(),
+        Some("Build Garuda Chassis")
+    );
+    // Short on resources: nothing to start yet.
+    case.sets[0].build_resources = vec![res("Morphics", 0, 1)];
+    assert_eq!(orbiter_line(&case.view(), NOW), None);
+}
+
+#[test]
+fn surfaces_offer_competing_ready_sets_as_one_choice() {
+    // Three Cells held; each set needs three: either one, never both.
+    let mut case = Case::new();
+    let mut s0 = set("Set0", SetState::AllParts);
+    s0.build_resources = vec![res("Cell", 3, 3)];
+    let mut s1 = set("Set1", SetState::AllParts);
+    s1.build_resources = vec![res("Cell", 3, 3)];
+    case.sets = vec![s0, s1];
+    let v = case.view();
+    assert!(!v.ready_together);
+    assert_eq!(
+        card(&v, NOW).expect("card").rows,
+        vec![("BUILD NOW".to_owned(), "Set0 (or 1 more)".to_owned())]
+    );
+    assert_eq!(
+        orbiter_line(&v, NOW).as_deref(),
+        Some("Build Set0 (or 1 more)")
+    );
+}
+
 #[test]
 fn a_building_copy_does_not_hold_back_a_set_with_enough_built_copies() {
     // F4 leaves the part out of `awaiting` when built copies already cover it.
