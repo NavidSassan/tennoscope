@@ -1,0 +1,18 @@
+[package]
+name = "completion"
+version.workspace = true
+description = "Which set is closest to done: per-item completion state, missing parts and resources"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+# Internal workspace crate: the shipped artifact is the TennoScope bundle, not a crates.io release.
+publish = false
+
+[dependencies]
+item-graph = { path = "../item-graph" }
+serde.workspace = true
+warframe-domain = { path = "../warframe-domain" }
+
+[dev-dependencies]
+serde_json = "1"
