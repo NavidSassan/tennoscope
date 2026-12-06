@@ -1,0 +1,1703 @@
+{
+ "incarnon": [
+  {
+   "base": "/Lotus/Weapons/Grineer/Melee/GrineerTylAxeAndBoar/RegorAxeShield",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/AckAndBruntIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Scythe/ParisScythe/ParisScythe",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/AnkuIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Staff/Staff",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/BoIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/MK1Series/MK1Bo",
+    "/Lotus/Weapons/Tenno/Melee/Staff/PrimeBo/PrimeBoWeapon"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Dagger/CeramicDagger",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/CeramicDaggerIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Swords/TnoRapier/TnoRapier",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/DestrezaIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Melee/Swords/PRapier/DestrezaPrime"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Axe/DualInfestedAxesWeapon",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/DualIchorIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Fist/Fist",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/FuraxIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/MK1Series/MK1Furax",
+    "/Lotus/Weapons/Tenno/Melee/Fist/FuraxWraith"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Scythe/StalkerScytheWeapon",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/HateIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Maces/PaladinMace/PaladinMaceWeapon",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/MagistarIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Syndicates/NewLoka/Melee/NLMagistar"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Swords/CutlassAndPoignard/TennoCutlass",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/NamiSoloIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Corpus/Melee/KickAndPunch/KickPunchWeapon",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/ObexIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Corpus/Melee/KickAndPunch/PrismaObex"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Swords/TennoSai/TennoSais",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/OkinaIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Melee/Swords/PrimeOkina/PrimeOkina"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/Hammer/IceHammer/IceHammer",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/SibearIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Melee/LongSword/LongSword",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Melee/SkanaIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Melee/LongSword/SkanaPrime",
+    "/Lotus/Weapons/VoidTrader/PrismaSkana"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Shotgun/FullAutoShotgun",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/BoarIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Shotgun/PrimeBoar"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Rifle/BoltoRifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/BoltorIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Syndicates/ArbitersOfHexis/LongGuns/AHBoltor",
+    "/Lotus/Weapons/Tenno/LongGuns/PrimeBoltor/PrimeBoltor"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Rifle/Rifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/BratonIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Rifle/BratonPrime",
+    "/Lotus/Weapons/Tenno/Rifle/StartingRifle",
+    "/Lotus/Weapons/Tenno/Rifle/VIPRifle"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Rifle/BurstRifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/BurstonIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/LongGuns/PrimeBurston/PrimeBurston"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/ClanTech/Energy/EnergyRifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/DeraIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/ClanTech/Energy/DeraVandal"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Bows/StalkerBow",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/DreadIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Rifle/HeavyRifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/GorgonIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Grineer/LongGuns/VoidTraderGorgon/VTGorgon",
+    "/Lotus/Weapons/Grineer/LongGuns/WraithGorgon/WraithGorgon"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Rifle/SemiAutoRifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/LatronIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/LongGuns/WraithLatron/WraithLatron",
+    "/Lotus/Weapons/Tenno/Rifle/LatronPrime"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Grineer/LongGuns/GrineerSawbladeGun/SawBladeGun",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/MiterIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Bows/HuntingBow",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/ParisIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/MK1Series/MK1Paris",
+    "/Lotus/Weapons/Tenno/Bows/PrimeHuntingBow"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Rifle/TennoAR",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/SomaIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/LongGuns/PrimeSoma/PrimeSomaRifle"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Shotgun/Shotgun",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/StrunIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/MK1Series/MK1Strun",
+    "/Lotus/Weapons/Tenno/LongGuns/PrimeStrun/PrimeStrunWeapon",
+    "/Lotus/Weapons/Tenno/Shotgun/ShotgunVandal"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/LongGuns/TnoLeverAction/TnoLeverActionRifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/SybarisIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/LongGuns/DexTheThird/DexTheThird",
+    "/Lotus/Weapons/Tenno/LongGuns/PrimeSybaris/PrimeSybarisRifle"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/ClanTech/Bio/BioWeapon",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/ToridIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Rifle/TennoSniperRifle",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Primary/VectisIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/LongGuns/PrimeVectis/PrimeVectisRifle"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Corpus/Pistols/CrpHandRL/CorpusHandRocketLauncher",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/AngstrumIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Corpus/Pistols/CrpHandRL/PrismaAngstrum"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Grineer/Pistols/HeatGun/GrnHeatGun",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/AtomosIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistols/AutomaticHandCrossbow/AutoCrossBow",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/BallisticaIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Syndicates/RedVeil/Pistols/RVBallistica",
+    "/Lotus/Weapons/Tenno/Pistols/PrimeBallistica/PrimeBallistica"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistol/HandShotGun",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/BroncoIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Pistol/BroncoPrime"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Corpus/Pistols/CorpusMinigun/CorpusMinigun",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/CestraIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/ThrowingWeapons/StalkerKunai",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/DespairIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Infested/Pistols/InfVomitGun/InfVomitGunWep",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/DualToxocystIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistol/AutoPistol",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/FurisIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/MK1Series/MK1Furis"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Syndicates/CephalonSuda/Pistols/CSDroidArray",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/GammacorIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Syndicates/CephalonSuda/Pistols/CSSynoidGammacor"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/ThrowingWeapons/Kunai",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/KunaiIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/MK1Series/MK1Kunai"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistol/Pistol",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/LatoIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Pistol/LatoPrime",
+    "/Lotus/Weapons/Tenno/Pistol/LatoVandal"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistol/HeavyPistol",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/LexIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Pistols/PrimeLex/PrimeLex"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistol/BurstPistol",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/SicarusIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Pistols/PrimeSicarus/PrimeSicarusPistol"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Grineer/Pistols/GrineerCrossbow/GrineerGooGun",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/StugIncarnonUnlocker",
+   "variants": []
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistol/RevolverPistol",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/VastoIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Pistols/PrimeVasto/PrimeVastoPistol"
+   ]
+  },
+  {
+   "base": "/Lotus/Weapons/Tenno/Pistols/ConclaveLeverPistol/ConclaveLeverPistol",
+   "genesis": "/Lotus/Types/Items/MiscItems/IncarnonAdapters/Secondary/ZylokIncarnonUnlocker",
+   "variants": [
+    "/Lotus/Weapons/Tenno/Pistols/PrimeZylok/ZylokPrimePistol"
+   ]
+  }
+ ],
+ "modular": [
+  {
+   "kind": "moa",
+   "name": "Lambeo Moa",
+   "path": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetParts/MoaPetHeadLambeo"
+  },
+  {
+   "kind": "moa",
+   "name": "Nychus Moa",
+   "path": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetParts/MoaPetHeadMelee"
+  },
+  {
+   "kind": "moa",
+   "name": "Oloro Moa",
+   "path": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetParts/MoaPetHeadOloro"
+  },
+  {
+   "kind": "moa",
+   "name": "Para Moa",
+   "path": "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetParts/MoaPetHeadPara"
+  },
+  {
+   "kind": "hound",
+   "name": "Dorma Hound",
+   "path": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetParts/ZanukaPetPartHeadA"
+  },
+  {
+   "kind": "hound",
+   "name": "Bhaira Hound",
+   "path": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetParts/ZanukaPetPartHeadB"
+  },
+  {
+   "kind": "hound",
+   "name": "Hec Hound",
+   "path": "/Lotus/Types/Friendly/Pets/ZanukaPets/ZanukaPetParts/ZanukaPetPartHeadC"
+  },
+  {
+   "kind": "k_drive",
+   "name": "Flatbelly",
+   "path": "/Lotus/Types/Vehicles/Hoverboard/HoverboardParts/PartComponents/HoverboardCorpusA/HoverboardCorpusADeck"
+  },
+  {
+   "kind": "k_drive",
+   "name": "Needlenose",
+   "path": "/Lotus/Types/Vehicles/Hoverboard/HoverboardParts/PartComponents/HoverboardCorpusB/HoverboardCorpusBDeck"
+  },
+  {
+   "kind": "k_drive",
+   "name": "Runway",
+   "path": "/Lotus/Types/Vehicles/Hoverboard/HoverboardParts/PartComponents/HoverboardCorpusC/HoverboardCorpusCDeck"
+  },
+  {
+   "kind": "k_drive",
+   "name": "Feverspine",
+   "path": "/Lotus/Types/Vehicles/Hoverboard/HoverboardParts/PartComponents/HoverboardInfestedB/HoverboardInfestedBDeck"
+  },
+  {
+   "kind": "k_drive",
+   "name": "Bad Baby",
+   "path": "/Lotus/Types/Vehicles/Hoverboard/HoverboardParts/PartComponents/HoverboardSolarisA/HoverboardSolarisADeck"
+  },
+  {
+   "kind": "amp",
+   "name": "Cantic Prism",
+   "path": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Barrel/CorpAmpSet1BarrelPartA"
+  },
+  {
+   "kind": "amp",
+   "name": "Lega Prism",
+   "path": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Barrel/CorpAmpSet1BarrelPartB"
+  },
+  {
+   "kind": "amp",
+   "name": "Klamora Prism",
+   "path": "/Lotus/Weapons/Corpus/OperatorAmplifiers/Set1/Barrel/CorpAmpSet1BarrelPartC"
+  },
+  {
+   "kind": "kitgun",
+   "name": "Vermisplicer",
+   "path": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelBeam/InfModularBarrelBeamPart"
+  },
+  {
+   "kind": "kitgun",
+   "name": "Sporelacer",
+   "path": "/Lotus/Weapons/Infested/Pistols/InfKitGun/Barrels/InfBarrelEgg/InfModularBarrelEggPart"
+  },
+  {
+   "kind": "zaw",
+   "name": "Dehtat",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFive"
+  },
+  {
+   "kind": "zaw",
+   "name": "Cyath",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipFour"
+  },
+  {
+   "kind": "zaw",
+   "name": "Balla",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipOne"
+  },
+  {
+   "kind": "zaw",
+   "name": "Kronsh",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipSix"
+  },
+  {
+   "kind": "zaw",
+   "name": "Mewan",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipThree"
+  },
+  {
+   "kind": "zaw",
+   "name": "Ooltha",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Tip/TipTwo"
+  },
+  {
+   "kind": "zaw",
+   "name": "Dokrahm",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipEleven"
+  },
+  {
+   "kind": "zaw",
+   "name": "Sepfahn",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipNine"
+  },
+  {
+   "kind": "zaw",
+   "name": "Rabvee",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMelee02/Tip/TipTen"
+  },
+  {
+   "kind": "zaw",
+   "name": "Plague Kripath",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipOne"
+  },
+  {
+   "kind": "zaw",
+   "name": "Plague Keewar",
+   "path": "/Lotus/Weapons/Ostron/Melee/ModularMeleeInfested/Tips/InfestedTipTwo"
+  },
+  {
+   "kind": "amp",
+   "name": "Mote Prism",
+   "path": "/Lotus/Weapons/Sentients/OperatorAmplifiers/SentTrainingAmplifier/SentAmpTrainingBarrel"
+  },
+  {
+   "kind": "amp",
+   "name": "Raplak Prism",
+   "path": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Barrel/SentAmpSet1BarrelPartA"
+  },
+  {
+   "kind": "amp",
+   "name": "Shwaak Prism",
+   "path": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Barrel/SentAmpSet1BarrelPartB"
+  },
+  {
+   "kind": "amp",
+   "name": "Granmu Prism",
+   "path": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set1/Barrel/SentAmpSet1BarrelPartC"
+  },
+  {
+   "kind": "amp",
+   "name": "Rahn Prism",
+   "path": "/Lotus/Weapons/Sentients/OperatorAmplifiers/Set2/Barrel/SentAmpSet2BarrelPartA"
+  },
+  {
+   "kind": "kitgun",
+   "name": "Catchmoon",
+   "path": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelAPart"
+  },
+  {
+   "kind": "kitgun",
+   "name": "Tombfinger",
+   "path": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelBPart"
+  },
+  {
+   "kind": "kitgun",
+   "name": "Rattleguts",
+   "path": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelCPart"
+  },
+  {
+   "kind": "kitgun",
+   "name": "Gaze",
+   "path": "/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelDPart"
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Bode",
+   "system": "Ceres",
+   "tag": "SolNode132",
+   "xp": 163
+  },
+  {
+   "name": "Casta",
+   "system": "Ceres",
+   "tag": "SolNode149",
+   "xp": 163
+  },
+  {
+   "name": "Cinxia",
+   "system": "Ceres",
+   "tag": "SolNode147",
+   "xp": 163
+  },
+  {
+   "name": "Draco",
+   "system": "Ceres",
+   "tag": "SolNode146",
+   "xp": 163
+  },
+  {
+   "name": "Exta",
+   "system": "Ceres",
+   "tag": "SolNode144",
+   "xp": 163
+  },
+  {
+   "name": "Jupiter Junction",
+   "system": "Ceres",
+   "tag": "CeresToJupiterJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Ker",
+   "system": "Ceres",
+   "tag": "SolNode141",
+   "xp": 163
+  },
+  {
+   "name": "Kiste",
+   "system": "Ceres",
+   "tag": "SolNode140",
+   "xp": 163
+  },
+  {
+   "name": "Lex",
+   "system": "Ceres",
+   "tag": "SolNode139",
+   "xp": 163
+  },
+  {
+   "name": "Ludi",
+   "system": "Ceres",
+   "tag": "SolNode138",
+   "xp": 163
+  },
+  {
+   "name": "Nuovo",
+   "system": "Ceres",
+   "tag": "SolNode137",
+   "xp": 163
+  },
+  {
+   "name": "Pallas",
+   "system": "Ceres",
+   "tag": "SolNode131",
+   "xp": 163
+  },
+  {
+   "name": "Thon",
+   "system": "Ceres",
+   "tag": "SolNode135",
+   "xp": 163
+  },
+  {
+   "name": "Cambria",
+   "system": "Earth",
+   "tag": "SolNode79",
+   "xp": 24
+  },
+  {
+   "name": "Cervantes",
+   "system": "Earth",
+   "tag": "SolNode75",
+   "xp": 24
+  },
+  {
+   "name": "E Prime",
+   "system": "Earth",
+   "tag": "SolNode27",
+   "xp": 24
+  },
+  {
+   "name": "Erpo",
+   "system": "Earth",
+   "tag": "SolNode903",
+   "xp": 24
+  },
+  {
+   "name": "Eurasia",
+   "system": "Earth",
+   "tag": "SolNode59",
+   "xp": 24
+  },
+  {
+   "name": "Everest",
+   "system": "Earth",
+   "tag": "SolNode39",
+   "xp": 24
+  },
+  {
+   "name": "Gaia",
+   "system": "Earth",
+   "tag": "SolNode85",
+   "xp": 20
+  },
+  {
+   "name": "Lith",
+   "system": "Earth",
+   "tag": "SolNode26",
+   "xp": 24
+  },
+  {
+   "name": "Mantle",
+   "system": "Earth",
+   "tag": "SolNode63",
+   "xp": 24
+  },
+  {
+   "name": "Mariana",
+   "system": "Earth",
+   "tag": "SolNode89",
+   "xp": 24
+  },
+  {
+   "name": "Mars Junction",
+   "system": "Earth",
+   "tag": "EarthToMarsJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Oro",
+   "system": "Earth",
+   "tag": "SolNode24",
+   "xp": 24
+  },
+  {
+   "name": "Pacific",
+   "system": "Earth",
+   "tag": "SolNode15",
+   "xp": 24
+  },
+  {
+   "name": "Plains of Eidolon",
+   "system": "Earth",
+   "tag": "SolNode228",
+   "xp": 24
+  },
+  {
+   "name": "Venus Junction",
+   "system": "Earth",
+   "tag": "EarthToVenusJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Brugia",
+   "system": "Eris",
+   "tag": "SolNode153",
+   "xp": 279
+  },
+  {
+   "name": "Isos",
+   "system": "Eris",
+   "tag": "SolNode162",
+   "xp": 279
+  },
+  {
+   "name": "Kala-azar",
+   "system": "Eris",
+   "tag": "SolNode164",
+   "xp": 279
+  },
+  {
+   "name": "Naeglar",
+   "system": "Eris",
+   "tag": "SolNode175",
+   "xp": 279
+  },
+  {
+   "name": "Nimus",
+   "system": "Eris",
+   "tag": "SolNode166",
+   "xp": 279
+  },
+  {
+   "name": "Oestrus",
+   "system": "Eris",
+   "tag": "SolNode167",
+   "xp": 279
+  },
+  {
+   "name": "Saxis",
+   "system": "Eris",
+   "tag": "SolNode171",
+   "xp": 279
+  },
+  {
+   "name": "Solium",
+   "system": "Eris",
+   "tag": "SolNode173",
+   "xp": 279
+  },
+  {
+   "name": "Xini",
+   "system": "Eris",
+   "tag": "SolNode172",
+   "xp": 279
+  },
+  {
+   "name": "Abaddon",
+   "system": "Europa",
+   "tag": "SolNode203",
+   "xp": 138
+  },
+  {
+   "name": "Armaros",
+   "system": "Europa",
+   "tag": "SolNode204",
+   "xp": 138
+  },
+  {
+   "name": "Baal",
+   "system": "Europa",
+   "tag": "SolNode205",
+   "xp": 138
+  },
+  {
+   "name": "Kokabiel",
+   "system": "Europa",
+   "tag": "SolNode220",
+   "xp": 138
+  },
+  {
+   "name": "Morax",
+   "system": "Europa",
+   "tag": "SolNode209",
+   "xp": 138
+  },
+  {
+   "name": "Naamah",
+   "system": "Europa",
+   "tag": "SolNode210",
+   "xp": 138
+  },
+  {
+   "name": "Orias",
+   "system": "Europa",
+   "tag": "SolNode217",
+   "xp": 138
+  },
+  {
+   "name": "Ose",
+   "system": "Europa",
+   "tag": "SolNode211",
+   "xp": 138
+  },
+  {
+   "name": "Paimon",
+   "system": "Europa",
+   "tag": "SolNode212",
+   "xp": 138
+  },
+  {
+   "name": "Sorath",
+   "system": "Europa",
+   "tag": "SolNode214",
+   "xp": 138
+  },
+  {
+   "name": "Valac",
+   "system": "Europa",
+   "tag": "SolNode215",
+   "xp": 138
+  },
+  {
+   "name": "Valefor",
+   "system": "Europa",
+   "tag": "SolNode216",
+   "xp": 138
+  },
+  {
+   "name": "Adrastea",
+   "system": "Jupiter",
+   "tag": "SolNode88",
+   "xp": 51
+  },
+  {
+   "name": "Amalthea",
+   "system": "Jupiter",
+   "tag": "SolNode97",
+   "xp": 51
+  },
+  {
+   "name": "Ananke",
+   "system": "Jupiter",
+   "tag": "SolNode73",
+   "xp": 51
+  },
+  {
+   "name": "Callisto",
+   "system": "Jupiter",
+   "tag": "SolNode25",
+   "xp": 51
+  },
+  {
+   "name": "Carme",
+   "system": "Jupiter",
+   "tag": "SolNode74",
+   "xp": 51
+  },
+  {
+   "name": "Carpo",
+   "system": "Jupiter",
+   "tag": "SolNode121",
+   "xp": 51
+  },
+  {
+   "name": "Elara",
+   "system": "Jupiter",
+   "tag": "SolNode100",
+   "xp": 51
+  },
+  {
+   "name": "Europa Junction",
+   "system": "Jupiter",
+   "tag": "JupiterToEuropaJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Galilea",
+   "system": "Jupiter",
+   "tag": "SolNode905",
+   "xp": 51
+  },
+  {
+   "name": "Ganymede",
+   "system": "Jupiter",
+   "tag": "SolNode87",
+   "xp": 51
+  },
+  {
+   "name": "Io",
+   "system": "Jupiter",
+   "tag": "SolNode125",
+   "xp": 51
+  },
+  {
+   "name": "Metis",
+   "system": "Jupiter",
+   "tag": "SolNode126",
+   "xp": 51
+  },
+  {
+   "name": "Saturn Junction",
+   "system": "Jupiter",
+   "tag": "JupiterToSaturnJunction",
+   "xp": 1000
+  },
+  {
+   "name": "The Ropalolyst",
+   "system": "Jupiter",
+   "tag": "SolNode740",
+   "xp": 55
+  },
+  {
+   "name": "Thebe",
+   "system": "Jupiter",
+   "tag": "SolNode10",
+   "xp": 51
+  },
+  {
+   "name": "Themisto",
+   "system": "Jupiter",
+   "tag": "SolNode53",
+   "xp": 51
+  },
+  {
+   "name": "Alator",
+   "system": "Mars",
+   "tag": "SolNode106",
+   "xp": 51
+  },
+  {
+   "name": "Ara",
+   "system": "Mars",
+   "tag": "SolNode45",
+   "xp": 51
+  },
+  {
+   "name": "Ares",
+   "system": "Mars",
+   "tag": "SolNode113",
+   "xp": 51
+  },
+  {
+   "name": "Arval",
+   "system": "Mars",
+   "tag": "SolNode41",
+   "xp": 51
+  },
+  {
+   "name": "Augustus",
+   "system": "Mars",
+   "tag": "SolNode16",
+   "xp": 51
+  },
+  {
+   "name": "Ceres Junction",
+   "system": "Mars",
+   "tag": "MarsToCeresJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Gradivus",
+   "system": "Mars",
+   "tag": "SolNode65",
+   "xp": 45
+  },
+  {
+   "name": "Hellas",
+   "system": "Mars",
+   "tag": "SolNode58",
+   "xp": 51
+  },
+  {
+   "name": "Martialis",
+   "system": "Mars",
+   "tag": "SolNode36",
+   "xp": 51
+  },
+  {
+   "name": "Olympus",
+   "system": "Mars",
+   "tag": "SolNode30",
+   "xp": 51
+  },
+  {
+   "name": "Phobos Junction",
+   "system": "Mars",
+   "tag": "MarsToPhobosJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Spear",
+   "system": "Mars",
+   "tag": "SolNode46",
+   "xp": 51
+  },
+  {
+   "name": "Syrtis",
+   "system": "Mars",
+   "tag": "SolNode904",
+   "xp": 51
+  },
+  {
+   "name": "Tharsis",
+   "system": "Mars",
+   "tag": "SolNode11",
+   "xp": 51
+  },
+  {
+   "name": "Tyana Pass",
+   "system": "Mars",
+   "tag": "SolNode450",
+   "xp": 18
+  },
+  {
+   "name": "Ultor",
+   "system": "Mars",
+   "tag": "SolNode14",
+   "xp": 51
+  },
+  {
+   "name": "Vallis",
+   "system": "Mars",
+   "tag": "SolNode68",
+   "xp": 51
+  },
+  {
+   "name": "War",
+   "system": "Mars",
+   "tag": "SolNode99",
+   "xp": 51
+  },
+  {
+   "name": "Boethius",
+   "system": "Mercury",
+   "tag": "SolNode223",
+   "xp": 3
+  },
+  {
+   "name": "Caloris",
+   "system": "Mercury",
+   "tag": "SolNode119",
+   "xp": 3
+  },
+  {
+   "name": "Elion",
+   "system": "Mercury",
+   "tag": "SolNode12",
+   "xp": 3
+  },
+  {
+   "name": "Lares",
+   "system": "Mercury",
+   "tag": "SolNode130",
+   "xp": 3
+  },
+  {
+   "name": "M Prime",
+   "system": "Mercury",
+   "tag": "SolNode103",
+   "xp": 3
+  },
+  {
+   "name": "Odin",
+   "system": "Mercury",
+   "tag": "SolNode224",
+   "xp": 3
+  },
+  {
+   "name": "Pantheon",
+   "system": "Mercury",
+   "tag": "SolNode226",
+   "xp": 3
+  },
+  {
+   "name": "Suisei",
+   "system": "Mercury",
+   "tag": "SolNode225",
+   "xp": 3
+  },
+  {
+   "name": "Tolstoj",
+   "system": "Mercury",
+   "tag": "SolNode108",
+   "xp": 25
+  },
+  {
+   "name": "Despina",
+   "system": "Neptune",
+   "tag": "SolNode6",
+   "xp": 52
+  },
+  {
+   "name": "Galatea",
+   "system": "Neptune",
+   "tag": "SolNode1",
+   "xp": 52
+  },
+  {
+   "name": "Laomedeia",
+   "system": "Neptune",
+   "tag": "SolNode118",
+   "xp": 52
+  },
+  {
+   "name": "Larissa",
+   "system": "Neptune",
+   "tag": "SolNode49",
+   "xp": 52
+  },
+  {
+   "name": "Nereid",
+   "system": "Neptune",
+   "tag": "SolNode84",
+   "xp": 52
+  },
+  {
+   "name": "Neso",
+   "system": "Neptune",
+   "tag": "SolNode62",
+   "xp": 52
+  },
+  {
+   "name": "Pluto Junction",
+   "system": "Neptune",
+   "tag": "NeptuneToPlutoJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Proteus",
+   "system": "Neptune",
+   "tag": "SolNode17",
+   "xp": 52
+  },
+  {
+   "name": "Psamathe",
+   "system": "Neptune",
+   "tag": "SolNode127",
+   "xp": 52
+  },
+  {
+   "name": "Salacia",
+   "system": "Neptune",
+   "tag": "SolNode908",
+   "xp": 52
+  },
+  {
+   "name": "Sao",
+   "system": "Neptune",
+   "tag": "SolNode57",
+   "xp": 52
+  },
+  {
+   "name": "Triton",
+   "system": "Neptune",
+   "tag": "SolNode78",
+   "xp": 52
+  },
+  {
+   "name": "Gulliver",
+   "system": "Phobos",
+   "tag": "SettlementNode11",
+   "xp": 157
+  },
+  {
+   "name": "Iliad",
+   "system": "Phobos",
+   "tag": "SettlementNode20",
+   "xp": 100
+  },
+  {
+   "name": "Kepler",
+   "system": "Phobos",
+   "tag": "SettlementNode10",
+   "xp": 157
+  },
+  {
+   "name": "Monolith",
+   "system": "Phobos",
+   "tag": "SettlementNode12",
+   "xp": 157
+  },
+  {
+   "name": "Roche",
+   "system": "Phobos",
+   "tag": "SettlementNode1",
+   "xp": 157
+  },
+  {
+   "name": "Sharpless",
+   "system": "Phobos",
+   "tag": "SettlementNode15",
+   "xp": 157
+  },
+  {
+   "name": "Shklovsky",
+   "system": "Phobos",
+   "tag": "SettlementNode14",
+   "xp": 157
+  },
+  {
+   "name": "Skyresh",
+   "system": "Phobos",
+   "tag": "SettlementNode2",
+   "xp": 157
+  },
+  {
+   "name": "Stickney",
+   "system": "Phobos",
+   "tag": "SettlementNode3",
+   "xp": 157
+  },
+  {
+   "name": "Acheron",
+   "system": "Pluto",
+   "tag": "SolNode4",
+   "xp": 51
+  },
+  {
+   "name": "Cerberus",
+   "system": "Pluto",
+   "tag": "SolNode43",
+   "xp": 51
+  },
+  {
+   "name": "Cypress",
+   "system": "Pluto",
+   "tag": "SolNode56",
+   "xp": 51
+  },
+  {
+   "name": "Eris Junction",
+   "system": "Pluto",
+   "tag": "PlutoToErisJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Hades",
+   "system": "Pluto",
+   "tag": "SolNode51",
+   "xp": 51
+  },
+  {
+   "name": "Hydra",
+   "system": "Pluto",
+   "tag": "SolNode76",
+   "xp": 51
+  },
+  {
+   "name": "Minthe",
+   "system": "Pluto",
+   "tag": "SolNode38",
+   "xp": 51
+  },
+  {
+   "name": "Narcissus",
+   "system": "Pluto",
+   "tag": "SolNode21",
+   "xp": 51
+  },
+  {
+   "name": "Oceanum",
+   "system": "Pluto",
+   "tag": "SolNode102",
+   "xp": 51
+  },
+  {
+   "name": "Outer Terminus",
+   "system": "Pluto",
+   "tag": "SolNode72",
+   "xp": 51
+  },
+  {
+   "name": "Palus",
+   "system": "Pluto",
+   "tag": "SolNode81",
+   "xp": 51
+  },
+  {
+   "name": "Regna",
+   "system": "Pluto",
+   "tag": "SolNode48",
+   "xp": 51
+  },
+  {
+   "name": "Sedna Junction",
+   "system": "Pluto",
+   "tag": "PlutoToSednaJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Anthe",
+   "system": "Saturn",
+   "tag": "SolNode31",
+   "xp": 55
+  },
+  {
+   "name": "Calypso",
+   "system": "Saturn",
+   "tag": "SolNode82",
+   "xp": 55
+  },
+  {
+   "name": "Cassini",
+   "system": "Saturn",
+   "tag": "SolNode70",
+   "xp": 55
+  },
+  {
+   "name": "Dione",
+   "system": "Saturn",
+   "tag": "SolNode67",
+   "xp": 55
+  },
+  {
+   "name": "Enceladus",
+   "system": "Saturn",
+   "tag": "SolNode19",
+   "xp": 49
+  },
+  {
+   "name": "Helene",
+   "system": "Saturn",
+   "tag": "SolNode42",
+   "xp": 55
+  },
+  {
+   "name": "Keeler",
+   "system": "Saturn",
+   "tag": "SolNode93",
+   "xp": 55
+  },
+  {
+   "name": "Numa",
+   "system": "Saturn",
+   "tag": "SolNode50",
+   "xp": 55
+  },
+  {
+   "name": "Pandora",
+   "system": "Saturn",
+   "tag": "SolNode906",
+   "xp": 55
+  },
+  {
+   "name": "Rhea",
+   "system": "Saturn",
+   "tag": "SolNode18",
+   "xp": 55
+  },
+  {
+   "name": "Telesto",
+   "system": "Saturn",
+   "tag": "SolNode20",
+   "xp": 55
+  },
+  {
+   "name": "Tethys",
+   "system": "Saturn",
+   "tag": "SolNode32",
+   "xp": 55
+  },
+  {
+   "name": "Titan",
+   "system": "Saturn",
+   "tag": "SolNode96",
+   "xp": 55
+  },
+  {
+   "name": "Uranus Junction",
+   "system": "Saturn",
+   "tag": "SaturnToUranusJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Adaro",
+   "system": "Sedna",
+   "tag": "SolNode181",
+   "xp": 177
+  },
+  {
+   "name": "Berehynia",
+   "system": "Sedna",
+   "tag": "SolNode185",
+   "xp": 50
+  },
+  {
+   "name": "Charybdis",
+   "system": "Sedna",
+   "tag": "SolNode196",
+   "xp": 177
+  },
+  {
+   "name": "Hydron",
+   "system": "Sedna",
+   "tag": "SolNode195",
+   "xp": 177
+  },
+  {
+   "name": "Kappa",
+   "system": "Sedna",
+   "tag": "SolNode177",
+   "xp": 177
+  },
+  {
+   "name": "Kelpie",
+   "system": "Sedna",
+   "tag": "SolNode188",
+   "xp": 177
+  },
+  {
+   "name": "Marid",
+   "system": "Sedna",
+   "tag": "SolNode191",
+   "xp": 177
+  },
+  {
+   "name": "Merrow",
+   "system": "Sedna",
+   "tag": "SolNode193",
+   "xp": 100
+  },
+  {
+   "name": "Naga",
+   "system": "Sedna",
+   "tag": "SolNode189",
+   "xp": 177
+  },
+  {
+   "name": "Nakki",
+   "system": "Sedna",
+   "tag": "SolNode190",
+   "xp": 177
+  },
+  {
+   "name": "Rusalka",
+   "system": "Sedna",
+   "tag": "SolNode184",
+   "xp": 177
+  },
+  {
+   "name": "Selkie",
+   "system": "Sedna",
+   "tag": "SolNode187",
+   "xp": 177
+  },
+  {
+   "name": "Vodyanoi",
+   "system": "Sedna",
+   "tag": "SolNode183",
+   "xp": 177
+  },
+  {
+   "name": "Yam",
+   "system": "Sedna",
+   "tag": "SolNode199",
+   "xp": 177
+  },
+  {
+   "name": "Ariel",
+   "system": "Uranus",
+   "tag": "SolNode33",
+   "xp": 69
+  },
+  {
+   "name": "Caelus",
+   "system": "Uranus",
+   "tag": "SolNode907",
+   "xp": 69
+  },
+  {
+   "name": "Caliban",
+   "system": "Uranus",
+   "tag": "SolNode60",
+   "xp": 69
+  },
+  {
+   "name": "Cressida",
+   "system": "Uranus",
+   "tag": "SolNode83",
+   "xp": 69
+  },
+  {
+   "name": "Desdemona",
+   "system": "Uranus",
+   "tag": "SolNode98",
+   "xp": 69
+  },
+  {
+   "name": "Neptune Junction",
+   "system": "Uranus",
+   "tag": "UranusToNeptuneJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Ophelia",
+   "system": "Uranus",
+   "tag": "SolNode69",
+   "xp": 69
+  },
+  {
+   "name": "Puck",
+   "system": "Uranus",
+   "tag": "SolNode114",
+   "xp": 44
+  },
+  {
+   "name": "Rosalind",
+   "system": "Uranus",
+   "tag": "SolNode9",
+   "xp": 69
+  },
+  {
+   "name": "Stephano",
+   "system": "Uranus",
+   "tag": "SolNode122",
+   "xp": 69
+  },
+  {
+   "name": "Sycorax",
+   "system": "Uranus",
+   "tag": "SolNode34",
+   "xp": 69
+  },
+  {
+   "name": "Titania",
+   "system": "Uranus",
+   "tag": "SolNode105",
+   "xp": 69
+  },
+  {
+   "name": "Umbriel",
+   "system": "Uranus",
+   "tag": "SolNode64",
+   "xp": 69
+  },
+  {
+   "name": "Aphrodite",
+   "system": "Venus",
+   "tag": "SolNode2",
+   "xp": 18
+  },
+  {
+   "name": "Cytherean",
+   "system": "Venus",
+   "tag": "SolNode23",
+   "xp": 18
+  },
+  {
+   "name": "E Gate",
+   "system": "Venus",
+   "tag": "SolNode128",
+   "xp": 18
+  },
+  {
+   "name": "Fossa",
+   "system": "Venus",
+   "tag": "SolNode104",
+   "xp": 41
+  },
+  {
+   "name": "Ishtar",
+   "system": "Venus",
+   "tag": "SolNode61",
+   "xp": 24
+  },
+  {
+   "name": "Kiliken",
+   "system": "Venus",
+   "tag": "SolNode101",
+   "xp": 18
+  },
+  {
+   "name": "Linea",
+   "system": "Venus",
+   "tag": "SolNode109",
+   "xp": 18
+  },
+  {
+   "name": "Mercury Junction",
+   "system": "Venus",
+   "tag": "VenusToMercuryJunction",
+   "xp": 1000
+  },
+  {
+   "name": "Montes",
+   "system": "Venus",
+   "tag": "SolNode902",
+   "xp": 18
+  },
+  {
+   "name": "Orb Vallis",
+   "system": "Venus",
+   "tag": "SolNode129",
+   "xp": 24
+  },
+  {
+   "name": "Tessera",
+   "system": "Venus",
+   "tag": "SolNode22",
+   "xp": 18
+  },
+  {
+   "name": "Unda",
+   "system": "Venus",
+   "tag": "SolNode66",
+   "xp": 18
+  },
+  {
+   "name": "V Prime",
+   "system": "Venus",
+   "tag": "SolNode123",
+   "xp": 18
+  },
+  {
+   "name": "Venera",
+   "system": "Venus",
+   "tag": "SolNode107",
+   "xp": 18
+  },
+  {
+   "name": "Vesper Relay",
+   "system": "Venus",
+   "tag": "SolNode239",
+   "xp": 50
+  }
+ ],
+ "progenitors": {
+  "/Lotus/Powersuits/Alchemist/Alchemist": "InnateMagDamage",
+  "/Lotus/Powersuits/Alchemist/LavosPrime": "InnateMagDamage",
+  "/Lotus/Powersuits/AntiMatter/Anti": "InnateElectricityDamage",
+  "/Lotus/Powersuits/AntiMatter/NovaPrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Banshee/Banshee": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Banshee/BansheePrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Bard/Bard": "InnateRadDamage",
+  "/Lotus/Powersuits/Bard/OctaviaPrime": "InnateRadDamage",
+  "/Lotus/Powersuits/Berserker/Berserker": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Berserker/ValkyrPrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Brawler/AtlasPrime": "InnateToxinDamage",
+  "/Lotus/Powersuits/Brawler/Brawler": "InnateToxinDamage",
+  "/Lotus/Powersuits/BrokenFrame/BrokenFrame": "InnateMagDamage",
+  "/Lotus/Powersuits/BrokenFrame/XakuPrime": "InnateMagDamage",
+  "/Lotus/Powersuits/Choir/Choir": "InnateHeatDamage",
+  "/Lotus/Powersuits/ConcreteFrame/ConcreteFrame": "InnateRadDamage",
+  "/Lotus/Powersuits/Cowgirl/Cowgirl": "InnateMagDamage",
+  "/Lotus/Powersuits/Cowgirl/MesaPrime": "InnateMagDamage",
+  "/Lotus/Powersuits/Dagath/Dagath": "InnateToxinDamage",
+  "/Lotus/Powersuits/DemonFrame/DemonFrame": "InnateHeatDamage",
+  "/Lotus/Powersuits/Devourer/Devourer": "InnateImpactDamage",
+  "/Lotus/Powersuits/Devourer/GrendelPrime": "InnateImpactDamage",
+  "/Lotus/Powersuits/Dragon/ChromaPrime": "InnateHeatDamage",
+  "/Lotus/Powersuits/Dragon/Dragon": "InnateHeatDamage",
+  "/Lotus/Powersuits/Ember/Ember": "InnateHeatDamage",
+  "/Lotus/Powersuits/Ember/EmberPrime": "InnateHeatDamage",
+  "/Lotus/Powersuits/Excalibur/Excalibur": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Excalibur/ExcaliburPrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Excalibur/ExcaliburUmbra": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Fairy/Fairy": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Fairy/TitaniaPrime": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Frost/Frost": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Frost/FrostPrime": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Frumentarius/Frumentarius": "InnateMagDamage",
+  "/Lotus/Powersuits/Garuda/Garuda": "InnateRadDamage",
+  "/Lotus/Powersuits/Garuda/GarudaPrime": "InnateRadDamage",
+  "/Lotus/Powersuits/Geode/Geode": "InnateMagDamage",
+  "/Lotus/Powersuits/Glass/GaraPrime": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Glass/Glass": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Gyre/Gyre": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Gyre/GyrePrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Harlequin/Harlequin": "InnateRadDamage",
+  "/Lotus/Powersuits/Harlequin/MiragePrime": "InnateRadDamage",
+  "/Lotus/Powersuits/Hoplite/Hoplite": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Hoplite/StyanaxPrime": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Infestation/Infestation": "InnateToxinDamage",
+  "/Lotus/Powersuits/Infestation/InfestationPrime": "InnateToxinDamage",
+  "/Lotus/Powersuits/Inkblot/Inkblot": "InnateElectricityDamage",
+  "/Lotus/Powersuits/IronFrame/IronFrame": "InnateFreezeDamage",
+  "/Lotus/Powersuits/IronFrame/IronFramePrime": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Jade/Jade": "InnateRadDamage",
+  "/Lotus/Powersuits/Jade/NyxPrime": "InnateRadDamage",
+  "/Lotus/Powersuits/Khora/Khora": "InnateToxinDamage",
+  "/Lotus/Powersuits/Khora/KhoraPrime": "InnateToxinDamage",
+  "/Lotus/Powersuits/Koumei/Koumei": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Loki/Loki": "InnateRadDamage",
+  "/Lotus/Powersuits/Loki/LokiPrime": "InnateRadDamage",
+  "/Lotus/Powersuits/Mag/Mag": "InnateMagDamage",
+  "/Lotus/Powersuits/Mag/MagPrime": "InnateMagDamage",
+  "/Lotus/Powersuits/Magician/LimboPrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Magician/Magician": "InnateElectricityDamage",
+  "/Lotus/Powersuits/MonkeyKing/MonkeyKing": "InnateImpactDamage",
+  "/Lotus/Powersuits/MonkeyKing/WukongPrime": "InnateImpactDamage",
+  "/Lotus/Powersuits/Necro/Necro": "InnateToxinDamage",
+  "/Lotus/Powersuits/Necro/NekrosPrime": "InnateToxinDamage",
+  "/Lotus/Powersuits/Nezha/Nezha": "InnateHeatDamage",
+  "/Lotus/Powersuits/Nezha/NezhaPrime": "InnateHeatDamage",
+  "/Lotus/Powersuits/Ninja/AshPrime": "InnateRadDamage",
+  "/Lotus/Powersuits/Ninja/Ninja": "InnateRadDamage",
+  "/Lotus/Powersuits/Nokko/Nokko": "InnateToxinDamage",
+  "/Lotus/Powersuits/Odalisk/Odalisk": "InnateHeatDamage",
+  "/Lotus/Powersuits/Odalisk/ProteaPrime": "InnateHeatDamage",
+  "/Lotus/Powersuits/Oraxia/Oraxia": "InnateToxinDamage",
+  "/Lotus/Powersuits/Pacifist/BaruukPrime": "InnateImpactDamage",
+  "/Lotus/Powersuits/Pacifist/Pacifist": "InnateImpactDamage",
+  "/Lotus/Powersuits/Pagemaster/Pagemaster": "InnateImpactDamage",
+  "/Lotus/Powersuits/Paladin/Paladin": "InnateToxinDamage",
+  "/Lotus/Powersuits/Paladin/PaladinPrime": "InnateToxinDamage",
+  "/Lotus/Powersuits/PaxDuviricus/PaxDuviricus": "InnateHeatDamage",
+  "/Lotus/Powersuits/Pirate/HydroidPrime": "InnateMagDamage",
+  "/Lotus/Powersuits/Pirate/Pirate": "InnateMagDamage",
+  "/Lotus/Powersuits/Priest/HarrowPrime": "InnateMagDamage",
+  "/Lotus/Powersuits/Priest/Priest": "InnateMagDamage",
+  "/Lotus/Powersuits/Ranger/IvaraPrime": "InnateToxinDamage",
+  "/Lotus/Powersuits/Ranger/Ranger": "InnateToxinDamage",
+  "/Lotus/Powersuits/Revenant/Revenant": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Revenant/RevenantPrime": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Rhino/Rhino": "InnateImpactDamage",
+  "/Lotus/Powersuits/Rhino/RhinoPrime": "InnateImpactDamage",
+  "/Lotus/Powersuits/Runner/GaussPrime": "InnateImpactDamage",
+  "/Lotus/Powersuits/Runner/Runner": "InnateImpactDamage",
+  "/Lotus/Powersuits/Sandman/InarosPrime": "InnateHeatDamage",
+  "/Lotus/Powersuits/Sandman/Sandman": "InnateHeatDamage",
+  "/Lotus/Powersuits/Saryn/Saryn": "InnateToxinDamage",
+  "/Lotus/Powersuits/Saryn/SarynPrime": "InnateToxinDamage",
+  "/Lotus/Powersuits/Sentient/CalibanPrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Sentient/Sentient": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Temple/Temple": "InnateHeatDamage",
+  "/Lotus/Powersuits/Tengu/Tengu": "InnateImpactDamage",
+  "/Lotus/Powersuits/Tengu/ZephyrPrime": "InnateImpactDamage",
+  "/Lotus/Powersuits/Trapper/Trapper": "InnateHeatDamage",
+  "/Lotus/Powersuits/Trapper/TrapperPrime": "InnateHeatDamage",
+  "/Lotus/Powersuits/Trinity/Trinity": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Trinity/TrinityPrime": "InnateFreezeDamage",
+  "/Lotus/Powersuits/Volt/Volt": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Volt/VoltPrime": "InnateElectricityDamage",
+  "/Lotus/Powersuits/Werewolf/VorunaPrime": "InnateRadDamage",
+  "/Lotus/Powersuits/Werewolf/Werewolf": "InnateRadDamage",
+  "/Lotus/Powersuits/Wisp/Wisp": "InnateHeatDamage",
+  "/Lotus/Powersuits/Wisp/WispPrime": "InnateHeatDamage",
+  "/Lotus/Powersuits/Wraith/SevagothPrime": "InnateImpactDamage",
+  "/Lotus/Powersuits/Wraith/Wraith": "InnateImpactDamage",
+  "/Lotus/Powersuits/Yareli/Yareli": "InnateMagDamage",
+  "/Lotus/Powersuits/Yareli/YareliPrime": "InnateMagDamage",
+  "/Lotus/Powersuits/YinYang/EquinoxPrime": "InnateRadDamage",
+  "/Lotus/Powersuits/YinYang/YinYang": "InnateRadDamage"
+ },
+ "source": "warframe-public-export-plus 0.6.13 (MIT)"
+}

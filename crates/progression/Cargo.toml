@@ -1,0 +1,17 @@
+[package]
+name = "progression"
+version.workspace = true
+description = "Mastery and progression: what is mastered, what is left and what each source still pays"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+# Fork-only planner crate (F11); the shipped artifact is the TennoScope bundle.
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json = "1"
+
+[dev-dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }

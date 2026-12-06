@@ -4143,6 +4143,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "progression"
+version = "0.14.0"
+dependencies = [
+ "rusqlite",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pulp"
 version = "0.22.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

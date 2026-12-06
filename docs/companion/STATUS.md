@@ -461,3 +461,138 @@ F7 (`SetProgress`), F10 (`build_resources`, `credits_needed`, `to_build`, `bluep
 
 **Checks:** fmt, clippy `-D warnings`, `cargo test --workspace` and `pnpm check` all pass (see
 the commit). **Open:** none for F4 itself; credits shortfall waits on F2's wallet.
+
+## F11: mastery and progression
+
+2026-12-06, branch `feat/planner-f11-mastery`. New fork-only crate `crates/progression`.
+`progression::progression(&Catalog, &[HeldRow], &Account) -> Progression` builds the whole picture
+for one sync. Its inputs are what the planner's F3 file holds: held rows (path, quantity,
+mastered) and F2's account sections. Every account section is an `Option`; a missing one shows
+as "unknown" and is never read as zero.
+
+**What it shows**
+
+- **MR progress:** the rank, the exact total mastery XP, XP to the next rank (2,500 × rank² up to
+  30, then +147,500 per Legendary rank), and the inputs still missing. The total is the sum of:
+  - affinity per item, ranked as isqrt(affinity ÷ (5 × XP per rank)) and capped at the max rank;
+  - nodes and junctions, normal and Steel Path;
+  - intrinsic ranks × 1,500.
+
+  Gear XP comes from the same list the tab shows, so each item counts once: duplicate catalog
+  paths (two Grimoires) share their largest reading. It is exact only when affinity, nodes,
+  junctions, intrinsics and every Steel Path state are known, no positive affinity row is
+  unpriceable (`unpriced`), and no item is flagged mastered past rank 30 without a reading
+  (`item_rank`). Otherwise `earned` and `to_next` are unknown and `earned_at_least` counts what
+  the known inputs prove.
+- **Affinity over the mastered flag.** A reading, zero included, decides the rank. The decoder
+  sets the flag against its own cap (warframe-acquisition `catalog_max_rank`, by name), which
+  can be lower than the catalog's: Dual Coda Torxica gets 30 there, 40 in WFCD. A flag without
+  a reading proves only that cap, mirrored in `decoder_flag_cap`: Kuva Kohm's flag proves 40 and
+  mastery, while Torxica's makes its state `unknown`, with rank 30's XP kept as `xp_proven`.
+- **XP left per category:** Warframes, Primary, Secondary, Melee, Companions, Archwing, Zaw,
+  Kitgun, Amp, K-Drive, MOA, Hound, Star chart, Steel Path, Railjack intrinsics and Drifter
+  intrinsics. Each has done, unknown and total counts, XP total, `xp_left` (only when exact) and
+  `xp_left_at_most`. Without affinity, XP left is never exact: a copy sold part-way could already
+  have paid some of it.
+- **Gear list for the mastery tab:** "level these" (held, not mastered) first, then missing,
+  unmastered, unknown and mastered. A modular part is never "level these", because no row proves
+  it is held; with a reading it is `unmastered` and shows its partial rank.
+- **Catalog exceptions, keyed by path.** WFCD marks Venari and Venari Prime unmasterable and has
+  no Plexus (`/Lotus/Types/Game/CrewShip/RailJack/DefaultHarness`); each pays 6,000. Sirocco is
+  in WFCD's Primary but is counted with the Amps. Source: the wiki's "Mastery Rank" total table
+  (Kavats include Venari, Companions include Plexus, Amps 9 = 8 prisms + Sirocco), and OpenWF
+  `maxPlexusController.ts` (900,000 affinity = frame rate, rank 30). The decoder can only flag an item
+  mastered when the catalog calls it masterable (`warframe-acquisition` inventory.rs), so for
+  these exceptions a missing flag proves nothing: without affinity they are `unknown`.
+- **Star chart and Steel Path nodes not done,** each with its mastery XP.
+- **Intrinsics:** rank per school and unspent points.
+- **Helminth:** what is subsumed, what to feed next (held, mastered, not subsumed) and which frames
+  not to sell yet (held, not subsumed).
+- **Incarnon:** Genesis adapters held, installed and evolved, plus built-in Incarnon weapons.
+- **Lich/Sister weapons:** owned and mastered, with the element and bonus % of the best held copy.
+  The progenitor element per Warframe is listed too.
+- **Archon shards:** held and installed, per colour and Tauforged.
+- **Quests:** not done.
+
+**Settled *(verify)* items**
+
+- **Modular items, counted by the part that gives mastery.** A modular item's XPInfo row sits on
+  its first part whose type is in `xpEarningParts`: `LWPT_BLADE` (Zaw strike), `LWPT_GUN_BARREL`
+  (Kitgun chamber), `LWPT_AMP_OCULUS` (Amp prism), `LWPT_MOA_HEAD`, `LWPT_ZANUKA_HEAD` (Hound
+  model) and `LWPT_HB_DECK` (K-Drive deck). Evidence: OpenWF SpaceNinjaServer `49bb777`,
+  `src/services/inventoryService.ts:2549-2560` (`applyClientEquipmentUpdates`) and
+  `src/helpers/modularWeaponHelper.ts`.
+  - Parts under `/Lotus/Weapons/` earn at weapon rate (100 per rank, 3,000); the others at frame
+    rate (200, 6,000) (`itemDataService.ts:5153-5158`). Conclave `PvPVariant` copies earn nothing.
+  - warframe-public-export-plus 0.6.13 lists 37 such parts: 11 Zaw strikes, 6 Kitgun chambers,
+    8 Amp prisms, 5 K-Drive decks, 4 MOA heads and 3 Hound heads.
+  - WFCD marks Amp prisms `masterable: false`, and plan.py drops MOA and Hound heads, so neither
+    WFCD's flags nor plan.py's skip list are used for modular items.
+  - The inventory row of a built modular item is the generic weapon (`LotusModularWeapon`), so
+    it says nothing about the strike. Without affinity a part is "unknown"; with affinity it is
+    mastered, leveling or not levelled.
+- **Incarnon data.** An installed Genesis is bit 512 (`INCARNON_GENESIS`) of the weapon row's
+  `Features` (OpenWF `src/types/equipmentTypes.ts:23-31`). Evolution is
+  `EvolutionProgress[{ItemType, Progress, Rank}]` (`missionInventoryUpdateService.ts:403-417`,
+  `inventoryModel.ts:2078-2080`). Matching is by path only, from the bundled table: a Genesis
+  fits its base weapon and the weapons whose `parentName` is that base, and `EvolutionProgress`
+  is keyed by the base (`evolveWeaponController.ts` stores `EvoType`;
+  `equipmentFeaturesController.ts:31-38` looks up the item, then its `parentName`). The
+  generator resolves each adapter's base once, by exact English name, and fails if a name
+  doesn't resolve to exactly one weapon. All 45 bases equal OpenWF's `evolutionWeapons` list
+  (`src/constants/evolutionWeapons.ts`). So Braton covers Braton Prime, Braton Vandal and
+  MK1-Braton, while Dual Cestra and Dex Furis are not variants of Cestra and Furis.
+- **Node mastery XP.** DE's ExportRegions (fetched 2026-12-06, 269 nodes) has no `masteryExp`.
+  warframe-public-export-plus 0.6.13 (MIT) has it per node. Nodes paying XP sum to 14,569; with
+  13 junctions at 1,000 the total is 27,569, which matches the wiki's "Mastery Rank" total table
+  (a cross-check only). Steel Path pays the same again. The generated table is
+  `crates/progression/data/mastery-sources.json` (`scripts/gen_mastery_sources.py`, credited in
+  THIRD_PARTY_NOTICES). It shares the pin 0.6.13 with F14's runtime fetch, and a test fails if
+  the recorded version moves.
+- **Intrinsics:** keys `LPS_TACTICAL`, `LPS_PILOTING`, `LPS_GUNNERY`, `LPS_ENGINEERING`,
+  `LPS_COMMAND`, `LPS_DRIFT_COMBAT`, `LPS_DRIFT_RIDING`, `LPS_DRIFT_OPPORTUNITY` and
+  `LPS_DRIFT_ENDURANCE`, each max 10; unspent points are `LPP_SPACE` and `LPP_DRIFTER` (OpenWF
+  `inventoryModel.ts:644-656`, PEP ExportIntrinsics). Each rank pays 1,500 (wiki cross-check).
+- **Lich/Sister bonus:** 25% + Value ÷ 0x3FFFFFFF × 35% (OpenWF `nemesisController.ts:58`). The
+  progenitor element per Warframe comes from PEP ExportWarframes `nemesisUpgradeTag`.
+- **Archon shard colours:** `ACC_RED/YELLOW/BLUE/GREEN/ORANGE/PURPLE[_MYTHIC]` map to
+  `ArchonCrystal{Amar,Nira,Boreal,Green,Orange,Violet}[Mythic]` (OpenWF `src/helpers/shardHelper.ts`).
+- **MR thresholds:** OpenWF `inventoryController.ts:1337-1342`.
+
+**Account inputs are nullable per field.** Quest completion, Incarnon evolution rank, nemesis
+element and roll, and shard colour are each `Option` inside their records, so partial records
+survive. A partial nemesis record still names the element. A shard without a colour is counted
+in `archon_shards_unknown_colour`, so per-colour counts are lower bounds. `Evolution` is `unknown`, `none` (section known, no row), or `evolved` with a
+rank that may be unknown. `incarnon_installed` maps each held weapon to `Some(bool)`, or `None`
+when its `Features` were unreadable, so an unreadable row is never read as "not installed". A
+nemesis weapon's element and bonus always come from the same copy: the highest known roll, then
+the more complete record.
+
+**Where it differs from plan.py on purpose**
+
+- Modular parts are counted, as their own categories (the spec asks for it), and Venari and the
+  Plexus are added. The parity test is scoped to plan.py's subset: core gear plus Sirocco,
+  without Venari and the Plexus.
+- Founders gear (Excalibur/Lato/Skana Prime) is listed when there's evidence the player has it
+  (mastered, held, or a positive affinity reading) and is otherwise left out; plan.py always
+  leaves it out.
+- An item whose main blueprint is building is not in "level these": you can't level it yet.
+  plan.py counts it as owned. F4's `Building` state covers it.
+
+**Checks (review round 4):** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
+-- -D warnings`, `cargo test --workspace` (1,049 passed, 0 failed, 8 ignored) and `pnpm check`
+pass on the whole workspace, Tauri crate included. The ignored parity test on the eyes bundle
+(`PROGRESSION_EYES_DIR=… cargo test -p progression -- --ignored`) passes: plan.py's 422 of 777
+mastered, 1,334,000 XP left and its six-item `level` list, on plan.py's subset. The reviewer's
+case on the eyes catalog (Venari at max, both Grimoire paths at rank 30, Dual Coda Torxica at
+rank 30 with the mastered flag set) now gives exactly 12,000.
+
+**Open**
+
+- Release acceptance: the crate has no production caller yet. Wiring: a Tauri command reading `PlannerState::latest_sync()` (F3) and the catalog (F1), and the
+  mastery tab UI. This waits for F1, F2 and F3 to reach feat/planner. Until then the crate reads
+  WFCD JSON itself and takes a plain `Account`.
+- F2 decodes the four approved sections (quests, nemesis roll, Incarnon, installed shards) in its
+  own commit. Until then those show as unknown.
+- Junctions: F2 should keep Steel Path state per junction (`NodeProgress`). A plain tag list
+  leaves the Steel Path total unknown.
