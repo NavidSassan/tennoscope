@@ -209,13 +209,14 @@ pub fn fetch(
             ("namespace", "0"),
         ])?;
         let titles = hits[1].as_array().ok_or(WikiError::Unavailable)?;
-        let Some(title) = titles
-            .first()
-            .and_then(Value::as_str)
-            .filter(|t| t.eq_ignore_ascii_case(name))
-        else {
+        let Some(first) = titles.first() else {
             return Ok(empty);
         };
+        // A hit that isn't a title is a malformed answer: keep the cache and retry later.
+        let title = first.as_str().ok_or(WikiError::Unavailable)?;
+        if !title.eq_ignore_ascii_case(name) {
+            return Ok(empty);
+        }
         sections = parse(api, title, "sections", None)?;
         if missing(&sections)? {
             return Ok(empty);

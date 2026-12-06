@@ -464,3 +464,15 @@ fn an_answer_without_wikitext_is_not_cached_as_empty() {
         Err(WikiError::Unavailable)
     );
 }
+
+#[test]
+fn a_malformed_search_hit_is_transient() {
+    let api = FakeWiki::new(vec![(
+        ("Some item", "search", None),
+        json!(["Some item", [42]]),
+    )]);
+    assert_eq!(
+        wiki::fetch(&api, "Some item", None, 1),
+        Err(WikiError::Unavailable)
+    );
+}

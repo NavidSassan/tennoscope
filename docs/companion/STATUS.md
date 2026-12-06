@@ -249,6 +249,11 @@ rebase.
   evaluated before `no_source`, craft routes, blank wiki entries; wiki credit, transclusion
   short-circuit, transient errors, no redirects). Finding 7 (app wiring, access-screen host,
   account-level coverage check on the eyes data) is the rebase gate.
+- **Review round 2** (on ff267b5): offers in the same currency now rank by their total for the
+  missing count (extra credits break ties), independent of input order, and are never converted
+  between currencies; the in-game Market is two routes (blueprint for credits, finished item for
+  platinum), crafting stays a route wherever a recipe exists, and the summary adds the build cost
+  only to a route that needs the build. A malformed OpenSearch hit is transient.
 - **Open:** rebase on F1/F2/F4 and replace the mirrored types; build `ItemFacts` from the graph;
   wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
   parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate

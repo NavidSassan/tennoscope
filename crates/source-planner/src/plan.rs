@@ -253,9 +253,17 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
                 platinum,
                 blueprint_credits,
             } => {
-                if platinum.is_some() || blueprint_credits.is_some() {
+                // Two routes: the blueprint for credits (then built) and the finished item for
+                // platinum (nothing to build).
+                if blueprint_credits.is_some() {
                     routes.push(Route::Market {
                         credits: *blueprint_credits,
+                        platinum: None,
+                    });
+                }
+                if platinum.is_some() {
+                    routes.push(Route::Market {
+                        credits: None,
                         platinum: *platinum,
                     });
                 }
@@ -309,7 +317,8 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
             places: places.clone(),
         });
     }
-    if facts.build.is_some() && !routes.iter().any(|r| !matches!(r, Route::Location { .. })) {
+    // Crafting stays its own route wherever the recipe is known, next to buying it finished.
+    if facts.build.is_some() {
         routes.push(Route::Craft);
     }
     // A price proves the item trades, whatever the catalog's flag says (Stropha's Stock).
@@ -486,33 +495,56 @@ fn currency_name(path: &str) -> String {
 
 /// Runs first (relics and farming, by expected runs), then what costs in-game currency or
 /// standing, then plat, then the wiki's text. Plat is real money, so any in-game route comes
-/// before it.
+/// before it. Offers in the same currency rank by their total for the missing count, extra
+/// credits breaking ties; offers in different currencies are never converted into each other.
 fn cheapest_first(a: &Route, b: &Route) -> Ordering {
-    fn tier(route: &Route) -> (u8, f64) {
+    fn key(route: &Route) -> (u8, &str, f64, f64) {
+        let total = |unit: Option<u64>, units: f64| unit.map_or(0.0, |u| u as f64 * units);
         match route {
-            Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, *runs),
+            Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, "", *runs, 0.0),
             Route::Vendor {
-                relic: Some(_),
+                relic,
+                currency,
+                cost,
+                credits,
                 units,
                 ..
-            } => (1, *units),
-            Route::Vendor { .. } => (2, 0.0),
-            Route::Standing { .. } => (3, 0.0),
+            } => (
+                if relic.is_some() { 1 } else { 2 },
+                currency.as_str(),
+                total(Some(*cost), *units),
+                total(*credits, *units),
+            ),
+            Route::Standing { standing, .. } => (3, "", standing.map_or(0.0, f64::from), 0.0),
             Route::Market {
                 credits: Some(c), ..
-            } => (4, f64::from(*c)),
-            Route::Research { .. } => (5, 0.0),
-            Route::Craft => (6, 0.0),
-            Route::Event { .. } => (7, 0.0),
-            Route::Location { .. } => (8, 0.0),
-            Route::Market { .. } => (9, 0.0),
-            Route::Buy { .. } => (10, 0.0),
-            Route::Text { .. } => (11, 0.0),
+            } => (4, "", f64::from(*c), 0.0),
+            Route::Research { .. } => (5, "", 0.0, 0.0),
+            Route::Craft => (6, "", 0.0, 0.0),
+            Route::Event { .. } => (7, "", 0.0, 0.0),
+            Route::Location { .. } => (8, "", 0.0, 0.0),
+            Route::Market { platinum, .. } => (9, "", platinum.map_or(0.0, f64::from), 0.0),
+            Route::Buy { .. } => (10, "", 0.0, 0.0),
+            Route::Text { .. } => (11, "", 0.0, 0.0),
         }
     }
-    let (ta, ca) = tier(a);
-    let (tb, cb) = tier(b);
-    ta.cmp(&tb).then(ca.total_cmp(&cb))
+    let (ta, ca, pa, sa) = key(a);
+    let (tb, cb, pb, sb) = key(b);
+    ta.cmp(&tb)
+        .then(ca.cmp(cb))
+        .then(pa.total_cmp(&pb))
+        .then(sa.total_cmp(&sb))
+}
+
+/// Routes that hand over the finished item, so the recipe's build cost isn't theirs.
+fn delivers_finished(route: &Route) -> bool {
+    matches!(
+        route,
+        Route::Market {
+            credits: None,
+            platinum: Some(_)
+        } | Route::Vendor { relic: None, .. }
+    )
 }
 
 fn build_for(recipe: &Recipe, count: u32, input: &PlanInput<'_>) -> Build {
@@ -544,7 +576,8 @@ fn build_for(recipe: &Recipe, count: u32, input: &PlanInput<'_>) -> Build {
 /// in-game route, the plat price for all of them (`~` for the daily estimate), the build cost.
 fn summary(routes: &[Route], count: u32, vaulted: bool, build: Option<&Build>) -> String {
     let mut parts = Vec::new();
-    if let Some(first) = routes.iter().find(|r| !matches!(r, Route::Buy { .. })) {
+    let first = routes.iter().find(|r| !matches!(r, Route::Buy { .. }));
+    if let Some(first) = first {
         parts.push(describe(first, count));
     }
     if let Some(buy) = routes.iter().find_map(|r| match r {
@@ -567,7 +600,11 @@ fn summary(routes: &[Route], count: u32, vaulted: bool, build: Option<&Build>) -
     if vaulted {
         line.insert_str(0, "(V) ");
     }
-    if let Some(credits) = build.and_then(|b| b.credits).filter(|c| *c > 0) {
+    if let Some(credits) = build
+        .filter(|_| first.is_some_and(|r| !delivers_finished(r)))
+        .and_then(|b| b.credits)
+        .filter(|c| *c > 0)
+    {
         line.push_str(&format!(" · build {}cr", thousands(credits)));
     }
     line

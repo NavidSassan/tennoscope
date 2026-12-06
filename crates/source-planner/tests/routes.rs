@@ -1089,3 +1089,118 @@ fn a_wiki_typed_route_keeps_its_credit_next_to_a_drop() {
         }
     )));
 }
+
+/// Two permanent vendors of one item in the same token, in the given order.
+fn two_vendors(order: [(&str, u32); 2]) -> Case {
+    let path = "/Lotus/Some/VendorItem";
+    let token = "/Lotus/Types/Items/MiscItems/SomeToken";
+    let sources = order
+        .iter()
+        .map(|(name, cost)| Source::Vendor {
+            vendor: (*name).to_owned(),
+            currency: token.to_owned(),
+            cost: *cost,
+        })
+        .collect();
+    Case::new(
+        vec![need(path, 2)],
+        vec![(path, facts("Some Item", sources))],
+    )
+}
+
+#[test]
+fn like_priced_vendors_rank_by_total_cost_whatever_the_input_order() {
+    for case in [
+        two_vendors([("Dear", 50), ("Cheap", 5)]),
+        two_vendors([("Cheap", 5), ("Dear", 50)]),
+    ] {
+        let item = &case.run().items[0];
+        assert_eq!(
+            item.summary, "2× 10 SomeToken at Cheap",
+            "{:?}",
+            item.routes
+        );
+    }
+    let token = "/Lotus/Types/Items/MiscItems/SomeToken";
+    for stock in [[1u64, 2], [2, 1]] {
+        let mut case = two_vendors([("Dear", 50), ("Cheap", 5)]);
+        case.facts.values_mut().next().unwrap().sources.clear();
+        case.stock = stock
+            .iter()
+            .map(|n| StockOffer {
+                item: "/Lotus/Some/VendorItem".to_owned(),
+                vendor: format!("V{n}"),
+                currency: token.to_owned(),
+                cost: 10,
+                credits: Some(n * 1000),
+                until: None,
+            })
+            .collect();
+        // Same token price: the extra credits decide.
+        assert_eq!(
+            case.run().items[0].summary,
+            "2× 20 SomeToken + 2,000cr at V1"
+        );
+    }
+}
+
+#[test]
+fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
+    let path = "/Lotus/Some/FinishedGear";
+    let mut gear = facts(
+        "Some Gear",
+        vec![Source::Market {
+            platinum: Some(10),
+            blueprint_credits: Some(20_000),
+        }],
+    );
+    gear.build = Some(Recipe {
+        blueprint: Some("/Lotus/Some/FinishedGearBlueprint".to_owned()),
+        credits: Some(30_000),
+        build_secs: Some(86_400),
+        ingredients: vec![],
+    });
+    let case = Case::new(vec![need(path, 2)], vec![(path, gear)]);
+    let item = &case.run().items[0];
+    assert_eq!(
+        item.routes,
+        vec![
+            Route::Market {
+                credits: Some(20_000),
+                platinum: None,
+            },
+            Route::Craft,
+            Route::Market {
+                credits: None,
+                platinum: Some(10),
+            },
+        ]
+    );
+    // The blueprint route names its build cost; buying the finished item would not.
+    assert_eq!(
+        item.summary,
+        "2× Market blueprint 40,000cr · build 60,000cr"
+    );
+
+    let mut gear = facts(
+        "Some Gear",
+        vec![Source::Market {
+            platinum: Some(10),
+            blueprint_credits: None,
+        }],
+    );
+    gear.build = case.facts[path].build.clone();
+    let case = Case::new(vec![need(path, 2)], vec![(path, gear)]);
+    let item = &case.run().items[0];
+    assert_eq!(
+        item.routes,
+        vec![
+            Route::Craft,
+            Route::Market {
+                credits: None,
+                platinum: Some(10),
+            },
+        ]
+    );
+    assert_eq!(item.summary, "2× craft it · build 60,000cr");
+}
