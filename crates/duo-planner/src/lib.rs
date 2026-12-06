@@ -12,4 +12,5 @@ mod rank;
 pub use needs::{
     FORMAT, MAX_IMPORT_BYTES, MAX_PARTS, MAX_PATH_BYTES, NeedList, NeedsError, VERSION,
 };
-pub use rank::{CardValue, DuoRelic, HeldRelic, Picks, RelicValue, propose_picks, rank};
+pub use rank::{CardValue, DuoRelic, HeldRelic, Picks, propose_picks, rank, rank_held};
+pub use relic_planner::RelicValue;
