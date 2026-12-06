@@ -8,13 +8,16 @@ The F1/F2 *(verify)* items are settled by their own threads and not recorded her
 
 - **F9 overlay spike.** Native Wayland: no (code); a Tauri `xdg_toplevel` can't stay on top,
   refuse focus or position itself without layer-shell. XWayland on Hyprland 0.49.0: **no
-  (measured on Dominik's PC)**. An override-redirect `Utility` window with Tao's 1×1 input region
-  is drawn over a tiled XWayland window but not over a fullscreen one, mapped before or after the
-  switch; it stays unfocused and hover passes to the window below. The v0.52.0 source reading
+  (measured on Dominik's PC, per the lead's report)**. A dummy override-redirect `Utility` window
+  with Tao's 1×1 input region (not a TennoScope run, no click test) is drawn over a tiled XWayland
+  window but not over a fullscreen one, mapped before or after the switch; it stays unfocused and
+  hover passes to the window below. The v0.52.0 source reading
   (floats, drawn over fullscreen, never focused) is a hypothesis for newer versions only; the same
   reading of v0.49.0 predicted the wrong result. Decision: keep the Python layer-shell overlay on
-  Hyprland (review-notes amendment 6). A Tauri overlay there needs a separate GDK-Wayland
-  layer-shell process. TennoScope also lacks hide-when-unfocused and the Python card placements.
+  Hyprland (review-notes amendment 6). If we choose native layer-shell while the main process
+  keeps its forced X11 backend, use a Wayland sidecar; a compositor rule such as `pin` and newer
+  Hyprland versions are untested. TennoScope also lacks hide-when-unfocused and the Python card
+  placements.
 - **F15 lag.** Not explained yet; only hypotheses. A refresh reads the game's memory through
   `/proc/<pid>/mem` in 1 MiB reads (152 MiB, then a 64 MiB sample, then all remaining eligible
   mappings when nothing or one ambiguous pair is found). Hypotheses: `mmap_lock` contention,

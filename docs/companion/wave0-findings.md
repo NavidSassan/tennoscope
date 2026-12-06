@@ -18,8 +18,9 @@ Labels: **measured** = observed live; **code** = read from source; **hypothesis*
 
 - **Native Wayland: no (code).** A Tauri window on the GDK Wayland backend is an `xdg_toplevel`;
   it can't stay above a fullscreen window, refuse focus or position itself without layer-shell.
-- **XWayland on Hyprland 0.49.0: no (measured).** An override-redirect X11 window with
-  `_NET_WM_WINDOW_TYPE_UTILITY` and Tao's 1×1 input region, i.e. what `show_over_game` builds:
+- **XWayland on Hyprland 0.49.0: no (measured, per the lead's report).** On Dominik's PC a dummy
+  override-redirect X11 window with `_NET_WM_WINDOW_TYPE_UTILITY` and Tao's 1×1 input region, the
+  properties `show_over_game` sets (not a TennoScope run, and no click test):
   - is drawn over a *tiled* XWayland window;
   - is **not** drawn once that window is fullscreen, whether the overlay was mapped before or
     after the fullscreen switch;
@@ -30,9 +31,10 @@ Labels: **measured** = observed live; **code** = read from source; **hypothesis*
   given version does.
 
 **Recommendation:** keep the Python GTK layer-shell overlay (py: `wf-overlay.py:813-929`) as the
-Hyprland path (review-notes amendment 6). A Tauri overlay on Hyprland needs layer-shell, which
-means a separate overlay process on the GDK Wayland backend (option 2 below). Re-run the dummy-window
-test only if Hyprland is upgraded.
+Hyprland path (review-notes amendment 6). If we choose native layer-shell while the main process
+keeps its forced X11 backend, use a Wayland sidecar (option 2). Untested alternatives: a compositor
+rule such as `pin` (option 3), or a newer Hyprland; the dummy-window test should be re-run for
+either.
 
 ### What TennoScope does today (code)
 
@@ -106,8 +108,8 @@ Conditions in the source that could explain the 0.49.0 result (hypotheses, not v
 
 ### Options
 
-1. **Keep the Python GTK layer-shell overlay on Hyprland (recommended).** It is the only path that
-   works there today.
+1. **Keep the Python GTK layer-shell overlay on Hyprland (recommended).** It is the only path
+   known to work there today.
 2. **gtk-layer-shell in a separate overlay process.** Tauri windows are GTK3, so the
    `gtk-layer-shell` crate could init the window before realize, but layer-shell needs the GDK
    *Wayland* backend while `lib.rs:2147` forces X11 for the whole process (capture and reward
@@ -142,8 +144,9 @@ endless fissures is mid-mission, so it is a second, independent hitch candidate.
 4. `ProductionAcquisition::refresh` (`lib.rs:1753-1794`): catalog (may download WFCD), then
    `InventoryAcquirer::acquire` (`crates/warframe-acquisition/src/orchestrator.rs:29-62`):
    discovery → authorization scan → HTTPS fetch → decode.
-5. **Discovery** (`crates/warframe-acquisition/src/linux_proc.rs:107-170`) reads `comm` and `stat`
-   for every PID and the game's `/proc/<pid>/maps` (`:138`).
+5. **Discovery** (`crates/warframe-acquisition/src/linux_proc.rs:107-170`) reads `comm` for every
+   PID (`:121`); only PIDs whose name matches then get `stat` (`:130`, `:146`) and the game's
+   `/proc/<pid>/maps` (`:138`).
 6. **Authorization scan** (`crates/warframe-acquisition/src/authorization.rs:44-210`):
    - `readable_regions` reads `maps` again (`linux_proc.rs:205-214`). Eligible mappings are those
      with `r` permission, minus `[vdso]`, `[vvar]`, `[vsyscall]` (`linux_proc.rs:376-386`);
@@ -292,7 +295,9 @@ fixtures are in `py: tests/fixtures/`: `eelog_client_fissure.log` (real, client,
 - Not read: MR and syndicate standing (only standing *gains* from EE.log, `eelog._standing` py:
   `eelog.py:1001`), star chart, intrinsics, Helminth.
 - Tests: `test_wfdata.py` `TestDB` (`:131-186`), `TestInventory` (`:188-222`), `TestRealData`
-  (`:341-350` setup, needs `WFDATA_TEST_DB` = the eyes DB copy). Fixture: `tennoscope-copy.sqlite3`.
+  (`:341-350` setup: needs `WFDATA_TEST_DB` = the eyes DB copy, and the catalog and relic JSONs at
+  `wfdata.CATALOG`/`wfdata.RELICS`). Fixtures: `tennoscope-copy.sqlite3`,
+  `catalog-generation.json`, `relic-generation.json`.
 
 **F3 Planner state**
 - `history.py`: `open_hist` (py: `history.py:128`), `poll` `:249` (snapshot copy after a quiet DB,
@@ -337,7 +342,8 @@ fixtures are in `py: tests/fixtures/`: `eelog_client_fissure.log` (real, client,
 - Tests: `RelicTablesTest`; `test_overlay.PickerCard` (`:95-208`);
   `test_review_fixes` `test_used_counter_*` (`:187-207`).
 - Missing in Python: the greedy trace plan over Exceptional/Flawless (it only compares Intact and
-  Radiant) and G2/G3 goals. Those come from Navid's `relics.py`.
+  Radiant) and G2/G3 goals. Implement these from the requirements; the unavailable `relics.py`
+  is not evidence of G2/G3 behaviour.
 
 **F6 Source planner**
 - Wiki fallback: `wiki_acq.fetch` (py: `wiki_acq.py:197`), `clean` `:152`, `transclude` `:99`,
