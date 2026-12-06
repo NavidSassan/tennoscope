@@ -169,3 +169,120 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
 - The scrubbed DB copy in the eyes bundle has no `market_credential` table, so
   `SqliteStore::open` refuses it (`QueryReturnedNoRows` in the v5 → v6 migration). Read it with
   plain SQL, as the ignored test does.
+
+## F1. Item graph
+
+Branch `feat/planner-f1-item-graph`. New crate `crates/item-graph`.
+
+### Built
+
+- `ItemGraph::from_exports` builds one graph from the WFCD item catalog
+  (`catalog-generation.json`), WFCD's relic catalog (`relic-generation.json`) and, when fetched,
+  DE's `ExportRecipes_en.json`. Everything is keyed by internal path. Store paths
+  (`/Lotus/StoreItems/…`) and `#rank` ids are normalised on lookup.
+- Relic tables (`relics()`): every relic, its rewards keyed by the part's own path, chances at
+  Intact, Exceptional, Flawless and Radiant, the vaulted flag, and where the relic drops. The 112
+  catalog-only relic entries (Neo Y2, Lith C15, Axi C13 and others; 28 relics) are included.
+  `vault_status(part)` gives the (V) mark. `decode_relic` decodes inventory, store and EE.log
+  relic paths, including Requiem and Vanguard.
+- Recipes (`recipes_for`, `recipe`, `recipe_tree`): every ingredient with its total count,
+  including whole items consumed (2× Bronco Prime in Akbronco Prime), with credits and build time.
+  `recipe_tree` expands sub-component recipes down to resources and lists every node's sources.
+- Sources (`sources`, typed `Source`): relic rewards; mission, bounty, activity, enemy and
+  syndicate drops parsed from WFCD's drop lists, each with its stack size; and Market prices. The
+  `Source` enum also has typed records for Dojo research, vendors, Baro, Varzia, quests, invasions,
+  the Circuit, Nightwave and Lich/Sister/Coda weapons. Later features fill those from the
+  worldstate and the wiki.
+- The planner's part matching (`masterable_groups`, `slots`, `parts`, `part_ids`): built
+  Component vs Blueprint ids, nested masterables expanded by shortfall up to depth 2 (Vasto Prime
+  in Akvasto Prime), and duplicate names collapsed (Grimoire). Founders items and Moa/Hound parts
+  are skipped.
+- `PublicExportCache`: caches DE's `ExportRecipes_en.json` from `content.warframe.com`. It refetches
+  only when the index hash changes, never replaces a good copy with a bad download, and reports a
+  `public_export` freshness row.
+
+### Merge rule (DE's export wins over WFCD)
+
+Recipes are keyed by **blueprint path**. When DE's export is present, every DE recipe replaces
+WFCD's recipe for the same blueprint. A result keeps every blueprint DE lists for it. WFCD's
+recipes stand only where DE has no entry, or before the export has been fetched once. Relic
+rewards, drops, prices and masterable flags come from WFCD; DE's export does not carry them in a
+usable form (see below).
+
+Tested on the real conflicts. Across all 1,342 WFCD items with a recipe, WFCD and DE disagree on
+exactly two: **Detron** and **Sheev**. In both cases DE lists two blueprints for the same result.
+Detron has `CorpusHandcannonBlueprint` (25,000 credits, 24 h, resources only) as well as WFCD's
+`DetronBlueprint` (15,000 credits, 12 h). Sheev has `GrineerCombatKnifeBlueprint` as well as
+`GrineerCombatKnifeSortieBlueprint`. Joined by result, the two sources conflict. Keyed by
+blueprint, they agree, and the graph keeps both (`tests/graph.rs`,
+`a_result_keeps_every_recipe_des_export_lists`). DE also supplies the component recipes WFCD lacks
+entirely (Garuda Prime Chassis: 15,000 credits, 12 h, 5,500 Alloy Plate…).
+
+### *(verify)* answers
+
+1. **Does `ExportRecipes` carry credits and build time? Yes.** Fetched
+   `content.warframe.com/PublicExport/index_en.txt.lzma` and `Manifest/ExportRecipes_en.json!00_oac+…`
+   on 2026-12-06. All 1,885 recipes have `buildPrice`, `buildTime`, `skipBuildTimePrice`, `num`
+   and `ingredients[{ItemType, ItemCount}]`. Example: `AkvastoPrimeBlueprint` has buildPrice
+   15000, buildTime 43200, and Vasto Prime listed twice as an ingredient. Ingredients use
+   `/Lotus/Types/…` paths (0 store paths). WFCD items carry the same `buildPrice` and `buildTime`
+   for top-level recipes, but not for component recipes.
+2. **WFCD licence: MIT.** The GitHub licence API and the `LICENSE` file give MIT (Copyright 2017
+   Kaptard) for `WFCD/warframe-items`, `WFCD/warframe-drop-data` and
+   `WFCD/warframe-worldstate-parser`. `THIRD_PARTY_NOTICES.md` already credits it. Caveat: some
+   WFCD item fields are scraped from the wiki (`wikiaUrl`, `wikiaThumbnail`, `introduced`, release
+   and vault dates, the vaulted flag on Prime items). The fixture cutter drops all of those, so no
+   wiki-derived content is committed.
+3. **Is the non-drop source list complete? No.** Compared with the official drop tables' parse
+   (`drops.warframestat.us/data/all.json`: transient rewards, key rewards, sortie rewards, bounty
+   tables, syndicates) and the drop locations in the real catalog (5,939 distinct). The list in
+   requirements.md is missing these, now added as typed records or activities:
+   - **Sorties** and **Archon Hunts** (sortie and key reward tables).
+   - **Arbitrations** (Vitus Essence vendor and drops).
+   - **Steel Path / Teshin** (Steel Essence vendor).
+   - **Open-world syndicate vendors** with a vendor and rank (Ostron, Solaris United, Entrati,
+     The Holdfasts, Kahl's Garrison, …).
+   - **Cephalon Simaris**.
+   - **Void Storms (Railjack)**, **Duviri** (Circuit, Undercroft), **Deep/Temporal Archimedea**,
+     **Netracells**, **Zariman/Albrecht's Laboratories/Höllvania bounties** and **events**
+     (Plague Star, Hallowed Flame, Faceoff).
+   - **Enemy drops** (blueprint and resource tables, Acolytes, Liches).
+   - **Clan/Dojo** covers research only. **Login rewards** and **Alerts** have no data source.
+   `Source::Vendor { vendor, currency, cost }` covers every currency vendor (Teshin, Arbitration
+   Honors, Little Duck, Grandmother, Acrithis…). `Source::Activity` covers named reward tables.
+
+### Parity with the Python planner
+
+- `tests/fixtures/cut_fixtures.py` cuts 20 items and 8 relic bases from the real exports. It
+  drops prose and wiki-derived fields, then writes the planner's own output on the cut to
+  `expected.json`. The expected values come from Python, not from the Rust code.
+- `tests/parity.rs` compares the graph with the planner's `relic_tables` (info, locations,
+  drops_from), `PartMatcher.merge_components`/`item_parts`, `part_ids` (with DE's recipe index as
+  `by_result`), `dedup_items`, `decode_relic_path` and `Catalog.name_of`.
+- On the **whole** real exports (777 masterable items, 799 relics, 3,216 decoded paths, 20,166
+  names) the `#[ignore]`d full test passes too. Run it with
+  `ITEM_GRAPH_REAL_DATA=<dir> cargo test -p item-graph -- --ignored` after
+  `cut_fixtures.py --full`. A mutation check confirmed it is not vacuous: an off-by-one in the
+  expansion depth fails it.
+- The exports themselves are not committed. The committed cut is about 730 KB.
+
+### Checks
+
+On the whole workspace, with CI's apt dependencies installed in the orb: `cargo fmt --all --check` ok,
+`cargo clippy --workspace --all-targets -- -D warnings` ok, `cargo test --workspace` 1,056 passed,
+0 failed, 9 ignored, `cd app && pnpm check` ok. The ignored full-export parity test and the live
+`content.warframe.com` refresh test also pass.
+
+### Open
+
+- **App wiring.** `PublicExportCache` is not called by the app yet, so the app contacts no new
+  host. When F7 wires it (fetch at start, never on a timer mid-mission), it must add
+  `content.warframe.com` to F8's `NETWORK_HOSTS` list in `app/src/access.ts` and to the README.
+- **Official drop tables** (`drops.warframestat.us`). Not used. WFCD's embedded drops already give
+  node, mission type, rotation and chance for every mission, bounty and enemy drop the planner
+  needs. Bounty **stages** are only in the official tables and are left `None`. There is no
+  `drop_tables` cache, so there is no freshness row for it.
+- **Syndicate standing costs** (`standing`) are `None`: WFCD's drops do not carry them. The
+  official tables' `syndicates` section has them by item name.
+- Non-drop records other than Market are typed but not filled: Baro, Varzia, the Circuit and
+  Nightwave come from the worldstate (F8); Dojo research, vendors and quests from the wiki (F6).
