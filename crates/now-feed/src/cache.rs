@@ -8,7 +8,6 @@ use std::time::Duration;
 
 use atomicwrites::{AtomicFile, OverwriteBehavior};
 use serde::{Deserialize, Serialize};
-use serde_json::value::RawValue;
 
 use crate::worldstate::WorldState;
 
@@ -24,8 +23,9 @@ pub const STALE_AFTER_SECS: i64 = 3_600;
 const FILE_NAME: &str = "worldstate.json";
 /// The live response is about 180 KiB; anything near this is not a worldstate.
 const MAX_BODY_BYTES: u64 = 16 * 1024 * 1024;
-/// Bumped when the envelope changes; a file with another version is ignored and refetched.
-const SCHEMA: u32 = 1;
+/// Bumped when the envelope or [`WorldState`] changes; a file with another version is ignored
+/// and refetched. 2: the parsed model instead of the raw body.
+const SCHEMA: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FetchError {
@@ -125,13 +125,15 @@ pub struct Snapshot {
     pub freshness: Freshness,
 }
 
+/// What reaches disk: the typed model only, never the HTTP body. warframestat's response holds
+/// sections this crate does not read, some with player names (`darkSectors.deployerName`), and
+/// any field may gain one; serialising [`WorldState`] is an allowlist by construction.
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Envelope<'a> {
+struct Envelope {
     schema: u32,
     fetched_at: i64,
-    #[serde(borrow)]
-    body: &'a RawValue,
+    world: WorldState,
 }
 
 pub struct WorldStateCache {
@@ -151,10 +153,11 @@ impl WorldStateCache {
             freshness: Freshness::default(),
         };
         if let Ok(bytes) = fs::read(&cache.path)
-            && let Ok(envelope) = serde_json::from_slice::<Envelope<'_>>(&bytes)
+            && let Ok(envelope) = serde_json::from_slice::<Envelope>(&bytes)
             && envelope.schema == SCHEMA
-            && let Ok(world) = WorldState::parse(envelope.body.get().as_bytes())
+            && envelope.world.timestamp.is_some()
         {
+            let world = envelope.world;
             cache.freshness = Freshness {
                 fetched_at: Some(envelope.fetched_at),
                 data_at: world.timestamp,
@@ -183,10 +186,10 @@ impl WorldStateCache {
         let fetched = source
             .fetch()
             .ok()
-            .and_then(|body| WorldState::parse(&body).ok().map(|world| (body, world)));
+            .and_then(|body| WorldState::parse(&body).ok());
         match fetched {
-            Some((body, world)) => {
-                if let Err(error) = self.store(&body, now) {
+            Some(world) => {
+                if let Err(error) = self.store(&world, now) {
                     log::warn!("worldstate cache not written: {error}");
                 }
                 self.freshness = Freshness {
@@ -201,12 +204,11 @@ impl WorldStateCache {
         self.snapshot()
     }
 
-    fn store(&self, body: &[u8], now: i64) -> std::io::Result<()> {
-        let body: &RawValue = serde_json::from_slice(body).map_err(std::io::Error::other)?;
+    fn store(&self, world: &WorldState, now: i64) -> std::io::Result<()> {
         let envelope = Envelope {
             schema: SCHEMA,
             fetched_at: now,
-            body,
+            world: world.clone(),
         };
         let bytes = serde_json::to_vec(&envelope).map_err(std::io::Error::other)?;
         AtomicFile::new(&self.path, OverwriteBehavior::AllowOverwrite)

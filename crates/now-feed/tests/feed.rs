@@ -2,7 +2,7 @@ mod common;
 
 use common::*;
 use now_feed::{
-    Entry, Feed, Freshness, FreshnessState, Holdings, Kind, Needs, RelicValue, WorldState,
+    Catalog, Entry, Feed, Freshness, FreshnessState, Holdings, Kind, Needs, RelicValue, WorldState,
     build_feed, mission_minutes, next_weekly_reset, parse_timestamp,
 };
 use serde_json::{Value, json};
@@ -81,17 +81,37 @@ fn invasion_part_matched_by_path_named_from_the_need() {
 }
 
 #[test]
-fn finished_and_resource_only_invasions_are_dropped() {
+fn finished_invasions_are_dropped() {
     let text = texts(&kind(&feed(&world()), Kind::Invasion));
     assert!(
         !text.contains("Done (Sedna)") && !text.contains("Over (Sedna)"),
         "{text}"
     );
+}
+
+#[test]
+fn a_needed_resource_from_an_invasion_is_shown_whatever_its_reward_type() {
+    // The captured Adaro invasion: 3 Fieldron, reward types fieldron and detonite. Python's type
+    // gate dropped it even when the goal needs Fieldron.
+    let fieldron = "/Lotus/Types/Items/Research/EnergyComponent";
+    let mut list = need_list();
+    list.push(whole(fieldron, "Fieldron", 1.0));
     let mut w = world();
-    w["invasions"] = json!([{"node": "Res (Earth)", "completion": 5, "rewardTypes": ["fieldron"],
+    w["invasions"] = json!([{"node": "Adaro (Sedna)", "completed": false, "completion": 56.97,
+        "rewardTypes": ["fieldron", "detonite"],
+        "attacker": {"faction": "Corpus", "reward": {"countedItems": [
+            {"uniqueName": fieldron, "type": "Fieldron", "count": 3}]}},
         "defender": {"faction": "Grineer", "reward": {"countedItems": [
-            {"uniqueName": format!("{R}TwinVipersWraithLink"), "type": "Twin Vipers Wraith Link"}]}}}]);
-    assert!(kind(&feed(&w), Kind::Invasion).is_empty());
+            {"uniqueName": "/Lotus/Types/Items/Research/ChemComponent", "type": "Detonite Injector", "count": 3}]}}}]);
+    let feed = feed_with(&w, &fresh(), &Needs::new(list), &relic_values());
+    let invasions = kind(&feed, Kind::Invasion);
+    assert_eq!(invasions.len(), 1, "{invasions:?}");
+    let text = &invasions[0].text;
+    assert!(text.contains("3 Fieldron"), "{text}");
+    assert!(text.contains("side with the Corpus"), "{text}");
+    // No game expiry: progress, never an invented end time.
+    assert!(text.contains("57% done, end unknown"), "{text}");
+    assert_eq!(invasions[0].expires_at, None);
 }
 
 #[test]
@@ -166,6 +186,10 @@ fn varzia_outright_sales_match_items_whose_parts_are_needed_and_skip_bundles() {
     assert!(text.contains("Nautilus Prime (2 Regal Aya)"), "{text}");
     assert!(text.contains("you have 0 Regal Aya"), "{text}");
     assert!(
+        !text.contains("platinum"),
+        "Regal Aya is its own currency: {text}"
+    );
+    assert!(
         feed.entries
             .iter()
             .all(|entry| !entry.text.contains("Pack"))
@@ -221,6 +245,17 @@ fn darvo_deal_on_a_needed_item_and_not_when_sold_out() {
     );
     assert_eq!(darvo[0].expires_at, Some(NOW + 7200));
     let mut w = world();
+    w["dailyDeals"][0]["salePrice"] = json!(null);
+    let unpriced = self::feed(&w);
+    let darvo = kind(&unpriced, Kind::Darvo);
+    assert_eq!(darvo.len(), 1);
+    assert!(!darvo[0].text.contains("0 platinum"), "{}", darvo[0].text);
+    assert!(
+        darvo[0].text.contains("Darvo Rifle (30% off)"),
+        "{}",
+        darvo[0].text
+    );
+    let mut w = world();
     w["dailyDeals"][0]["sold"] = json!(100);
     assert!(kind(&self::feed(&w), Kind::Darvo).is_empty());
 }
@@ -272,6 +307,35 @@ fn bounty_gives_the_best_chance_of_a_needed_part_per_syndicate() {
     assert_eq!(entry.expires_at, Some(NOW + 4000));
 }
 
+#[test]
+fn a_name_with_several_catalog_paths_is_never_matched() {
+    // The player needs only the Beginner Intensify; the bounty's "Intensify" could be any of
+    // three items, so it must not be recommended. Gara's chassis, unique, still is.
+    let mut list = need_list();
+    list.push(whole(INTENSIFY_BEGINNER, "Intensify (Beginner)", 50.0));
+    let mut w = world();
+    w["syndicateMissions"][0]["jobs"][0]["rewardPoolDrops"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"item": "Intensify", "chance": 60.0}));
+    w["duviriCycle"]["choices"][0]["choices"] = json!(["Trinity"]);
+    w["duviriCycle"]["choices"][1]["choices"] = json!([]);
+    let mut needs_list = list;
+    // Every variant is needed too, so picking any single one of them would show up below.
+    needs_list.push(whole(INTENSIFY_EXPERT, "Intensify (Expert)", 1.0));
+    needs_list.push(whole(TRINITY, "Trinity", 5.0));
+    needs_list.push(whole(TRINITY_DUPLICATE, "Trinity (duplicate)", 5.0));
+    assert_eq!(catalog().paths_named("Intensify").len(), 3);
+    let feed = feed_with(&w, &fresh(), &Needs::new(needs_list), &relic_values());
+    let text = texts(&kind(&feed, Kind::Bounty));
+    assert!(!text.contains("Intensify"), "{text}");
+    assert!(text.contains("Gara Chassis Blueprint"), "{text}");
+    assert!(
+        kind(&feed, Kind::Circuit).is_empty(),
+        "Trinity is ambiguous"
+    );
+}
+
 // ---- weekly and rotating ---------------------------------------------------------------------
 
 #[test]
@@ -297,13 +361,6 @@ fn weekly_entries_appear_only_when_they_serve_the_goal() {
         "{}",
         arbitration[0].text
     );
-    let nightwave = kind(&feed, Kind::Nightwave);
-    assert_eq!(nightwave.len(), 1);
-    assert!(
-        nightwave[0].text.contains("Nightwave Aura"),
-        "{}",
-        nightwave[0].text
-    );
     let teshin = kind(&feed, Kind::Teshin);
     assert_eq!(teshin.len(), 1);
     assert!(
@@ -326,7 +383,6 @@ fn weekly_entries_appear_only_when_they_serve_the_goal() {
         Kind::Sortie,
         Kind::ArchonHunt,
         Kind::Arbitration,
-        Kind::Nightwave,
         Kind::Teshin,
     ] {
         assert!(kind(&feed, weekly).is_empty(), "{weekly:?}");
@@ -348,7 +404,6 @@ fn expired_or_placeholder_weekly_sources_are_dropped() {
         Kind::Sortie,
         Kind::ArchonHunt,
         Kind::Arbitration,
-        Kind::Nightwave,
         Kind::Teshin,
     ] {
         assert!(kind(&feed, weekly).is_empty(), "{weekly:?}");
@@ -386,7 +441,7 @@ fn fissures_rank_by_relic_value_times_speed_and_omnia_wins_ties() {
     assert_eq!(nodes, ["Omni Cap", "Meso Cap", "Neo Ext"], "{fissures:?}");
     assert_eq!(fissures[0].short, "Omnia Capture · Omni Cap");
     assert!(
-        fissures[0].text.contains("Omnia takes every era"),
+        fissures[0].text.contains("Omnia takes Lith to Axi"),
         "{}",
         fissures[0].text
     );
@@ -433,7 +488,8 @@ fn void_storms_and_steel_path_fissures_are_included() {
 }
 
 #[test]
-fn requiem_fissures_take_only_requiem_relics_and_omnia_takes_them_too() {
+fn requiem_fissures_take_only_requiem_relics_and_omnia_never_does() {
+    // DE: Omnia fissures accept Lith, Meso, Neo and Axi relics, not Requiem.
     let mut relics = relic_values();
     relics.push(RelicValue {
         name: "Requiem IV".to_owned(),
@@ -455,13 +511,36 @@ fn requiem_fissures_take_only_requiem_relics_and_omnia_takes_them_too() {
         "{}",
         fissures[0].text
     );
-    // Omnia Survival is valued at the best held relic of any era, Requiem IV (0.9).
+    // Omnia Survival is valued at the best Lith–Axi relic, Meso G5 (0.75), never Requiem IV.
     assert!(
-        fissures[1].text.contains("Requiem IV"),
+        fissures[1].short.starts_with("Omnia"),
         "{}",
-        fissures[1].text
+        fissures[1].short
     );
-    assert!(fissures[2].text.contains("Axi C5"), "{}", fissures[2].text);
+    assert!(fissures[1].text.contains("Meso G5"), "{}", fissures[1].text);
+    assert!(
+        fissures
+            .iter()
+            .filter(|f| f.short.starts_with("Omnia"))
+            .all(|f| !f.text.contains("Requiem IV"))
+    );
+
+    // Holding only a Requiem relic: no Omnia fissure is recommended at all.
+    let only_requiem = vec![relics.pop().unwrap()];
+    let feed = feed_with(&w, &fresh(), &needs(), &only_requiem);
+    let shorts: Vec<&str> = kind(&feed, Kind::Fissure)
+        .iter()
+        .map(|e| e.short.as_str())
+        .collect();
+    assert_eq!(shorts, ["Requiem Capture · Req"]);
+}
+
+#[test]
+fn a_fissure_not_yet_open_is_not_recommended() {
+    let mut upcoming = fissure("Meso", "Capture", "Later (Mars)", 3600);
+    upcoming["activation"] = json!(iso(NOW + 600));
+    let feed = feed(&fissure_world(vec![upcoming]));
+    assert!(kind(&feed, Kind::Fissure).is_empty());
 }
 
 #[test]
@@ -503,7 +582,6 @@ fn entries_are_ordered_by_kind_then_score_and_all_serve_the_goal() {
             Kind::ArchonHunt,
             Kind::Arbitration,
             Kind::Teshin,
-            Kind::Nightwave,
         ]
     );
     for entry in &feed.entries {

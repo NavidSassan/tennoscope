@@ -79,8 +79,14 @@ pub const PRISMA: &str = "/Lotus/Weapons/Tenno/Rifle/Prisma";
 pub const DARVO: &str = "/Lotus/Weapons/Tenno/Rifle/Darvo";
 pub const TOXOCYST_GENESIS: &str = "/Lotus/Upgrades/CosmeticEnhancers/Evolver/DualToxocystIncarnon";
 pub const EXILUS_BP: &str = "/Lotus/Types/Recipes/Components/WeaponUtilityUnlockerBlueprint";
-pub const NIGHTWAVE_AURA: &str = "/Lotus/Upgrades/Mods/Aura/NightwaveAura";
 pub const UMBRA_FORMA_BP: &str = "/Lotus/Types/Recipes/Components/UmbraFormaBlueprint";
+pub const INTENSIFY: &str = "/Lotus/Upgrades/Mods/Warframe/AvatarAbilityStrengthMod";
+pub const INTENSIFY_BEGINNER: &str =
+    "/Lotus/Upgrades/Mods/Warframe/Beginner/AvatarAbilityStrengthModBeginner";
+pub const INTENSIFY_EXPERT: &str =
+    "/Lotus/Upgrades/Mods/Warframe/Expert/AvatarAbilityStrengthModExpert";
+pub const TRINITY: &str = "/Lotus/Powersuits/Priest/Priest";
+pub const TRINITY_DUPLICATE: &str = "/Lotus/Powersuits/Priest/TrinityDuplicate";
 pub const FORMA_BP: &str = "/Lotus/Types/Recipes/Components/FormaBlueprint";
 
 /// Every need below has weight 1 except the Epitaph receiver (100), so a value ranking and
@@ -101,11 +107,6 @@ pub fn need_list() -> Vec<Need> {
             chance: Some(1.5),
         },
     ];
-    let mut aura = whole(NIGHTWAVE_AURA, "Nightwave Aura", 1.0);
-    aura.activities = vec![ActivityDrop {
-        activity: Activity::Nightwave,
-        chance: None,
-    }];
     vec![
         // the feed says 'Barrel', the catalog 'Barrels': only the path links them
         part(
@@ -168,7 +169,6 @@ pub fn need_list() -> Vec<Need> {
         whole(TOXOCYST_GENESIS, "Dual Toxocyst Incarnon Genesis", 1.0),
         whole(UMBRA_FORMA_BP, "Umbra Forma Blueprint", 1.0),
         exilus,
-        aura,
     ]
 }
 
@@ -224,6 +224,19 @@ pub fn catalog() -> FakeCatalog {
         (
             "Plastids",
             vec!["/Lotus/Types/Items/MiscItems/Plastids".to_owned()],
+        ),
+        // One display name, three items: the catalog's normal, Beginner and Expert variants.
+        (
+            "Intensify",
+            vec![
+                INTENSIFY.to_owned(),
+                INTENSIFY_BEGINNER.to_owned(),
+                INTENSIFY_EXPERT.to_owned(),
+            ],
+        ),
+        (
+            "Trinity",
+            vec![TRINITY.to_owned(), TRINITY_DUPLICATE.to_owned()],
         ),
     ]
     .into_iter()

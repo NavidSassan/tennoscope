@@ -106,7 +106,7 @@ pub fn live_sources(
                     } else {
                         name
                     };
-                    for path in catalog.paths_named(&lookup) {
+                    if let Some(path) = crate::feed::unique_path(catalog, &lookup) {
                         out.push((path, LiveSource::Circuit { steel_path, until }));
                     }
                 }

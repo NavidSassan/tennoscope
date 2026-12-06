@@ -3,7 +3,7 @@ mod common;
 
 use common::*;
 use now_feed::{
-    Currency, Freshness, LiveSource, Vendor, WorldState, live_sources, next_weekly_reset,
+    Catalog, Currency, Freshness, LiveSource, Vendor, WorldState, live_sources, next_weekly_reset,
     nightwave_source,
 };
 use serde_json::json;
@@ -141,4 +141,15 @@ fn a_running_nightwave_season_is_a_source_without_items() {
     let mut w = world();
     w["nightwave"]["expiry"] = json!(iso(NOW - 1));
     assert_eq!(nightwave_source(&parsed(&w), NOW), None);
+}
+
+#[test]
+fn ambiguous_circuit_names_give_no_source() {
+    let mut w = world();
+    w["duviriCycle"]["choices"][0]["choices"] = json!(["Trinity", "Excalibur"]);
+    let sources = sources_at(&w, &fresh(), NOW);
+    assert_eq!(catalog().paths_named("Trinity").len(), 2);
+    assert!(for_path(&sources, TRINITY).is_empty());
+    assert!(sources.iter().all(|(p, _)| !p.contains("TrinityDuplicate")));
+    assert_eq!(for_path(&sources, EXCALIBUR.0).len(), 1);
 }

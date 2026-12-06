@@ -53,6 +53,32 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + day_of_era - 719_468
 }
 
+/// Unix seconds to `2026-12-06T22:43:11.000Z`, the form [`parse_timestamp`] reads.
+pub fn format_timestamp(unix: i64) -> String {
+    let (days, secs) = (unix.div_euclid(86_400), unix.rem_euclid(86_400));
+    // Hinnant's civil_from_days.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let day_of_era = z - era * 146_097;
+    let year_of_era =
+        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_index = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * month_index + 2) / 5 + 1;
+    let month = if month_index < 10 {
+        month_index + 3
+    } else {
+        month_index - 9
+    };
+    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.000Z",
+        secs / 3_600,
+        secs % 3_600 / 60,
+        secs % 60
+    )
+}
+
 /// The next Monday 00:00 UTC strictly after `unix`: Warframe's weekly reset, when the Circuit,
 /// Archon Hunt, Teshin and the rest of the weekly rotations change.
 pub fn next_weekly_reset(unix: i64) -> i64 {
@@ -105,6 +131,13 @@ mod tests {
         assert_eq!(parse_timestamp("2026-12-06 22:43:11Z"), None);
         assert_eq!(parse_timestamp("2026-12-06T22:43:11.Z"), None);
         assert_eq!(parse_timestamp(""), None);
+    }
+
+    #[test]
+    fn formats_what_it_parses() {
+        assert_eq!(format_timestamp(1_796_596_991), "2026-12-06T22:43:11.000Z");
+        assert_eq!(format_timestamp(951_825_600), "2000-02-29T12:00:00.000Z");
+        assert_eq!(format_timestamp(0), "1970-01-01T00:00:00.000Z");
     }
 
     #[test]

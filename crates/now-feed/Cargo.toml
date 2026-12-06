@@ -16,9 +16,7 @@ log.workspace = true
 # Blocking and rustls, as in warframe-acquisition: one TLS stack per binary.
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
 serde = { workspace = true, features = ["derive"] }
-# `raw_value` keeps the whole response in the cache file untouched, so a consumer that needs a
-# field this crate does not parse yet (F14's vendors) reads it from the same fetch.
-serde_json = { version = "1", features = ["raw_value"] }
+serde_json = "1"
 
 [dev-dependencies]
 tempfile = "3"

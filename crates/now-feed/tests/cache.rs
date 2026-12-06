@@ -145,3 +145,41 @@ fn a_foreign_or_corrupt_cache_file_is_no_cache() {
     let snapshot = cache.refresh(&Fake::ok(body(0, "Fresh (Mars)")), NOW);
     assert_eq!(snapshot.world.fissures[0].node, "Fresh (Mars)");
 }
+
+#[test]
+fn the_cache_holds_only_the_parsed_sections_and_round_trips() {
+    // warframestat's darkSectors carry player names (deployerName, battlePaySetBy,
+    // taxChangedBy), and any section or field may gain one. Only the typed model reaches disk.
+    let mut raw = super_world();
+    raw["darkSectors"] = json!([{"deployerName": "SquadmateB", "battlePaySetBy": "SquadmateB",
+                                 "taxChangedBy": "SquadmateB"}]);
+    raw["fissures"][0]["unknownField"] = json!("SquadmateB");
+    raw["voidTrader"]["inventory"][0]["seller"] = json!("SquadmateB");
+    let dir = tempfile::tempdir().unwrap();
+    let mut cache = WorldStateCache::open(dir.path());
+    let fetched = cache.refresh(&Fake::ok(raw), NOW);
+    let stored = fs::read_to_string(dir.path().join("worldstate.json")).unwrap();
+    assert!(!stored.contains("SquadmateB"), "{stored}");
+    assert!(!stored.contains("darkSectors"), "{stored}");
+
+    let reopened = WorldStateCache::open(dir.path()).snapshot();
+    assert_eq!(*reopened.world, *fetched.world);
+    assert_eq!(reopened.freshness.data_at, fetched.freshness.data_at);
+    assert_eq!(reopened.freshness.fetched_at, Some(NOW));
+    assert!(
+        !reopened
+            .world
+            .void_trader
+            .as_ref()
+            .unwrap()
+            .inventory
+            .is_empty()
+    );
+}
+
+fn super_world() -> serde_json::Value {
+    let mut w = world();
+    w["fissures"] = json!([{"node": "A (Mars)", "missionType": "Capture", "tier": "Lith",
+                            "activation": iso(NOW - 60), "expiry": iso(NOW + 3600)}]);
+    w
+}

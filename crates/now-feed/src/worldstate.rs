@@ -11,8 +11,6 @@ use serde::de::{DeserializeOwned, Deserializer};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::time::parse_timestamp;
-
 /// Orokin Ducats, Baro's currency, as the inventory names it.
 pub const DUCATS_PATH: &str = "/Lotus/Types/Items/MiscItems/PrimeBucks";
 /// Aya, the currency Varzia sells relics for.
@@ -22,7 +20,7 @@ pub const AYA_PATH: &str = "/Lotus/Types/Items/MiscItems/SchismKey";
 #[serde(default, rename_all = "camelCase")]
 pub struct WorldState {
     /// When warframestat last read DE's feed: the data's own age, not our fetch time.
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub timestamp: Option<i64>,
     #[serde(deserialize_with = "lenient_vec")]
     pub fissures: Vec<Fissure>,
@@ -90,9 +88,9 @@ pub struct Fissure {
     pub is_storm: bool,
     /// Steel Path.
     pub is_hard: bool,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
 }
 
@@ -141,9 +139,9 @@ pub struct Trader {
     pub id: Option<String>,
     pub character: Option<String>,
     pub location: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     #[serde(deserialize_with = "lenient_vec")]
     pub inventory: Vec<TraderItem>,
@@ -173,7 +171,7 @@ pub struct TraderItem {
 pub struct DailyDeal {
     pub unique_name: Option<String>,
     pub item: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     pub original_price: Option<u64>,
     pub sale_price: Option<u64>,
@@ -186,7 +184,7 @@ pub struct DailyDeal {
 #[serde(default, rename_all = "camelCase")]
 pub struct DuviriCycle {
     /// The mood cycle's end, not the Circuit's: the Circuit changes at the weekly reset.
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     #[serde(deserialize_with = "lenient_vec")]
     pub choices: Vec<CircuitChoices>,
@@ -205,9 +203,9 @@ pub struct CircuitChoices {
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct SteelPath {
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     #[serde(deserialize_with = "lenient")]
     pub current_reward: Option<NamedCost>,
@@ -231,9 +229,9 @@ pub struct NamedCost {
 pub struct Hunt {
     /// DE's oid, which the inventory's last-sortie reward ids refer to (F14).
     pub id: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     pub boss: Option<String>,
     pub faction: Option<String>,
@@ -261,9 +259,9 @@ pub struct Arbitration {
     #[serde(rename = "type")]
     pub mission_type: Option<String>,
     pub enemy: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     /// warframestat's own "this is a placeholder" flag.
     pub expired: bool,
@@ -288,9 +286,9 @@ impl Arbitration {
 pub struct Nightwave {
     pub season: Option<u32>,
     pub tag: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     #[serde(deserialize_with = "lenient_vec")]
     pub active_challenges: Vec<NightwaveChallenge>,
@@ -305,9 +303,9 @@ pub struct NightwaveChallenge {
     pub is_daily: bool,
     pub is_elite: bool,
     pub reputation: Option<u32>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
 }
 
@@ -317,7 +315,7 @@ pub struct SyndicateMission {
     pub id: Option<String>,
     /// Display name, such as `Ostrons` or `Entrati`.
     pub syndicate: String,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     #[serde(deserialize_with = "lenient_vec")]
     pub jobs: Vec<Bounty>,
@@ -329,7 +327,7 @@ pub struct Bounty {
     pub id: Option<String>,
     #[serde(rename = "type")]
     pub title: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
     pub enemy_levels: Vec<u32>,
     pub min_mr: Option<u32>,
@@ -354,9 +352,9 @@ pub struct Archimedea {
     pub id: Option<String>,
     /// `CT_LAB` (Deep) or `CT_HEX` (Temporal). warframestat's `type` is a spaced-out copy.
     pub type_key: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
 }
 
@@ -364,9 +362,9 @@ pub struct Archimedea {
 #[serde(default, rename_all = "camelCase")]
 pub struct Descendia {
     pub id: Option<String>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub activation: Option<i64>,
-    #[serde(deserialize_with = "timestamp")]
+    #[serde(with = "iso")]
     pub expiry: Option<i64>,
 }
 
@@ -490,11 +488,29 @@ pub fn offers(world: &WorldState, now: i64) -> Vec<Offer> {
     out
 }
 
-fn timestamp<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<i64>, D::Error> {
-    Ok(match Value::deserialize(deserializer)? {
-        Value::String(text) => parse_timestamp(&text),
-        _ => None,
-    })
+/// Timestamps in warframestat's ISO form both ways, so the cache file reads back through the
+/// same strict parser as a fetch.
+mod iso {
+    use serde::{Deserialize, Deserializer, Serializer};
+    use serde_json::Value;
+
+    use crate::time::{format_timestamp, parse_timestamp};
+
+    pub fn serialize<S: Serializer>(value: &Option<i64>, serializer: S) -> Result<S::Ok, S::Error> {
+        match value {
+            Some(unix) => serializer.serialize_str(&format_timestamp(*unix)),
+            None => serializer.serialize_none(),
+        }
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<i64>, D::Error> {
+        Ok(match Value::deserialize(deserializer)? {
+            Value::String(text) => parse_timestamp(&text),
+            _ => None,
+        })
+    }
 }
 
 fn lenient<'de, D: Deserializer<'de>, T: DeserializeOwned>(

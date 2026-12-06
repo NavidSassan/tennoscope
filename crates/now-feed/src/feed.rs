@@ -41,8 +41,6 @@ pub enum Activity {
     Sortie,
     ArchonHunt,
     Arbitration,
-    /// Nightwave's Cred offerings, open for as long as the season runs.
-    Nightwave,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
@@ -146,7 +144,8 @@ pub struct Holdings {
 /// Name and path lookups the feed needs from the item graph (F1).
 pub trait Catalog {
     /// Every catalog path with this display name. Bounties, the Circuit and Teshin give names
-    /// only; this is the one place a name becomes a path.
+    /// only; this is the one place a name becomes a path, and only a name with exactly one path
+    /// is used.
     fn paths_named(&self, name: &str) -> Vec<String>;
     /// A relic by its Intact path (refinement suffix `Bronze`).
     fn relic(&self, intact_path: &str) -> Option<RelicInfo>;
@@ -181,7 +180,6 @@ pub enum Kind {
     ArchonHunt,
     Arbitration,
     Teshin,
-    Nightwave,
 }
 
 impl Kind {
@@ -201,7 +199,6 @@ impl Kind {
             Self::ArchonHunt => 35,
             Self::Arbitration => 31,
             Self::Teshin => 30,
-            Self::Nightwave => 25,
         }
     }
 }
@@ -274,11 +271,11 @@ pub fn mission_minutes(mission_type: &str, storm: bool) -> f64 {
 
 /// Fissures shown at most: the rest are worse ways to crack the same relics.
 pub const FISSURE_ENTRIES: usize = 3;
+/// The eras an Omnia fissure accepts.
+const OMNIA_ERAS: [&str; 4] = ["Lith", "Meso", "Neo", "Axi"];
 /// A fissure closing sooner than this cannot be finished.
 const FISSURE_MIN_LEFT_SECS: i64 = 240;
 const SHORT_MAX_CHARS: usize = 48;
-/// Invasion reward types that can be gear or gear parts; resource-only invasions are skipped.
-const INVASION_GEAR_TYPES: [&str; 4] = ["vandal", "wraith", "weapon", "other"];
 
 /// The feed for `world` as of `now`.
 pub fn build_feed(
@@ -373,6 +370,20 @@ fn thousands(value: u64) -> String {
 }
 
 /// `DualToxocyst` → `Dual Toxocyst`: the Circuit's Steel Path choices come unspaced.
+/// The one catalog path a display name from a name-only feed (bounties, the Circuit, Teshin)
+/// stands for, or `None`. A name with several paths (Intensify and its Beginner and Expert
+/// variants, Grimoire) is ambiguous: guessing would recommend the wrong item, so it is left out.
+pub(crate) fn unique_path(catalog: &dyn Catalog, name: &str) -> Option<String> {
+    let mut paths = catalog.paths_named(name);
+    paths.sort();
+    paths.dedup();
+    if paths.len() == 1 && !paths[0].is_empty() {
+        paths.pop()
+    } else {
+        None
+    }
+}
+
 pub(crate) fn spaced(name: &str) -> String {
     let mut out = String::new();
     let mut previous_lower = false;
@@ -417,13 +428,6 @@ fn invasions(world: &WorldState, needs: &Needs, out: &mut Vec<Entry>) {
         if invasion.completed || invasion.completion.unwrap_or(0.0) >= 100.0 {
             continue;
         }
-        let gear = invasion
-            .reward_types
-            .iter()
-            .any(|kind| INVASION_GEAR_TYPES.contains(&kind.to_lowercase().as_str()));
-        if !invasion.reward_types.is_empty() && !gear {
-            continue;
-        }
         for (side_name, side) in [
             ("attacker", &invasion.attacker),
             ("defender", &invasion.defender),
@@ -440,16 +444,21 @@ fn invasions(world: &WorldState, needs: &Needs, out: &mut Vec<Entry>) {
                     .as_ref()
                     .map(|item| format!(" (completes {})", item.name))
                     .unwrap_or_default();
-                let done = invasion
-                    .completion
-                    .map(|done| format!(" {done:.0}% done."))
-                    .unwrap_or_default();
+                // The worldstate gives progress, not an end time, so the text never guesses one.
+                let done = match invasion.completion {
+                    Some(done) => format!(" {done:.0}% done, end unknown."),
+                    None => " End unknown.".to_owned(),
+                };
+                let count = match item.count {
+                    Some(count) if count > 1 => format!("{count} "),
+                    _ => String::new(),
+                };
                 let faction = side.faction.as_deref().unwrap_or(side_name);
                 out.push(entry(
                     Kind::Invasion,
                     format!("Invasion {}: {}", short_node(&invasion.node), need.name),
                     format!(
-                        "Invasion at {} gives {}{completes}; side with the {faction}, 3 runs.{done}",
+                        "Invasion at {} gives {count}{}{completes}; side with the {faction}, 3 runs.{done}",
                         invasion.node, need.name
                     ),
                     None,
@@ -668,7 +677,7 @@ fn varzia(
             Kind::VarziaItems,
             String::new(),
             format!(
-                "Varzia ({place}) also sells {} outright for Regal Aya (platinum){held}.",
+                "Varzia ({place}) also sells {} outright for Regal Aya{held}.",
                 items.join(", ")
             ),
             trader.expiry,
@@ -701,10 +710,12 @@ fn darvo(world: &WorldState, needs: &Needs, now: i64, out: &mut Vec<Entry>) {
         out.push(entry(
             Kind::Darvo,
             format!("Darvo: {name} -{discount}%"),
-            format!(
-                "Darvo's deal is {name} for {} platinum ({discount}% off).",
-                deal.sale_price.unwrap_or(0)
-            ),
+            match deal.sale_price {
+                Some(price) => {
+                    format!("Darvo's deal is {name} for {price} platinum ({discount}% off).")
+                }
+                None => format!("Darvo's deal is {name} ({discount}% off)."),
+            },
             deal.expiry,
             weight_of(&serving),
             paths_of(&serving),
@@ -745,7 +756,7 @@ fn circuit(
                 display.clone()
             };
             let mut found = false;
-            for path in catalog.paths_named(&lookup) {
+            if let Some(path) = unique_path(catalog, &lookup) {
                 for need in needs.serving_item(&path) {
                     if !paths.contains(&need.path) {
                         paths.push(need.path.clone());
@@ -785,13 +796,17 @@ fn fissures(world: &WorldState, relics: &[RelicValue], now: i64, out: &mut Vec<E
         let Some(expiry) = fissure.expiry else {
             continue;
         };
-        if expiry < now + FISSURE_MIN_LEFT_SECS {
+        if expiry < now + FISSURE_MIN_LEFT_SECS || fissure.activation.is_some_and(|at| at > now) {
             continue;
         }
-        // Omnia takes every era, Requiem included; every other tier only its own.
+        // Omnia takes the four regular eras and not Requiem (DE, Dante Unbound dev workshop);
+        // every other tier takes only its own.
         let best = relics
             .iter()
-            .filter(|relic| fissure.tier == "Omnia" || relic.era() == fissure.tier)
+            .filter(|relic| {
+                relic.era() == fissure.tier
+                    || (fissure.tier == "Omnia" && OMNIA_ERAS.contains(&relic.era()))
+            })
             .max_by(|a, b| a.value.total_cmp(&b.value));
         let Some(best) = best.filter(|relic| relic.value > 0.0) else {
             continue;
@@ -799,7 +814,7 @@ fn fissures(world: &WorldState, relics: &[RelicValue], now: i64, out: &mut Vec<E
         let score = best.value / mission_minutes(&fissure.mission_type, fissure.is_storm);
         ranked.push((score, fissure, best));
     }
-    // Value × speed first; on a tie Omnia (every relic in one place), then the normal star chart
+    // Value × speed first; on a tie Omnia (every regular era in one place), then the normal star chart
     // over the Steel Path, then ground over a Void Storm.
     ranked.sort_by(|a, b| {
         b.0.total_cmp(&a.0)
@@ -816,7 +831,7 @@ fn fissures(world: &WorldState, relics: &[RelicValue], now: i64, out: &mut Vec<E
             (relic.chance * 100.0).round()
         );
         let what = if fissure.tier == "Omnia" {
-            format!("any relic (Omnia takes every era), best {desc},")
+            format!("any Lith to Axi relic (Omnia takes Lith to Axi, not Requiem), best {desc},")
         } else {
             desc
         };
@@ -871,7 +886,7 @@ fn bounties(
             let mut hits: Vec<(&Need, f64)> = Vec::new();
             for drop in &job.reward_pool_drops {
                 let chance = drop.chance.unwrap_or(0.0);
-                for path in catalog.paths_named(&drop.item) {
+                if let Some(path) = unique_path(catalog, &drop.item) {
                     let Some(need) = needs.get(&path) else {
                         continue;
                     };
@@ -1046,7 +1061,7 @@ fn weekly(
     {
         let mut serving: Vec<&Need> = Vec::new();
         let mut item = None;
-        for path in catalog.paths_named(&reward.name) {
+        if let Some(path) = unique_path(catalog, &reward.name) {
             let found = needs.serving_item(&path);
             if !found.is_empty() && item.is_none() {
                 item = Some(item_name(&found, &path));
@@ -1071,25 +1086,5 @@ fn weekly(
                 paths_of(&serving),
             ));
         }
-    }
-    if let Some(nightwave) = world
-        .nightwave
-        .as_ref()
-        .filter(|n| running(n.activation, n.expiry, now))
-    {
-        let season = nightwave
-            .season
-            .map(|s| format!(" season {s}"))
-            .unwrap_or_default();
-        let lead = format!("Nightwave{season}: Nora's offerings, for Nightwave Cred,");
-        weekly_entry(
-            needs,
-            Activity::Nightwave,
-            Kind::Nightwave,
-            "Nightwave",
-            lead,
-            nightwave.expiry,
-            out,
-        );
     }
 }

@@ -182,7 +182,9 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
   arbitration, Nightwave, bounties, Archimedea and Descendia. Times are unix seconds.
   Fixture: a real 2026-12-06 capture, cut to these sections and two syndicates.
 - `WorldStateCache`: `worldstate.json` in the app data dir (a data-source cache, not planner
-  state; F3 agreed). At most one fetch every 300 s, written atomically, served offline. A non-
+  state; F3 agreed). It stores the typed `WorldState`, never the HTTP body: warframestat's
+  `darkSectors` carry player names (`deployerName`, `battlePaySetBy`, `taxChangedBy`), so only
+  the allowlisted model reaches disk (test with a `SquadmateB` sentinel). At most one fetch every 300 s, written atomically, served offline. A non-
   worldstate response keeps the cache. `Freshness` gives `live`/`lagging`/`offline`/`unavailable`
   and tells warframestat's own lag apart from our network failing (Python's three causes).
 - `build_feed`: entries that serve the goal only, each with an absolute `expires_at`, so views
@@ -190,10 +192,18 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
   over `worldstate.py`, each covered by a test that fails on Python's behaviour:
   - Fissures ranked by relic value for the goal ÷ minutes per run, not by crack-list position
     then speed. Omnia wins ties, then normal over Steel Path, then ground over a storm. Void
-    Storms and Steel Path are included; Requiem fissures take only Requiem relics.
+    Storms and Steel Path are included. Requiem fissures take only Requiem relics, and Omnia
+    takes Lith to Axi but not Requiem (DE, Dante Unbound dev workshop:
+    https://forums.warframe.com/topic/1387467-dante-unbound-dev-workshop-general-quality-of-life/).
+    Fissures not yet open are skipped.
   - Varzia relics ranked by value for the goal, not by the count of needed parts.
-  - Weekly entries (sortie, Archon Hunt, arbitration, Teshin, Nightwave) shown only when they
-    give something the goal needs. Python always listed Teshin's offer and the Archon Hunt.
+  - Weekly entries (sortie, Archon Hunt, arbitration, Teshin) shown only when they give
+    something the goal needs. Python always listed Teshin's offer and the Archon Hunt.
+    Nightwave is not matched: the worldstate does not say which rotating offerings Nora sells.
+  - Invasions are matched by path whatever their reward type (Python's gear-type gate hid a
+    needed Fieldron), and say "N% done, end unknown": the feed gives no end time.
+  - Names from name-only feeds (bounties, the Circuit, Teshin) are used only when they resolve to
+    exactly one catalog path; Intensify (normal, Beginner, Expert) is left out.
   - Bounties (new): per syndicate, the live job with the best chance at a needed part.
   - Circuit Incarnon choices (new): unspaced names (`DualToxocyst`) resolved to the Genesis path.
     The Circuit holds until the weekly reset after the data was read, not the Duviri mood cycle.
@@ -213,5 +223,6 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
   items lacked) and F1 (`Catalog`: `paths_named` over items plus `part_name` components,
   `relics()`; `Source::Activity` for Sortie/Arbitration/Archon) land. So the app shows no entries
   yet. Every matcher is tested with synthetic needs.
-- Nightwave offerings are not in the worldstate, so `Activity::Nightwave` needs another source.
+- Nightwave offerings are not in the worldstate; the feed shows no Nightwave entry until a
+  source lists what Nora sells this rotation. `nightwave_source` only says which season runs.
 - Map `LiveSource` onto F1's `Source` variants after the rebase.
