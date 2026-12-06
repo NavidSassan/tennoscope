@@ -151,6 +151,25 @@ favour and weekly-mission lists, and every key not in this table.
 - **Memory reads: unchanged.** The account comes from the response Full mode already fetches. No
   new request, no new scan.
 
+### Fork-only sections
+
+These sit outside the allowlist proposed upstream (review note 5). They live in their own commits
+after the decoder, are read from the same parse, and are stored only in the F3 file.
+
+- **Rivens (coordinator, 2026-12-06; for F13).**
+  - Source: `Upgrades` rows under `/Upgrades/Mods/Randomized/`, as
+    `Riven{path, compat, level, rerolls, buffs, curses}`. The fingerprint shape is from SNS
+    `src/helpers/rivenHelper.ts` L7-34.
+  - Veiled rivens: `challenge` only, so `compat`, `level` and `rerolls` are `None`.
+  - Unveiled rivens: `compat`, `lvl`, optional `rerolls` (absent means 0), `buffs`, optional
+    `curses`.
+  - Stats are `(Tag, Value)` integers, in order with repeats kept. Tags must be riven stats the
+    game defines (`RIVEN_STATS`, generated from ExportUpgrades 0.6.13) and `compat` a Lotus path,
+    so a name- or id-shaped string fails the riven.
+  - Never kept: the fingerprint string, the instance id and a veiled riven's challenge.
+  - Absent, null or another shape is unknown, and one unreadable riven makes the list unknown.
+    `Some([])` means none owned.
+
 ### Checks
 
 Each commit is checked on its own in a scratch worktree. The checks are `cargo fmt --all --check`,

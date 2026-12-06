@@ -45,6 +45,10 @@ pub struct AccountProgress {
     pub affinity: Option<BTreeMap<String, u64>>,
     #[serde(default)]
     pub currencies: Currencies,
+    /// The player's own rivens (`Upgrades` rows under `/Upgrades/Mods/Randomized/`). Fork-only:
+    /// outside the allowlist proposed upstream.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rivens: Option<Vec<Riven>>,
 }
 
 impl AccountProgress {
@@ -128,6 +132,27 @@ pub struct FoundryBuild {
     /// When the build finishes, in Unix milliseconds. `None` when the date is unreadable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub completes_at_ms: Option<i64>,
+}
+
+/// One riven, parsed from its fingerprint. Only these values are kept: no instance id, no
+/// challenge and never the fingerprint itself.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct Riven {
+    /// The riven's own path, such as `/Lotus/Upgrades/Mods/Randomized/LotusRifleRandomModRare`.
+    pub path: String,
+    /// The weapon it is for. `None` while veiled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compat: Option<String>,
+    /// `None` while veiled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<u32>,
+    /// `None` while veiled; 0 for one never rerolled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rerolls: Option<u32>,
+    /// `(tag, value)` in the order the game lists them, repeats kept. The value is the game's
+    /// integer roll, not a percentage.
+    pub buffs: Vec<(String, i64)>,
+    pub curses: Vec<(String, i64)>,
 }
 
 /// Balances the response keeps as top-level numbers rather than as item rows. Ducats, Aya and

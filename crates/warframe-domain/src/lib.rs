@@ -8,7 +8,7 @@ mod mastery;
 mod rewards;
 
 pub use account::{
-    AccountProgress, Currencies, FoundryBuild, Helminth, NodeProgress, SyndicateStanding,
+    AccountProgress, Currencies, FoundryBuild, Helminth, NodeProgress, Riven, SyndicateStanding,
     daily_limit_bin, is_known_syndicate,
 };
 pub use catalog::{CatalogItem, Category, ItemId};

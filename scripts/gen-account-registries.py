@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Print the game-content registries the account decoder embeds.
 
-The account read keeps only syndicate tags and star chart regions the game defines, so a string
-that is not game content never leaves the inventory response. The lists come from
+The account read keeps only syndicate tags, star chart regions and riven stat tags the game
+defines, so a string that is not game content never leaves the inventory response. The lists come from
 warframe-public-export-plus (MIT), pinned:
 
     npm pack warframe-public-export-plus@0.6.13
@@ -10,8 +10,9 @@ warframe-public-export-plus (MIT), pinned:
 
 Usage: gen-account-registries.py <unpacked package dir>
 
-Paste the output over `SYNDICATES` in crates/warframe-domain/src/account.rs and over `JUNCTIONS`
-and `NAMED_REGIONS` in crates/warframe-acquisition/src/account.rs, then bump the version above.
+Paste the output over `SYNDICATES` in crates/warframe-domain/src/account.rs, over `JUNCTIONS`
+and `NAMED_REGIONS` in crates/warframe-acquisition/src/account.rs and over `RIVEN_STATS` in
+crates/warframe-acquisition/src/riven.rs, then bump the version above.
 Numbered nodes (SolNode<n> and its siblings) are matched by family in the decoder, not listed.
 """
 
@@ -49,6 +50,7 @@ def main() -> int:
     package = Path(sys.argv[1])
     syndicates = json.loads((package / "ExportSyndicates.json").read_text())
     regions = json.loads((package / "ExportRegions.json").read_text())
+    upgrades = json.loads((package / "ExportUpgrades.json").read_text())
 
     print("const SYNDICATES: &[(&str, Option<&str>)] = &[")
     for tag in sorted(syndicates):
@@ -65,6 +67,18 @@ def main() -> int:
         for tag in tags:
             print(f'    "{tag}",')
         print("];")
+    riven_stats = sorted(
+        {
+            entry["tag"]
+            for path, upgrade in upgrades.items()
+            if "/Upgrades/Mods/Randomized/" in path
+            for entry in upgrade.get("upgradeEntries") or []
+        }
+    )
+    print("const RIVEN_STATS: &[&str] = &[")
+    for tag in riven_stats:
+        print(f'    "{tag}",')
+    print("];")
     print(
         f"// {len(regions)} regions: {len(regions) - len(junctions) - len(named)} numbered, "
         f"{len(junctions)} junctions, {len(named)} named",

@@ -19,6 +19,7 @@ mod orchestrator;
 mod relic_catalog;
 mod reward_memory;
 mod reward_ui_memory;
+mod riven;
 #[cfg(windows)]
 mod windows_proc;
 

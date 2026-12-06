@@ -14,6 +14,7 @@ use warframe_domain::{
 use crate::{
     AcquisitionError, CatalogIndex, InventoryAuthorization, InventoryTransport, SnapshotDecoder,
     account::{AccountSections, read_account},
+    riven::read_rivens,
 };
 
 pub const INVENTORY_ENDPOINT: &str = "https://mobile.warframe.com/api/inventory.php";
@@ -211,9 +212,10 @@ struct RawInventory {
     /// Unranked mods and arcanes, stacked by type. The largest holding in the response by value.
     #[serde(default, deserialize_with = "rows")]
     raw_upgrades: Vec<serde_json::Value>,
-    /// Mods and arcanes carrying a rank, plus rivens: one row per copy, no `ItemCount`.
-    #[serde(default, deserialize_with = "rows")]
-    upgrades: Vec<serde_json::Value>,
+    /// Mods and arcanes carrying a rank, plus rivens: one row per copy, no `ItemCount`. Kept as
+    /// sent, like `PendingRecipes`, so the riven read can tell an absent section from an empty one.
+    #[serde(default, deserialize_with = "present")]
+    upgrades: Option<serde_json::Value>,
     /// Ayatan sculptures and stars.
     #[serde(default, deserialize_with = "rows")]
     fusion_treasures: Vec<serde_json::Value>,
@@ -506,6 +508,10 @@ impl InventoryJsonDecoder<'_> {
             raw.pending_recipes.as_ref(),
             raw.xp_info.as_ref(),
         );
+        let account = AccountProgress {
+            rivens: raw.upgrades.as_ref().and_then(read_rivens),
+            ..account
+        };
         let pending_rows = rows_of(raw.pending_recipes.take());
         let xp_rows = rows_of(raw.xp_info.take());
         let mut entries = BTreeMap::<String, AccumulatedEntry>::new();
@@ -631,7 +637,12 @@ impl InventoryJsonDecoder<'_> {
         add_upgrade_section(&mut entries, raw.raw_upgrades, self.catalog, report);
         // One row per copy and no `ItemCount`. Copies that carry a rank get a row per rank rather
         // than joining the unranked stack, because the market prices the ranks separately.
-        add_upgrade_section(&mut entries, raw.upgrades, self.catalog, report);
+        add_upgrade_section(
+            &mut entries,
+            rows_of(raw.upgrades.take()),
+            self.catalog,
+            report,
+        );
         add_stackable_section(
             &mut entries,
             raw.fusion_treasures,
@@ -928,7 +939,13 @@ fn installed_copies(raw: &RawInventory) -> InstalledCopies {
     }
 
     let mut counts = HashMap::<String, u32>::new();
-    for row in &raw.upgrades {
+    for row in raw
+        .upgrades
+        .as_ref()
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+    {
         if ids.is_empty() {
             break;
         }

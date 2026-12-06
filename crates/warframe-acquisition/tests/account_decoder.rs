@@ -150,6 +150,7 @@ fn every_allowlisted_section_is_read() {
                 endo: Some(91_000),
                 regal_aya: Some(7),
             },
+            rivens: None,
         }
     );
 }
