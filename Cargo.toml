@@ -2,6 +2,7 @@
 members = [
   "app/src-tauri",
   "crates/app-core",
+  "crates/foundry",
   "crates/local-store",
   "crates/warframe-acquisition",
   "crates/warframe-domain",

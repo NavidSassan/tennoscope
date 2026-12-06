@@ -1,0 +1,16 @@
+[package]
+name = "foundry"
+version.workspace = true
+description = "Foundry manager: what is building, what to start next and what to farm for it"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+# Fork-only planner crate (docs/companion/requirements.md F10).
+publish = false
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json = "1"

@@ -23,3 +23,33 @@ The F1/F2 *(verify)* items are settled by their own threads and not recorded her
   `sets.py`/`relics.py` aren't in the bundle, so the F4 filters, the F5 trace plan and G2/G3 have no
   Python reference. F16 and F17 have none either.
 - **Checks:** docs only; the four checks were not run because no code changed.
+
+## F10: Foundry manager
+
+2026-12-06, branch `feat/planner-f10-foundry`. New crate `crates/foundry` plus
+`app/src/foundry.ts` and `app/src/FoundryPanel.tsx`. Not wired into app-core yet: F1–F4 and F6 are
+unmerged, so the crate takes mirror input types (`input.rs`) that match their agreed shapes field
+for field. Wiring is a conversion done on rebase.
+
+- **Done.** `foundry::view(&FoundryInput) -> FoundryView` lists:
+  - builds in the Foundry (F2/F3 `FoundryBuild`), named by recipe result, ready ones first;
+  - next builds split into `ready` and `blocked`, each with what to start (unbuilt components,
+    then the main blueprint);
+  - the total resource shortfall (plan.py `resource_shortfall`, same scope: all parts held, plus
+    one part away with progress), each with F6's farm line;
+  - a credit shortfall against the wallet;
+  - "the next three missions cover X", a greedy plan over F6 farm routes weighted by the share of
+    each shortage a run covers, with the blocked sets it unblocks.
+  `foundry::card` (READY / BUILD NOW / NEED RES. / FARM, at most 4 rows of 60 characters) and
+  `foundry::orbiter_line` feed F9. `FoundryPanel` is F7's fifth Planner view, and it opens with a
+  one-line answer.
+- **Spec over reference.** Readiness counts credits and the resources of component sub-builds; plan.py
+  leaves out both. So the eyes DB's `ready_now` (Garuda, Sarofang Prime) can differ once F4 feeds
+  real data.
+- **Amendment 2.** No desktop notification. A ready build shows in the tab and on the overlay
+  cards. Readiness is recomputed from `completes_at_ms` on the caller's clock, so it never needs an
+  inventory refresh.
+- **Unknown vs empty.** `builds_known = false` when the sync didn't carry `PendingRecipes`, and an
+  unknown wallet never blocks a build (`credits_short: null`).
+- **Open.** Wire `PlannerView.foundry` in app-core (F7), F9's card hook, and a parity run on the
+  eyes DB once F4 lands.
