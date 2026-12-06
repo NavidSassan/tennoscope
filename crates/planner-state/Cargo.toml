@@ -1,0 +1,23 @@
+[package]
+name = "planner-state"
+version.workspace = true
+description = "The companion planner's own state file: goals, settings, corrections and per-sync snapshots"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+# Only for `SnapshotMeta`, the sync metadata app-core already holds. This crate never opens
+# TennoScope's database.
+local-store = { path = "../local-store" }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde.workspace = true
+serde_json = "1"
+thiserror.workspace = true
+warframe-domain = { path = "../warframe-domain" }
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3"
