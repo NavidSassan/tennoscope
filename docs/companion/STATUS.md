@@ -254,6 +254,10 @@ rebase.
   between currencies; the in-game Market is two routes (blueprint for credits, finished item for
   platinum), crafting stays a route wherever a recipe exists, and the summary adds the build cost
   only to a route that needs the build. A malformed OpenSearch hit is transient.
+- **Review round 3** (on 277d555): relic and direct vendor offers in one currency share one
+  ranking by total (the certain direct offer wins a tie). A Market blueprint route buys only the
+  blueprints still missing (`units`), and none when they are all held; `Craft { blueprint_held }`
+  then ranks first. Unknown blueprint stock buys one per missing copy.
 - **Open:** rebase on F1/F2/F4 and replace the mirrored types; build `ItemFacts` from the graph;
   wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
   parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate

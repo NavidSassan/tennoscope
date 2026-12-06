@@ -125,6 +125,15 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
             })
             .collect()
     });
+    // Blueprints still to get for the missing copies: `None` while the recipe names none or the
+    // inventory is unknown.
+    let blueprint_short = facts.build.as_ref().and_then(|recipe| {
+        let blueprint = recipe.blueprint.as_ref()?;
+        input
+            .holdings
+            .count(blueprint)
+            .map(|held| u64::from(need.count.max(1)).saturating_sub(held))
+    });
     for source in facts.sources.iter().chain(&from_wiki) {
         match source {
             Source::Relic {
@@ -255,16 +264,18 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
             } => {
                 // Two routes: the blueprint for credits (then built) and the finished item for
                 // platinum (nothing to build).
-                if blueprint_credits.is_some() {
+                if blueprint_credits.is_some() && blueprint_short != Some(0) {
                     routes.push(Route::Market {
                         credits: *blueprint_credits,
                         platinum: None,
+                        units: blueprint_short.map_or(count, |short| short as f64),
                     });
                 }
                 if platinum.is_some() {
                     routes.push(Route::Market {
                         credits: None,
                         platinum: *platinum,
+                        units: count,
                     });
                 }
             }
@@ -319,7 +330,9 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
     }
     // Crafting stays its own route wherever the recipe is known, next to buying it finished.
     if facts.build.is_some() {
-        routes.push(Route::Craft);
+        routes.push(Route::Craft {
+            blueprint_held: blueprint_short == Some(0),
+        });
     }
     // A price proves the item trades, whatever the catalog's flag says (Stropha's Stock).
     let total_live = input.prices.live_total.get(&need.path).copied();
@@ -498,10 +511,17 @@ fn currency_name(path: &str) -> String {
 /// before it. Offers in the same currency rank by their total for the missing count, extra
 /// credits breaking ties; offers in different currencies are never converted into each other.
 fn cheapest_first(a: &Route, b: &Route) -> Ordering {
-    fn key(route: &Route) -> (u8, &str, f64, f64) {
+    /// (tier, currency, total, extra credits, tie-break).
+    fn key(route: &Route) -> (u8, &str, f64, f64, u8) {
         let total = |unit: Option<u64>, units: f64| unit.map_or(0.0, |u| u as f64 * units);
         match route {
-            Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, "", *runs, 0.0),
+            // A blueprint held for every copy: only the build remains.
+            Route::Craft {
+                blueprint_held: true,
+            } => (0, "", 0.0, 0.0, 0),
+            Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, "", *runs, 0.0, 1),
+            // A relic and the item itself sold for the same currency compare on their totals;
+            // the certain direct offer wins a tie over expected cracks.
             Route::Vendor {
                 relic,
                 currency,
@@ -510,30 +530,36 @@ fn cheapest_first(a: &Route, b: &Route) -> Ordering {
                 units,
                 ..
             } => (
-                if relic.is_some() { 1 } else { 2 },
+                1,
                 currency.as_str(),
                 total(Some(*cost), *units),
                 total(*credits, *units),
+                u8::from(relic.is_some()),
             ),
-            Route::Standing { standing, .. } => (3, "", standing.map_or(0.0, f64::from), 0.0),
+            Route::Standing { standing, .. } => (2, "", standing.map_or(0.0, f64::from), 0.0, 0),
             Route::Market {
-                credits: Some(c), ..
-            } => (4, "", f64::from(*c), 0.0),
-            Route::Research { .. } => (5, "", 0.0, 0.0),
-            Route::Craft => (6, "", 0.0, 0.0),
-            Route::Event { .. } => (7, "", 0.0, 0.0),
-            Route::Location { .. } => (8, "", 0.0, 0.0),
-            Route::Market { platinum, .. } => (9, "", platinum.map_or(0.0, f64::from), 0.0),
-            Route::Buy { .. } => (10, "", 0.0, 0.0),
-            Route::Text { .. } => (11, "", 0.0, 0.0),
+                credits: Some(c),
+                units,
+                ..
+            } => (3, "", f64::from(*c) * units, 0.0, 0),
+            Route::Research { .. } => (4, "", 0.0, 0.0, 0),
+            Route::Craft { .. } => (5, "", 0.0, 0.0, 0),
+            Route::Event { .. } => (6, "", 0.0, 0.0, 0),
+            Route::Location { .. } => (7, "", 0.0, 0.0, 0),
+            Route::Market {
+                platinum, units, ..
+            } => (8, "", platinum.map_or(0.0, f64::from) * units, 0.0, 0),
+            Route::Buy { .. } => (9, "", 0.0, 0.0, 0),
+            Route::Text { .. } => (10, "", 0.0, 0.0, 0),
         }
     }
-    let (ta, ca, pa, sa) = key(a);
-    let (tb, cb, pb, sb) = key(b);
+    let (ta, ca, pa, sa, ba) = key(a);
+    let (tb, cb, pb, sb, bb) = key(b);
     ta.cmp(&tb)
         .then(ca.cmp(cb))
         .then(pa.total_cmp(&pb))
         .then(sa.total_cmp(&sb))
+        .then(ba.cmp(&bb))
 }
 
 /// Routes that hand over the finished item, so the recipe's build cost isn't theirs.
@@ -542,7 +568,8 @@ fn delivers_finished(route: &Route) -> bool {
         route,
         Route::Market {
             credits: None,
-            platinum: Some(_)
+            platinum: Some(_),
+            ..
         } | Route::Vendor { relic: None, .. }
     )
 }
@@ -667,11 +694,27 @@ fn describe(route: &Route, count: u32) -> String {
             None => format!("{syndicate} standing ({rank})"),
         },
         Route::Market {
-            credits: Some(c), ..
-        } => format!("Market blueprint {}cr", thousands(u64::from(*c) * copies)),
+            credits: Some(c),
+            units,
+            ..
+        } => {
+            let total = thousands((f64::from(*c) * units).round() as u64);
+            if *units == copies as f64 {
+                format!("Market blueprint {total}cr")
+            } else if *units == 1.0 {
+                format!("1 Market blueprint {total}cr")
+            } else {
+                format!("{units} Market blueprints {total}cr")
+            }
+        }
         Route::Market {
-            platinum: Some(p), ..
-        } => format!("{}p at the in-game Market", u64::from(*p) * copies),
+            platinum: Some(p),
+            units,
+            ..
+        } => format!(
+            "{}p at the in-game Market",
+            (f64::from(*p) * units).round() as u64
+        ),
         Route::Market { .. } => "the in-game Market".to_owned(),
         Route::Research { lab: Some(lab), .. } => format!("Dojo research ({lab})"),
         Route::Research { lab: None, .. } => "Dojo research".to_owned(),
@@ -689,7 +732,7 @@ fn describe(route: &Route, count: u32) -> String {
             (Event::TechnocyteCoda, _) => "a Technocyte Coda".to_owned(),
         },
         Route::Location { places } => places.clone(),
-        Route::Craft => "craft it".to_owned(),
+        Route::Craft { .. } => "craft it".to_owned(),
         Route::Text { .. } => "see the wiki".to_owned(),
         Route::Buy { .. } => String::new(),
     }

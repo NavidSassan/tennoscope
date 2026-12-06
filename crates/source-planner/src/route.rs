@@ -207,6 +207,9 @@ pub enum Route {
     Market {
         credits: Option<u32>,
         platinum: Option<u32>,
+        /// Units to buy: the blueprints still missing (held ones are never bought again), or
+        /// the copies for a finished item.
+        units: f64,
     },
     Research {
         lab: Option<String>,
@@ -221,8 +224,11 @@ pub enum Route {
     },
     /// The catalog's "Location:" line, which resources carry instead of drop tables.
     Location { places: String },
-    /// Craft it: its recipe is known (see the item's `build`) though nothing drops it whole.
-    Craft,
+    /// Craft it from its recipe (see the item's `build`).
+    Craft {
+        /// The blueprint is held for every missing copy: only the build remains.
+        blueprint_held: bool,
+    },
     /// The wiki's acquisition text: the fallback where nothing structured exists, and the
     /// credited source of any route read out of it.
     Text {

@@ -1006,6 +1006,7 @@ fn a_platinum_only_market_offer_is_a_route() {
         vec![Route::Market {
             credits: None,
             platinum: Some(75),
+            units: 1.0,
         }]
     );
     assert_eq!(item.summary, "75p at the in-game Market");
@@ -1037,7 +1038,12 @@ fn a_recipe_alone_is_a_craft_route_with_its_build() {
     );
     case.holdings = holdings(&[(bp, 1)]);
     let item = &case.run().items[0];
-    assert_eq!(item.routes, vec![Route::Craft]);
+    assert_eq!(
+        item.routes,
+        vec![Route::Craft {
+            blueprint_held: true
+        }]
+    );
     assert_eq!(
         item.build.as_ref().unwrap().blueprint,
         Some(ResourceUse {
@@ -1168,11 +1174,15 @@ fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
             Route::Market {
                 credits: Some(20_000),
                 platinum: None,
+                units: 2.0,
             },
-            Route::Craft,
+            Route::Craft {
+                blueprint_held: false
+            },
             Route::Market {
                 credits: None,
                 platinum: Some(10),
+                units: 2.0,
             },
         ]
     );
@@ -1195,12 +1205,116 @@ fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
     assert_eq!(
         item.routes,
         vec![
-            Route::Craft,
+            Route::Craft {
+                blueprint_held: false
+            },
             Route::Market {
                 credits: None,
                 platinum: Some(10),
+                units: 2.0,
             },
         ]
     );
     assert_eq!(item.summary, "2× craft it · build 60,000cr");
+}
+
+#[test]
+fn a_direct_offer_beats_a_dearer_relic_offer_in_the_same_token() {
+    let part = "/Lotus/Some/Part";
+    let relic_path = "/Lotus/Some/RelicR";
+    let token = "/Lotus/Types/Items/MiscItems/SomeToken";
+    let mut case = Case::new(
+        vec![need(part, 1)],
+        vec![(part, facts("Some Part", vec![relic(relic_path, "R", true)]))],
+    );
+    let offer = |item: &str, cost| StockOffer {
+        item: item.to_owned(),
+        vendor: "Vendor".to_owned(),
+        currency: token.to_owned(),
+        cost,
+        credits: None,
+        until: None,
+    };
+    for stock in [
+        vec![offer(relic_path, 1), offer(part, 5)],
+        vec![offer(part, 5), offer(relic_path, 1)],
+    ] {
+        case.stock = stock;
+        // ~50 relics at 1 token each lose to 5 tokens for the part itself.
+        assert_eq!(case.run().items[0].summary, "(V) 5 SomeToken at Vendor");
+    }
+    // On equal totals the certain direct offer wins over expected cracks.
+    case.stock = vec![offer(relic_path, 1), offer(part, 50)];
+    assert_eq!(case.run().items[0].summary, "(V) 50 SomeToken at Vendor");
+}
+
+fn blueprint_case(count: u32, held: Option<u64>) -> Case {
+    let path = "/Lotus/Some/FinishedGear";
+    let bp = "/Lotus/Some/FinishedGearBlueprint";
+    let mut gear = facts(
+        "Some Gear",
+        vec![Source::Market {
+            platinum: None,
+            blueprint_credits: Some(20_000),
+        }],
+    );
+    gear.build = Some(Recipe {
+        blueprint: Some(bp.to_owned()),
+        credits: Some(30_000),
+        build_secs: Some(86_400),
+        ingredients: vec![],
+    });
+    let mut case = Case::new(
+        vec![need(path, count)],
+        vec![(path, gear), (bp, facts("Some Gear Blueprint", vec![]))],
+    );
+    case.holdings = match held {
+        Some(n) => holdings(&[(bp, n)]),
+        None => Holdings::default(),
+    };
+    case
+}
+
+#[test]
+fn a_held_blueprint_is_built_not_bought_again() {
+    let item = &blueprint_case(1, Some(1)).run().items[0];
+    assert_eq!(
+        item.routes,
+        vec![Route::Craft {
+            blueprint_held: true
+        }]
+    );
+    assert_eq!(item.summary, "craft it · build 30,000cr");
+}
+
+#[test]
+fn only_the_missing_blueprints_are_bought() {
+    let item = &blueprint_case(3, Some(1)).run().items[0];
+    assert_eq!(
+        item.routes[0],
+        Route::Market {
+            credits: Some(20_000),
+            platinum: None,
+            units: 2.0,
+        }
+    );
+    assert_eq!(
+        item.summary,
+        "3× 2 Market blueprints 40,000cr · build 90,000cr"
+    );
+    // Unknown stock: every copy may need its blueprint, and crafting isn't known to be ready.
+    let item = &blueprint_case(2, None).run().items[0];
+    assert_eq!(
+        item.routes,
+        vec![
+            Route::Market {
+                credits: Some(20_000),
+                platinum: None,
+                units: 2.0,
+            },
+            Route::Craft {
+                blueprint_held: false
+            },
+        ]
+    );
 }
