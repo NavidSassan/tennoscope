@@ -3710,6 +3710,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "overlay-contexts"
+version = "0.14.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "pango"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

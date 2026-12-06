@@ -1,0 +1,566 @@
+//! Parity with `wf-overlay.py`'s `Director` (`tests/test_overlay.py`, `test_triggers.py`,
+//! `test_review_fixes.DirectorFixes`) on the same fixtures and synthetic summary, plus the new O2
+//! (best reward card) and O3 (next relic) cards.
+
+use overlay_contexts::cards::{
+    CardKind, Director, EQUIP_VIEW, FOUNDRY_SHOW, MISSION_SHOW, NEXT_SHOW, ORBITER_SHOW,
+    ORBITER_WAIT, Plan, Surface, best_reward,
+};
+use overlay_contexts::eelog::{
+    Era, Event, EventKind, Location, LogContext, Mission, MissionKind, PendingMission, Picker,
+    ProjectedRelic, Refinement, State,
+};
+
+const CLIENT: &str = include_str!("fixtures/eelog_client_fissure.log");
+const HOST_SYN: &str = include_str!("fixtures/eelog_host_fissure_synthetic.log");
+const PICKER: &str = include_str!("fixtures/ee_picker.txt");
+
+fn summary() -> Plan {
+    serde_json::from_str(include_str!("fixtures/summary_overlay.json")).unwrap()
+}
+
+fn replay_with(text: &str, upto: f64, mut d: Director) -> (Director, State) {
+    let mut ctx = LogContext::new();
+    for line in text.split('\n') {
+        if let Some(t) = line.split(' ').next().and_then(|h| h.parse::<f64>().ok())
+            && t > upto
+        {
+            break;
+        }
+        for e in ctx.feed(line) {
+            d.on_event(&e, ctx.state(), e.t);
+        }
+    }
+    (d, ctx.state().clone())
+}
+
+fn replay(text: &str, upto: f64) -> (Director, State) {
+    replay_with(text, upto, Director::new(summary(), None))
+}
+
+fn ev(kind: EventKind) -> Event {
+    Event {
+        kind,
+        t: 0.0,
+        wall: None,
+        verified: true,
+    }
+}
+
+fn picker_state(tier: Era) -> State {
+    let mut mission = Mission::blank(MissionKind::Mission);
+    mission.tier = Some(tier);
+    mission.fissure = true;
+    State {
+        location: Location::Mission,
+        picker: Some(Picker {
+            since: 0.0,
+            at: Location::Mission,
+            timer: None,
+            chosen: None,
+        }),
+        mission: Some(mission),
+        ..State::default()
+    }
+}
+
+fn equip(name: &str, refinement: Refinement) -> Event {
+    ev(EventKind::RelicEquipped {
+        name: name.to_owned(),
+        era: Era::of_relic_name(name),
+        refinement: Some(refinement),
+        refined_now: false,
+        cost: None,
+        at: Location::Mission,
+    })
+}
+
+fn picker_open() -> Event {
+    ev(EventKind::PickerOpen {
+        at: Location::Mission,
+        trigger: "test",
+    })
+}
+
+fn picker_close() -> Event {
+    ev(EventKind::PickerClose {
+        why: "test",
+        chosen: None,
+        open_s: 0.0,
+    })
+}
+
+#[test]
+fn omnia_mission_picker_offers_any_era_and_squad_line() {
+    let (mut d, st) = replay(CLIENT, 2117.5);
+    let c = d.card(&st, 2117.5).unwrap();
+    assert_eq!((c.kind, c.surface), (CardKind::Picker, Surface::Top));
+    assert!(c.title.contains("OMNIA"), "{}", c.title);
+    let crack = c
+        .rows
+        .iter()
+        .filter(|r| r.label == "CRACK" || r.label.is_empty())
+        .count();
+    assert_eq!(crack, 3);
+    let t = c.text();
+    assert!(t.contains("Axi C5"));
+    assert!(t.contains("Neo N2")); // other eras allowed in Omnia
+    assert!(!t.contains("Axi Z9"));
+    let squad = c.row("SQUAD").unwrap().text();
+    assert!(squad.contains("Lith C15"), "{squad}");
+    assert!(squad.contains('★')); // Lith C15 drops a part we need
+    assert!(squad.contains("4p client"), "{squad}");
+}
+
+#[test]
+fn era_from_pending_mission_in_orbiter() {
+    let (mut d, st) = replay(HOST_SYN, 151.5); // the host picks for \"Mot (Void) - Axi Fissure\"
+    let c = d.card(&st, 151.5).unwrap();
+    assert_eq!(c.kind, CardKind::Picker);
+    assert!(c.title.contains("AXI FISSURE"));
+    let t = c.text();
+    assert!(!t.contains("Neo N2"));
+    assert!(!t.contains("Meso G5"));
+    assert!(t.contains("Axi C5"));
+}
+
+#[test]
+fn requiem_only_and_any_era_labels() {
+    let mut d = Director::new(summary(), None);
+    let mut st = picker_state(Era::Requiem);
+    let t = d.card(&st, 1.0).unwrap().text();
+    assert!(t.contains("Requiem Eterna"));
+    assert!(!t.contains("Axi C5"));
+    st.mission = None;
+    assert!(d.card(&st, 1.0).unwrap().title.contains("ANY ERA"));
+}
+
+#[test]
+fn used_counter_until_inventory_sync() {
+    let mut d = Director::new(summary(), None);
+    let mut st = picker_state(Era::Neo);
+    d.on_event(&picker_open(), &st, 0.0);
+    assert!(d.card(&st, 1.0).unwrap().text().contains("Neo N2"));
+    d.on_event(&equip("Neo N2", Refinement::Intact), &st, 2.0);
+    st.picker = None;
+    d.on_event(&picker_close(), &st, 3.0);
+    st = picker_state(Era::Neo);
+    d.on_event(&picker_open(), &st, 10.0);
+    // Our only copy was used this mission.
+    assert!(!d.card(&st, 11.0).unwrap().text().contains("Neo N2"));
+    d.on_event(&ev(EventKind::InventorySync), &st, 12.0);
+    assert!(d.card(&st, 13.0).unwrap().text().contains("Neo N2"));
+}
+
+#[test]
+fn used_counter_kept_until_the_plan_shows_the_sync() {
+    let mut plan = summary();
+    plan.synced = Some(1000.0);
+    let mut d = Director::new(plan.clone(), Some(1000.0));
+    let mut st = picker_state(Era::Neo);
+    d.on_event(&picker_open(), &st, 2000.0);
+    d.on_event(&equip("Neo N2", Refinement::Intact), &st, 2001.0);
+    st.picker = None;
+    d.on_event(&picker_close(), &st, 2002.0);
+    st = picker_state(Era::Neo);
+    d.on_event(&ev(EventKind::InventorySync), &st, 2100.0);
+    d.on_event(&picker_open(), &st, 2101.0);
+    assert!(!d.card(&st, 2102.0).unwrap().text().contains("Neo N2"));
+    d.set_plan(plan.clone(), Some(2125.0)); // a periodic run on the old snapshot
+    assert!(!d.card(&st, 2126.0).unwrap().text().contains("Neo N2"));
+    plan.synced = Some(2140.0); // written after the sync
+    d.set_plan(plan, Some(2170.0));
+    d.on_event(&picker_open(), &st, 2171.0);
+    assert!(d.card(&st, 2172.0).unwrap().text().contains("Neo N2"));
+}
+
+#[test]
+fn equip_shows_rewards_at_refinement_then_hides() {
+    let mut d = Director::new(summary(), None);
+    let st = picker_state(Era::Axi);
+    d.on_event(&picker_open(), &st, 0.0);
+    d.on_event(&equip("Axi K3", Refinement::Radiant), &st, 5.0);
+    let c = d.card(&st, 6.0).unwrap();
+    assert_eq!(c.kind, CardKind::Equipped);
+    let t = c.text();
+    for want in ["10%", "16.67%", "★", "12p", "45d"] {
+        assert!(t.contains(want), "{want} in {t}");
+    }
+    assert!(d.card(&st, 5.0 + EQUIP_VIEW + 0.5).is_none());
+}
+
+#[test]
+fn equipped_card_survives_a_fast_picker_close() {
+    let mut d = Director::new(summary(), None);
+    let mut st = picker_state(Era::Axi);
+    d.on_event(&picker_open(), &st, 0.0);
+    d.on_event(&equip("Axi K3", Refinement::Radiant), &st, 5.0);
+    st.picker = None;
+    d.on_event(&picker_close(), &st, 5.0); // the same poll as the confirm
+    let c = d.card(&st, 5.9).unwrap();
+    assert_eq!(c.kind, CardKind::Equipped);
+    assert!(c.title.contains("RADIANT"));
+    assert!(d.card(&st, 5.0 + EQUIP_VIEW + 0.1).is_none());
+}
+
+#[test]
+fn radshare_and_refine_tips() {
+    let mut plan = summary();
+    plan.relics.retain(|r| r.base == "Axi K3");
+    let mut d = Director::new(plan, None);
+    let mut st = picker_state(Era::Axi);
+    assert!(
+        d.card(&st, 1.0)
+            .unwrap()
+            .row("TIP")
+            .unwrap()
+            .text()
+            .contains("radshare")
+    );
+    st = picker_state(Era::Neo);
+    d.set_plan(summary(), None);
+    let tip = d.card(&st, 1.0).unwrap().row("TIP").unwrap().text();
+    assert!(tip.contains("refine Neo N2 to Radiant"), "{tip}");
+}
+
+#[test]
+fn squad_line_host_and_own_relic_excluded() {
+    let mut d = Director::new(summary(), None);
+    let mut st = picker_state(Era::Axi);
+    st.squad_count = 4;
+    st.is_host = Some(true);
+    let p = "/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum";
+    st.round_relics = vec![
+        ProjectedRelic::from_path(p).unwrap(),
+        ProjectedRelic::from_path(&p.replace("LimboPrimeA", "CitrinePrimeA")).unwrap(),
+    ];
+    let squad = d.card(&st, 1.0).unwrap().row("SQUAD").unwrap().text();
+    assert!(
+        squad.contains("Axi K3") && squad.contains("Axi C8"),
+        "{squad}"
+    );
+    assert!(squad.contains("4p host"));
+    // Once we chose Axi K3 and its projection is ours, it leaves the squad line.
+    d.on_event(&equip("Axi K3", Refinement::Radiant), &st, 2.0);
+    st.relic = Some(overlay_contexts::eelog::EquippedRelic {
+        name: "Axi K3".into(),
+        era: Some(Era::Axi),
+        refinement: Some(Refinement::Radiant),
+        t: 2.0,
+        refined_now: false,
+        path: Some(p.into()),
+        ref_known: true,
+    });
+    st.round_relics.truncate(1);
+    // The equipped card replaces the picker; the squad line itself is empty.
+    assert_eq!(d.card(&st, 2.5).unwrap().kind, CardKind::Equipped);
+}
+
+#[test]
+fn unknown_relic_path_falls_back_to_tier() {
+    let d = Director::new(Plan::default(), None);
+    assert!(
+        d.relic_name_known("/Lotus/Types/Game/Projections/T2VoidProjectionNopeBronze")
+            .is_none()
+    );
+}
+
+#[test]
+fn markup_is_escaped() {
+    let d = Director::new(summary(), None);
+    let c = d.foundry_card().unwrap();
+    let row = c.row("BUILD NOW").unwrap();
+    assert!(row.markup().contains("Sun &amp; Moon"));
+    assert!(row.text().contains("Sun & Moon"));
+}
+
+#[test]
+fn loading_card_client() {
+    let (mut d, st) = replay(CLIENT, 905.8);
+    let c = d.card(&st, 905.8).unwrap();
+    assert_eq!(c.kind, CardKind::Loading);
+    let mission = c.row("MISSION").unwrap().text();
+    assert!(
+        mission.contains("Survival") && mission.contains("Orokin"),
+        "{mission}"
+    );
+    assert!(
+        c.row("RELIC")
+            .unwrap()
+            .text()
+            .contains("Kronen Prime Blade")
+    );
+    assert!(c.row("SQUAD").unwrap().text().contains("client"));
+    assert!(c.rows.len() <= 4);
+}
+
+#[test]
+fn loading_card_host_and_home() {
+    let (mut d, st) = replay(HOST_SYN, 165.5);
+    let c = d.card(&st, 165.5).unwrap();
+    assert_eq!(c.kind, CardKind::Loading);
+    assert!(c.row("SQUAD").unwrap().text().contains("you host"));
+    let (mut d, st) = replay(HOST_SYN, 601.7); // loading back to the orbiter: no card
+    assert!(d.card(&st, 601.7).is_none());
+}
+
+#[test]
+fn countdown_shows_loading_card_in_orbiter() {
+    let (mut d, st) = replay(CLIENT, 896.0);
+    assert_eq!(d.card(&st, 896.0).unwrap().kind, CardKind::Loading);
+}
+
+#[test]
+fn mission_panel_left_only_when_actionable() {
+    let (mut d, st) = replay(CLIENT, 926.5);
+    let c = d.card(&st, 926.5).unwrap();
+    assert_eq!((c.surface, c.kind), (Surface::Left, CardKind::Mission));
+    assert!(c.text().contains("Kronen Prime Blade"));
+    assert!(c.text().contains("reactant"));
+    assert!(d.card(&st, 926.5 + MISSION_SHOW + 1.0).is_none());
+    let mut plan = summary();
+    plan.parts.get_mut("Kronen Prime Blade").unwrap().need = false;
+    plan.need_relics.remove("Axi K3");
+    let (mut d, st) = replay_with(CLIENT, 926.5, Director::new(plan, None));
+    assert!(d.card(&st, 926.5).is_none());
+}
+
+#[test]
+fn cinematic_and_reward_screen_hide() {
+    let (mut d, st) = replay(CLIENT, 925.7); // LotusCinematicInputFilter at 925.643
+    assert!(d.card(&st, 925.7).is_none());
+    let (mut d, st) = replay(CLIENT, 1580.0); // reward screen open, cards unknown
+    assert_eq!(st.context(), overlay_contexts::eelog::Context::RewardScreen);
+    assert!(d.card(&st, 1580.0).is_none());
+}
+
+#[test]
+fn orbiter_card_after_sync_waits_for_a_fresh_plan() {
+    let mut d = Director::new(summary(), Some(0.0));
+    let st = State {
+        location: Location::Orbiter,
+        ..State::default()
+    };
+    d.on_event(&ev(EventKind::InventorySync), &st, 2000.0);
+    assert!(d.card(&st, 2001.0).is_none()); // the plan is older than the sync
+    let mut plan = summary();
+    plan.synced = Some(2010.0);
+    d.set_plan(plan, Some(2030.0));
+    let c = d.card(&st, 2031.0).unwrap();
+    assert_eq!(c.kind, CardKind::Orbiter);
+    assert!(c.rows.len() <= 4);
+    assert!(c.row("SESSION").is_some());
+    assert!(d.card(&st, 2031.0 + ORBITER_SHOW + 1.0).is_none());
+    assert!(d.card(&st, 2100.0).is_none()); // once per sync
+}
+
+#[test]
+fn orbiter_card_falls_back_when_the_planner_is_slow() {
+    let mut d = Director::new(summary(), Some(0.0));
+    let st = State {
+        location: Location::Orbiter,
+        ..State::default()
+    };
+    d.on_event(&ev(EventKind::InventorySync), &st, 5000.0);
+    assert!(d.card(&st, 5000.0 + ORBITER_WAIT - 1.0).is_none());
+    assert_eq!(
+        d.card(&st, 5000.0 + ORBITER_WAIT + 1.0).unwrap().kind,
+        CardKind::Orbiter
+    );
+}
+
+#[test]
+fn orbiter_now_line_counts_f8_entries_down_locally() {
+    let mut plan = summary();
+    plan.now = serde_json::from_str(
+        r#"[{"short": "Axi Survival fissure", "expires": 10000},
+            {"short": "Baro: Primed Chamber", "expires": 300000},
+            {"short": "", "expires": 300000},
+            {"short": "gone", "expires": 100}]"#,
+    )
+    .unwrap();
+    let d = Director::new(plan, None);
+    assert_eq!(
+        d.now_line(10000.0 - 41.0 * 60.0 - 30.0, 2).as_deref(),
+        Some("Axi Survival fissure, 41m  /  Baro: Primed Chamber, 3d 9h")
+    );
+    // Expired entries drop out; without F8 entries the planner's `today` lines show.
+    assert_eq!(
+        d.now_line(20000.0, 2).as_deref(),
+        Some("Baro: Primed Chamber, 3d 5h")
+    );
+    let d = Director::new(summary(), None);
+    assert_eq!(
+        d.now_line(0.0, 2).as_deref(),
+        Some("Varzia relics: Meso E8  /  Omnia (any relic) Survival · Circulus")
+    );
+}
+
+#[test]
+fn foundry_card_timed() {
+    let (mut d, st) = replay(CLIENT, 760.95);
+    assert_eq!(d.card(&st, 761.0).unwrap().kind, CardKind::Foundry);
+    assert!(d.card(&st, 760.913 + FOUNDRY_SHOW + 1.0).is_none());
+}
+
+#[test]
+fn o2_best_reward_card_for_the_goal() {
+    let plan = summary();
+    let cards: Vec<String> = [
+        "Forma Blueprint",
+        "Trinity Prime Systems Blueprint", // 9p, not needed
+        "Akstiletto Prime Barrel",         // needed, 14p
+        "Kronen Prime Blade",              // needed, last part, 12p
+    ]
+    .map(String::from)
+    .to_vec();
+    assert_eq!(best_reward(&plan, &cards), Some(3)); // the last part beats more platinum
+    assert_eq!(best_reward(&plan, &cards[..3]), Some(2)); // needed beats more valuable
+    assert_eq!(best_reward(&plan, &cards[..2]), Some(1)); // nothing needed: platinum
+    assert_eq!(best_reward(&plan, &cards[..1]), None); // unknown to the plan
+
+    let (mut d, st) = replay(CLIENT, 1580.0);
+    d.set_reward_cards(cards);
+    let c = d.card(&st, 1580.0).unwrap();
+    assert_eq!(c.kind, CardKind::Reward);
+    assert_eq!(c.title, "REWARD · CARD 4 OF 4");
+    let take = c.row("TAKE").unwrap().text();
+    assert!(take.starts_with("★ Kronen Prime Blade"), "{take}");
+    assert!(take.contains("last part"));
+    assert!(
+        c.row("ALSO")
+            .unwrap()
+            .text()
+            .contains("Akstiletto Prime Barrel")
+    );
+}
+
+#[test]
+fn o3_next_relic_after_the_reward_screen() {
+    // Host fissure: the reward screen closes at 510.404 and no picker follows (extraction).
+    let close_t = 510.404;
+    let (mut d, st) = replay(HOST_SYN, close_t + 0.5);
+    let c = d.card(&st, close_t + 1.0).unwrap();
+    assert_eq!(c.kind, CardKind::Next);
+    assert_eq!(c.title, "NEXT RELIC · AXI");
+    let next = c.row("NEXT").unwrap().text();
+    assert!(next.starts_with("Axi C5"), "{next}");
+    assert!(!c.text().contains("Neo N2")); // same era only
+    assert!(d.card(&st, close_t + NEXT_SHOW + 1.0).is_none());
+    // In endless the picker reopens 0.1 s after the screen (1236.181 -> 1236.281): its card,
+    // which ranks the next relic too, takes over at once.
+    let (mut d, st) = replay(CLIENT, 1236.5);
+    assert_eq!(d.card(&st, 1236.5).unwrap().kind, CardKind::Picker);
+}
+
+#[test]
+fn equipped_card_gives_way_to_countdown() {
+    let mut d = Director::new(summary(), None);
+    let mut st = State {
+        location: Location::Orbiter,
+        picker: Some(Picker {
+            since: 0.0,
+            at: Location::Orbiter,
+            timer: None,
+            chosen: None,
+        }),
+        pending_mission: Some(PendingMission {
+            display: Some("Mot (Void) - Axi Fissure".into()),
+            node: Some("SolNode405".into()),
+            ..PendingMission::default()
+        }),
+        ..State::default()
+    };
+    d.on_event(&equip("Axi K3", Refinement::Radiant), &st, 5.0);
+    st.picker = None;
+    d.on_event(&picker_close(), &st, 5.1);
+    assert_eq!(d.card(&st, 6.0).unwrap().kind, CardKind::Equipped);
+    st.countdown = Some(5);
+    d.on_event(&ev(EventKind::Countdown { n: 5 }), &st, 7.0);
+    assert_eq!(d.card(&st, 7.5).unwrap().kind, CardKind::Loading);
+}
+
+// --- test_triggers.py: picker windows replayed one poll per second -----------------------
+
+fn per_poll() -> Vec<(f64, Option<CardKind>)> {
+    let plan: Plan = serde_json::from_str(include_str!("fixtures/summary_triggers.json")).unwrap();
+    let mut ctx = LogContext::new();
+    let mut d = Director::new(plan, None);
+    let mut chunks: std::collections::BTreeMap<i64, Vec<&str>> = Default::default();
+    for line in PICKER.split('\n') {
+        let line = line.trim_end_matches('\r');
+        let Some(t) = line.split(' ').next().and_then(|h| h.parse::<f64>().ok()) else {
+            continue;
+        };
+        chunks.entry(t as i64).or_default().push(line);
+    }
+    let mut out = Vec::new();
+    for (sec, lines) in chunks {
+        for line in lines {
+            for e in ctx.feed(line) {
+                d.on_event(&e, ctx.state(), e.t);
+            }
+        }
+        let now = sec as f64 + 0.999;
+        out.push((now, d.card(ctx.state(), now).map(|c| c.kind)));
+    }
+    out
+}
+
+fn kind_at(samples: &[(f64, Option<CardKind>)], t: f64) -> Option<CardKind> {
+    samples
+        .iter()
+        .take_while(|(now, _)| *now <= t)
+        .last()
+        .and_then(|(_, k)| *k)
+}
+
+fn assert_hidden(samples: &[(f64, Option<CardKind>)], lo: f64, hi: f64) {
+    let bad: Vec<_> = samples
+        .iter()
+        .filter(|(t, k)| {
+            *t >= lo && *t < hi && matches!(k, Some(CardKind::Picker | CardKind::Equipped))
+        })
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "picker card visible in [{lo}, {hi}): {bad:?}"
+    );
+}
+
+#[test]
+fn picker_windows_per_poll() {
+    let s = per_poll();
+    // Endless round 2104: open, \"equip Axi A1\" confirmed at 2122.581, closed at 2124.379.
+    assert_eq!(kind_at(&s, 2105.5), Some(CardKind::Picker));
+    assert_eq!(kind_at(&s, 2121.9), Some(CardKind::Picker));
+    assert_eq!(kind_at(&s, 2123.5), Some(CardKind::Equipped));
+    assert_hidden(&s, 2122.581 + EQUIP_VIEW, 2752.0);
+    // Round 1599: refine-and-equip confirmed at 1596.571.
+    assert_eq!(kind_at(&s, 1591.5), Some(CardKind::Picker));
+    assert_eq!(kind_at(&s, 1597.5), Some(CardKind::Equipped));
+    assert_hidden(&s, 1596.571 + EQUIP_VIEW, 1791.0);
+    // Round 1805: refine, then equip [RADIANT] at 1800.591.
+    assert_eq!(kind_at(&s, 1792.5), Some(CardKind::Picker));
+    assert_eq!(kind_at(&s, 1801.5), Some(CardKind::Equipped));
+    assert_hidden(&s, 1800.591 + EQUIP_VIEW, 2104.0);
+    // Orbiter: the input filter blip 3 ms before the picker takes focus is not a close.
+    for t in [885.5, 886.5, 888.5, 889.5] {
+        assert_eq!(kind_at(&s, t), Some(CardKind::Picker), "{t}");
+    }
+    assert_eq!(kind_at(&s, 890.999), Some(CardKind::Equipped));
+    assert_hidden(&s, 890.323 + EQUIP_VIEW, 924.0);
+}
+
+#[test]
+fn picker_card_never_outlives_the_picker() {
+    let mut start = None;
+    for (t, k) in per_poll() {
+        if matches!(k, Some(CardKind::Picker | CardKind::Equipped)) {
+            let s = *start.get_or_insert(t);
+            assert!(t - s < 30.0, "{t}");
+        } else {
+            start = None;
+        }
+    }
+}

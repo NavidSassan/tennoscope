@@ -1,0 +1,1149 @@
+# Sanitized excerpt of a real EE.log (build 2026.10.28.09.54, 2026-12-06): player names,
+# 24-hex account ids, IPs and level hashes replaced by placeholders; chat lines removed.
+482.824 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/Proc/PlayerShip/AeAy.lp ]===
+483.311 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/DemonFrame/DemonFrame wepTypes=/Lotus/Weapons/Tenno/Bows/HuntingBow, /Lotus/Weapons/Tenno/Melee/BrassKnuckles/BrassKnuckles, /Lotus/Weapons/Tenno/Melee/Polearms/FlowerPowerPolearm/FlowerPowerPolearmWep, 
+483.317 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/Frumentarius/Frumentarius wepTypes=/Lotus/Weapons/Corpus/Melee/Hammer/CorpusHammerWeapon, /Lotus/Weapons/Infested/Pistols/InfUzi/InfUziWeapon, /Lotus/Weapons/Tenno/LongGuns/TnHeavyShotgun/TnHeavyShotgunGun, 
+483.317 Script [Info]: Background.lua: EliteAlertMission at SolNode94 (Mercury - Apollodorus)
+483.912 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+484.503 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+537.079 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+537.520 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+559.343 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+559.398 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+632.399 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+700.461 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+700.527 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+700.530 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+713.334 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+713.399 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+760.913 Input [Info]: Subscribing for /Lotus/Interface/Dialog.swf with input filter /EE/Types/Input/MenuInputFilter
+760.913 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+760.913 Script [Info]: DiegeticFoundry.lua: InitializeGrid()
+760.926 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+761.162 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+761.164 Input [Info]: Subscribing for /Lotus/Interface/DiegeticFoundry.swf with input filter /EE/Types/Input/MenuInputFilter
+761.164 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+765.315 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+765.317 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+765.317 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+765.320 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+767.409 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+767.412 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+767.412 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+767.456 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+767.482 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+767.586 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+780.257 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Refine Axi K3 Relic to RADIANT? It will cost 100., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+781.950 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+782.071 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+782.836 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+782.841 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+782.843 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+783.066 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+783.130 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+783.142 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+783.248 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+784.119 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+784.121 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+784.290 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+785.594 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+785.594 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+786.821 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+790.302 Script [Info]: Dialog.lua: Dialog::CreateOk(description=/Lotus/Language/Menu/SocialOverlay_HostUnreachable, title= leftItem=/Menu/Confirm_Item_Ok)
+791.866 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+792.921 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+792.923 Input [Info]: Subscribing for /Lotus/Interface/AcceptInvitePanel.swf with input filter /EE/Types/Input/MenuInputFilter
+792.923 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+793.114 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+793.681 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+793.681 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+794.678 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+798.358 Script [Info]: Dialog.lua: Dialog::CreateOk(description=/Lotus/Language/Menu/SocialOverlay_HostUnreachable, title= leftItem=/Menu/Confirm_Item_Ok)
+799.529 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+800.153 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+800.155 Input [Info]: Subscribing for /Lotus/Interface/AcceptInvitePanel.swf with input filter /EE/Types/Input/MenuInputFilter
+800.155 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+800.346 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+800.586 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+800.586 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+801.110 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+804.564 Script [Info]: Dialog.lua: Dialog::CreateOk(description=/Lotus/Language/Menu/SocialOverlay_HostUnreachable, title= leftItem=/Menu/Confirm_Item_Ok)
+805.474 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+806.856 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+806.858 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+807.049 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+810.349 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+810.349 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+813.298 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+815.950 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+816.385 Net [Info]: JoinSquadSessionCallback. Session id=aaaaaaaaaaaaaaaaaaaa0003, host name=SquadmateB
+816.449 Net [Info]: Num session players: 1
+816.449 Net [Info]: AddSquadMember: TestTenno, mm=FFFFFFFFFFFFFFFFFFFF0001, squadCount=1
+816.449 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 JOIN (host: 0)
+816.449 Net [Info]: Num session players: 2
+816.449 Net [Info]: AddSquadMember: SquadmateB, mm=FFFFFFFFFFFFFFFFFFFF0002, squadCount=2
+816.450 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 JOIN (host: 0)
+816.450 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 MISSION (host: 0)
+816.456 Script [Info]: ThemedSquadOverlay.lua: Joined squad.
+816.458 Script [Info]: ThemedSquadOverlay.lua: _PlayersChanged. 2 member(s) left
+817.850 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+817.852 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+818.043 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+820.430 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+820.433 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+834.084 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+835.281 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+839.176 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+842.171 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+843.469 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+844.274 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+846.053 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+850.745 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+850.749 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+850.753 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+850.795 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+850.798 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+850.802 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/Ninja/Ninja wepTypes=/Lotus/Weapons/Tenno/LongGuns/PaxDuviricusShotgun/PaxDuviricusShotgun, /Lotus/Weapons/Grineer/GrineerPistol/GrineerAkimboPistol, /Lotus/Weapons/Tenno/Melee/Polearms/TnGuandaoPolearm/TnGuandaoPolearmWeapon, 
+850.802 Script [Info]: Background.lua: EliteAlertMission at SolNode185 (Sedna - Berehynia)
+850.803 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+850.806 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+860.738 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+860.739 Script [Info]: ThemedSquadOverlay.lua: Cached mission name=Yuvarium (Lua) - Omnia Fissure (SolNode309)
+860.739 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 MISSION (host: 0)
+868.579 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+868.579 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+870.060 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+870.113 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+870.126 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+870.234 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+870.447 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+870.449 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+870.449 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+870.540 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+870.542 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+870.710 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+883.592 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+883.592 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+884.663 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+884.716 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+884.729 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+884.831 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+885.050 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+885.053 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+885.053 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+888.678 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip Axi K3 Relic [RADIANT] for this mission? It will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+890.323 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+890.444 Net [Info]: SendSquadVote(1)
+890.474 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+890.477 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+890.480 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOADOUT (host: 0)
+890.480 Script [Info]: ThemedSquadOverlay.lua: OnSquadVote: aaaaaaaaaaaaaaaaaaaa0001, 1
+890.480 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 VOTE (host: 0)
+890.480 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 REGION (host: 0)
+890.480 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+890.639 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+891.349 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+892.350 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+892.712 Net [Info]: Num session players: 3
+892.712 Net [Info]: AddSquadMember: SquadmateC, mm=FFFFFFFFFFFFFFFFFFFF0003, squadCount=3
+892.713 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 JOIN (host: 0)
+892.720 Script [Info]: ThemedSquadOverlay.lua: _PlayersChanged. 3 member(s) left
+893.351 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+893.609 Net [Info]: Num session players: 4
+893.609 Net [Info]: AddSquadMember: SquadmateD, mm=FFFFFFFFFFFFFFFFFFFF0004, squadCount=4
+893.609 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 JOIN (host: 0)
+893.617 Script [Info]: ThemedSquadOverlay.lua: _PlayersChanged. 4 member(s) left
+894.352 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+895.354 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 5
+895.354 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+896.348 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 4
+896.348 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+897.350 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 3
+897.350 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+898.351 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 2
+898.351 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+899.352 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 1
+899.352 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+900.351 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 COUNTDOWN (host: 0)
+900.351 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 REGION (host: 0)
+900.543 Net [Info]: MatchingServiceWeb::ProcessSquadMessage received LOAD_LEVEL message mission={"difficulty":"","voidTier":"VoidT6","quest":"","name":"SolNode309_ActiveMission"} teamId=255, hub: , flags: 0
+900.543 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LOAD_LEVEL (host: 0)
+900.785 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/LoadingInputFilter
+902.082 Input [Info]: Subscribing for /Lotus/Interface/Progress.swf with input filter /Lotus/Interface/ProgressInputFilter
+902.082 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+904.900 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 GENERIC_SQUAD_MESSAGE (host: 0)
+905.345 Sys [Info]: Client loaded {"difficulty":"","voidTier":"VoidT6","quest":"","name":"SolNode309_ActiveMission"} with MissionInfo:
+{
+    "missionType" : "MT_SURVIVAL",
+    "faction" : "FC_OROKIN",
+    "gameRules" : "",
+    "uniqueName" : "",
+    "icon" : "",
+    "seed" : 767676,
+    "difficulty" : 1,
+    "missionReward" : {
+        "credits" : 0,
+        "xp" : 0,
+        "items" : [],
+        "countedItems" : [],
+        "countedStoreItems" : [],
+        "randomizedItems" : "/Lotus/Types/Game/MissionDecks/VoidEclipseRewards/VoidEclipseEasyRewards"
+    },
+    "missionRewardExtra" : {
+        "credits" : 0,
+        "xp" : 0,
+        "items" : [],
+        "countedItems" : [],
+        "countedStoreItems" : [],
+        "randomizedItems" : "/Lotus/Types/Game/MissionDecks/VoidEclipseRewards/VoidEclipseEasyExtraRewards"
+    },
+    "enemyCacheOverride" : "",
+    "descText" : "Omnia Fissure",
+    "location" : "SolNode309",
+    "levelOverride" : "/Lotus/Levels/Proc/Orokin/OrokinMoonSurvivalVoidEclipse",
+    "loadingScreenOverride" : "",
+    "enemySpec" : "/Lotus/Types/Game/EnemySpecs/VoidEclipseSurvival",
+    "customEnemies" : [],
+    "customAdvancedSpawners" : [
+        "/Lotus/Types/Enemies/AdvancedSpawners/SentientTrooperSpawner"
+    ],
+    "customNpcEncounters" : [],
+    "extraEnemySpec" : "",
+    "regionalEnemySpawnTag" : "",
+    "regionalEnemySpec" : "",
+    "vipAgent" : "",
+    "vipAgentBeginWavePhrase" : "",
+    "vipLevelModifier" : 0,
+    "minEnemyLevel" : 33,
+    "maxEnemyLevel" : 35,
+    "minSpaceEnemyLevel" : 1,
+    "maxSpaceEnemyLevel" : 1,
+    "maxWaveNum" : 0,
+    "soloMode" : false,
+    "archwingRequired" : false,
+    "isSharkwingMission" : false,
+    "requiredItems" : [],
+    "requiredItemCounts" : [],
+    "consumeRequiredItems" : false,
+    "exclusiveWeapon" : "",
+    "fxLayer" : "",
+    "leadersAlwaysAllowed" : false,
+    "missionUpgrades" : [],
+    "challengesEnabled" : true,
+    "challengeTag" : "",
+    "syndicateTag" : "",
+    "syndicateXP" : 0,
+    "syndicateTitle" : [1, 1],
+    "forceAllyFaction" : false,
+    "masteryReq" : 0,
+    "maxSuitReq" : false,
+    "maxPlayersOverride" : 0,
+    "gravityAtten" : -1,
+    "focusAtten" : 1,
+    "transmissionOverrides" : "/Lotus/Sounds/Lotus/TransmissionSets/Gamemodes/VoidEclipseTransmissions",
+    "buddyAgents" : [],
+    "periodicMissionTag" : "",
+    "periodicMissionCooldown" : 0,
+    "questReq" : "/Lotus/Types/Keys/WarWithinQuest/WarWithinQuestKeyChain",
+    "eomBoss" : "",
+    "eomBossTaunt" : "",
+    "eomBossTransmission" : "",
+    "miscItemFee" : {
+        "ItemCount" : 0,
+        "ItemType" : ""
+    },
+    "transferenceDisabled" : false,
+    "spawnAsOperator" : false,
+    "hubLevelTag" : "",
+    "songFragmentOverride" : [],
+    "alertId" : "",
+    "alertTag" : "",
+    "goalId" : "",
+    "goalTag" : "VoidEclipse",
+    "syndicateId" : "",
+    "invasionId" : "",
+    "sortieId" : "",
+    "sortieTag" : "",
+    "activeMissionId" : "SolNode309_aaaaaaaaaaaaaaaaaaaa0004",
+    "activeMissionTag" : "VoidT6",
+    "jobId" : "",
+    "jobTier" : 0,
+    "invasionAllyFaction" : "FC_GRINEER",
+    "levelKeyName" : "",
+    "levelKeyOwnerId" : "",
+    "keyChainName" : "",
+    "nightmare" : false,
+    "voidStorm" : false,
+    "voidStormId" : "",
+    "prereqIds" : [],
+    "enemyCellId" : "",
+    "enemyCellNodeId" : "",
+    "enemyCellProgress" : 0,
+    "scenarioId" : "",
+    "challengeMissionId" : "",
+    "metadata" : "",
+    "tier" : 0,
+    "bountyTag" : "",
+    "levelAuras" : [],
+    "customAuras" : [],
+    "greedWagers" : [],
+    "skillReqs" : []
+}
+
+905.359 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+905.620 Sys [Info]: ResourceLoader 0x000000003C6220F0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 889,103,312/924,254,208 Footprint: 3,725,230,080 Handles: 0]
+905.775 Sys [Info]: ResourceLoader 0x000000003532F7A0 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) Found 18 items to load (0ms) [Heap: 891,319,872/924,254,208 Footprint: 3,725,168,640 Handles: 0]
+906.777 Sys [Info]: ResourceLoader 0x000000003C95F010 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeBBronze) Found 20 items to load (0ms) [Heap: 902,602,192/924,254,208 Footprint: 3,760,517,120 Handles: 0]
+907.474 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/Proc/Orokin/OrokinMoonSurvivalVoidEclipse/LEVELHASH.lp ]===
+909.848 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 GENERIC_SQUAD_MESSAGE (host: 0)
+911.705 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+911.735 Script [Info]: HudRedux.lua: DBG: HudVis 1
+911.738 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/DemonFrame/DemonFrame wepTypes=/Lotus/Weapons/Tenno/Bows/HuntingBow, /Lotus/Weapons/Tenno/Melee/BrassKnuckles/BrassKnuckles, /Lotus/Weapons/Tenno/Melee/Polearms/FlowerPowerPolearm/FlowerPowerPolearmWep, 
+911.745 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/Ninja/Ninja wepTypes=/Lotus/Weapons/Tenno/LongGuns/PaxDuviricusShotgun/PaxDuviricusShotgun, /Lotus/Weapons/Grineer/GrineerPistol/GrineerAkimboPistol, /Lotus/Weapons/Tenno/Melee/Polearms/TnGuandaoPolearm/TnGuandaoPolearmWeapon, 
+911.745 Script [Info]: Background.lua: EliteAlertMission at SolNode185 (Sedna - Berehynia)
+920.875 Sys [Info]: ResourceLoader 0x000000003788F250 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) Found 20 items to load (0ms) [Heap: 930,190,512/947,650,560 Footprint: 3,784,306,688 Handles: 0]
+924.699 Net [Info]: GameRulesImpl - changing state from SS_WAITING_FOR_PLAYERS to SS_STARTED
+924.699 Game [Info]: OnStateStarted, mission type=MT_SURVIVAL
+924.700 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+924.703 Script [Info]: MissionIntro.lua: MissionName: YUVARIUM
+925.637 Input [Info]: Subscribing for /Lotus/Interface/Dialog.swf with input filter /EE/Types/Input/MenuInputFilter
+925.637 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=SKIP CINEMATIC?, title= leftItem=/Menu/Confirm_Item_Ok, rightItem=/Menu/Confirm_Item_Cancel)
+925.643 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Game/InputFilters/LotusCinematicInputFilter
+925.646 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+926.006 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+926.125 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Game/InputFilters/LotusCinematicInputFilter
+926.127 Input [Info]: Subscribing for /Lotus/Interface/Progress.swf with input filter /Lotus/Interface/ProgressInputFilter
+926.127 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+926.183 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+926.399 Script [Info]: HudRedux.lua: DBG: HudVis 0
+926.400 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+934.692 Script [Info]: Cipher.lua: DBG: HudVis 1
+934.701 Input [Info]: Subscribing for /Lotus/Interface/Cipher.swf with input filter /Lotus/Interface/CipherInputFilter
+934.701 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/CipherInputFilter
+937.940 Script [Info]: Cipher.lua: DBG: HudVis 0
+937.948 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+971.464 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+985.899 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+986.483 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+995.051 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+995.634 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1004.487 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1005.355 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1011.170 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1011.385 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1012.795 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1013.665 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1028.921 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1029.137 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1032.655 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1032.906 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1040.966 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1041.229 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1046.055 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1046.166 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1047.863 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1048.406 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1057.341 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1058.210 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1064.281 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1067.098 Script [Info]: EndOfMatch.lua: Initialize
+1067.098 Script [Info]: EndOfMatch.lua: DBG: HudVis 1
+1067.098 Script [Info]: EndOfMatch.lua: Mission Succeeded
+1067.098 Script [Info]: EndOfMatch.lua: EndOfMatch.lua: GiveMissionRewards. success=true
+1067.098 Script [Info]: EndOfMatch.lua: Connected: true
+1067.098 Sys [Info]: SyndicateXP post checkpoint amount: 494
+1067.099 Script [Info]: EndOfMatch.lua: RewardUtilities: Gave reward tier 0
+1067.099 Script [Info]: EndOfMatch.lua: GetMissionCompleteCreditBonus: 0
+1067.103 Script [Info]: EndOfMatch.lua: Missing icon data!
+1067.104 Script [Info]: EndOfMatch.lua: Missing icon data!
+1067.104 Script [Info]: EndOfMatch.lua: Missing icon data!
+1068.708 Script [Info]: EndOfMatch.lua: DBG: HudVis 0
+1114.931 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1121.189 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1121.370 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1121.739 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1122.322 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1124.743 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1124.937 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1125.681 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1125.896 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1127.092 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1127.309 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1129.305 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1134.658 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1139.595 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1140.464 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1141.897 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1141.932 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1143.197 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1143.350 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1146.695 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1146.709 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1151.667 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1151.855 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1153.530 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1153.990 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1154.817 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1155.033 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1159.755 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1161.874 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 REGION (host: 0)
+1168.133 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1181.999 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1182.868 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1192.056 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1208.396 Script [Info]: SurvivalMission.lua: Survival: Gave reward tier 1 at 0
+1208.396 Script [Info]: SurvivalReward.lua: RewardUtilities: Gave reward tier 0
+1215.814 Sys [Info]: VoidProjections: OpenVoidProjectionRewardScreenRMI
+1215.820 Script [Info]: ProjectionsCountdown.lua: Initialize timer true	5
+1220.820 Script [Info]: ProjectionRewardChoice.lua: Pause countdown done
+1220.821 Input [Info]: Subscribing for /Lotus/Interface/ProjectionRewardChoice.swf with input filter /EE/Types/Input/MenuInputFilter
+1220.821 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1220.829 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1220.829 Sys [Info]: VoidProjections: GetVoidProjectionRewards
+1220.932 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+1220.946 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0005
+1220.946 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+1220.946 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0001
+1220.946 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+1220.987 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0001 gets reward /Lotus/StoreItems/Types/Recipes/Weapons/WeaponParts/PrimeCernosGrip
+1220.987 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0001
+1220.987 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+1220.987 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+1220.987 Sys [Info]: VoidProjections: Sending reward info from aaaaaaaaaaaaaaaaaaaa0001 to host!
+1221.015 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0007
+1221.015 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+1221.177 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0006
+1221.177 Sys [Info]: VoidProjections: Client has reward info for all players now
+1221.177 Script [Info]: ProjectionRewardChoice.lua: Got rewards
+1221.178 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1221.179 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1221.180 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1221.181 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1221.181 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+1236.181 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+1236.181 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1236.181 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1236.185 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1236.187 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1236.187 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1236.191 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1236.194 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1236.233 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1236.234 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1236.234 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1236.234 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1236.234 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1236.245 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1236.268 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+1236.281 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1239.672 Sys [Info]: ResourceLoader 0x000000003C95F010 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) Found 20 items to load (0ms) [Heap: 1,007,688,592/1,035,534,336 Footprint: 3,981,975,552 Handles: 0]
+1239.672 Sys [Info]: ResourceLoader 0x0000000070070FD0 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) Found 20 items to load (0ms) [Heap: 1,007,700,096/1,035,534,336 Footprint: 3,981,975,552 Handles: 0]
+1239.673 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1241.383 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi K3 Relic? It will cost 100 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1242.304 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1242.425 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+UploadChallengeProgress: uploading...
+1242.551 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1242.552 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1242.557 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1242.591 Sys [Info]: ResourceLoader 0x000000007633CDE0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,014,538,624/1,034,747,904 Footprint: 3,981,365,248 Handles: 0]
+1242.591 Sys [Info]: ResourceLoader 0x0000000074E3C440 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,014,544,352/1,034,747,904 Footprint: 3,981,365,248 Handles: 0]
+1242.591 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1242.594 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1242.773 Sys [Info]: ResourceLoader 0x0000000076BF8540 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) Found 18 items to load (0ms) [Heap: 1,008,064,448/1,034,747,904 Footprint: 3,981,369,344 Handles: 0]
+1242.774 Sys [Info]: ResourceLoader 0x0000000074A40200 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) Found 18 items to load (0ms) [Heap: 1,008,074,416/1,034,747,904 Footprint: 3,981,369,344 Handles: 0]
+1242.774 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1247.175 Sys [Info]: ResourceLoader 0x0000000076A32D00 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeABronze) Found 19 items to load (0ms) [Heap: 1,007,423,504/1,034,747,904 Footprint: 3,981,426,688 Handles: 0]
+1247.176 Sys [Info]: ResourceLoader 0x00000000769A3CB0 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeABronze) Found 19 items to load (0ms) [Heap: 1,007,436,480/1,034,747,904 Footprint: 3,981,426,688 Handles: 0]
+1247.176 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item4.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1247.176 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1247.177 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+1247.181 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1247.675 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1250.665 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+1252.267 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+1252.267 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1252.267 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1252.269 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1477.709 Script [Info]: EndOfMatch.lua: Initialize
+1477.709 Script [Info]: EndOfMatch.lua: DBG: HudVis 1
+1477.709 Script [Info]: EndOfMatch.lua: Mission Succeeded
+1477.709 Script [Info]: EndOfMatch.lua: EndOfMatch.lua: GiveMissionRewards. success=true
+1477.709 Script [Info]: EndOfMatch.lua: Connected: true
+1477.709 Sys [Info]: SyndicateXP post checkpoint amount: 3873
+1477.710 Script [Info]: EndOfMatch.lua: RewardUtilities: Gave reward tier 0
+1477.710 Script [Info]: EndOfMatch.lua: GetMissionCompleteCreditBonus: 0
+1477.719 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.720 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.721 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.722 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.722 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.723 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.723 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.723 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.724 Script [Info]: EndOfMatch.lua: Missing icon data!
+1477.724 Script [Info]: EndOfMatch.lua: Missing icon data!
+1485.133 Script [Info]: EndOfMatch.lua: DBG: HudVis 0
+1550.305 Script [Info]: SurvivalMission.lua: Survival: Gave reward tier 2 at 0
+1550.305 Script [Info]: SurvivalReward.lua: RewardUtilities: Gave reward tier 0
+1570.296 Sys [Info]: VoidProjections: OpenVoidProjectionRewardScreenRMI
+1570.301 Script [Info]: ProjectionsCountdown.lua: Initialize timer true	5
+1575.302 Script [Info]: ProjectionRewardChoice.lua: Pause countdown done
+1575.303 Input [Info]: Subscribing for /Lotus/Interface/ProjectionRewardChoice.swf with input filter /EE/Types/Input/MenuInputFilter
+1575.303 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1575.311 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1575.311 Sys [Info]: VoidProjections: GetVoidProjectionRewards
+1575.414 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+1575.421 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0005
+1575.421 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+1575.421 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0001
+1575.421 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+1575.512 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0006
+1575.512 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0001
+1575.512 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+1575.574 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0007
+1575.574 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0001
+1575.601 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0001 gets reward /Lotus/StoreItems/Types/Recipes/Weapons/BowPrimeBlueprint
+1575.601 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0001
+1575.601 Sys [Info]: VoidProjections: Sending reward info from aaaaaaaaaaaaaaaaaaaa0001 to host!
+1575.616 Sys [Info]: VoidProjections: Client has reward info for all players now
+1575.616 Script [Info]: ProjectionRewardChoice.lua: Got rewards
+1575.616 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1575.617 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1575.618 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1575.618 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1575.618 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+1582.082 Net [Info]: NAT bound for client to 10.0.0.2:4955
+1590.621 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1590.621 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1590.621 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+1590.621 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1590.621 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1590.625 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1590.628 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1590.651 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+1590.672 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1590.672 Sys [Info]: ResourceLoader 0x00000000767620D0 (171 root types) Found 1,221 items to load (0ms) [Heap: 1,044,593,632/1,053,032,448 Footprint: 4,032,270,336 Handles: 0]
+1590.672 Sys [Info]: 2 unique static loader(s) running
+1590.672 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1590.672 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1590.672 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+1590.672 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1590.673 Sys [Info]: ResourceLoader 0x0000000076761E00 (171 root types) Found 1,221 items to load (0ms) [Heap: 1,044,636,000/1,053,032,448 Footprint: 4,032,270,336 Handles: 0]
+1590.673 Sys [Info]: 3 unique static loader(s) running
+1590.673 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1590.675 Sys [Info]: Resloader 0x00000000767620D0 (171 root types) starting
+1590.676 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 1 ms/update peak], 1/1/1, 168 item(s), 0k total so far, 55.8% utilization
+1590.676 Sys [Info]: Resource load completed 0x00000000767620D0 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,053 of 1,221)
+1590.681 Sys [Info]: Resloader 0x0000000076761E00 (171 root types) starting
+1590.682 Sys [Info]: Resource load completed 0x0000000076761E00 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,221 of 1,221)
+1590.684 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1590.706 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1590.706 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+1590.719 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1593.952 Sys [Info]: ResourceLoader 0x000000003C6220F0 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) Found 18 items to load (0ms) [Heap: 1,020,369,488/1,053,556,736 Footprint: 4,032,798,720 Handles: 0]
+1593.952 Sys [Info]: 2 unique static loader(s) running
+1593.953 Sys [Info]: ResourceLoader 0x000000006F9ED690 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) Found 18 items to load (0ms) [Heap: 1,020,379,328/1,053,556,736 Footprint: 4,032,798,720 Handles: 0]
+1593.953 Sys [Info]: 3 unique static loader(s) running
+1593.953 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1593.958 Sys [Info]: Resloader 0x000000003C6220F0 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) starting
+1593.958 Sys [Info]: Resource load completed 0x000000003C6220F0 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+1593.972 Sys [Info]: Resloader 0x000000006F9ED690 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) starting
+1593.972 Sys [Info]: Resource load completed 0x000000006F9ED690 (/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+1595.754 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1595.754 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi K3 Relic? It will cost 100 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1596.122 Sys [Info]: ResourceLoader 0x000000003C95F010 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) Found 20 items to load (0ms) [Heap: 1,019,248,368/1,053,163,520 Footprint: 4,032,512,000 Handles: 0]
+1596.122 Sys [Info]: 2 unique static loader(s) running
+1596.123 Sys [Info]: ResourceLoader 0x000000007633CDE0 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) Found 20 items to load (0ms) [Heap: 1,019,259,744/1,053,163,520 Footprint: 4,032,512,000 Handles: 0]
+1596.123 Sys [Info]: 3 unique static loader(s) running
+1596.123 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1596.126 Sys [Info]: Resloader 0x000000003C95F010 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) starting
+1596.126 Sys [Info]: Resource load completed 0x000000003C95F010 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 20 of 20)
+1596.140 Sys [Info]: Resloader 0x000000007633CDE0 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) starting
+1596.140 Sys [Info]: Resource load completed 0x000000007633CDE0 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 20 of 20)
+1596.571 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+1596.571 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1596.692 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1596.692 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+UploadChallengeProgress: uploading...
+1596.831 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1596.832 Sys [Info]: ResourceLoader 0x000000007507EC80 (171 root types) Found 1,221 items to load (1ms) [Heap: 1,019,027,584/1,053,163,520 Footprint: 4,032,446,464 Handles: 0]
+1596.832 Sys [Info]: 2 unique static loader(s) running
+1596.832 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1596.832 Sys [Info]: Resloader 0x000000007507EC80 (171 root types) starting
+1596.833 Sys [Info]: Resource load completed 0x000000007507EC80 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,221 of 1,221)
+1596.838 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1596.871 Sys [Info]: ResourceLoader 0x000000006F8ECD50 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,024,329,392/1,053,163,520 Footprint: 4,032,512,000 Handles: 0]
+1596.871 Sys [Info]: 2 unique static loader(s) running
+1596.871 Sys [Info]: ResourceLoader 0x0000000077823910 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,024,335,120/1,053,163,520 Footprint: 4,032,512,000 Handles: 0]
+1596.871 Sys [Info]: 3 unique static loader(s) running
+1596.871 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1596.874 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1596.878 Sys [Info]: Resloader 0x000000006F8ECD50 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) starting
+1596.878 Sys [Info]: Resource load completed 0x000000006F8ECD50 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) in one pass and 0.0s (I/O ~= 0.0%, inherited 19 of 19)
+1596.885 Sys [Info]: Resloader 0x0000000077823910 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) starting
+1596.885 Sys [Info]: Resource load completed 0x0000000077823910 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) in one pass and 0.0s (I/O ~= 0.4%, inherited 19 of 19)
+OnUploadChallengeProgressResults:mRecentSeasonChallengeCompletions = 0, mRecentChallengeCompletions=0, mSavingRecentSeasonChallengeCompletions=0, mSavingRecentChallengeCompletions=0
+1599.362 Sys [Info]: ResourceLoader 0x000000006E238A70 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeBPlatinum) Found 25 items to load (0ms) [Heap: 1,018,503,072/1,053,163,520 Footprint: 4,032,512,000 Handles: 0]
+1599.363 Sys [Info]: 2 unique static loader(s) running
+1599.363 Sys [Info]: Spot-building /Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeBPlatinum
+1599.363 Sys [Info]: ResourceLoader 0x000000007236C560 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeBPlatinum) Found 25 items to load (0ms) [Heap: 1,018,515,312/1,053,163,520 Footprint: 4,032,512,000 Handles: 0]
+1599.363 Sys [Info]: 3 unique static loader(s) running
+1599.364 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item4.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1599.364 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1599.365 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1599.365 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+1599.366 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+1599.368 Sys [Info]: Resloader 0x000000006E238A70 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeBPlatinum) starting
+1599.368 Sys [Info]: Resource load completed 0x000000006E238A70 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeBPlatinum) in one pass and 0.0s (I/O ~= 0.0%, inherited 25 of 25)
+1599.369 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1599.369 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1599.369 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1599.383 Sys [Info]: Resloader 0x000000007236C560 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeBPlatinum) starting
+1599.383 Sys [Info]: Resource load completed 0x000000007236C560 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeBPlatinum) in one pass and 0.0s (I/O ~= 0.0%, inherited 25 of 25)
+1599.863 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1599.893 Sys [Info]: TRANSMISSION: Received Transmission: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1599.893 Sys [Info]: GiveItem Queuing resource load for Transmission: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1599.893 Sys [Info]: ResourceLoader 0x000000007281D530 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) Found 247 items to load (0ms) [Heap: 1,014,391,888/1,053,163,520 Footprint: 4,032,516,096 Handles: 0]
+1599.893 Sys [Info]: 2 unique static loader(s) running
+1599.899 Sys [Info]: Resloader 0x000000007281D530 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) starting
+1599.913 Sys [Info]: Finished load of Misc batch (1) [0.01s and 4 frames at 3 ms/frame avg, 0 ms/update peak], 1/0/5, 6 item(s), 128k total so far, 1.57% utilization
+1599.913 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 0 ms/update peak], 1/1/1, 1 item(s), 128k total so far, 0.32% utilization
+1599.913 Sys [Info]: Resource load completed 0x000000007281D530 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) in one pass and 0.0s (I/O ~= 0.6%, inherited 240 of 247)
+1599.920 Game [Info]: GetQueuedTransmission returns: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1599.920 Script [Info]: HudRedux.lua: Queuing new transmission: DVoidSurvivalThraxSpawned00140Lotus
+1599.920 Script [Info]: Transmission.lua: USE SLOW UPDATE TOUCH BUTTONS	false
+1599.920 Sys [Info]: Created /Lotus/Interface/Transmission.swf
+1599.920 Script [Info]: HudRedux.lua: Queued a transmission from Hud: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1599.923 Script [Info]: Transmission.lua: Updated pulled nextQueued: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1599.923 Sys [Info]: ResourceLoader 0x000000006F5F72A0 (2 root types) Found 223 items to load (0ms) [Heap: 1,018,223,808/1,053,163,520 Footprint: 4,032,516,096 Handles: 0]
+1599.924 Sys [Info]: 1 unique static loader(s) running
+1599.927 Sys [Info]: Resloader 0x000000006F5F72A0 (2 root types) starting
+1599.927 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 0 ms/update peak], 1/1/1, 1 item(s), 0k total so far, 1.32% utilization
+1599.927 Sys [Info]: Resource load completed 0x000000006F5F72A0 (2 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 222 of 223)
+1599.930 Sys [Info]: Finished new region
+1602.860 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+1604.368 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1604.368 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1604.368 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+1604.368 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1604.368 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1604.371 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1607.429 Sys [Info]: ResourceLoader 0x0000000071E1DC80 (/Lotus/Interface/Cards/Images/PvP/Pistol/HigherAirAimFoVPistolMod.png) Found 1 items to load (0ms) [Heap: 1,035,153,840/1,053,163,520 Footprint: 4,032,917,504 Handles: 0]
+1607.429 Sys [Info]: 1 unique static loader(s) running
+1607.429 Sys [Info]: Resloader 0x0000000071E1DC80 (/Lotus/Interface/Cards/Images/PvP/Pistol/HigherAirAimFoVPistolMod.png) starting
+1607.435 Sys [Info]: Resource load completed 0x0000000071E1DC80 (/Lotus/Interface/Cards/Images/PvP/Pistol/HigherAirAimFoVPistolMod.png) in one pass and 0.0s (I/O ~= 0.0%, inherited 1 of 1)
+1761.634 Script [Info]: SurvivalMission.lua: Survival: Gave reward tier 3 at 0
+1761.634 Script [Info]: SurvivalReward.lua: RewardUtilities: Gave reward tier 1
+1771.562 Sys [Info]: VoidProjections: OpenVoidProjectionRewardScreenRMI
+1771.568 Script [Info]: ProjectionsCountdown.lua: Initialize timer true	5
+1776.569 Script [Info]: ProjectionRewardChoice.lua: Pause countdown done
+1776.570 Input [Info]: Subscribing for /Lotus/Interface/ProjectionRewardChoice.swf with input filter /EE/Types/Input/MenuInputFilter
+1776.570 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1776.578 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1776.578 Sys [Info]: VoidProjections: GetVoidProjectionRewards
+1776.680 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+1776.743 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0007
+1776.743 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0005
+1776.743 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+1776.743 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0001
+1776.756 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0001 gets reward /Lotus/StoreItems/Types/Recipes/Weapons/BowPrimeBlueprint
+1776.757 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0001
+1776.757 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0005
+1776.757 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+1776.757 Sys [Info]: VoidProjections: Sending reward info from aaaaaaaaaaaaaaaaaaaa0001 to host!
+1776.799 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0005
+1776.799 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+1776.847 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0006
+1776.848 Sys [Info]: VoidProjections: Client has reward info for all players now
+1776.848 Script [Info]: ProjectionRewardChoice.lua: Got rewards
+1776.848 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1776.849 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1776.849 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1776.850 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+1776.850 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+1776.854 Sys [Info]: Resloader 0x000000003C91D9B0 (4 root types) starting
+1776.854 Sys [Info]: Resource load completed 0x000000003C91D9B0 (4 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 12 of 12)
+1791.853 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1791.853 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1791.853 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+1791.853 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1791.853 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1791.857 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1791.859 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1791.878 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+1791.898 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1791.899 Sys [Info]: ResourceLoader 0x0000000078567C20 (171 root types) Found 1,221 items to load (0ms) [Heap: 1,059,482,384/1,059,586,048 Footprint: 4,047,421,440 Handles: 0]
+1791.899 Sys [Info]: 2 unique static loader(s) running
+1791.899 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1791.899 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1791.899 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+1791.899 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1791.900 Sys [Info]: ResourceLoader 0x0000000078566150 (171 root types) Found 1,221 items to load (0ms) [Heap: 1,059,524,112/1,059,586,048 Footprint: 4,047,462,400 Handles: 0]
+1791.900 Sys [Info]: 3 unique static loader(s) running
+1791.900 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1791.902 Sys [Info]: Resloader 0x0000000078567C20 (171 root types) starting
+1791.903 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 1 ms/frame avg, 1 ms/update peak], 1/1/1, 168 item(s), 0k total so far, 66.6% utilization
+1791.903 Sys [Info]: Resource load completed 0x0000000078567C20 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,053 of 1,221)
+1791.908 Sys [Info]: Resloader 0x0000000078566150 (171 root types) starting
+1791.908 Sys [Info]: Resource load completed 0x0000000078566150 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,221 of 1,221)
+1791.910 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1791.931 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1791.931 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+1791.943 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1794.218 Sys [Info]: ResourceLoader 0x00000000724B3410 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) Found 20 items to load (0ms) [Heap: 1,034,646,496/1,068,892,160 Footprint: 4,056,637,440 Handles: 0]
+1794.218 Sys [Info]: 2 unique static loader(s) running
+1794.219 Sys [Info]: ResourceLoader 0x0000000073370DD0 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) Found 20 items to load (0ms) [Heap: 1,034,657,760/1,068,892,160 Footprint: 4,056,637,440 Handles: 0]
+1794.219 Sys [Info]: 3 unique static loader(s) running
+1794.219 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1794.224 Sys [Info]: Resloader 0x00000000724B3410 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) starting
+1794.224 Sys [Info]: Resource load completed 0x00000000724B3410 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 20 of 20)
+1794.238 Sys [Info]: Resloader 0x0000000073370DD0 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) starting
+1794.238 Sys [Info]: Resource load completed 0x0000000073370DD0 (/Lotus/Types/Game/Projections/T3VoidProjectionGyrePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 20 of 20)
+1797.326 Sys [Info]: ResourceLoader 0x000000006F8F5CB0 (/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze) Found 18 items to load (0ms) [Heap: 1,033,704,640/1,068,695,552 Footprint: 4,056,412,160 Handles: 0]
+1797.326 Sys [Info]: 2 unique static loader(s) running
+1797.327 Sys [Info]: ResourceLoader 0x0000000072E9BFC0 (/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze) Found 18 items to load (0ms) [Heap: 1,033,714,464/1,068,695,552 Footprint: 4,056,412,160 Handles: 0]
+1797.327 Sys [Info]: 3 unique static loader(s) running
+1797.327 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1797.332 Sys [Info]: Resloader 0x000000006F8F5CB0 (/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze) starting
+1797.332 Sys [Info]: Resource load completed 0x000000006F8F5CB0 (/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+1797.346 Sys [Info]: Resloader 0x0000000072E9BFC0 (/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze) starting
+1797.346 Sys [Info]: Resource load completed 0x0000000072E9BFC0 (/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+1797.403 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1797.403 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi K3 Relic? It will cost 100 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1798.074 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+1798.074 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1798.195 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1798.195 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+UploadChallengeProgress: uploading...
+1798.341 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1798.342 Sys [Info]: ResourceLoader 0x0000000076CCFD60 (171 root types) Found 1,221 items to load (0ms) [Heap: 1,035,065,536/1,068,695,552 Footprint: 4,056,477,696 Handles: 0]
+1798.342 Sys [Info]: 2 unique static loader(s) running
+1798.342 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1798.342 Sys [Info]: Resloader 0x0000000076CCFD60 (171 root types) starting
+1798.343 Sys [Info]: Resource load completed 0x0000000076CCFD60 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,221 of 1,221)
+1798.348 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1798.380 Sys [Info]: ResourceLoader 0x00000000727356F0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,040,194,560/1,068,695,552 Footprint: 4,056,424,448 Handles: 0]
+1798.380 Sys [Info]: 2 unique static loader(s) running
+1798.380 Sys [Info]: ResourceLoader 0x000000007312E7C0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,040,200,304/1,068,695,552 Footprint: 4,056,424,448 Handles: 0]
+1798.380 Sys [Info]: 3 unique static loader(s) running
+1798.380 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1798.384 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1798.387 Sys [Info]: Resloader 0x00000000727356F0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) starting
+1798.387 Sys [Info]: Resource load completed 0x00000000727356F0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) in one pass and 0.0s (I/O ~= 0.0%, inherited 19 of 19)
+1798.394 Sys [Info]: Resloader 0x000000007312E7C0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) starting
+1798.394 Sys [Info]: Resource load completed 0x000000007312E7C0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) in one pass and 0.0s (I/O ~= 0.4%, inherited 19 of 19)
+OnUploadChallengeProgressResults:mRecentSeasonChallengeCompletions = 0, mRecentChallengeCompletions=0, mSavingRecentSeasonChallengeCompletions=0, mSavingRecentChallengeCompletions=0
+1799.885 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1799.885 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip Axi K3 Relic [RADIANT] for this mission? It will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1800.591 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+1800.591 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1800.712 Sys [Info]: ResourceLoader 0x00000000789DB0D0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,034,607,136/1,068,695,552 Footprint: 4,056,449,024 Handles: 0]
+1800.712 Sys [Info]: 2 unique static loader(s) running
+1800.712 Sys [Info]: ResourceLoader 0x00000000784FE960 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) Found 19 items to load (0ms) [Heap: 1,034,608,128/1,068,695,552 Footprint: 4,056,449,024 Handles: 0]
+1800.712 Sys [Info]: 3 unique static loader(s) running
+1800.712 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1800.718 Sys [Info]: Resloader 0x00000000789DB0D0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) starting
+1800.718 Sys [Info]: Resource load completed 0x00000000789DB0D0 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) in one pass and 0.0s (I/O ~= 0.0%, inherited 19 of 19)
+1800.732 Sys [Info]: Resloader 0x00000000784FE960 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) starting
+1800.732 Sys [Info]: Resource load completed 0x00000000784FE960 (/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeAPlatinum) in one pass and 0.0s (I/O ~= 0.0%, inherited 19 of 19)
+1805.274 Sys [Info]: ResourceLoader 0x00000000788CECD0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeABronze) Found 18 items to load (0ms) [Heap: 1,034,258,624/1,068,695,552 Footprint: 4,056,449,024 Handles: 0]
+1805.274 Sys [Info]: 2 unique static loader(s) running
+1805.275 Sys [Info]: ResourceLoader 0x0000000077CFA3E0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeABronze) Found 18 items to load (0ms) [Heap: 1,034,264,432/1,068,695,552 Footprint: 4,056,449,024 Handles: 0]
+1805.275 Sys [Info]: 3 unique static loader(s) running
+1805.275 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item4.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1805.275 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1805.276 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1805.276 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+1805.277 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+1805.281 Sys [Info]: Resloader 0x00000000788CECD0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeABronze) starting
+1805.281 Sys [Info]: Resource load completed 0x00000000788CECD0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+1805.281 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1805.281 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1805.281 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1805.294 Sys [Info]: Resloader 0x0000000077CFA3E0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeABronze) starting
+1805.294 Sys [Info]: Resource load completed 0x0000000077CFA3E0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeABronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+1805.775 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1805.797 Sys [Info]: TRANSMISSION: Received Transmission: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1805.797 Sys [Info]: GiveItem Queuing resource load for Transmission: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1805.797 Sys [Info]: ResourceLoader 0x000000006F9B32D0 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) Found 247 items to load (0ms) [Heap: 1,027,976,512/1,068,433,408 Footprint: 4,056,276,992 Handles: 0]
+1805.797 Sys [Info]: 2 unique static loader(s) running
+1805.801 Sys [Info]: Resloader 0x000000006F9B32D0 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) starting
+1805.810 Sys [Info]: Finished load of Misc batch (1) [0.01s and 4 frames at 1 ms/frame avg, 0 ms/update peak], 1/0/5, 6 item(s), 128k total so far, 0.86% utilization
+1805.810 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 0 ms/update peak], 1/1/1, 1 item(s), 128k total so far, 0.26% utilization
+1805.810 Sys [Info]: Resource load completed 0x000000006F9B32D0 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) in one pass and 0.0s (I/O ~= 0.9%, inherited 240 of 247)
+1805.816 Game [Info]: GetQueuedTransmission returns: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+1805.816 Script [Info]: HudRedux.lua: Queuing new transmission: DVoidSurvivalThraxSpawned00140Lotus
+1805.817 Script [Info]: Transmission.lua: USE SLOW UPDATE TOUCH BUTTONS	false
+1808.772 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+1810.280 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+1810.280 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1810.280 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1810.283 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1810.285 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1810.285 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1810.291 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1822.973 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1823.918 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1976.078 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+1978.352 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1984.700 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Powersuits/PowersuitAbilities/TransferenceInputFilter
+1984.798 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1988.441 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Powersuits/PowersuitAbilities/TransferenceInputFilter
+1988.943 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2063.270 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2069.341 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2076.795 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2078.923 Script [Info]: SurvivalMission.lua: Survival: Gave reward tier 4 at 0
+2078.923 Script [Info]: SurvivalReward.lua: RewardUtilities: Gave reward tier 2
+2082.074 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2084.589 Sys [Info]: VoidProjections: OpenVoidProjectionRewardScreenRMI
+2084.594 Script [Info]: ProjectionsCountdown.lua: Initialize timer true	5
+2089.595 Script [Info]: ProjectionRewardChoice.lua: Pause countdown done
+2089.596 Input [Info]: Subscribing for /Lotus/Interface/ProjectionRewardChoice.swf with input filter /EE/Types/Input/MenuInputFilter
+2089.596 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2089.604 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2089.604 Sys [Info]: VoidProjections: GetVoidProjectionRewards
+2089.707 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+2089.741 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0001 gets reward /Lotus/StoreItems/Types/Recipes/Weapons/WeaponParts/PrimeCernosGrip
+2089.741 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0001
+2089.741 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0005
+2089.741 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+2089.741 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+2089.741 Sys [Info]: VoidProjections: Sending reward info from aaaaaaaaaaaaaaaaaaaa0001 to host!
+2089.762 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0005
+2089.762 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+2089.762 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+2089.811 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0007
+2089.811 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0006
+2089.887 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0006
+2089.887 Sys [Info]: VoidProjections: Client has reward info for all players now
+2089.887 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2089.887 Script [Info]: ProjectionRewardChoice.lua: Got rewards
+2089.888 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2089.888 Sys [Info]: ResourceLoader 0x000000003C9407E0 (4 root types) Found 12 items to load (0ms) [Heap: 1,029,530,384/1,066,336,256 Footprint: 4,076,077,056 Handles: 0]
+2089.888 Sys [Info]: 1 unique static loader(s) running
+2089.888 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2089.888 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2089.889 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2089.889 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2089.889 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+2089.894 Sys [Info]: Resloader 0x000000003C9407E0 (4 root types) starting
+2089.894 Sys [Info]: Resource load completed 0x000000003C9407E0 (4 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 12 of 12)
+2104.894 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2104.894 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2104.894 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+2104.894 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2104.894 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2104.898 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2104.901 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2104.918 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+2104.939 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2104.940 Sys [Info]: ResourceLoader 0x000000007717E4F0 (171 root types) Found 1,221 items to load (0ms) [Heap: 1,057,500,768/1,066,336,256 Footprint: 4,075,929,600 Handles: 0]
+2104.940 Sys [Info]: 2 unique static loader(s) running
+2104.940 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2104.940 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2104.940 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+2104.940 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2104.940 Sys [Info]: ResourceLoader 0x000000007717A740 (171 root types) Found 1,221 items to load (0ms) [Heap: 1,057,544,464/1,066,336,256 Footprint: 4,075,929,600 Handles: 0]
+2104.940 Sys [Info]: 3 unique static loader(s) running
+2104.940 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2104.942 Sys [Info]: Resloader 0x000000007717E4F0 (171 root types) starting
+2104.943 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 1 ms/update peak], 1/1/1, 167 item(s), 0k total so far, 53.9% utilization
+2104.943 Sys [Info]: Resource load completed 0x000000007717E4F0 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,054 of 1,221)
+2104.948 Sys [Info]: Resloader 0x000000007717A740 (171 root types) starting
+2104.949 Sys [Info]: Resource load completed 0x000000007717A740 (171 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,221 of 1,221)
+2104.951 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+2104.971 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2104.971 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+2104.984 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+2114.006 Net [Info]: NAT bound for server to 10.0.0.2:4950
+2117.445 Sys [Info]: ResourceLoader 0x00000000582966E0 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) Found 24 items to load (0ms) [Heap: 1,033,224,512/1,073,872,896 Footprint: 4,083,400,704 Handles: 0]
+2117.445 Sys [Info]: 2 unique static loader(s) running
+2117.446 Sys [Info]: ResourceLoader 0x000000006FB890B0 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) Found 24 items to load (0ms) [Heap: 1,033,238,128/1,073,872,896 Footprint: 4,083,400,704 Handles: 0]
+2117.446 Sys [Info]: 3 unique static loader(s) running
+2117.446 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2117.451 Sys [Info]: Resloader 0x00000000582966E0 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) starting
+2117.451 Sys [Info]: Resource load completed 0x00000000582966E0 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 24 of 24)
+2117.465 Sys [Info]: Resloader 0x000000006FB890B0 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) starting
+2117.466 Sys [Info]: Resource load completed 0x000000006FB890B0 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 24 of 24)
+2121.715 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+2121.715 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip Axi A1 Relic for this mission? It will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+2122.407 Net [Info]: NAT bound for client to 10.0.0.2:4955
+2122.581 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+2122.581 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+2122.701 Sys [Info]: ResourceLoader 0x00000000715CFC30 (/Lotus/Types/Game/Projections/T4VoidProjectionEBronze) Found 17 items to load (0ms) [Heap: 1,034,498,192/1,073,479,680 Footprint: 4,083,052,544 Handles: 0]
+2122.701 Sys [Info]: 2 unique static loader(s) running
+2122.702 Sys [Info]: ResourceLoader 0x0000000038754A20 (/Lotus/Types/Game/Projections/T4VoidProjectionEBronze) Found 17 items to load (0ms) [Heap: 1,034,506,688/1,073,479,680 Footprint: 4,083,052,544 Handles: 0]
+2122.702 Sys [Info]: 3 unique static loader(s) running
+2122.702 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2122.708 Sys [Info]: Resloader 0x00000000715CFC30 (/Lotus/Types/Game/Projections/T4VoidProjectionEBronze) starting
+2122.708 Sys [Info]: Resource load completed 0x00000000715CFC30 (/Lotus/Types/Game/Projections/T4VoidProjectionEBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 17 of 17)
+2122.722 Sys [Info]: Resloader 0x0000000038754A20 (/Lotus/Types/Game/Projections/T4VoidProjectionEBronze) starting
+2122.722 Sys [Info]: Resource load completed 0x0000000038754A20 (/Lotus/Types/Game/Projections/T4VoidProjectionEBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 17 of 17)
+2124.378 Sys [Info]: ResourceLoader 0x0000000073286F90 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeDBronze) Found 18 items to load (0ms) [Heap: 1,033,841,840/1,073,348,608 Footprint: 4,082,995,200 Handles: 0]
+2124.378 Sys [Info]: 2 unique static loader(s) running
+2124.378 Sys [Info]: ResourceLoader 0x00000000714DC6C0 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeDBronze) Found 18 items to load (0ms) [Heap: 1,033,853,232/1,073,348,608 Footprint: 4,082,995,200 Handles: 0]
+2124.378 Sys [Info]: 3 unique static loader(s) running
+2124.379 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2124.379 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2124.380 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2124.380 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+2124.381 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+2124.384 Sys [Info]: Resloader 0x0000000073286F90 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeDBronze) starting
+2124.384 Sys [Info]: Resource load completed 0x0000000073286F90 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeDBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+2124.385 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2124.385 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2124.385 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2124.398 Sys [Info]: Resloader 0x00000000714DC6C0 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeDBronze) starting
+2124.398 Sys [Info]: Resource load completed 0x00000000714DC6C0 (/Lotus/Types/Game/Projections/T1VoidProjectionGyrePrimeDBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 18 of 18)
+2124.878 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2124.905 Sys [Info]: TRANSMISSION: Received Transmission: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+2124.905 Sys [Info]: GiveItem Queuing resource load for Transmission: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+2124.905 Sys [Info]: ResourceLoader 0x00000000701E8130 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) Found 247 items to load (0ms) [Heap: 1,027,005,632/1,073,348,608 Footprint: 4,082,995,200 Handles: 0]
+2124.906 Sys [Info]: 2 unique static loader(s) running
+2124.910 Sys [Info]: Resloader 0x00000000701E8130 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) starting
+2124.918 Sys [Info]: Finished load of Misc batch (1) [0.01s and 4 frames at 1 ms/frame avg, 0 ms/update peak], 1/0/5, 6 item(s), 128k total so far, 1.04% utilization
+2124.918 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 0 ms/update peak], 1/1/1, 1 item(s), 128k total so far, 0.31% utilization
+2124.918 Sys [Info]: Resource load completed 0x00000000701E8130 (/Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus) in one pass and 0.0s (I/O ~= 0.7%, inherited 240 of 247)
+2124.924 Game [Info]: GetQueuedTransmission returns: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+2124.924 Script [Info]: HudRedux.lua: Queuing new transmission: DVoidSurvivalThraxSpawned00140Lotus
+2124.925 Script [Info]: Transmission.lua: USE SLOW UPDATE TOUCH BUTTONS	false
+2124.925 Sys [Info]: Created /Lotus/Interface/Transmission.swf
+2124.925 Script [Info]: HudRedux.lua: Queued a transmission from Hud: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+2124.928 Script [Info]: Transmission.lua: Updated pulled nextQueued: /Lotus/Sounds/Dialog/CorruptedLuaVoidSurvival/DVoidSurvivalThraxSpawned00140Lotus
+2124.928 Sys [Info]: ResourceLoader 0x000000007272BC60 (2 root types) Found 223 items to load (0ms) [Heap: 1,032,175,248/1,073,348,608 Footprint: 4,082,995,200 Handles: 0]
+2124.928 Sys [Info]: 1 unique static loader(s) running
+2124.931 Sys [Info]: Resloader 0x000000007272BC60 (2 root types) starting
+2124.931 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 0 ms/update peak], 1/1/1, 1 item(s), 1216k total so far, 1.21% utilization
+2124.931 Sys [Info]: Resource load completed 0x000000007272BC60 (2 root types) in one pass and 0.0s (I/O ~= 6.6%, inherited 222 of 223)
+2124.935 Sys [Info]: Finished new region
+2127.876 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+2128.029 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdCinematicSkipEnd
+2129.384 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2129.384 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2129.384 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+2129.384 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2129.384 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2129.386 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2129.389 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+2129.389 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+2129.395 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2131.005 Game [Info]: Moonwalk debug: TennoAvatar31 Setting PM_DODGE to true
+2131.005 Game [Info]: MotionController::DoDodgeRoll TennoMotion Setting PM_DODGE to true
+2131.855 Game [Info]: Moonwalk debug: TennoAvatar31 Setting PM_DODGE to false
+2131.855 Game [Info]: WallSlideController::ProcessAnimEvent TennoPlayerWallSlideController Setting PM_DODGE to false
+2133.710 Sys [Info]: client received full cache!
+2133.766 Game [Info]: Moonwalk debug: TennoAvatar31 Setting PM_DODGE to true
+2133.766 Game [Info]: MotionController::DoDodgeRoll TennoMotion Setting PM_DODGE to true
+2134.567 Game [Info]: Moonwalk debug: TennoAvatar31 Setting PM_DODGE to false
+2134.567 Game [Info]: WallSlideController::ProcessAnimEvent TennoPlayerWallSlideController Setting PM_DODGE to false
+2139.419 Game [Info]: TennoAvatar33 removing invis request from /Lotus/Powersuits/Bard/Abilities/BardJam.lua
+2139.419 Script [Info]: BardJam.lua: ABLIB: RemoveInvis TennoAvatar33
+2139.419 Game [Info]: SentinelAvatar34 removing invis request from /Lotus/Powersuits/Bard/Abilities/BardJam.lua
+2139.419 Script [Info]: BardJam.lua: ABLIB: RemoveInvis SentinelAvatar34
+2139.748 Sys [Info]: TRANSMISSION: Received Transmission: /Lotus/Sounds/Dialog/VoidRelics/DVRCReactNeededLotus
+2139.885 Sys [Warning]: GetPickUpItemType() == NULL;
+2139.892 Sys [Info]: Created /Lotus/Interface/SurvivalReward.swf
+2140.331 Game [Info]: Moonwalk debug: TennoAvatar29 Setting PM_DODGE to false
+2204.667 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2206.022 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2207.434 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2211.280 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2211.419 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2216.145 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2274.501 Net [Info]: RemoveSquadMember: SquadmateD has been removed from the squad , squadCount=3
+2274.501 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LEAVE (host: 0)
+2356.997 Script [Info]: HudRedux.lua: DBG: HudVis 1
+2356.997 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+2356.997 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2357.196 Script [Info]: ThemedSquadOverlay.lua: _PlayersChanged. 3 member(s) left
+2358.752 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+2362.344 Script [Info]: Dialog.lua: Dialog::SendResult(5)
+2363.554 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+2363.675 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+2365.949 Script [Info]: HudRedux.lua: DBG: HudVis 0
+2365.951 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2365.953 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2366.144 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2372.917 Script [Info]: SurvivalMission.lua: Survival: Gave reward tier 5 at 0
+2372.917 Script [Info]: SurvivalReward.lua: RewardUtilities: Gave reward tier 0
+2382.909 Sys [Info]: VoidProjections: OpenVoidProjectionRewardScreenRMI
+2382.914 Script [Info]: ProjectionsCountdown.lua: Initialize timer true	5
+2387.915 Script [Info]: ProjectionRewardChoice.lua: Pause countdown done
+2387.916 Input [Info]: Subscribing for /Lotus/Interface/ProjectionRewardChoice.swf with input filter /EE/Types/Input/MenuInputFilter
+2387.916 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2387.924 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2387.924 Sys [Info]: VoidProjections: GetVoidProjectionRewards
+2388.026 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+2388.047 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0001 gets reward /Lotus/StoreItems/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsBlueprint
+2388.047 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0001
+2388.047 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0005
+2388.047 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+2388.047 Sys [Info]: VoidProjections: Sending reward info from aaaaaaaaaaaaaaaaaaaa0001 to host!
+2388.103 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0005
+2388.103 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0007
+2388.117 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0007
+2388.117 Sys [Info]: VoidProjections: Client has reward info for all players now
+2388.117 Script [Info]: ProjectionRewardChoice.lua: Got rewards
+2388.118 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2388.119 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2388.120 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2388.120 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+2403.123 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+2403.123 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2403.123 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2403.126 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2403.128 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2403.177 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2403.177 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2403.177 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2403.177 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2403.178 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2403.192 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+2403.210 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+2403.224 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+2406.679 Sys [Info]: ResourceLoader 0x0000000076DAFC70 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) Found 24 items to load (0ms) [Heap: 1,014,985,072/1,072,955,392 Footprint: 4,084,232,192 Handles: 0]
+2406.680 Sys [Info]: ResourceLoader 0x000000006FE8D410 (/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze) Found 24 items to load (0ms) [Heap: 1,014,998,336/1,072,955,392 Footprint: 4,084,232,192 Handles: 0]
+2406.680 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2414.277 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip Neo K10 Relic [EXCEPTIONAL] for this mission? It will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+2415.066 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+2415.187 Sys [Info]: ResourceLoader 0x000000007007ECB0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeBSilver) Found 20 items to load (0ms) [Heap: 1,013,737,440/1,072,955,392 Footprint: 4,084,232,192 Handles: 0]
+2415.187 Sys [Info]: ResourceLoader 0x00000000728D6AF0 (/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeBSilver) Found 20 items to load (0ms) [Heap: 1,013,744,480/1,072,955,392 Footprint: 4,084,232,192 Handles: 0]
+2415.187 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2415.202 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2415.203 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+2415.208 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2415.702 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2418.699 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+2420.201 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+2420.201 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2420.201 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2420.204 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2420.207 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+2420.207 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+2420.213 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2491.567 Net [Info]: RemoveSquadMember: SquadmateC has been removed from the squad , squadCount=2
+2491.567 Game [Info]: HandleSquadMessage from 10.0.0.1:4950 LEAVE (host: 0)
+2536.133 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2542.142 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2543.003 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2544.944 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2593.759 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2596.332 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2597.201 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2606.831 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2607.046 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2609.857 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2610.725 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2620.016 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2704.594 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2710.615 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2711.485 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2718.814 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2722.499 Script [Info]: SurvivalMission.lua: Survival: Gave reward tier 6 at 0
+2722.499 Script [Info]: SurvivalReward.lua: RewardUtilities: Gave reward tier 0
+2732.469 Sys [Info]: VoidProjections: OpenVoidProjectionRewardScreenRMI
+2732.475 Script [Info]: ProjectionsCountdown.lua: Initialize timer true	5
+2733.615 Script [Info]: HudRedux.lua: DBG: HudVis 1
+2733.615 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+2733.615 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2733.813 Script [Info]: ThemedSquadOverlay.lua: _PlayersChanged. 2 member(s) left
+2737.555 Script [Info]: ProjectionRewardChoice.lua: Pause countdown done
+2737.621 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2737.621 Sys [Info]: VoidProjections: GetVoidProjectionRewards
+2737.635 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0005
+2737.635 Sys [Info]: VoidProjections: Still waiting on response from aaaaaaaaaaaaaaaaaaaa0001
+2737.662 Script [Info]: OverlayBackground.lua: DBG: HudVis 2
+2737.809 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0001 gets reward /Lotus/StoreItems/Types/Recipes/WarframeRecipes/GyrePrimeSystemsBlueprint
+2737.809 Sys [Info]: VoidProjections: Client got reward info from aaaaaaaaaaaaaaaaaaaa0001
+2737.809 Sys [Info]: VoidProjections: Sending reward info from aaaaaaaaaaaaaaaaaaaa0001 to host!
+2737.829 Sys [Info]: VoidProjections: Client has reward info for all players now
+2737.829 Script [Info]: ProjectionRewardChoice.lua: Got rewards
+2737.829 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2737.830 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2737.830 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+2737.831 Sys [Info]: Resloader 0x000000003C92E840 (2 root types) starting
+2737.831 Sys [Info]: Resource load completed 0x000000003C92E840 (2 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 6 of 6)
+2752.829 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2752.829 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2752.829 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+2752.829 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2752.829 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2752.880 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2752.881 Sys [Info]: ResourceLoader 0x000000007036B2E0 (172 root types) Found 1,230 items to load (0ms) [Heap: 1,023,980,240/1,072,955,392 Footprint: 4,086,128,640 Handles: 0]
+2752.881 Sys [Info]: 2 unique static loader(s) running
+2752.881 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2752.881 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 3
+2752.881 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+2752.881 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2752.882 Sys [Info]: ResourceLoader 0x00000000281A0CE0 (172 root types) Found 1,230 items to load (0ms) [Heap: 1,024,153,104/1,072,955,392 Footprint: 4,086,128,640 Handles: 0]
+2752.882 Sys [Info]: 3 unique static loader(s) running
+2752.882 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2752.884 Sys [Info]: Resloader 0x000000007036B2E0 (172 root types) starting
+2752.885 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 1 ms/update peak], 1/1/1, 170 item(s), 0k total so far, 46.9% utilization
+2752.885 Sys [Info]: Resource load completed 0x000000007036B2E0 (172 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,060 of 1,230)
+2752.885 Script [Info]: HudRedux.lua: DBG: HudVis 2
+2752.887 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2752.889 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+2752.889 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2752.895 Sys [Info]: Resloader 0x00000000281A0CE0 (172 root types) starting
+2752.895 Sys [Info]: Resource load completed 0x00000000281A0CE0 (172 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,230 of 1,230)
+2752.897 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+2752.919 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2752.919 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+2752.930 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+2753.032 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+2758.233 Sys [Info]: ResourceLoader 0x000000006F800810 (/Lotus/Types/Game/Projections/T3VoidProjectionStyanaxPrimeBBronze) Found 21 items to load (0ms) [Heap: 994,450,944/1,072,955,392 Footprint: 4,086,063,104 Handles: 0]
+2758.233 Sys [Info]: 2 unique static loader(s) running
+2758.233 Sys [Info]: ResourceLoader 0x0000000071523F20 (/Lotus/Types/Game/Projections/T3VoidProjectionStyanaxPrimeBBronze) Found 21 items to load (0ms) [Heap: 994,456,704/1,072,955,392 Footprint: 4,086,063,104 Handles: 0]
+2758.233 Sys [Info]: 3 unique static loader(s) running
+2758.233 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2758.239 Sys [Info]: Resloader 0x000000006F800810 (/Lotus/Types/Game/Projections/T3VoidProjectionStyanaxPrimeBBronze) starting
+2758.239 Sys [Info]: Resource load completed 0x000000006F800810 (/Lotus/Types/Game/Projections/T3VoidProjectionStyanaxPrimeBBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 21 of 21)
+2758.253 Sys [Info]: Resloader 0x0000000071523F20 (/Lotus/Types/Game/Projections/T3VoidProjectionStyanaxPrimeBBronze) starting
+2758.253 Sys [Info]: Resource load completed 0x0000000071523F20 (/Lotus/Types/Game/Projections/T3VoidProjectionStyanaxPrimeBBronze) in one pass and 0.0s (I/O ~= 0.0%, inherited 21 of 21)
+2769.595 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+2769.595 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi C5 Relic? It will cost 50 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+2770.377 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+2770.377 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+2770.498 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+2770.498 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+UploadChallengeProgress: uploading...
+2770.742 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2770.743 Sys [Info]: ResourceLoader 0x000000003C616D40 (173 root types) Found 1,231 items to load (0ms) [Heap: 997,859,824/1,072,955,392 Footprint: 4,086,063,104 Handles: 0]
+2770.743 Sys [Info]: 2 unique static loader(s) running
+2770.743 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2770.743 Sys [Info]: Resloader 0x000000003C616D40 (173 root types) starting
+2770.744 Sys [Info]: Finished load of Flyweight batch (1) [0.00s and 0 frames at 0 ms/frame avg, 1 ms/update peak], 1/1/1, 1 item(s), 0k total so far, 5.45% utilization
+2770.744 Sys [Info]: Resource load completed 0x000000003C616D40 (173 root types) in one pass and 0.0s (I/O ~= 0.0%, inherited 1,230 of 1,231)
+2770.750 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+2770.778 Sys [Info]: ResourceLoader 0x00000000582CC700 (/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBGold) Found 14 items to load (0ms) [Heap: 1,001,046,720/1,072,955,392 Footprint: 4,086,128,640 Handles: 0]
+2770.778 Sys [Info]: 2 unique static loader(s) running
+2770.778 Sys [Info]: ResourceLoader 0x0000000075135F40 (/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBGold) Found 14 items to load (0ms) [Heap: 1,001,052,336/1,072,955,392 Footprint: 4,086,128,640 Handles: 0]
+2770.778 Sys [Info]: 3 unique static loader(s) running
+2770.778 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2770.781 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+2770.785 Sys [Info]: Resloader 0x00000000582CC700 (/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBGold) starting
+2770.785 Sys [Info]: Resource load completed 0x00000000582CC700 (/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBGold) in one pass and 0.0s (I/O ~= 0.0%, inherited 14 of 14)
+2770.790 Sys [Info]: Resloader 0x0000000075135F40 (/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBGold) starting
+2770.790 Sys [Info]: Resource load completed 0x0000000075135F40 (/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBGold) in one pass and 0.0s (I/O ~= 0.5%, inherited 14 of 14)
+2770.798 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2770.799 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2770.799 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+2770.800 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+2770.805 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2770.805 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2770.805 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+OnUploadChallengeProgressResults:mRecentSeasonChallengeCompletions = 0, mRecentChallengeCompletions=0, mSavingRecentSeasonChallengeCompletions=0, mSavingRecentChallengeCompletions=0
+2771.305 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2771.326 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2771.328 Input [Info]: Subscribing for /Lotus/Interface/ProjectionRewardChoice.swf with input filter /EE/Types/Input/MenuInputFilter
+2771.328 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2774.296 Script [Info]: OverlayBackground.lua: DBG: HudVis 1
+2775.805 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+2775.805 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2775.805 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2775.807 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2801.054 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoEquippedMeleeFilter
+2838.069 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter

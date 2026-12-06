@@ -1,0 +1,74 @@
+{
+ "relics": [
+  {
+   "base": "Axi A1",
+   "era": "Axi",
+   "n": 3,
+   "refs": {
+    "Intact": 3
+   },
+   "use": "Intact",
+   "p": 13,
+   "p_rad": 30,
+   "last": false,
+   "rewards": [
+    [
+     "Akstiletto Prime Barrel",
+     "Uncommon",
+     11,
+     13,
+     17,
+     20
+    ],
+    [
+     "Braton Prime Stock",
+     "Common",
+     25.33,
+     23.33,
+     20,
+     16.67
+    ]
+   ]
+  },
+  {
+   "base": "Axi K3",
+   "era": "Axi",
+   "n": 2,
+   "refs": {
+    "Radiant": 2
+   },
+   "use": "Radiant",
+   "p": 10,
+   "p_rad": 10,
+   "last": true,
+   "rewards": [
+    [
+     "Kronen Prime Blade",
+     "Rare",
+     2,
+     4,
+     6,
+     10
+    ]
+   ]
+  }
+ ],
+ "need_relics": {
+  "Axi A1": [
+   "Akstiletto Prime Barrel"
+  ],
+  "Axi K3": [
+   "Kronen Prime Blade"
+  ]
+ },
+ "parts": {
+  "Akstiletto Prime Barrel": {
+   "need": true,
+   "have": 0
+  },
+  "Kronen Prime Blade": {
+   "need": true,
+   "last": true
+  }
+ }
+}

@@ -1,0 +1,253 @@
+{
+ "synced": 1000,
+ "today": [
+  "Varzia relics: Meso E8",
+  "Omnia (any relic) Survival · Circulus"
+ ],
+ "ready_now": [
+  "Garuda",
+  "Sun & Moon"
+ ],
+ "ready_blocked": [
+  "Catabolyst"
+ ],
+ "closest": [
+  {
+   "name": "Akbolto Prime",
+   "missing": [
+    "Receiver"
+   ],
+   "via": [
+    "Axi A3"
+   ],
+   "have": 5,
+   "need": 6
+  }
+ ],
+ "crack": [
+  {
+   "relic": "Axi C5",
+   "p": 64,
+   "last": true,
+   "era": "Axi",
+   "refinement": "Intact"
+  }
+ ],
+ "level": [
+  "Centaur",
+  "Grattler"
+ ],
+ "mastery": {
+  "done": 422,
+  "total": 777,
+  "xp_left": 1334000
+ },
+ "void_traces": 489,
+ "traces_to_radiant": 100,
+ "delta_session": {
+  "text": "+2 mastered (Voidrig, Sydon) · 4 relics opened"
+ },
+ "relics": [
+  {
+   "base": "Axi C5",
+   "era": "Axi",
+   "n": 4,
+   "refs": {
+    "Intact": 4
+   },
+   "use": "Intact",
+   "p": 64,
+   "p_rad": 64,
+   "last": true,
+   "rewards": []
+  },
+  {
+   "base": "Neo N2",
+   "era": "Neo",
+   "n": 1,
+   "refs": {
+    "Intact": 1
+   },
+   "use": "Intact",
+   "p": 27,
+   "p_rad": 45,
+   "last": false,
+   "rewards": []
+  },
+  {
+   "base": "Meso G5",
+   "era": "Meso",
+   "n": 2,
+   "refs": {
+    "Intact": 2
+   },
+   "use": "Intact",
+   "p": 60,
+   "p_rad": 60,
+   "last": false,
+   "rewards": []
+  },
+  {
+   "base": "Lith D7",
+   "era": "Lith",
+   "n": 5,
+   "refs": {
+    "Intact": 5
+   },
+   "use": "Intact",
+   "p": 20,
+   "p_rad": 20,
+   "last": false,
+   "rewards": []
+  },
+  {
+   "base": "Axi K3",
+   "era": "Axi",
+   "n": 4,
+   "refs": {
+    "Radiant": 4
+   },
+   "use": "Radiant",
+   "p": 10,
+   "p_rad": 10,
+   "last": false,
+   "rewards": [
+    [
+     "Kronen Prime Blade",
+     "Rare",
+     2,
+     4,
+     6,
+     10
+    ],
+    [
+     "Forma Blueprint",
+     "Common",
+     25.33,
+     23.33,
+     20,
+     16.67
+    ]
+   ]
+  },
+  {
+   "base": "Axi A1",
+   "era": "Axi",
+   "n": 3,
+   "refs": {
+    "Intact": 3
+   },
+   "use": "Intact",
+   "p": 13,
+   "p_rad": 13,
+   "last": false,
+   "rewards": [
+    [
+     "Akstiletto Prime Barrel",
+     "Uncommon",
+     11,
+     13,
+     17,
+     20
+    ],
+    [
+     "Trinity Prime Systems Blueprint",
+     "Common",
+     25.33,
+     23.33,
+     20,
+     16.67
+    ]
+   ]
+  },
+  {
+   "base": "Requiem Eterna",
+   "era": "Requiem",
+   "n": 2,
+   "refs": {
+    "Intact": 2
+   },
+   "use": "Intact",
+   "p": 30,
+   "p_rad": 30,
+   "last": false,
+   "rewards": []
+  },
+  {
+   "base": "Axi Z9",
+   "era": "Axi",
+   "n": 1,
+   "refs": {
+    "Intact": 1
+   },
+   "use": "Intact",
+   "p": 0,
+   "p_rad": 0,
+   "last": false,
+   "rewards": []
+  }
+ ],
+ "need_relics": {
+  "Axi C5": [
+   "Corinth Prime Barrel"
+  ],
+  "Neo N2": [
+   "Vasto Prime Barrel"
+  ],
+  "Axi K3": [
+   "Kronen Prime Blade"
+  ],
+  "Axi A1": [
+   "Akstiletto Prime Barrel"
+  ],
+  "Lith C15": [
+   "Cedo Prime Blueprint"
+  ],
+  "Meso G5": [
+   "Gunsen Prime Blade"
+  ],
+  "Lith D7": [
+   "Paris Prime String"
+  ],
+  "Requiem Eterna": [
+   "Kuva"
+  ]
+ },
+ "relic_names": {
+  "T4VoidProjectionLimboPrimeA": "Axi K3",
+  "T1VoidProjectionCitrinePrimeD": "Lith C15",
+  "T3VoidProjectionGyrePrimeA": "Neo K9",
+  "T4VoidProjectionCitrinePrimeA": "Axi C8",
+  "T4VoidProjectionEBronze": "Axi A1"
+ },
+ "parts": {
+  "Kronen Prime Blade": {
+   "need": true,
+   "have": 0,
+   "plat": 12,
+   "ducats": 45,
+   "last": true,
+   "ids": [
+    "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade"
+   ]
+  },
+  "Akstiletto Prime Barrel": {
+   "need": true,
+   "have": 1,
+   "plat": 14,
+   "ducats": 25
+  },
+  "Trinity Prime Systems Blueprint": {
+   "have": 1,
+   "plat": 9,
+   "ducats": 15,
+   "ids": [
+    "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsBlueprint"
+   ]
+  },
+  "Corinth Prime Barrel": {
+   "need": true,
+   "last": true
+  }
+ }
+}
