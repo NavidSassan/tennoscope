@@ -27,9 +27,10 @@ use serde::Serialize;
 const CONFIRM: &str = "Dialog::CreateOkCancel(description=Are you sure you want to accept this trade? You are offering:";
 const RECEIVE_HEAD: &str = "and will receive from ";
 const RECEIVE_TAIL: &str = " the following:";
-const SUCCESS: &str = "The trade was successful!";
-const FAILED: &str = "The trade failed";
-const CANCELLED: &str = "The trade was cancelled";
+/// The result dialogs, matched as the dialog call itself so an unrelated line quoting the words
+/// (chat is never in EE.log, but a future script line could be) cannot complete a trade.
+const RESULT: &str = "Dialog::CreateOk(description=The trade ";
+const SUCCESS: &str = "Dialog::CreateOk(description=The trade was successful!";
 const SESSION: &str = "Sys [Diag]: Current time:";
 
 /// A dialog item name to its catalog path.
@@ -61,14 +62,16 @@ enum Side {
     Received,
 }
 
-/// A dialog being read. Its raw text lives only here, only until the dialog resolves or fails.
+/// A dialog being read. It holds only what has already resolved: catalog paths, quantities and
+/// plat. A line that does not resolve ends the dialog, so no raw dialog text outlives the call
+/// that read it.
 struct Pending {
     log_seconds: f64,
     side: Side,
-    separators: u32,
-    /// Raw item text, kept only until the trade completes and every line resolves.
-    offered: Vec<String>,
-    received: Vec<String>,
+    offered: Vec<TradeLine>,
+    received: Vec<TradeLine>,
+    platinum_offered: i64,
+    platinum_received: i64,
     /// The dialog text has ended; the trade waits for its result.
     closed: bool,
 }
@@ -81,6 +84,12 @@ pub struct TradeLog {
     resolve: Resolver,
     session_unix: Option<i64>,
     pending: Option<Pending>,
+}
+
+/// What one line inside a dialog turned out to be.
+enum Item {
+    Platinum(u32),
+    Line(TradeLine),
 }
 
 impl TradeLog {
@@ -107,83 +116,106 @@ impl TradeLog {
             self.pending = log_seconds(line).map(|log_seconds| Pending {
                 log_seconds,
                 side: Side::Offered,
-                separators: 0,
                 offered: Vec::new(),
                 received: Vec::new(),
+                platinum_offered: 0,
+                platinum_received: 0,
                 closed: false,
             });
             return None;
         }
-        let pending = self.pending.as_mut()?;
-        if !pending.closed {
-            // A timestamped line inside the dialog means the dialog text was cut off: drop it
-            // rather than record half a trade.
-            if log_seconds(line).is_some() {
+        let closed = self.pending.as_ref()?.closed;
+        if !closed {
+            if !self.read_dialog_line(line) {
                 self.pending = None;
-                return None;
             }
-            let text = line.trim();
-            if text.starts_with(RECEIVE_HEAD) && text.ends_with(RECEIVE_TAIL) {
-                pending.separators += 1;
-                pending.side = Side::Received;
-                return None;
-            }
-            let (item, end) = match text.find(", title=").or_else(|| text.find(", leftItem=")) {
-                Some(at) => (&text[..at], true),
-                None => (text, false),
-            };
-            let item = item.trim();
-            if !item.is_empty() {
-                match pending.side {
-                    Side::Offered => pending.offered.push(item.to_owned()),
-                    Side::Received => pending.received.push(item.to_owned()),
-                }
-            }
-            pending.closed = end;
             return None;
         }
-        if line.contains(SUCCESS) {
-            let pending = self.pending.take()?;
-            return self.finish(pending);
+        if !line.contains(RESULT) {
+            return None;
         }
-        if line.contains(FAILED) || line.contains(CANCELLED) {
-            self.pending = None;
+        // Success or not, the dialog is answered.
+        let pending = self.pending.take()?;
+        if !line.contains(SUCCESS) {
+            return None;
         }
-        None
+        self.finish(pending)
     }
 
-    /// The trade as it may be stored, or `None` when anything about it is not recognized.
-    fn finish(&self, pending: Pending) -> Option<Trade> {
-        let session = self.session_unix?;
-        if pending.separators != 1 || pending.side != Side::Received {
+    /// Fold one line of the open dialog into it. `false` means the dialog is not one this reader
+    /// recognizes and must be dropped.
+    fn read_dialog_line(&mut self, line: &str) -> bool {
+        // A timestamped line inside the dialog means the dialog text was cut off.
+        if log_seconds(line).is_some() {
+            return false;
+        }
+        let text = line.trim();
+        if text.starts_with(RECEIVE_HEAD) && text.ends_with(RECEIVE_TAIL) {
+            // The partner's line: matched, never kept. A second one is a dialog we do not know.
+            let Some(pending) = self.pending.as_mut() else {
+                return false;
+            };
+            if pending.side == Side::Received {
+                return false;
+            }
+            pending.side = Side::Received;
+            return true;
+        }
+        let (item, end) = match text.find(", title=").or_else(|| text.find(", leftItem=")) {
+            Some(at) => (&text[..at], true),
+            None => (text, false),
+        };
+        let item = item.trim();
+        let resolved = if item.is_empty() {
+            None
+        } else {
+            match self.resolve_item(item) {
+                Some(resolved) => Some(resolved),
+                None => return false,
+            }
+        };
+        let Some(pending) = self.pending.as_mut() else {
+            return false;
+        };
+        match (resolved, pending.side) {
+            (Some(Item::Platinum(plat)), Side::Offered) => {
+                pending.platinum_offered += i64::from(plat)
+            }
+            (Some(Item::Platinum(plat)), Side::Received) => {
+                pending.platinum_received += i64::from(plat)
+            }
+            (Some(Item::Line(line)), Side::Offered) => pending.offered.push(line),
+            (Some(Item::Line(line)), Side::Received) => pending.received.push(line),
+            (None, _) => {}
+        }
+        pending.closed = end;
+        // A dialog that ends before naming the other side is not a trade we recognize.
+        !end || pending.side == Side::Received
+    }
+
+    fn resolve_item(&self, text: &str) -> Option<Item> {
+        let (name, quantity) = split_quantity(&strip_rank_glyphs(text));
+        if quantity == 0 {
             return None;
         }
-        let (offered, offered_plat) = self.resolve_side(&pending.offered)?;
-        let (received, received_plat) = self.resolve_side(&pending.received)?;
+        if name.eq_ignore_ascii_case("platinum") {
+            return Some(Item::Platinum(quantity));
+        }
+        let path = (self.resolve)(&name).filter(|path| path.starts_with("/Lotus/"))?;
+        Some(Item::Line(TradeLine { path, quantity }))
+    }
+
+    /// The trade as it may be stored, or `None` without a session to key it by.
+    fn finish(&self, pending: Pending) -> Option<Trade> {
+        let session = self.session_unix?;
         let millis = (pending.log_seconds * 1000.0).round() as i64;
         Some(Trade {
             key: format!("{session}:{millis}"),
             observed_unix: session + pending.log_seconds.floor() as i64,
-            offered,
-            received,
-            platinum_delta: received_plat - offered_plat,
+            platinum_delta: pending.platinum_received - pending.platinum_offered,
+            offered: pending.offered,
+            received: pending.received,
         })
-    }
-
-    /// Every line resolved to a path or to platinum, or `None` if any one does not.
-    fn resolve_side(&self, raw: &[String]) -> Option<(Vec<TradeLine>, i64)> {
-        let mut lines = Vec::new();
-        let mut platinum = 0i64;
-        for text in raw {
-            let (name, quantity) = split_quantity(&strip_rank_glyphs(text));
-            if name.eq_ignore_ascii_case("platinum") {
-                platinum += i64::from(quantity);
-                continue;
-            }
-            let path = (self.resolve)(&name).filter(|path| path.starts_with("/Lotus/"))?;
-            lines.push(TradeLine { path, quantity });
-        }
-        Some((lines, platinum))
     }
 }
 

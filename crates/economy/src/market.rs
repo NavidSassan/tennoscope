@@ -103,13 +103,16 @@ pub fn sell_offers_top(body: &[u8], subtype: Option<&str>) -> Result<Vec<LotOffe
                 .is_some_and(|user| user.status == "ingame")
         })
         .filter(|order| subtype.is_none_or(|wanted| order.subtype.as_deref() == Some(wanted)))
-        .map(|order| {
-            let per_trade = order.per_trade.unwrap_or(1).max(1);
-            LotOffer {
+        .filter_map(|order| {
+            // Stock is what the seller declared and nothing more. An order without a quantity, with
+            // none left, or with less than one whole lot cannot be bought from, so it offers nothing.
+            let per_trade = order.per_trade.unwrap_or(1);
+            let quantity = order.quantity?;
+            (per_trade > 0 && quantity >= per_trade).then_some(LotOffer {
                 platinum: order.platinum,
                 per_trade,
-                quantity: order.quantity.unwrap_or(per_trade).max(per_trade),
-            }
+                quantity,
+            })
         })
         .collect())
 }

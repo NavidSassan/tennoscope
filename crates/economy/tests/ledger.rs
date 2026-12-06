@@ -229,3 +229,32 @@ fn arcane_rank_glyphs_are_dropped_from_the_name() {
         )]
     );
 }
+
+/// Only the game's own result dialog answers a trade, not any line that quotes its words.
+#[test]
+fn only_the_result_dialog_completes_a_trade() {
+    let log = with_header(DOJO_TRADE).replace(
+        "475.453 Script [Info]: Dialog.lua: Dialog::CreateOk(description=The trade was successful!, title= leftItem=/Menu/Confirm_Item_Ok)",
+        "475.453 Script [Info]: Something.lua: The trade was successful!",
+    );
+    assert_eq!(read(&log), []);
+}
+
+/// An unknown line ends the dialog where it is read: a valid success afterwards finds nothing open.
+#[test]
+fn an_unknown_line_ends_the_dialog_at_once() {
+    let log = with_header(DOJO_TRADE).replace(
+        "and will receive from SquadmateB the following:",
+        "And will receive from SquadmateB the following:\nand will receive from SquadmateB the following:",
+    );
+    assert_eq!(read(&log), []);
+}
+
+#[test]
+fn a_dialog_that_closes_before_the_other_side_records_nothing() {
+    let log = with_header(PLAT_TRADE).replace(
+        " IGNIS WRAITH BLUEPRINT\n",
+        " IGNIS WRAITH BLUEPRINT, leftItem=/Menu/Confirm_Item_Ok)\n",
+    );
+    assert_eq!(read(&log), []);
+}

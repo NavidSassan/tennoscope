@@ -617,7 +617,8 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
 - **Buy list**: per F7, not a second list. `economy::buy_verdict` decides buy against farm
   (runs × the player's plat-per-run) and F6's Routes view calls it. Only an executable price can
   win against farming: `executable_cost` takes the least the live lots charge for the count in
-  whole lots (6 for 18p never sells one for 3p). The daily price is marked `estimate` and only
+  whole lots (6 for 18p never sells one for 3p), bounded by the stock each order declares. An order with no
+  quantity, zero, or less than one lot offers nothing. The daily price is marked `estimate` and only
   stands in where trading is the only route. Live lots come from `economy::live_offers`
   (v2 `/orders/itemId/{id}/top`, path → id via `MarketItems` gameRef)
   through the existing `MarketTransport`, which paces on the shared 3 req/s `RequestPacer`. A 429
@@ -640,9 +641,11 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
 - EE.log writes the trade confirmation with both sides' items and platinum quantities, followed by
   "The trade was successful!", "The trade failed" or "The trade was cancelled by …". Seen in plan.py's
   sanitized fixture `eelog_host_orbiter_dojo.log:206-224` and documented at wiki.warframe.com/w/Chat.
-  `economy::TradeLog` parses it and fails closed. It needs exactly one exact separator line (the
-  partner's line, matched and dropped), every item resolved to a catalog path, and the session
-  header read first. Otherwise it records nothing, so unrecognized text never persists. The key is
+  `economy::TradeLog` parses it and fails closed. Each dialog line is resolved as it is read to a
+  catalog path or to platinum; the first line that does not resolve ends the dialog, so no raw
+  dialog text is held past the call that read it. It needs exactly one exact separator line (the
+  partner's line, matched and dropped), the game's own result dialog (not any line quoting it) and
+  the session header read first. The key is
   the session's UTC start plus the dialog's log offset. A read that starts mid-file yields nothing,
   and a full replay yields the same keys, so restarts dedupe.
 - Coordinator rule (accepted 2026-12-06): only item names, quantities, plat and the time are

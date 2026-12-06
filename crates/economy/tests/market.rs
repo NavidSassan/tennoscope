@@ -57,7 +57,7 @@ const ITEMS: &str = r#"{"data":[
 
 fn top(price: u32) -> String {
     format!(
-        r#"{{"data":{{"buy":[],"sell":[{{"platinum":{price},"visible":true,"perTrade":1,"user":{{"ingameName":"SquadmateB","status":"ingame"}}}}]}}}}"#
+        r#"{{"data":{{"buy":[],"sell":[{{"platinum":{price},"visible":true,"perTrade":1,"quantity":1,"user":{{"ingameName":"SquadmateB","status":"ingame"}}}}]}}}}"#
     )
 }
 

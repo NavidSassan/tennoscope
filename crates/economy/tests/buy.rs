@@ -1,4 +1,4 @@
-use economy::{BuyQuote, BuyReason, LotOffer, buy_verdict, executable_cost};
+use economy::{BuyQuote, BuyReason, LotOffer, buy_verdict, executable_cost, sell_offers_top};
 
 fn lot(platinum: u32, per_trade: u32, quantity: u32) -> LotOffer {
     LotOffer {
@@ -93,6 +93,51 @@ fn an_unpriced_item_has_no_buy_verdict() {
     assert_eq!(buy_verdict(&quote(&[], None, 1, None), 3.0), None);
     assert_eq!(
         buy_verdict(&quote(&[lot(0, 1, 1)], Some(f64::NAN), 1, None), 3.0),
+        None
+    );
+}
+
+fn top(orders: &str) -> Vec<LotOffer> {
+    let body = format!(r#"{{"data":{{"buy":[],"sell":[{orders}]}}}}"#);
+    sell_offers_top(body.as_bytes(), None).unwrap()
+}
+
+/// From warframe.market's JSON to the verdict, so a parse that invents stock cannot hide behind a
+/// handcrafted offer.
+#[test]
+fn a_lot_with_less_stock_than_one_trade_sells_nothing() {
+    let offers = top(
+        r#"{"platinum":18,"perTrade":6,"quantity":1,"visible":true,"user":{"status":"ingame"}}"#,
+    );
+    assert_eq!(offers, []);
+    // Nothing executable and a farm route: no verdict, rather than six copies for 18p.
+    assert_eq!(buy_verdict(&quote(&offers, None, 1, Some(10.0)), 3.0), None);
+}
+
+#[test]
+fn an_order_with_zero_or_no_stated_quantity_sells_nothing() {
+    for order in [
+        r#"{"platinum":4,"perTrade":1,"quantity":0,"visible":true,"user":{"status":"ingame"}}"#,
+        r#"{"platinum":4,"perTrade":1,"visible":true,"user":{"status":"ingame"}}"#,
+    ] {
+        let offers = top(order);
+        assert_eq!(offers, [], "{order}");
+        assert_eq!(buy_verdict(&quote(&offers, None, 1, None), 3.0), None);
+    }
+}
+
+#[test]
+fn declared_stock_bounds_what_the_verdict_may_buy() {
+    let offers = top(concat!(
+        r#"{"platinum":18,"perTrade":6,"quantity":6,"visible":true,"user":{"status":"ingame"}},"#,
+        r#"{"platinum":5,"perTrade":1,"quantity":2,"visible":true,"user":{"status":"ingame"}}"#
+    ));
+    // One copy: the 5p single, against 3 runs × 3p.
+    let one = buy_verdict(&quote(&offers, None, 1, Some(3.0)), 3.0).unwrap();
+    assert_eq!((one.cost, one.reason), (5.0, BuyReason::CheaperThanFarming));
+    // Nine copies: six from the lot and two singles is only eight, so nothing is executable.
+    assert_eq!(
+        buy_verdict(&quote(&offers, None, 9, Some(100.0)), 3.0),
         None
     );
 }
