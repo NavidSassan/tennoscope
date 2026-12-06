@@ -616,7 +616,7 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
   in the map. The sell list only lists `prime_part` rows, so it is unaffected. If F13 ever
   recommends selling weapons, it must exclude ingredients itself, using
   `SetProgress.missing_parts[].held` for that path.
-- **G4 selectable** (`economy::EconomyMode`, `DUCATS_PER_PLAT = 10.0`): Both is plan.py's rule,
+- **G4 selectable** (`economy::EconomyMode` re-exports F3's stored `planner_state::Economy`; `DUCATS_PER_PLAT = 10.0`): Both is plan.py's rule,
   Platinum sells anything priced, Ducats trades in anything with ducats. Stored by F3 as
   `Settings.economy`; F17's G4 scoring reuses the enum.
 - **Buy list**: per F7, not a second list. `economy::buy_verdict` decides buy against farm

@@ -10,8 +10,6 @@
 //! field for a name or an id, and the trade ledger drops the counterparty while it reads the line.
 #![forbid(unsafe_code)]
 
-use serde::{Deserialize, Serialize};
-
 mod buy;
 pub use buy::{BuyQuote, BuyReason, BuyVerdict, LotOffer, buy_verdict, executable_cost};
 
@@ -44,16 +42,10 @@ pub use rivens::{
 /// `Both`, so the sell list and the goal score agree about which parts are Baro's.
 pub const DUCATS_PER_PLAT: f64 = 10.0;
 
-/// G4: what the player is collecting currency for.
+/// G4: what the player is collecting currency for, as F3 stores it (`Settings.economy`).
 ///
 /// Selectable, per review-notes: platinum is what buys missing parts, ducats are what Baro takes.
 /// `Both` is plan.py's split, which sends a part to the kiosk when its ducats beat its plat by
-/// [`DUCATS_PER_PLAT`] and to warframe.market otherwise.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum EconomyMode {
-    #[default]
-    Both,
-    Platinum,
-    Ducats,
-}
+/// [`DUCATS_PER_PLAT`] and to warframe.market otherwise. Re-exported so F13, F17 and the stored
+/// setting are one type.
+pub use planner_state::Economy as EconomyMode;
