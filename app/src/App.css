@@ -158,9 +158,9 @@
 .stamp:active:not(:disabled) { box-shadow: var(--strike-deep); }
 .stamp:disabled { opacity: .45; cursor: wait; }
 
-/* Navigation as a full-width row of hallmark cartouches. Six equal destinations fit without
-   horizontal scrolling at the regular desktop width. */
-.hallmark-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--hair); min-width: 0; }
+/* Navigation as hallmark cartouches in two full-width rows of four. Eight destinations do not fit
+   one row at the shipped 1180px width, and six-then-two left a ragged second row. */
+.hallmark-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--hair); min-width: 0; }
 
 .punch {
   flex: none; padding: 1px 0 0; border: 0; border-radius: 0; background: var(--rule);
@@ -1515,3 +1515,99 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
 .update-channel summary { cursor: pointer; padding: .3em 0; min-height: 24px; }
 .update-channel .check-row { margin-top: .4em; }
 .capture-status:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* planner */
+
+/* The goal list is a short ranked docket: the first entry is the one being planned for, struck
+   brighter than the rest, and the add form sits under it as one more line. */
+.goal-panel { display: grid; gap: var(--step); }
+.goal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--step); }
+.goal-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.goal-line {
+  display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto auto; align-items: center; gap: var(--step);
+  padding: var(--tight) 0; border-bottom: 1px solid var(--rule); color: var(--platinum-dim);
+}
+.goal-line[data-active] { color: var(--platinum); }
+.goal-rank { font-family: var(--face-register); font-size: .72rem; color: var(--platinum-deep); }
+.goal-name { font-family: var(--face-mark); font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; text-transform: uppercase; }
+.goal-line:not([data-active]) .goal-name { font-size: 1rem; }
+.goal-actions { display: flex; gap: var(--hair); justify-content: flex-end; }
+.goal-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--step); }
+.goal-search { flex: 1 1 16rem; }
+.goal-gear select {
+  min-height: 2.4rem; padding: 0 var(--tight); border: 1px solid var(--rule-control); border-radius: 0;
+  background: var(--well); color: var(--platinum); font: inherit; font-size: .8rem;
+}
+
+/* The answers are names, not counts: set a size smaller than the band's numerals so "Akbolto
+   Prime" holds one line in a quarter of the shipped width. */
+.plan-band .band-figure { font-size: clamp(1.35rem, 2.3vw, 2rem); line-height: 1; letter-spacing: -.015em; text-transform: uppercase; overflow-wrap: anywhere; }
+.plan-band .crack .band-figure { color: var(--gold); }
+
+.plan-view { gap: var(--step); }
+/* Each view opens with its answer as one sentence, read before any row. */
+.plan-lead { margin: 0; font-size: 1.05rem; line-height: 1.5; color: var(--platinum-dim); }
+.plan-lead b { color: var(--platinum); }
+.plan-more { justify-self: start; }
+
+.plan-line {
+  display: grid; align-items: center; gap: var(--tight) var(--course);
+  padding: var(--step) var(--step) var(--step) 0;
+}
+.route-line { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); }
+.plan-name { display: grid; gap: var(--hair); min-width: 0; }
+.plan-name h2 { margin: 0; font-family: var(--face-mark); font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: -.005em; }
+.plan-name .marks { display: flex; flex-wrap: wrap; gap: var(--hair) var(--tight); align-items: center; }
+.plan-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--tight); }
+.plan-meter { height: 4px; background: var(--rule); }
+.plan-meter i { display: block; height: 100%; background: var(--platinum-dim); }
+.plan-figure { font-family: var(--face-register); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-detail { display: flex; flex-wrap: wrap; gap: var(--hair) var(--step); color: var(--platinum-dim); font-size: .85rem; }
+.plan-part b { color: var(--platinum); font-weight: 600; }
+.plan-part em, .plan-farm em { font-style: normal; color: var(--platinum-deep); }
+.plan-resources { flex-basis: 100%; color: var(--platinum-deep); font-size: .78rem; }
+.route-summary { margin: 0; color: var(--platinum); font-weight: 600; }
+.route-list { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--hair) var(--step); margin: 0; padding: 0; list-style: none; color: var(--platinum-deep); font-size: .8rem; }
+.route-list a { color: var(--platinum-dim); }
+
+.plan-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.plan-table th, .plan-table td { padding: var(--tight) var(--step) var(--tight) 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
+.plan-table thead th { font-family: var(--face-register); font-size: .62rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--platinum-deep); }
+.plan-table tbody th { font-family: var(--face-mark); font-size: 1rem; text-transform: uppercase; white-space: nowrap; }
+.plan-table tbody th .hallmark, .plan-table td .hallmark { margin-left: var(--tight); }
+.plan-table td { color: var(--platinum-dim); }
+.plan-table td.plan-held { white-space: nowrap; }
+/* The parts fraction leads each set row as in sets.py, with its meter under it. */
+.plan-table td.plan-parts { width: 4.5rem; }
+.plan-table td.plan-parts .plan-meter { display: block; width: 3.5rem; margin-top: var(--hair); }
+.plan-table td.plan-missing { display: table-cell; }
+.plan-table td.plan-missing .plan-part { display: block; }
+.plan-table td.plan-ingredients { color: var(--platinum-deep); font-size: .78rem; }
+.plan-table td em { font-style: normal; color: var(--platinum-deep); }
+.plan-table td b { color: var(--platinum); }
+.plan-table tr[data-verdict="no"] { opacity: .6; }
+.hallmark.verdict.refine { color: var(--gold); border-color: var(--gold-dim); }
+
+.plan-aside { display: grid; gap: var(--hair); padding-top: var(--step); border-top: 1px solid var(--rule); }
+.plan-aside h2 { margin: 0; font-family: var(--face-mark); font-size: 1rem; text-transform: uppercase; color: var(--platinum-dim); }
+.plan-farm { display: flex; flex-wrap: wrap; gap: var(--hair) var(--course); margin: 0; padding: 0; list-style: none; font-size: .85rem; }
+
+/* Freshness per source, in the vocabulary of the masthead's state mark: a filled mark is a source
+   read, a hollow one a source not loaded, oxblood a failure. */
+.plan-sources { display: grid; gap: var(--tight); padding-top: var(--step); border-top: 1px solid var(--rule); }
+.plan-sources h2 { margin: 0; }
+.plan-sources ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tight) var(--course); margin: 0; padding: 0; list-style: none; }
+.plan-source { display: grid; grid-template-columns: .55rem minmax(0, 1fr) auto; align-items: center; gap: var(--tight); font-size: .78rem; }
+.plan-source .state-mark { width: .55rem; height: .55rem; clip-path: var(--cartouche); background: var(--platinum-dim); }
+.plan-source.idle .state-mark { background: transparent; box-shadow: inset 0 0 0 1px var(--rule-control); }
+.plan-source.degraded .state-mark { background: var(--gold); }
+.plan-source.failed .state-mark { background: var(--oxblood); }
+.plan-source-name { color: var(--platinum-dim); }
+.plan-source-age { font-family: var(--face-register); font-size: .7rem; color: var(--platinum-deep); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .plan-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .route-line { grid-template-columns: minmax(0, 1fr); }
+  .route-list { grid-column: 1; }
+  .plan-sources ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

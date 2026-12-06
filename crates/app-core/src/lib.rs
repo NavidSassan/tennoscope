@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 
 mod fake_session;
+mod planner_view;
+
+pub use planner_view::PlannerView;
 
 use std::path::Path;
 use std::sync::Arc;

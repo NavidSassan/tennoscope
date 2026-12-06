@@ -461,3 +461,51 @@ F7 (`SetProgress`), F10 (`build_resources`, `credits_needed`, `to_build`, `bluep
 
 **Checks:** fmt, clippy `-D warnings`, `cargo test --workspace` and `pnpm check` all pass (see
 the commit). **Open:** none for F4 itself; credits shortfall waits on F2's wallet.
+
+## F7: Planner tab
+
+2026-12-06, branch `feat/planner-f7-tab`. Built ahead of F3–F6 against a typed view model agreed
+with each thread; every section says `available: false` until its engine merges.
+
+- **Done.** A Planner page (`app/src/PlannerPage.tsx`, types and helpers in `app/src/planner.ts`)
+  between Collection and Mastery; the nav is now two rows of four. It reads one combined
+  `get_planner_view` command, assembled by `AppCore::planner_view()`
+  (`crates/app-core/src/planner_view.rs`), and reads it again when a new sync lands. It reads only
+  the saved snapshot and caches, so it works in every access mode.
+  - Goal line ("Planning for Game completion, then …") with an editor: add completion, a target
+    item picked by name and sent by path, or the next new item of a type; move up; remove (never
+    the last goal, as F3 enforces).
+  - Answer band: crack next, closest set, refine, farm next. Each view opens with its answer in
+    one sentence and shows 8 rows before "Show all", so the first screen of every view is read in
+    one look at the shipped 1180×760 window.
+  - Sets and Relics use Navid's `sets.py`/`relics.py` columns (Parts/Set/Type/Vaulted/Status/
+    Missing parts/Missing ingredients; Relic/Owned/Vaulted/Chance/Refine?/Needed parts). Refining
+    shows F5's verdicts, copies, traces and the chance gained. Routes shows F6's summary line and
+    every route; wiki text always carries its CC BY-NC-SA credit and opens in the system browser.
+  - Data sources strip: inventory, catalog and prices reuse the Diagnostics health rows; Public
+    Export and drop tables (F1), market and wiki (F6) and worldstate (F8) are idle rows until their
+    owners wire them.
+- **Contract.** `app/src/planner.fixture.json` is cut from `plan.py` run on the eyes DB copy
+  (Akbolto Prime 5/6, Axi C5 64%, Axi A22, 489 traces), plus one hand-made route of each kind the
+  Python tool can't produce. The tab's tests render it, and
+  `crates/app-core/tests/planner_view.rs` checks the backend's JSON keeps its shape.
+- **Agreed with:** F3 (goal/settings serde shapes, the list is never empty), F4 (sets.py shape:
+  integer parts, top-level missing parts with `masterable`, `vaulted`, misc hidden by default),
+  F5 (`copies`, `radshare`, `run_refinement`, `last_part`/`vaulted_only`, one advice row per held
+  stack with its score before and after), F6 after f8aa2cf (`for_items`, per-unit costs with
+  `units`/`runs`, nullable build cost with its blueprint, event/location/craft routes (craft says
+  `blueprint_held` and `ready`; only a ready build reads "Ready to build"), market split
+  into blueprint-for-credits and finished-for-platinum, the build cost shown on the craft route
+  only, `hidden_by_sources`), F10/F12/F17 (they add `foundry`, `mods`, `wishlist`
+  sections to the same view), F13 (economy views stay out of this tab).
+- **Goals.** `goals_available` is false until F3's file is part of the build: the goal editor,
+  scoring and sources controls are disabled with a note instead of failing on click.
+- **Open.** Wire F3–F6 once they merge, and set `goals_available` from F3. Freshness: take F1's Public Export and drop-tables rows from
+  its `item_graph_freshness` command (`{state, message, sources}`; it reads "loading" until the
+  graph is built) (coordinator decision B: F1 owns the start-up refresh and names content.warframe.com and
+  drops.warframestat.us), F8's worldstate row and F6's wiki row. Build an item lookup on F1's
+  `item_graph_lookup(path)` (recipe tree and every source per item; F1 adds no tab of its own).
+  Mount F10's `FoundryPanel` as a Foundry view and add F12's and F17's sections when they merge.
+  Navid's scripts retire after a week of use (the spec's done criterion).
+- **Checks:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+  `cargo test --workspace`, `cd app && pnpm check`; results in the commit's review message.
