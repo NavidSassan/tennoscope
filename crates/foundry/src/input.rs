@@ -51,6 +51,9 @@ pub struct SetProgress {
     pub to_build: Vec<String>,
     /// The main blueprint path.
     pub blueprint: Option<String>,
+    /// Recipe paths of parts whose need is met only by copies still in the Foundry, after F4's
+    /// allocation (built, then Foundry, then blueprints).
+    pub awaiting: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

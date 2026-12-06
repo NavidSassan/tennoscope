@@ -7,8 +7,10 @@ const HOUR = 3_600_000
 const timer = (name: string, completes_at_ms: number | null) => ({
   recipe: `/Lotus/Types/Recipes/${name}Blueprint`, result: null, name, completes_at_ms, ready: false,
 })
-const next = (name: string): NextBuild => ({
-  path: `/Lotus/Test/${name}`, name, start: [], credits_needed: 0, credits_short: 0, short: [],
+// Rust names the main blueprint by the set it builds, so a set with every component built starts as itself.
+const next = (name: string, start: string[] = [name]): NextBuild => ({
+  path: `/Lotus/Test/${name}`, name, start: start.map(s => ({ path: `/Lotus/Test/${s}Blueprint`, name: s })),
+  awaiting: [], credits_needed: 0, credits_short: 0, short: [],
 })
 const view = (over: Partial<FoundryView>): FoundryView => ({ ...emptyFoundryView(), available: true, builds_known: true, ...over })
 
@@ -57,6 +59,22 @@ describe('foundryHeadline', () => {
     expect(foundryHeadline(view({}), NOW)).toBe('The Foundry is idle and no set has all its parts yet')
     expect(foundryHeadline(view({ builds_known: false }), NOW)).toBe('No set has all its parts yet')
     expect(foundryHeadline(view({ builds_known: false, ready: [next('Garuda')] }), NOW)).toBe('Start Garuda next')
+  })
+
+  it('names the component to start, not the set it makes', () => {
+    const v = view({ builds_known: false, ready: [next('Garuda', ['Garuda Systems', 'Garuda Chassis'])] })
+    expect(foundryHeadline(v, NOW)).toBe('Start Garuda Systems next (+1 more)')
+  })
+
+  it('says ready sets competing for the same stock are alternatives', () => {
+    const v = view({ builds: [timer('Forma', NOW + HOUR)], ready: [next('A'), next('B'), next('C')], ready_together: false })
+    expect(foundryHeadline(v, NOW)).toBe('Start A next (or one of 2 more)')
+  })
+
+  it('says a set waits on its part in the Foundry instead of telling you to start it', () => {
+    const garuda = { ...next('Garuda', []), awaiting: [{ recipe: '/Lotus/Types/Recipes/GarudaSystemsBlueprint', name: 'Garuda Systems', completes_at_ms: NOW + HOUR }] }
+    const v = view({ builds: [timer('Garuda Systems', NOW + HOUR)], waiting: [garuda] })
+    expect(foundryHeadline(v, NOW)).toBe('Garuda waits on Garuda Systems')
   })
 
   it('says the view is not computed rather than calling the Foundry idle', () => {

@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
 use crate::{
-    BuildTimer, CreditShortfall, FoundryCard, FoundryInput, FoundryView, MissionPlan, MissionRun,
-    Named, NextBuild, ResourceShort, SetProgress, SetState, Shortfall,
+    Awaited, BuildTimer, CreditShortfall, FoundryCard, FoundryInput, FoundryView, MissionPlan,
+    MissionRun, Named, NextBuild, ResourceShort, SetProgress, SetState, Shortfall,
 };
 
 /// How many missions "the next missions cover X" plans ahead (requirements.md F10).
@@ -26,23 +26,34 @@ pub fn view(input: &FoundryInput<'_>) -> FoundryView {
         .iter()
         .filter(|s| s.state == SetState::AllParts)
         .collect();
-    let mut ready = Vec::new();
-    let mut blocked = Vec::new();
+    let mut ready: Vec<(NextBuild, &SetProgress)> = Vec::new();
+    let mut blocked: Vec<(NextBuild, &SetProgress)> = Vec::new();
+    let mut waiting = Vec::new();
     for set in &all_parts {
         let next = next_build(set, input);
-        if next.short.is_empty() && next.credits_short.unwrap_or(0) == 0 {
-            ready.push(next);
+        if !next.awaiting.is_empty() {
+            waiting.push(next);
+        } else if next.short.is_empty() && next.credits_short.unwrap_or(0) == 0 {
+            ready.push((next, set));
         } else {
-            blocked.push(next);
+            blocked.push((next, set));
         }
     }
-    ready.sort_by(|a, b| a.name.cmp(&b.name));
+    ready.sort_by(|a, b| a.0.name.cmp(&b.0.name));
     blocked.sort_by(|a, b| {
         let shortages = |n: &NextBuild| n.short.len() + usize::from(n.credits_short > Some(0));
-        shortages(a)
-            .cmp(&shortages(b))
-            .then_with(|| a.name.cmp(&b.name))
+        shortages(&a.0)
+            .cmp(&shortages(&b.0))
+            .then_with(|| a.0.name.cmp(&b.0.name))
     });
+    waiting.sort_by(|a, b| a.name.cmp(&b.name));
+    let ready_together = allocate(
+        ready.iter().map(|(_, s)| *s),
+        &BTreeMap::new(),
+        input.credits,
+    )
+    .into_iter()
+    .all(|fits| fits);
 
     // plan.py's scope: builds you could do now or after farming, plus sets one part away that
     // you have started.
@@ -58,8 +69,10 @@ pub fn view(input: &FoundryInput<'_>) -> FoundryView {
         available: true,
         builds_known,
         builds,
-        ready,
-        blocked,
+        ready: ready.into_iter().map(|(n, _)| n).collect(),
+        ready_together,
+        blocked: blocked.into_iter().map(|(n, _)| n).collect(),
+        waiting,
         shortfall,
         credits,
         missions,
@@ -125,18 +138,58 @@ fn stem_name(path: &str) -> String {
     out
 }
 
-fn named(path: &str, input: &FoundryInput<'_>) -> Named {
-    Named {
-        path: path.to_owned(),
-        name: input.catalog.name(path).unwrap_or_else(|| stem_name(path)),
-    }
+/// Names a blueprint by what it builds: "Garuda Systems", not "Garuda Systems Blueprint".
+fn product(recipe: &str, input: &FoundryInput<'_>) -> String {
+    input
+        .catalog
+        .result(recipe)
+        .and_then(|r| input.catalog.name(&r))
+        .unwrap_or_else(|| {
+            let name = input
+                .catalog
+                .name(recipe)
+                .unwrap_or_else(|| stem_name(recipe));
+            name.strip_suffix(" Blueprint")
+                .map(str::to_owned)
+                .unwrap_or(name)
+        })
 }
 
 fn next_build(set: &SetProgress, input: &FoundryInput<'_>) -> NextBuild {
-    let start = if set.to_build.is_empty() {
-        set.blueprint.iter().map(|p| named(p, input)).collect()
+    let awaiting: Vec<Awaited> = set
+        .awaiting
+        .iter()
+        .map(|recipe| Awaited {
+            recipe: recipe.clone(),
+            name: product(recipe, input),
+            completes_at_ms: input
+                .builds
+                .unwrap_or_default()
+                .iter()
+                .filter(|b| &b.recipe == recipe)
+                .filter_map(|b| b.completes_at_ms)
+                .min(),
+        })
+        .collect();
+    let start = if !awaiting.is_empty() {
+        Vec::new()
+    } else if set.to_build.is_empty() {
+        // The main blueprint builds the set itself.
+        set.blueprint
+            .iter()
+            .map(|p| Named {
+                path: p.clone(),
+                name: set.name.clone(),
+            })
+            .collect()
     } else {
-        set.to_build.iter().map(|p| named(p, input)).collect()
+        set.to_build
+            .iter()
+            .map(|p| Named {
+                path: p.clone(),
+                name: product(p, input),
+            })
+            .collect()
     };
     let short = set
         .build_resources
@@ -154,6 +207,7 @@ fn next_build(set: &SetProgress, input: &FoundryInput<'_>) -> NextBuild {
         path: set.path.clone(),
         name: set.name.clone(),
         start,
+        awaiting,
         credits_needed: set.credits_needed,
         credits_short: input
             .credits
@@ -226,7 +280,7 @@ fn credit_shortfall(scope: &[&SetProgress], wallet: Option<u64>) -> Option<Credi
 /// short by thousands doesn't drown a rare one short by one.
 fn missions(
     shortfall: &[Shortfall],
-    blocked: &[NextBuild],
+    blocked: &[(NextBuild, &SetProgress)],
     input: &FoundryInput<'_>,
 ) -> Option<MissionPlan> {
     struct Place<'a> {
@@ -312,16 +366,14 @@ fn missions(
         })
         .collect();
     covers.sort_by(|a, b| a.name.cmp(&b.name));
-    // A blocked set needs only its own shortage covered, which can be much less than the total.
+    // Stock, yield and wallet are shared: two sets short of three Cells each are not both
+    // unblocked by three Cells.
+    let fits = allocate(blocked.iter().map(|(_, s)| *s), &gained, input.credits);
     let unblocks = blocked
         .iter()
-        .filter(|b| b.credits_short.unwrap_or(0) == 0)
-        .filter(|b| {
-            b.short.iter().all(|r| {
-                gained.get(r.path.as_str()).copied().unwrap_or(0.0) + EPS >= r.short as f64
-            })
-        })
-        .map(|b| Named {
+        .zip(fits)
+        .filter(|(_, fits)| *fits)
+        .map(|((b, _), _)| Named {
             path: b.path.clone(),
             name: b.name.clone(),
         })
@@ -331,6 +383,38 @@ fn missions(
         covers,
         unblocks,
     })
+}
+
+/// Shares stock plus `extra` (expected yield) and the wallet out over `sets` in order. Returns,
+/// per set, whether it got everything it needs; a set that doesn't fit takes nothing. An unknown
+/// wallet doesn't block, matching readiness.
+fn allocate<'a>(
+    sets: impl Iterator<Item = &'a SetProgress>,
+    extra: &BTreeMap<&str, f64>,
+    wallet: Option<u64>,
+) -> Vec<bool> {
+    let mut pool: BTreeMap<&str, f64> = BTreeMap::new();
+    let mut credits = wallet;
+    sets.map(|set| {
+        for r in &set.build_resources {
+            pool.entry(r.path.as_str()).or_insert_with(|| {
+                r.held as f64 + extra.get(r.path.as_str()).copied().unwrap_or(0.0)
+            });
+        }
+        let fits = set
+            .build_resources
+            .iter()
+            .all(|r| pool[r.path.as_str()] + EPS >= r.needed as f64)
+            && credits.is_none_or(|c| c >= set.credits_needed);
+        if fits {
+            for r in &set.build_resources {
+                *pool.get_mut(r.path.as_str()).expect("seeded above") -= r.needed as f64;
+            }
+            credits = credits.map(|c| c - set.credits_needed);
+        }
+        fits
+    })
+    .collect()
 }
 
 /// Builds finished as of `now_ms`, soonest first. Uses the caller's clock, not the view's, so a
@@ -353,9 +437,9 @@ pub fn card(view: &FoundryView, now_ms: i64) -> Option<FoundryCard> {
     if !ready.is_empty() {
         rows.push(("READY".to_owned(), fit(&ready, 4, CARD_TEXT_MAX)));
     }
-    if !view.ready.is_empty() {
-        let names: Vec<&str> = view.ready.iter().map(|b| b.name.as_str()).collect();
-        rows.push(("BUILD NOW".to_owned(), fit(&names, 4, CARD_TEXT_MAX)));
+    let start = start_names(view);
+    if !start.is_empty() {
+        rows.push(("BUILD NOW".to_owned(), fit(&start, 4, CARD_TEXT_MAX)));
     }
     if !view.blocked.is_empty() {
         const HELD: &str = " (all parts held)";
@@ -388,10 +472,18 @@ pub fn card(view: &FoundryView, now_ms: i64) -> Option<FoundryCard> {
     })
 }
 
+/// What to put in the Foundry now, across the ready sets: the component, not the eventual set.
+fn start_names(view: &FoundryView) -> Vec<&str> {
+    view.ready
+        .iter()
+        .flat_map(|b| b.start.iter().map(|s| s.name.as_str()))
+        .collect()
+}
+
 /// The Foundry row of F9's Orbiter card: finished builds first, then what to start.
 pub fn orbiter_line(view: &FoundryView, now_ms: i64) -> Option<String> {
     let ready = ready_now(view, now_ms);
-    let build: Vec<&str> = view.ready.iter().map(|b| b.name.as_str()).collect();
+    let build = start_names(view);
     match (ready.is_empty(), build.is_empty()) {
         (true, true) => None,
         (false, true) => Some(format!(

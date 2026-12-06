@@ -51,5 +51,12 @@ for field. Wiring is a conversion done on rebase.
   inventory refresh.
 - **Unknown vs empty.** `builds_known = false` when the sync didn't carry `PendingRecipes`, and an
   unknown wallet never blocks a build (`credits_short: null`).
+- **Review round 1 fixes.**
+  - A set whose part is still in the Foundry goes to `waiting` with `awaiting` parts (claim or
+    time left), never to "start". This needs F4's new `SetProgress.awaiting` (requested).
+  - Every surface names the component to start ("Garuda Systems"), not the set.
+  - Mission `unblocks` shares stock, expected yield and wallet between blocked sets.
+    `ready_together = false` marks ready sets that compete for stock as a choice.
+  - The tab shows "credits needed, balance unknown" when the wallet is unknown.
 - **Open.** Wire `PlannerView.foundry` in app-core (F7), F9's card hook, and a parity run on the
   eyes DB once F4 lands.

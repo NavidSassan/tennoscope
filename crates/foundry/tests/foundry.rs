@@ -15,6 +15,7 @@ impl Catalog for TestCatalog {
         let name = match path {
             "/Lotus/Powersuits/Gauss/GaussPrime" => "Gauss Prime",
             "/Lotus/Powersuits/Garuda/Garuda" => "Garuda",
+            "/Lotus/Powersuits/Garuda/GarudaSystemsComponent" => "Garuda Systems",
             "/Lotus/Types/Recipes/Garuda/GarudaBlueprint" => "Garuda Blueprint",
             "/Lotus/Types/Recipes/Garuda/GarudaChassisBlueprint" => "Garuda Chassis Blueprint",
             "/Lotus/Types/Recipes/Garuda/GarudaSystemsBlueprint" => "Garuda Systems Blueprint",
@@ -31,6 +32,9 @@ impl Catalog for TestCatalog {
             "/Lotus/Types/Recipes/FormaBlueprint" => "/Lotus/Types/Items/Forma",
             // Known recipe whose result the catalog can't name.
             "/Lotus/Types/Recipes/OddThingBlueprint" => "/Lotus/Types/Items/OddThing",
+            "/Lotus/Types/Recipes/Garuda/GarudaSystemsBlueprint" => {
+                "/Lotus/Powersuits/Garuda/GarudaSystemsComponent"
+            }
             _ => return None,
         };
         Some(result.to_owned())
@@ -64,6 +68,7 @@ fn set(name: &str, state: SetState) -> SetProgress {
         build_resources: Vec::new(),
         credits_needed: 0,
         to_build: Vec::new(),
+        awaiting: Vec::new(),
         blueprint: Some(format!(
             "/Lotus/Types/Recipes/{}Blueprint",
             name.replace(' ', "")
@@ -230,8 +235,10 @@ fn start_names_unbuilt_components_before_the_main_blueprint() {
     assert_eq!(
         start,
         vec![
-            vec!["Garuda Systems Blueprint", "Garuda Chassis Blueprint"],
-            vec!["Mios Blueprint"],
+            // By result when the catalog knows it, else the blueprint's name without "Blueprint";
+            // the main blueprint is the set itself.
+            vec!["Garuda Systems", "Garuda Chassis"],
+            vec!["Mios"],
         ]
     );
 }
@@ -317,6 +324,122 @@ fn next_builds_sort_by_name_and_blocked_by_fewest_shortages() {
     let blocked: Vec<_> = v.blocked.iter().map(|b| b.name.as_str()).collect();
     assert_eq!(ready, vec!["Garuda", "Mios"]);
     assert_eq!(blocked, vec!["Zephyr", "Aklex"]);
+}
+
+// ---- parts still in the Foundry (review round 1) -------------------------------------------------
+
+const SYSTEMS: &str = "/Lotus/Types/Recipes/Garuda/GarudaSystemsBlueprint";
+
+#[test]
+fn a_set_waiting_on_a_building_part_is_not_started_anywhere() {
+    // Every part counts as held, but Garuda Systems is still building and nothing else covers it.
+    let mut case = Case::new();
+    case.builds = Some(vec![build(SYSTEMS, Some(NOW + 2 * HOUR))]);
+    let mut garuda = set("Garuda", SetState::AllParts);
+    garuda.awaiting = names([SYSTEMS]);
+    case.sets = vec![garuda];
+    let v = case.view();
+    assert!(v.ready.is_empty() && v.blocked.is_empty());
+    assert_eq!(v.waiting.len(), 1);
+    assert!(v.waiting[0].start.is_empty());
+    let awaited: Vec<_> = v.waiting[0]
+        .awaiting
+        .iter()
+        .map(|a| (a.name.as_str(), a.completes_at_ms))
+        .collect();
+    assert_eq!(awaited, vec![("Garuda Systems", Some(NOW + 2 * HOUR))]);
+    assert_eq!(card(&v, NOW), None, "nothing to build or claim yet");
+    assert_eq!(orbiter_line(&v, NOW), None);
+    // Once the part finishes, the card says to claim it, never to build Garuda.
+    let c = card(&v, NOW + 2 * HOUR).expect("card");
+    assert_eq!(
+        c.rows,
+        vec![("READY".to_owned(), "Garuda Systems".to_owned())]
+    );
+}
+
+#[test]
+fn a_building_copy_does_not_hold_back_a_set_with_enough_built_copies() {
+    // F4 leaves the part out of `awaiting` when built copies already cover it.
+    let mut case = Case::new();
+    case.builds = Some(vec![build(SYSTEMS, Some(NOW + HOUR))]);
+    case.sets = vec![set("Garuda", SetState::AllParts)];
+    let v = case.view();
+    assert_eq!(v.ready.len(), 1);
+    assert!(v.waiting.is_empty());
+}
+
+#[test]
+fn surfaces_name_the_component_to_start_not_the_set() {
+    let mut case = Case::new();
+    let mut garuda = set("Garuda", SetState::AllParts);
+    garuda.to_build = names([SYSTEMS]);
+    case.sets = vec![garuda, set("Mios", SetState::AllParts)];
+    let v = case.view();
+    assert_eq!(
+        card(&v, NOW).expect("card").rows,
+        vec![("BUILD NOW".to_owned(), "Garuda Systems, Mios".to_owned())]
+    );
+    assert_eq!(
+        orbiter_line(&v, NOW).as_deref(),
+        Some("Build Garuda Systems, Mios")
+    );
+}
+
+// ---- shared stock (review round 1) ------------------------------------------------------------
+
+#[test]
+fn missions_share_their_yield_between_blocked_sets() {
+    // Two sets need 3 Cells each, none held; three runs earn three Cells: enough for one.
+    let mut case = Case::new();
+    let mut s0 = set("Set0", SetState::AllParts);
+    s0.build_resources = vec![res("Cell", 0, 3)];
+    let mut s1 = set("Set1", SetState::AllParts);
+    s1.build_resources = vec![res("Cell", 0, 3)];
+    case.sets = vec![s0, s1];
+    case.farm.insert(
+        "/Lotus/Types/Items/MiscItems/Cell".to_owned(),
+        farm("cells", &[("R", 1.0)]),
+    );
+    let m = case.view().missions.expect("plan");
+    assert!(m.covers.is_empty(), "3 of 6 short");
+    let unblocks: Vec<_> = m.unblocks.iter().map(|n| n.name.as_str()).collect();
+    assert_eq!(unblocks, vec!["Set0"]);
+}
+
+#[test]
+fn missions_share_the_wallet_between_blocked_sets() {
+    let mut case = Case::new();
+    let mut s0 = set("Set0", SetState::AllParts);
+    s0.build_resources = vec![res("Cell", 0, 1)];
+    s0.credits_needed = 30_000;
+    let mut s1 = set("Set1", SetState::AllParts);
+    s1.build_resources = vec![res("Cell", 0, 1)];
+    s1.credits_needed = 30_000;
+    case.sets = vec![s0, s1];
+    case.credits = Some(50_000);
+    case.farm.insert(
+        "/Lotus/Types/Items/MiscItems/Cell".to_owned(),
+        farm("cells", &[("R", 1.0)]),
+    );
+    let m = case.view().missions.expect("plan");
+    assert_eq!(m.covers.len(), 1, "2 Cells short, 3 runs");
+    assert_eq!(m.unblocks.len(), 1, "50,000 credits pay for one");
+}
+
+#[test]
+fn ready_sets_competing_for_stock_are_flagged_as_alternatives() {
+    let mut case = Case::new();
+    let mut a = set("A", SetState::AllParts);
+    a.build_resources = vec![res("Cell", 3, 3)];
+    let mut b = set("B", SetState::AllParts);
+    b.build_resources = vec![res("Cell", 3, 2)];
+    case.sets = vec![a, b];
+    let v = case.view();
+    assert_eq!(v.ready.len(), 2);
+    assert!(!v.ready_together);
+    case.sets[1].build_resources = vec![res("Morphics", 1, 1)];
+    assert!(case.view().ready_together);
 }
 
 // ---- total shortfall (plan.py ResourceShortfallTest, plus credits and scope) ---------------------
@@ -699,7 +822,9 @@ fn view_serialises_with_snake_case_keys() {
             "credits",
             "missions",
             "ready",
+            "ready_together",
             "shortfall",
+            "waiting",
         ])
     );
     assert_eq!(json["builds"][0]["completes_at_ms"], NOW);

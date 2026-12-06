@@ -45,8 +45,13 @@ pub struct FoundryView {
     pub builds: Vec<BuildTimer>,
     /// Sets with every part held and the resources and credits to finish them.
     pub ready: Vec<NextBuild>,
+    /// False when the ready sets together need more resources or credits than you hold: each
+    /// fits alone, so they are alternatives, not a sequence.
+    pub ready_together: bool,
     /// Sets with every part held but short on resources or credits.
     pub blocked: Vec<NextBuild>,
+    /// Sets with every part held once a part still in the Foundry is claimed.
+    pub waiting: Vec<NextBuild>,
     /// Total resource shortfall across ready, blocked and one-part-away sets, each with where to
     /// farm it.
     pub shortfall: Vec<Shortfall>,
@@ -76,15 +81,30 @@ pub struct BuildTimer {
 pub struct NextBuild {
     pub path: String,
     pub name: String,
-    /// What to start now: the components still held only as blueprints, or the main blueprint
-    /// once every component is built.
+    /// What to start now, named by what it builds: the components still held only as
+    /// blueprints, or the set itself once every component is built. Empty while the set waits on
+    /// the Foundry.
     pub start: Vec<Named>,
+    /// Parts the set needs that are still in the Foundry: claim or wait for these before
+    /// starting anything. Empty when built copies or blueprints already cover the need.
+    pub awaiting: Vec<Awaited>,
     /// Credits for the main recipe and every component still to build.
     pub credits_needed: u64,
     /// Credits short for this set alone. `None` when the wallet is unknown.
     pub credits_short: Option<u64>,
     /// Resources short for this set alone. Empty for a ready set.
     pub short: Vec<ResourceShort>,
+}
+
+/// A part a set waits on in the Foundry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Awaited {
+    /// The recipe path, as the Foundry build names it.
+    pub recipe: String,
+    pub name: String,
+    /// When the earliest matching build finishes; `None` when no build with a readable time
+    /// matches. The UI tells "claim" from "wait" on its own clock.
+    pub completes_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -127,7 +147,9 @@ pub struct MissionPlan {
     pub runs: Vec<MissionRun>,
     /// Short resources the runs are expected to cover in full.
     pub covers: Vec<Named>,
-    /// Blocked sets that become ready once the runs land.
+    /// Blocked sets that become ready once the runs land. Stock, the runs' expected yield and the
+    /// wallet are shared out first, so every set listed can be built together. Ready sets are
+    /// left out of that share: they are separate choices.
     pub unblocks: Vec<Named>,
 }
 

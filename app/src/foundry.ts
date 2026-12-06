@@ -16,11 +16,16 @@ export type BuildTimer = {
 
 export type ResourceShort = { path: string; name: string; needed: number; held: number; short: number }
 
+/** A part a set waits on in the Foundry. */
+export type Awaited = { recipe: string; name: string; completes_at_ms: number | null }
+
 export type NextBuild = {
   path: string
   name: string
-  /** What to put in the Foundry now: unbuilt components, else the main blueprint. */
+  /** What to put in the Foundry now, named by what it builds: unbuilt components, else the set. */
   start: Named[]
+  /** Parts still in the Foundry; claim or wait for these first. */
+  awaiting: Awaited[]
   credits_needed: number
   /** null when the wallet is unknown. */
   credits_short: number | null
@@ -43,14 +48,18 @@ export type FoundryView = {
   builds_known: boolean
   builds: BuildTimer[]
   ready: NextBuild[]
+  /** False when the ready sets compete for the same stock or credits: pick one. */
+  ready_together: boolean
   blocked: NextBuild[]
+  /** All parts held once a part still in the Foundry is claimed. */
+  waiting: NextBuild[]
   shortfall: Shortfall[]
   credits: CreditShortfall | null
   missions: MissionPlan | null
 }
 
 export function emptyFoundryView(): FoundryView {
-  return { available: false, builds_known: false, builds: [], ready: [], blocked: [], shortfall: [], credits: null, missions: null }
+  return { available: false, builds_known: false, builds: [], ready: [], ready_together: true, blocked: [], waiting: [], shortfall: [], credits: null, missions: null }
 }
 
 export const isDone = (b: BuildTimer, now: number) => b.completes_at_ms !== null && b.completes_at_ms <= now
@@ -70,6 +79,11 @@ export function timeLeft(completesAt: number, now: number): string {
   return `${minutes}m`
 }
 
+/** What to put in the Foundry now, across the ready sets (matches Rust `start_names`). */
+export function startNames(view: FoundryView): string[] {
+  return view.ready.flatMap(b => b.start.map(s => s.name))
+}
+
 /** "Gauss Prime is ready to claim; start Garuda next; 2 sets short on resources". */
 export function foundryHeadline(view: FoundryView, now: number): string {
   if (!view.available) return 'Foundry plan not computed yet'
@@ -80,14 +94,17 @@ export function foundryHeadline(view: FoundryView, now: number): string {
   // Claimable builds occupy nothing, so a Foundry holding only those is idle.
   const running = view.builds.filter(b => !isDone(b, now))
   const idle = view.builds_known && running.length === 0
-  if (view.ready.length > 0) {
-    const more = view.ready.length > 1 ? ` (+${view.ready.length - 1} more)` : ''
-    const first = view.ready[0].name
-    parts.push(idle ? `the Foundry is idle: start ${first}${more}` : `start ${first} next${more}`)
+  // Name what goes into the Foundry (the component), not the set it eventually makes.
+  const start = startNames(view)
+  if (start.length > 0) {
+    const more = start.length > 1 ? (view.ready_together ? ` (+${start.length - 1} more)` : ` (or one of ${start.length - 1} more)`) : ''
+    parts.push(idle ? `the Foundry is idle: start ${start[0]}${more}` : `start ${start[0]} next${more}`)
   }
   if (view.blocked.length === 1) parts.push(`${view.blocked[0].name} is short on resources`)
   else if (view.blocked.length > 1) parts.push(`${view.blocked.length} sets short on resources`)
-  if (view.ready.length === 0 && view.blocked.length === 0) {
+  if (view.waiting.length === 1) parts.push(`${view.waiting[0].name} waits on ${view.waiting[0].awaiting.map(a => a.name).join(', ')}`)
+  else if (view.waiting.length > 1) parts.push(`${view.waiting.length} sets wait on parts in the Foundry`)
+  if (view.ready.length === 0 && view.blocked.length === 0 && view.waiting.length === 0) {
     const soonest = running
       .filter((b): b is BuildTimer & { completes_at_ms: number } => b.completes_at_ms !== null)
       .sort((a, b) => a.completes_at_ms - b.completes_at_ms)[0]

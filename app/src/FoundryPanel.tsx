@@ -30,8 +30,22 @@ export function FoundryPanel({ view, now }: { view: FoundryView; now: number }) 
 
     {view.ready.length > 0 && <ul aria-label="Build now">
       {view.ready.map(b => <li key={b.path}>
+        <span>{b.start.map(s => s.name).join(', ') || b.name}</span>{' '}
+        {b.start.some(s => s.name !== b.name) && <small>for {b.name}</small>}{' '}
+        {/* An unknown wallet doesn't block the recommendation, but it is conditional on it. */}
+        {b.credits_short === null && b.credits_needed > 0 && <small>needs {fmt.format(b.credits_needed)} credits, balance unknown</small>}
+      </li>)}
+    </ul>}
+    {view.ready.length > 1 && !view.ready_together && <p className="prose">
+      These share the same resources or credits: pick one.
+    </p>}
+
+    {view.waiting.length > 0 && <ul aria-label="Waiting on the Foundry">
+      {view.waiting.map(b => <li key={b.path}>
         <span>{b.name}</span>{' '}
-        <small>start {b.start.map(s => s.name).join(', ') || 'the blueprint'}</small>
+        <small>{b.awaiting.map(a => `${a.name} ${a.completes_at_ms !== null && a.completes_at_ms <= now
+          ? 'ready to claim'
+          : a.completes_at_ms === null ? 'building' : `in ${timeLeft(a.completes_at_ms, now)}`}`).join(' · ')}</small>
       </li>)}
     </ul>}
 
@@ -53,6 +67,8 @@ export function FoundryPanel({ view, now }: { view: FoundryView; now: number }) 
 
     {view.credits?.short ? <p className="prose">
       Credits: {fmt.format(view.credits.short)} short of {fmt.format(view.credits.needed)}
+    </p> : view.credits && view.credits.held === null ? <p className="prose">
+      Credits: {fmt.format(view.credits.needed)} needed, balance unknown
     </p> : null}
 
     {view.missions && <p className="prose">
