@@ -1,0 +1,21 @@
+[package]
+name = "source-planner"
+version.workspace = true
+description = "F6: the cheapest route to every missing item"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+# Fork-only planner crate: the shipped artifact is the TennoScope bundle, not a crates.io release.
+publish = false
+
+[dependencies]
+atomicwrites = "0.4"
+crc32fast = "1"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

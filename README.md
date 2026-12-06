@@ -96,6 +96,11 @@ no longer permits before the switch completes.
 > memory. TennoScope never writes to the game or automates an action. It is an unofficial
 > project and is not endorsed by Digital Extremes.
 
+The planner's source routes fall back to an item's acquisition text from the Warframe wiki
+(`wiki.warframe.com`, CC BY-NC-SA 3.0) where no structured source exists. That text is fetched
+on your device, cached there, shown with a credit and a link to its page, and never shipped with
+TennoScope.
+
 <div align="center">
 
 ## Install

@@ -4,6 +4,7 @@ members = [
   "crates/app-core",
   "crates/local-store",
   "crates/planner-state",
+  "crates/source-planner",
   "crates/warframe-acquisition",
   "crates/warframe-domain",
   "crates/warframe-market",
