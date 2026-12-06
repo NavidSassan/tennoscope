@@ -1232,3 +1232,62 @@ fn deleting_the_file_forgets_the_partner() {
     let state = PlannerState::open(&dirs.planner()).unwrap();
     assert_eq!(state.partner_needs().unwrap(), None);
 }
+
+fn trade(key: &str, observed_unix: i64) -> planner_state::TradeRecord {
+    planner_state::TradeRecord {
+        key: key.to_owned(),
+        observed_unix,
+        offered: vec![planner_state::TradeLineRecord {
+            item: path("/Lotus/Weapons/Synoid/Heliocor"),
+            quantity: 1,
+        }],
+        received: vec![
+            planner_state::TradeLineRecord {
+                item: path("/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeHelmetBlueprint"),
+                quantity: 1,
+            },
+            planner_state::TradeLineRecord {
+                item: path("/Lotus/Types/Recipes/WarframeRecipes/StyanaxPrimeHelmetBlueprint"),
+                quantity: 2,
+            },
+        ],
+        platinum_delta: -15,
+    }
+}
+
+#[test]
+fn a_trade_is_stored_once_and_read_back_newest_first() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut state = PlannerState::open(&path_in(temp.path())).unwrap();
+    assert!(
+        state
+            .record_trade(&trade("1796582749:471288", 1_796_583_220))
+            .unwrap()
+    );
+    // The same key again, as a re-read of EE.log after a restart produces.
+    assert!(
+        !state
+            .record_trade(&trade("1796582749:471288", 1_796_583_220))
+            .unwrap()
+    );
+    assert!(
+        state
+            .record_trade(&trade("1796582749:900000", 1_796_583_649))
+            .unwrap()
+    );
+    let stored = state.trades().unwrap();
+    assert_eq!(stored.len(), 2);
+    assert_eq!(stored[0].key, "1796582749:900000");
+    assert_eq!(stored[1], trade("1796582749:471288", 1_796_583_220));
+}
+
+#[test]
+fn a_negative_or_unreadable_plat_rate_is_refused() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut state = PlannerState::open(&path_in(temp.path())).unwrap();
+    assert!(state.set_buy_plat_per_run(Some(-1.0)).is_err());
+    assert!(state.set_buy_plat_per_run(Some(f64::NAN)).is_err());
+    state.set_buy_plat_per_run(Some(3.0)).unwrap();
+    state.set_buy_plat_per_run(None).unwrap();
+    assert_eq!(state.buy_plat_per_run().unwrap(), None);
+}

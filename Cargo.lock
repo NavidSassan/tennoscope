@@ -1380,6 +1380,8 @@ name = "economy"
 version = "0.14.0"
 dependencies = [
  "atomicwrites",
+ "planner-state",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",

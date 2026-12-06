@@ -16,4 +16,6 @@ warframe-acquisition = { path = "../warframe-acquisition" }
 warframe-market = { path = "../warframe-market" }
 
 [dev-dependencies]
+planner-state = { path = "../planner-state" }
+rusqlite = { version = "0.37", features = ["bundled"] }
 tempfile = "3"

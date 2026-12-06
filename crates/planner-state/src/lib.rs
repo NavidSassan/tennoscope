@@ -40,6 +40,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("schema_v1.sql"),
     include_str!("schema_v2.sql"),
     include_str!("schema_v3.sql"),
+    include_str!("schema_v4.sql"),
 ];
 
 /// Snapshots kept, as history.py's `KEEP`: 300 syncs of ~2,300 rows is a few MB, and at one sync
@@ -426,6 +427,25 @@ pub struct Helminth {
 pub struct FoundryBuild {
     pub recipe: String,
     pub completes_at_ms: Option<i64>,
+}
+
+/// One item line of a stored trade (F13): a catalog path and how many.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct TradeLineRecord {
+    pub item: ItemPath,
+    pub quantity: u32,
+}
+
+/// One completed in-game trade (F13), as the ledger stores it. There is deliberately no field for
+/// the other player: the ledger cannot hold a name or an id.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct TradeRecord {
+    /// Unique per trade and stable across re-reads of the same EE.log.
+    pub key: String,
+    pub observed_unix: i64,
+    pub offered: Vec<TradeLineRecord>,
+    pub received: Vec<TradeLineRecord>,
+    pub platinum_delta: i64,
 }
 
 /// One riven, parsed from the player's own upgrade row. Stats are `(tag, value)` as the game
@@ -1040,6 +1060,117 @@ impl PlannerState {
                 })
             })
             .collect())
+    }
+    // ---- F13: economy -----------------------------------------------------------------------
+
+    /// The plat one farm run is worth to the player, for buy-against-farm. `None` until set.
+    pub fn buy_plat_per_run(&self) -> Result<Option<f64>, PlannerError> {
+        Ok(self.connection.query_row(
+            "SELECT buy_plat_per_run FROM settings WHERE id = 1",
+            [],
+            |row| row.get(0),
+        )?)
+    }
+
+    pub fn set_buy_plat_per_run(&mut self, plat: Option<f64>) -> Result<(), PlannerError> {
+        if plat.is_some_and(|plat| !plat.is_finite() || plat < 0.0) {
+            return Err(PlannerError::InvalidRecord(format!(
+                "plat per run {plat:?}"
+            )));
+        }
+        self.connection.execute(
+            "UPDATE settings SET buy_plat_per_run = ?1 WHERE id = 1",
+            [plat],
+        )?;
+        Ok(())
+    }
+
+    /// Store one trade. `false` when its key is already stored, which is how a re-read of the same
+    /// log stays idempotent.
+    pub fn record_trade(&mut self, trade: &TradeRecord) -> Result<bool, PlannerError> {
+        if trade.key.trim().is_empty() {
+            return Err(PlannerError::InvalidRecord("blank trade key".to_owned()));
+        }
+        let transaction = self.connection.transaction()?;
+        let inserted = transaction.execute(
+            "INSERT OR IGNORE INTO trade (trade_key, observed_unix, platinum_delta) \
+             VALUES (?1, ?2, ?3)",
+            params![trade.key, trade.observed_unix, trade.platinum_delta],
+        )?;
+        if inserted == 0 {
+            return Ok(false);
+        }
+        let id = transaction.last_insert_rowid();
+        for (side, lines) in [("offered", &trade.offered), ("received", &trade.received)] {
+            for (position, line) in lines.iter().enumerate() {
+                if line.quantity == 0 {
+                    return Err(PlannerError::InvalidRecord(
+                        "zero trade quantity".to_owned(),
+                    ));
+                }
+                transaction.execute(
+                    "INSERT INTO trade_line (trade_id, side, position, item_path, quantity) \
+                     VALUES (?1, ?2, ?3, ?4, ?5)",
+                    params![id, side, position as i64, line.item.as_str(), line.quantity],
+                )?;
+            }
+        }
+        transaction.commit()?;
+        Ok(true)
+    }
+
+    /// Every stored trade, newest first.
+    pub fn trades(&self) -> Result<Vec<TradeRecord>, PlannerError> {
+        let mut statement = self.connection.prepare(
+            "SELECT id, trade_key, observed_unix, platinum_delta FROM trade \
+             ORDER BY observed_unix DESC, id DESC",
+        )?;
+        let heads = statement
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, i64>(2)?,
+                    row.get::<_, i64>(3)?,
+                ))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut lines = self.connection.prepare(
+            "SELECT side, item_path, quantity FROM trade_line WHERE trade_id = ?1 \
+             ORDER BY side, position",
+        )?;
+        heads
+            .into_iter()
+            .map(|(id, key, observed_unix, platinum_delta)| {
+                let mut trade = TradeRecord {
+                    key,
+                    observed_unix,
+                    offered: Vec::new(),
+                    received: Vec::new(),
+                    platinum_delta,
+                };
+                let rows = lines
+                    .query_map([id], |row| {
+                        Ok((
+                            row.get::<_, String>(0)?,
+                            row.get::<_, String>(1)?,
+                            row.get::<_, u32>(2)?,
+                        ))
+                    })?
+                    .collect::<Result<Vec<_>, _>>()?;
+                for (side, item, quantity) in rows {
+                    let line = TradeLineRecord {
+                        item: ItemPath::new(item)?,
+                        quantity,
+                    };
+                    match side.as_str() {
+                        "offered" => trade.offered.push(line),
+                        _ => trade.received.push(line),
+                    }
+                }
+                Ok(trade)
+            })
+            .collect()
     }
 }
 
@@ -1863,6 +1994,30 @@ mod tests {
     }
 
     #[test]
+    fn a_version_3_file_migrates_to_version_4_with_an_empty_ledger_and_no_rate() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = path_in(directory.path());
+        let mut connection = Connection::open(&path).unwrap();
+        migrate(&mut connection, 0, &MIGRATIONS[..3]).unwrap();
+        connection
+            .execute_batch("UPDATE settings SET economy = 'ducats';")
+            .unwrap();
+        drop(connection);
+
+        let mut state = PlannerState::open(&path).unwrap();
+        let version: i64 = state
+            .connection
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, 4);
+        assert_eq!(state.settings().unwrap().economy, Economy::Ducats);
+        assert_eq!(state.buy_plat_per_run().unwrap(), None);
+        assert_eq!(state.trades().unwrap(), []);
+        state.set_buy_plat_per_run(Some(2.5)).unwrap();
+        assert_eq!(state.buy_plat_per_run().unwrap(), Some(2.5));
+    }
+
+    #[test]
     fn a_version_1_file_migrates_to_version_2_and_keeps_its_snapshots_as_unknown_accounts() {
         let directory = tempfile::tempdir().unwrap();
         let path = path_in(directory.path());
@@ -1930,7 +2085,7 @@ mod tests {
             .connection
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 3);
+        assert_eq!(version, MIGRATIONS.len() as i64);
         assert_eq!(state.settings().unwrap().scoring, Scoring::Weighted);
         assert_eq!(state.partner_needs().unwrap(), None);
         let part = ItemPath::new(KUVA).unwrap();

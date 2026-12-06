@@ -672,6 +672,13 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
 - Review: the library (rounds 1-3) is accepted by the reviewer at 05683b7. Feature approval waits
   on the integrated F3/F4/F6 wiring, the Orders-page UI with selectable G4, the stored-row privacy
   test, offline freshness shown in the UI, and F13's hosts on F1's access-screen list.
+- **Planner state v4** (F13's migration, after F16's v3 duo tables): `settings.buy_plat_per_run` (REAL,
+  nullable, with `buy_plat_per_run`/`set_buy_plat_per_run`) and the ledger tables `trade`
+  (UNIQUE `trade_key`, `INSERT OR IGNORE` via `record_trade`) and `trade_line` (path and quantity
+  per side). No column exists for a counterpart. Tests: `a_version_3_file_migrates_to_version_4…`,
+  and `economy/tests/ledger_store.rs`, which runs the dojo fixture through `TradeLog` into the
+  file twice and asserts the stored columns, one row, and no `SquadmateB` in any value or in the
+  file's bytes. Deleting the planner file (the reset) clears the ledger too, by F3's design.
 - Open, waiting on merges: the app wiring (Tauri commands and the Economy view, which the
   coordinator placed as a section inside the Orders page), and a planner-state migration on F3's
   schema for `buy_plat_per_run` and the ledger table (UNIQUE trade key, `INSERT OR IGNORE`).
