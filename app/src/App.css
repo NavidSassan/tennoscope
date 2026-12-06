@@ -1503,3 +1503,27 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
 .update-channel summary { cursor: pointer; padding: .3em 0; min-height: 24px; }
 .update-channel .check-row { margin-top: .4em; }
 .capture-status:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Resets (F14, fork). Reuses the register's type and rules; a forecast is always marked. */
+.resets-page h2 { margin: var(--course) 0 var(--tight); font-family: var(--face-register); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.trace-warning { margin: var(--step) 0; padding: var(--tight) var(--step); border: 1px solid var(--rule); color: var(--platinum-dim); }
+.trace-warning.near, .trace-warning.at_cap { border-color: var(--gold); color: var(--gold); }
+.reset-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.reset-list > li { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: var(--step); align-items: baseline; padding: var(--tight) 0; border-bottom: 1px solid var(--rule); font-size: .88rem; }
+.reset-list > li.buy-row { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1fr) auto; }
+.vendor-note { margin-top: var(--step); }
+.reset-list > li.standing-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.reset-list small { color: var(--platinum-deep); }
+.reset-status { font-family: var(--face-register); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--platinum-deep); }
+.reset-task.done .reset-status, .reset-task.ticked .reset-status { color: var(--gold); }
+.reset-task:not(.done):not(.ticked) .reset-title { color: var(--platinum); }
+.reset-left { color: var(--platinum-dim); font-variant-numeric: tabular-nums; }
+.standing-spend { grid-column: 1 / -1; color: var(--platinum-dim); font-size: .8rem; }
+.waste { color: var(--gold); }
+.vendor-forecast { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.vendor-forecast th, .vendor-forecast td { padding: var(--tight) var(--step) var(--tight) 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
+.vendor-forecast thead th { font-family: var(--face-register); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--platinum-deep); }
+.vendor-forecast .wanted { color: var(--gold); font-weight: 600; }
+.provenance { margin-left: .4em; padding: 0 .35em; border: 1px solid var(--rule); font-family: var(--face-register); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--platinum-deep); }
+.reset-sources { margin-top: var(--course); color: var(--platinum-deep); font-size: .74rem; }
+.reset-sources p { margin: 0 0 var(--hair); }

@@ -5814,6 +5814,7 @@ dependencies = [
  "local-store",
  "log",
  "pipewire",
+ "planner-resets",
  "regex",
  "rustix 1.1.4",
  "semver",

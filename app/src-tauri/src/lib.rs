@@ -2114,6 +2114,54 @@ fn get_kiosk_view(kiosk: State<'_, KioskState>) -> Option<KioskView> {
     kiosk.get()
 }
 
+/// F14's Resets report. Reference data comes from the planner's own cache directory next to the
+/// planner file, refreshed from the network only when stale, on a blocking worker so the UI thread
+/// never waits on it. The account and the worldstate join once the planner file (F3) and the Now
+/// feed (F8) reach this branch; until then the report shows what reference data alone can say.
+#[tauri::command]
+async fn get_resets_report(
+    state: State<'_, SharedRuntime>,
+) -> Result<planner_resets::report::ResetsReport, String> {
+    let app_data = state
+        .lock()
+        .map_err(|_| "application state is unavailable".to_owned())?
+        .app_data
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let now = planner_resets::sources::now_unix();
+        let cache = planner_resets::sources::SourceCache::new(app_data.join("planner-cache"));
+        let refs = planner_resets::report::RefData::load(&cache, now);
+        let empty = std::collections::BTreeSet::new();
+        let input = planner_resets::report::Inputs {
+            account: None,
+            account_synced_at: None,
+            world: None,
+            world_freshness: Default::default(),
+            needs: &planner_resets::Needs::default(),
+            refs: &refs,
+            ticks: &empty,
+            now,
+        };
+        // Names come from the WFCD catalogue the inventory refresh already keeps; until one has
+        // run, the report falls back to names derived from the internal paths.
+        let names = CatalogCache::new(app_data.join("catalog"))
+            .load_cached()
+            .map(|catalog| {
+                refs.paths()
+                    .into_iter()
+                    .filter_map(|path| {
+                        let name = catalog.index().resolve(&path)?.name().to_owned();
+                        Some((path, name))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        planner_resets::report::build_report(&input, &names)
+    })
+    .await
+    .map_err(|_| "resets report task failed".to_owned())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Thread panics otherwise die in whatever terminal spawned the dev server; the log is
@@ -2278,6 +2326,7 @@ pub fn run() {
             hide_reward_overlay,
             get_reward_overlay_visibility,
             get_kiosk_view,
+            get_resets_report,
             market_status,
             market_sign_in,
             market_link_token,
