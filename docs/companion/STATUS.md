@@ -256,8 +256,10 @@ rebase.
   only to a route that needs the build. A malformed OpenSearch hit is transient.
 - **Review round 3** (on 277d555): relic and direct vendor offers in one currency share one
   ranking by total (the certain direct offer wins a tie). A Market blueprint route buys only the
-  blueprints still missing (`units`), and none when they are all held; `Craft { blueprint_held }`
-  then ranks first. Unknown blueprint stock buys one per missing copy.
+  blueprints still missing (`units`), and none when they are all held.
+- **Review round 4** (on f8aa2cf): `Craft { blueprint_held, ready }` ranks first only when
+  `ready`: the blueprint, the ingredients and the credits for every missing copy are all known to
+  be held. A shortfall or an unknown balance keeps it an ordinary alternative. Unknown blueprint stock buys one per missing copy.
 - **Open:** rebase on F1/F2/F4 and replace the mirrored types; build `ItemFacts` from the graph;
   wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
   parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate

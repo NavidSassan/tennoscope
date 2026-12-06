@@ -226,8 +226,11 @@ pub enum Route {
     Location { places: String },
     /// Craft it from its recipe (see the item's `build`).
     Craft {
-        /// The blueprint is held for every missing copy: only the build remains.
+        /// The blueprint is held for every missing copy.
         blueprint_held: bool,
+        /// The blueprint, the ingredients and the credits for every missing copy are all known
+        /// to be held: build now. A shortfall or an unknown balance is not ready.
+        ready: bool,
     },
     /// The wiki's acquisition text: the fallback where nothing structured exists, and the
     /// credited source of any route read out of it.

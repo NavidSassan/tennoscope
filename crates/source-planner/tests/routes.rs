@@ -1041,7 +1041,8 @@ fn a_recipe_alone_is_a_craft_route_with_its_build() {
     assert_eq!(
         item.routes,
         vec![Route::Craft {
-            blueprint_held: true
+            blueprint_held: true,
+            ready: false,
         }]
     );
     assert_eq!(
@@ -1177,7 +1178,8 @@ fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
                 units: 2.0,
             },
             Route::Craft {
-                blueprint_held: false
+                blueprint_held: false,
+                ready: false,
             },
             Route::Market {
                 credits: None,
@@ -1206,7 +1208,8 @@ fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
         item.routes,
         vec![
             Route::Craft {
-                blueprint_held: false
+                blueprint_held: false,
+                ready: false,
             },
             Route::Market {
                 credits: None,
@@ -1281,7 +1284,8 @@ fn a_held_blueprint_is_built_not_bought_again() {
     assert_eq!(
         item.routes,
         vec![Route::Craft {
-            blueprint_held: true
+            blueprint_held: true,
+            ready: false,
         }]
     );
     assert_eq!(item.summary, "craft it · build 30,000cr");
@@ -1313,8 +1317,78 @@ fn only_the_missing_blueprints_are_bought() {
                 units: 2.0,
             },
             Route::Craft {
-                blueprint_held: false
+                blueprint_held: false,
+                ready: false,
             },
         ]
     );
+}
+
+const ORE: &str = "/Lotus/Some/Ore";
+
+/// One finished item: its blueprint held, a recipe of 10 ore and 30,000cr, and a vendor
+/// selling it finished for 1 token, which you hold.
+fn ready_case(ore: Option<u64>, credits: Option<u64>) -> Case {
+    let path = "/Lotus/Some/FinishedGear";
+    let bp = "/Lotus/Some/FinishedGearBlueprint";
+    let token = "/Lotus/Types/Items/MiscItems/SomeToken";
+    let mut gear = facts("Some Gear", vec![]);
+    gear.build = Some(Recipe {
+        blueprint: Some(bp.to_owned()),
+        credits: Some(30_000),
+        build_secs: Some(86_400),
+        ingredients: vec![Ingredient {
+            path: ORE.to_owned(),
+            name: "Some Ore".to_owned(),
+            count: 10,
+        }],
+    });
+    let mut case = Case::new(vec![need(path, 1)], vec![(path, gear)]);
+    let mut counts = vec![(bp, 1), (token, 1)];
+    if let Some(ore) = ore {
+        counts.push((ORE, ore));
+    }
+    case.holdings = holdings(&counts);
+    case.holdings.credits = credits;
+    case.stock = vec![StockOffer {
+        item: path.to_owned(),
+        vendor: "Vendor".to_owned(),
+        currency: token.to_owned(),
+        cost: 1,
+        credits: None,
+        until: None,
+    }];
+    case
+}
+
+#[test]
+fn crafting_goes_first_only_when_everything_for_it_is_held() {
+    let first = |case: Case| case.run().items[0].routes[0].clone();
+    assert_eq!(
+        first(ready_case(Some(10), Some(30_000))),
+        Route::Craft {
+            blueprint_held: true,
+            ready: true,
+        }
+    );
+    // Short of ore, short of credits, or credits unknown: the affordable vendor goes first.
+    for case in [
+        ready_case(Some(0), Some(30_000)),
+        ready_case(Some(10), Some(29_999)),
+        ready_case(Some(10), None),
+    ] {
+        let routes = case.run().items[0].routes.clone();
+        assert!(matches!(routes[0], Route::Vendor { .. }), "{routes:?}");
+        assert!(routes.contains(&Route::Craft {
+            blueprint_held: true,
+            ready: false,
+        }));
+    }
+    // An unknown inventory proves nothing either.
+    let mut case = ready_case(Some(10), Some(30_000));
+    case.holdings.counts = None;
+    assert!(matches!(
+        case.run().items[0].routes[0],
+        Route::Market { .. } | Route::Vendor { .. }
+    ));
 }

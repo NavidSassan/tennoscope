@@ -329,9 +329,11 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
         });
     }
     // Crafting stays its own route wherever the recipe is known, next to buying it finished.
-    if facts.build.is_some() {
+    if let Some(recipe) = &facts.build {
+        let blueprint_held = blueprint_short == Some(0);
         routes.push(Route::Craft {
-            blueprint_held: blueprint_short == Some(0),
+            blueprint_held,
+            ready: blueprint_held && can_build(recipe, need.count, input.holdings),
         });
     }
     // A price proves the item trades, whatever the catalog's flag says (Stropha's Stock).
@@ -358,6 +360,21 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
     }
     routes.sort_by(cheapest_first);
     routes
+}
+
+/// Whether the ingredients and credits for `count` builds are known to be held.
+fn can_build(recipe: &Recipe, count: u32, holdings: &Holdings) -> bool {
+    let copies = u64::from(count.max(1));
+    let credits = recipe
+        .credits
+        .zip(holdings.credits)
+        .is_some_and(|(cost, held)| u64::from(cost) * copies <= held);
+    credits
+        && recipe.ingredients.iter().all(|ingredient| {
+            holdings
+                .count(&ingredient.path)
+                .is_some_and(|held| held >= ingredient.count * copies)
+        })
 }
 
 /// Crack a relic: at the refinement you hold with the best chance for this reward. A vaulted
@@ -515,10 +532,8 @@ fn cheapest_first(a: &Route, b: &Route) -> Ordering {
     fn key(route: &Route) -> (u8, &str, f64, f64, u8) {
         let total = |unit: Option<u64>, units: f64| unit.map_or(0.0, |u| u as f64 * units);
         match route {
-            // A blueprint held for every copy: only the build remains.
-            Route::Craft {
-                blueprint_held: true,
-            } => (0, "", 0.0, 0.0, 0),
+            // Everything for the build is held: build now.
+            Route::Craft { ready: true, .. } => (0, "", 0.0, 0.0, 0),
             Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, "", *runs, 0.0, 1),
             // A relic and the item itself sold for the same currency compare on their totals;
             // the certain direct offer wins a tie over expected cracks.
