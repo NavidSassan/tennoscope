@@ -3,6 +3,7 @@ members = [
   "app/src-tauri",
   "crates/app-core",
   "crates/local-store",
+  "crates/now-feed",
   "crates/planner-state",
   "crates/warframe-acquisition",
   "crates/warframe-domain",
