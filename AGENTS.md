@@ -37,9 +37,9 @@ machine; their behaviour is described in the requirements.
 - **Overlay placement:** never top-right (minimap). Also avoid top-left (objective), bottom-right
   (abilities), bottom-left (chat) and the centre. Scale by screen height (1080 = 1.0). Hide when
   Warframe isn't focused. Clicks pass through.
-- **The real TennoScope data dir is off limits for dev builds.** The installed app is a build of
-  `tracker` (schema v6). A dev build with a newer schema would migrate it, and the installed
-  app would then refuse the database. Run dev builds isolated:
+- **The real TennoScope data dir is off limits for dev builds.** The installed app is upstream
+  0.14.0 (rpm `tenno-scope`, schema v5; audited 2026-12-06). A dev build with a newer schema
+  would migrate it, and the installed app would then refuse the database. Run dev builds isolated:
   `XDG_DATA_HOME=/var/tmp/tennoscope-dev pnpm tauri dev`. Read the real
   `~/.local/share/io.github.deftera186.tennoscope/` only through a copy, and never touch the
   `market_credential` table.

@@ -10,7 +10,7 @@ Review notes with proposed amendments are in [review-notes.md](review-notes.md).
 
 One app tells you **what to do next in Warframe**, for anything in the game: what to run, which card to pick, what to build, buy, sell, level and spend. With it, you never need the in-game inventory, the wiki or warframe.market to decide.
 
-- **App:** TennoScope, extended in Navid's fork. Pieces useful to every player go upstream.
+- **App:** TennoScope, extended in Navid's fork. Pieces useful to every player are upstream candidates: proposals only, filed only with explicit permission.
 - **Data:** your real inventory and the live game.
 - **Safety:** it only reads. It never plays for you.
 
@@ -34,10 +34,10 @@ One app tells you **what to do next in Warframe**, for anything in the game: wha
 - [ ] Never refresh the inventory on a timer. At most once per mission, and only after F15 clears it.
 - [ ] Keep planner state in its own file, not in `tennoscope.sqlite3`.
 - [ ] Never bundle wiki content. Fetch it at runtime and credit it (see Data sources).
-- [ ] Upstream first: anything every TennoScope user benefits from goes upstream as an issue, then a PR.
+- [ ] No upstream issues or PRs without explicit permission. Anything every TennoScope user benefits from is marked "Upstream candidate" and prepared locally.
 - [ ] Write tests first and use Conventional Commits. Run `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` and `pnpm check`.
 - [ ] Name every new network host on the access screen and in the README.
-- [ ] Support Linux (Wine/Proton), Windows (borderless) and the Steam Deck. OCR reads only the English game client.
+- [ ] Linux under Wine/Proton only: no Windows work or testing in the fork, and no Steam Deck target. Anything prepared for upstream must still pass upstream's Windows CI. OCR reads only the English game client.
 
 ## Data sources
 
@@ -71,7 +71,7 @@ The order follows what each feature needs:
 
 ### F1. Item graph: every item, recipe and source
 
-**Why:** every plan answers two questions: what am I missing, and where do I get it? Today TennoScope only knows a relic's rewards by name ✅. **Upstream:** yes.
+**Why:** every plan answers two questions: what am I missing, and where do I get it? Today TennoScope only knows a relic's rewards by name ✅. **Upstream candidate.**
 
 - [x] Download and cache the WFCD catalog
 - [ ] Relic rewards with rarity and chance at Intact, Exceptional, Flawless and Radiant
@@ -87,7 +87,7 @@ The order follows what each feature needs:
 
 ### F2. Account model: read the rest of the inventory
 
-**Why:** MR, standing, the star chart, intrinsics and the Helminth unlock most of Phase D. **Upstream:** yes.
+**Why:** MR, standing, the star chart, intrinsics and the Helminth unlock most of Phase D. **Upstream candidate.**
 
 - [x] Equipment, resources, blueprints, Foundry builds, mods and ranks, XP
 - [ ] A count of copies building in the Foundry, per blueprint (upstream PR #36, open)
@@ -104,9 +104,9 @@ The order follows what each feature needs:
 
 ### F3. Planner state
 
-**Why:** goals, the wishlist and history need storage that never conflicts with upstream's database. **Upstream:** fork.
+**Why:** goals, the wishlist and history need storage that never conflicts with upstream's database. Upstream owns `tennoscope.sqlite3`'s schema versions (#36 already takes v6, and local-store refuses any version it doesn't know), so a fork-only version would claim a number upstream later uses for something else and the fork could no longer follow upstream's migrations. **Upstream:** fork.
 
-- [ ] A separate, versioned file in TennoScope's data directory
+- [ ] Its own SQLite file next to `tennoscope.sqlite3`, with its own schema version and migrations
 - [ ] Goals stored as a prioritised list, so G1–G3 are a one-entry list and the wishlist (F17) needs no rewrite
 - [ ] A snapshot of counts per sync, for "since last session"
 - [ ] Settings: sources toggle, scoring model, hidden items
@@ -211,7 +211,7 @@ The order follows what each feature needs:
   - Clicks pass through.
 - [ ] Dominik's Python overlay retired
 
-**Done when:** a full fissure run needs no alt-tab on Linux, Windows and the Steam Deck.
+**Done when:** a full fissure run on Linux needs no alt-tab.
 
 ### F10. Foundry manager
 
