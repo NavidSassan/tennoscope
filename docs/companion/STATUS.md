@@ -638,3 +638,15 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
   sanitized fixture `eelog_host_orbiter_dojo.log:206-224` and documented at wiki.warframe.com/w/Chat.
   `economy::TradeLog` parses it. The partner-name line is matched and dropped; the key is the
   session's UTC start plus the dialog's log offset, so a re-read after a restart dedupes.
+
+### F13 checks and open items
+
+- Checks on 256b84a and after: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
+  -- -D warnings`, `cargo test --workspace` and `cd app && pnpm check` all pass. 31 tests in
+  `crates/economy`.
+- Open, waiting on merges: the app wiring (Tauri commands and the Economy view; F7 asked for it on
+  the Orders page or its own page, not in the Planner tab), and a planner-state migration on F3's
+  schema for `buy_plat_per_run` and the ledger table (UNIQUE trade key, `INSERT OR IGNORE`).
+  Until F4 merges, the sell list takes `reserved` as input.
+- Open, needs a decision: the access screen has no list of network hosts yet. F13's hosts are
+  named in the README; one shared list on the access screen should cover F1, F8 and F13 together.

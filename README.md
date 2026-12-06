@@ -71,6 +71,12 @@ Connect warframe.market only if you want to. Once linked, TennoScope flags listi
 items you no longer own or that oversell what you hold. You can also list, delist and change
 your online status without leaving the app.
 
+The planner's economy view reads public warframe.market data at `api.warframe.market`: the
+lowest live orders and order books of items you might buy or sell (v2), and riven auction prices
+from `api.warframe.market/v1/auctions/search` (v1, which warframe.market has deprecated; when it
+stops answering, rivens show no auction price). No account is needed for these reads, and no
+other player's name or ID is kept from them.
+
 ![The warframe.market orders page, with the listed platinum total, a count needing attention, the online status buttons, and each sell order with a remove button](docs/screenshots/market-orders.png)
 
 <div align="center">
