@@ -7375,6 +7375,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "wishlist"
+version = "0.14.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

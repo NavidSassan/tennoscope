@@ -169,3 +169,31 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
 - The scrubbed DB copy in the eyes bundle has no `market_credential` table, so
   `SqliteStore::open` refuses it (`QueryReturnedNoRows` in the v5 → v6 migration). Read it with
   plain SQL, as the ignored test does.
+
+
+## F17: wishlist mode (G5) and max value per run (G4)
+
+2026-12-06, branch `feat/planner-f17-wishlist`. New pure crate `crates/wishlist`; no I/O, no
+network host, nothing touches the game or TennoScope's database.
+
+- **Decisions** (review-notes' recommended answers): G4 is selectable, plat-weighted scoring stays
+  F5's `Scoring::Weighted` option within G1, and the default list stays `[Completion]`; the
+  wishlist is the same F3 list with more entries.
+- **G4 currency:** one setting shared with F13, `Economy { Both (default), Platinum, Ducats }`,
+  stored by F3 as `Settings.economy`. Both values a part at max(plat, ducats ÷ 10), plan.py:1303's
+  ≥10 ducats/plat verdict. F3 stores G4 as `Goal::MaxValue` (`{"kind":"max_value"}`) in schema v1.
+- **G5:** `resolve` walks the list in order, drops targets that are built or mastered (a Foundry
+  build stays), always puts G1 last as the fallback (F3's default list has it first, so a pin
+  appended after it would otherwise never win a part) and returns the finished goal ids; the app
+  removes those with F3's `remove_goal`, adding Completion first when the removal would hit
+  `LastGoal`.
+- **Ranking:** `rank` orders held relics by per-goal score vectors, the first goal deciding and
+  later goals breaking ties. A part counts only for the highest goal that wants it, and G4 does
+  not value selling a part a higher goal keeps. Each relic uses its best held refinement, the
+  cheaper one on a tie. Scores compare as integer keys at 1e-7, so float noise from summing the
+  same drops in another order cannot outrank a real difference on a later goal.
+- **Parity:** expected plat per run matches plan.py's `ev` (plan.py:720) at Intact and Radiant on
+  34 real relics from the eyes bundle (fixture cut by `tests/fixtures/cut_fixture.py`).
+- **Open:** F3, F4, F5 and F13 types are mirrored locally until those branches merge; on the
+  rebase they become re-exports, and the app wiring (`PlannerView.wishlist`, the "Most value" goal
+  kind in F7's GoalPanel, the fixture sample) follows F7's merge.

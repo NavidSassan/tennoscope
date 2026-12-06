@@ -9,6 +9,7 @@ members = [
   "crates/warframe-market",
   "crates/warframe-status",
   "crates/win-capture",
+  "crates/wishlist",
 ]
 resolver = "2"
 
