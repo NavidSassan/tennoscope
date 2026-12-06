@@ -3,8 +3,14 @@
 
 /// The inventory path for a store path: the world state and DE's relic export name an item
 /// `/Lotus/StoreItems/Types/X`, while the inventory and the catalogs call it `/Lotus/Types/X`.
+///
+/// Only that prefix is a store path: DE also files real items under `/Lotus/Types/StoreItems/`
+/// (the Simaris consumable blueprints), and those paths are left as they are.
 pub fn store_to_path(path: &str) -> String {
-    path.replacen("/StoreItems/", "/", 1)
+    match path.strip_prefix("/Lotus/StoreItems/") {
+        Some(rest) => format!("/Lotus/{rest}"),
+        None => path.to_owned(),
+    }
 }
 
 /// The catalog path of an inventory id. A ranked copy's id carries its rank after a `#`.
@@ -35,7 +41,7 @@ pub fn part_ids<'a>(component: &str, recipes: impl IntoIterator<Item = &'a str>)
 }
 
 /// A relic's refinement, spelled in its path as a metal.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, serde::Serialize)]
 pub enum Refinement {
     Intact,
     Exceptional,

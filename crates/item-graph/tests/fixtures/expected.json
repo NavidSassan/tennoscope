@@ -339,6 +339,126 @@
    }
   ],
   [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFSilver",
+   {
+    "base": "Lith K12",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFBronze",
+    "internal": "CalibanPrimeF",
+    "name": "Lith K12 Exceptional",
+    "refinement": "Exceptional",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFSilver",
+    "vaulted": false
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFGold",
+   {
+    "base": "Lith K12",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFBronze",
+    "internal": "CalibanPrimeF",
+    "name": "Lith K12 Flawless",
+    "refinement": "Flawless",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFGold",
+    "vaulted": false
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFBronze",
+   {
+    "base": "Lith K12",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFBronze",
+    "internal": "CalibanPrimeF",
+    "name": "Lith K12 Intact",
+    "refinement": "Intact",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFBronze",
+    "vaulted": false
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFPlatinum",
+   {
+    "base": "Lith K12",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFBronze",
+    "internal": "CalibanPrimeF",
+    "name": "Lith K12 Radiant",
+    "refinement": "Radiant",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFPlatinum",
+    "vaulted": false
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeASilver",
+   {
+    "base": "Lith Q3",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze",
+    "internal": "StyanaxPrimeA",
+    "name": "Lith Q3 Exceptional",
+    "refinement": "Exceptional",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeASilver",
+    "vaulted": false
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeAGold",
+   {
+    "base": "Lith Q3",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze",
+    "internal": "StyanaxPrimeA",
+    "name": "Lith Q3 Flawless",
+    "refinement": "Flawless",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeAGold",
+    "vaulted": false
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze",
+   {
+    "base": "Lith Q3",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze",
+    "internal": "StyanaxPrimeA",
+    "name": "Lith Q3 Intact",
+    "refinement": "Intact",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze",
+    "vaulted": false
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeAPlatinum",
+   {
+    "base": "Lith Q3",
+    "era": "Lith",
+    "intact_uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze",
+    "internal": "StyanaxPrimeA",
+    "name": "Lith Q3 Radiant",
+    "refinement": "Radiant",
+    "source": "relic-generation",
+    "tier": 1,
+    "uid": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeAPlatinum",
+    "vaulted": false
+   }
+  ],
+  [
    "/Lotus/Types/Game/Projections/T5VoidProjectionImmortalOmniA",
    {
     "base": "Requiem Eterna Relic",
@@ -410,6 +530,66 @@
     "source": "relic-generation",
     "tier": 4,
     "uid": "/Lotus/Types/Game/Projections/T4VanguardVaultAPlatinum",
+    "vaulted": true
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCSilver",
+   {
+    "base": "Axi C13",
+    "era": "Axi",
+    "intact_uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze",
+    "internal": "CitrinePrimeC",
+    "name": "Axi C13 Exceptional",
+    "refinement": "Exceptional",
+    "source": "catalog",
+    "tier": 4,
+    "uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCSilver",
+    "vaulted": true
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCGold",
+   {
+    "base": "Axi C13",
+    "era": "Axi",
+    "intact_uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze",
+    "internal": "CitrinePrimeC",
+    "name": "Axi C13 Flawless",
+    "refinement": "Flawless",
+    "source": "catalog",
+    "tier": 4,
+    "uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCGold",
+    "vaulted": true
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze",
+   {
+    "base": "Axi C13",
+    "era": "Axi",
+    "intact_uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze",
+    "internal": "CitrinePrimeC",
+    "name": "Axi C13 Intact",
+    "refinement": "Intact",
+    "source": "catalog",
+    "tier": 4,
+    "uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze",
+    "vaulted": true
+   }
+  ],
+  [
+   "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCPlatinum",
+   {
+    "base": "Axi C13",
+    "era": "Axi",
+    "intact_uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze",
+    "internal": "CitrinePrimeC",
+    "name": "Axi C13 Radiant",
+    "refinement": "Radiant",
+    "source": "catalog",
+    "tier": 4,
+    "uid": "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCPlatinum",
     "vaulted": true
    }
   ],
@@ -536,8 +716,12 @@
  ],
  "drops_from": {
   "2X Forma Blueprint": [
+   "Lith K12",
    "Lith C15",
    "Neo Y2"
+  ],
+  "Afentis Prime Handle": [
+   "Lith Q3"
   ],
   "Akstiletto Prime Barrel": [
    "Axi A1"
@@ -554,8 +738,18 @@
   "Banshee Prime Blueprint": [
    "Axi K3"
   ],
+  "Braton Prime Receiver": [
+   "Axi C13"
+  ],
   "Braton Prime Stock": [
-   "Axi A1"
+   "Axi A1",
+   "Lith K12"
+  ],
+  "Bronco Prime Barrel": [
+   "Axi C13"
+  ],
+  "Bronco Prime Blueprint": [
+   "Lith Q3"
   ],
   "Burston Prime Receiver": [
    "Lith C15"
@@ -563,11 +757,21 @@
   "Burston Prime Stock": [
    "Neo Y2"
   ],
+  "Caliban Prime Chassis Blueprint": [
+   "Lith K12"
+  ],
+  "Caliban Prime Neuroptics Blueprint": [
+   "Axi C13"
+  ],
   "Caliban Prime Systems Blueprint": [
    "Vanguard C1"
   ],
   "Cedo Prime Blueprint": [
    "Lith C15"
+  ],
+  "Cedo Prime Receiver": [
+   "Lith K12",
+   "Lith Q3"
   ],
   "Cernos Prime Grip": [
    "Axi K3"
@@ -589,10 +793,17 @@
   ],
   "Forma Blueprint": [
    "Axi A5",
-   "Axi S20"
+   "Axi S20",
+   "Axi C13"
   ],
   "Fragor Prime Head": [
    "Axi A1"
+  ],
+  "Gyre Prime Blueprint": [
+   "Lith Q3"
+  ],
+  "Kompressa Prime Barrel": [
+   "Lith K12"
   ],
   "Kronen Prime Blade": [
    "Axi K3"
@@ -613,7 +824,8 @@
    "Axi K3"
   ],
   "Paris Prime String": [
-   "Axi S20"
+   "Axi S20",
+   "Lith Q3"
   ],
   "Protea Prime Blueprint": [
    "Vanguard C1"
@@ -621,8 +833,14 @@
   "Pyrana Prime Receiver": [
    "Axi K3"
   ],
+  "Quassus Prime Blade": [
+   "Lith Q3"
+  ],
   "Sarofang Prime Blade": [
    "Axi S20"
+  ],
+  "Sarofang Prime Handle": [
+   "Axi C13"
   ],
   "Steflos Prime Blueprint": [
    "Neo Y2"
@@ -632,6 +850,9 @@
   ],
   "Trinity Prime Systems Blueprint": [
    "Axi A1"
+  ],
+  "Trumna Prime Blueprint": [
+   "Lith K12"
   ],
   "Vasto Prime Barrel": [
    "Axi A5"
@@ -647,6 +868,9 @@
   ],
   "Volt Prime Blueprint": [
    "Vanguard C1"
+  ],
+  "Voruna Prime Chassis Blueprint": [
+   "Axi C13"
   ],
   "Xaku Prime Systems Blueprint": [
    "Axi S20"
@@ -867,6 +1091,110 @@
     ]
    ]
   },
+  "/Lotus/Powersuits/Glass/Glass": {
+   "all_resources": [
+    [
+     "Orokin Cell",
+     "/Lotus/Types/Items/MiscItems/OrokinCell",
+     3
+    ]
+   ],
+   "part_ids": {
+    "/Lotus/Types/Recipes/WarframeRecipes/GlassBlueprint": [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassBlueprint"
+    ],
+    "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisComponent": [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisComponent",
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisBlueprint"
+    ],
+    "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetComponent": [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetComponent",
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetBlueprint"
+    ],
+    "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsComponent": [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsComponent",
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsBlueprint"
+    ]
+   },
+   "parts": [
+    {
+     "ids": [
+      "/Lotus/Types/Recipes/WarframeRecipes/GlassBlueprint"
+     ],
+     "label": "Blueprint",
+     "need": 1,
+     "short": "Blueprint",
+     "sub": null,
+     "sub_res": [],
+     "subparts": [],
+     "uid": "/Lotus/Types/Recipes/WarframeRecipes/GlassBlueprint"
+    },
+    {
+     "ids": [
+      "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisComponent",
+      "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisBlueprint"
+     ],
+     "label": "Chassis",
+     "need": 1,
+     "short": "Chassis",
+     "sub": null,
+     "sub_res": [],
+     "subparts": [],
+     "uid": "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisComponent"
+    },
+    {
+     "ids": [
+      "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetComponent",
+      "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetBlueprint"
+     ],
+     "label": "Neuroptics",
+     "need": 1,
+     "short": "Neuroptics",
+     "sub": null,
+     "sub_res": [],
+     "subparts": [],
+     "uid": "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetComponent"
+    },
+    {
+     "ids": [
+      "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsComponent",
+      "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsBlueprint"
+     ],
+     "label": "Systems",
+     "need": 1,
+     "short": "Systems",
+     "sub": null,
+     "sub_res": [],
+     "subparts": [],
+     "uid": "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsComponent"
+    }
+   ],
+   "resources": [
+    [
+     "Orokin Cell",
+     "/Lotus/Types/Items/MiscItems/OrokinCell",
+     3
+    ]
+   ],
+   "slots": [
+    [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassBlueprint",
+     1
+    ],
+    [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisComponent",
+     1
+    ],
+    [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetComponent",
+     1
+    ],
+    [
+     "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsComponent",
+     1
+    ]
+   ]
+  },
   "/Lotus/Weapons/Corpus/Melee/Gunblade/CrpGunBlade/CrpGunbladeWeapon": {
    "all_resources": [],
    "part_ids": {
@@ -1051,6 +1379,35 @@
     ]
    ]
   },
+  "/Lotus/Weapons/Grineer/Bows/GrnBow/GrnBowWeapon": {
+   "all_resources": [],
+   "part_ids": {
+    "/Lotus/Types/Recipes/Weapons/KuvaWeapons/KuvaGrnBowBlueprint": [
+     "/Lotus/Types/Recipes/Weapons/KuvaWeapons/KuvaGrnBowBlueprint"
+    ]
+   },
+   "parts": [
+    {
+     "ids": [
+      "/Lotus/Types/Recipes/Weapons/KuvaWeapons/KuvaGrnBowBlueprint"
+     ],
+     "label": "Blueprint",
+     "need": 1,
+     "short": "Blueprint",
+     "sub": null,
+     "sub_res": [],
+     "subparts": [],
+     "uid": "/Lotus/Types/Recipes/Weapons/KuvaWeapons/KuvaGrnBowBlueprint"
+    }
+   ],
+   "resources": [],
+   "slots": [
+    [
+     "/Lotus/Types/Recipes/Weapons/KuvaWeapons/KuvaGrnBowBlueprint",
+     1
+    ]
+   ]
+  },
   "/Lotus/Weapons/Grineer/Melee/GrineerCombatKnife/GrineerCombatKnife": {
    "all_resources": [],
    "part_ids": {
@@ -1136,6 +1493,13 @@
      1
     ]
    ]
+  },
+  "/Lotus/Weapons/Syndicates/SteelMeridian/Pistols/SMMarelok": {
+   "all_resources": [],
+   "part_ids": {},
+   "parts": [],
+   "resources": [],
+   "slots": []
   },
   "/Lotus/Weapons/Tenno/Akimbo/DualMagnusPrime": {
    "all_resources": [
@@ -2053,18 +2417,45 @@
    [
     "/Lotus/Weapons/Tenno/Melee/Swords/StalkerTwo/StalkerTwoSmallSword"
    ]
+  ],
+  [
+   "/Lotus/Powersuits/Glass/Glass",
+   [
+    "/Lotus/Powersuits/Glass/Glass"
+   ]
+  ],
+  [
+   "/Lotus/Weapons/Syndicates/SteelMeridian/Pistols/SMMarelok",
+   [
+    "/Lotus/Weapons/Syndicates/SteelMeridian/Pistols/SMMarelok"
+   ]
+  ],
+  [
+   "/Lotus/Weapons/Grineer/Bows/GrnBow/GrnBowWeapon",
+   [
+    "/Lotus/Weapons/Grineer/Bows/GrnBow/GrnBowWeapon"
+   ]
   ]
  ],
  "name_of": {
   "/Lotus/Powersuits/Excalibur/ExcaliburPrime": "Excalibur Prime",
   "/Lotus/Powersuits/Garuda/Garuda": "Garuda",
   "/Lotus/Powersuits/Garuda/GarudaPrime": "Garuda Prime",
+  "/Lotus/Powersuits/Glass/Glass": "Gara",
   "/Lotus/Types/Enemies/Grineer/Fortress/Avatars/FortressRifleLancerAvatar": "Kuva Lancer",
   "/Lotus/Types/Friendly/Pets/MoaPets/MoaPetParts/MoaPetHeadPara": "Para Moa",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFBronze": "Lith K12 Intact",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFGold": "Lith K12 Flawless",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFPlatinum": "Lith K12 Radiant",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionCalibanPrimeFSilver": "Lith K12 Exceptional",
   "/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDBronze": "Lith C15 Intact",
   "/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDGold": "Lith C15 Flawless",
   "/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDPlatinum": "Lith C15 Radiant",
   "/Lotus/Types/Game/Projections/T1VoidProjectionCitrinePrimeDSilver": "Lith C15 Exceptional",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze": "Lith Q3 Intact",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeAGold": "Lith Q3 Flawless",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeAPlatinum": "Lith Q3 Radiant",
+  "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeASilver": "Lith Q3 Exceptional",
   "/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeEBronze": "Neo Y2 Intact",
   "/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeEGold": "Neo Y2 Flawless",
   "/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeEPlatinum": "Neo Y2 Radiant",
@@ -2073,6 +2464,10 @@
   "/Lotus/Types/Game/Projections/T4VanguardVaultAGold": "Vanguard C1 Flawless",
   "/Lotus/Types/Game/Projections/T4VanguardVaultAPlatinum": "Vanguard C1 Radiant",
   "/Lotus/Types/Game/Projections/T4VanguardVaultASilver": "Vanguard C1 Exceptional",
+  "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze": "Axi C13 Intact",
+  "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCGold": "Axi C13 Flawless",
+  "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCPlatinum": "Axi C13 Radiant",
+  "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCSilver": "Axi C13 Exceptional",
   "/Lotus/Types/Game/Projections/T4VoidProjectionEBronze": "Axi A1 Intact",
   "/Lotus/Types/Game/Projections/T4VoidProjectionEGold": "Axi A1 Flawless",
   "/Lotus/Types/Game/Projections/T4VoidProjectionEPlatinum": "Axi A1 Radiant",
@@ -2090,14 +2485,18 @@
   "/Lotus/Types/Game/Projections/T4VoidProjectionVorunaPrimeDPlatinum": "Axi S20 Radiant",
   "/Lotus/Types/Game/Projections/T4VoidProjectionVorunaPrimeDSilver": "Axi S20 Exceptional",
   "/Lotus/Types/Game/Projections/T5VoidProjectionImmortalOmniA": "Requiem Eterna Relic",
+  "/Lotus/Types/Gameplay/Eidolon/Resources/ForestRodentPartItem": "Ruhang Kuaka Spinal Claw",
+  "/Lotus/Types/Gameplay/Eidolon/Resources/NistlebrushItem": "Ruhang Nistlepod",
   "/Lotus/Types/Gameplay/EntratiLab/Resources/EntratiLabDogTagRare": "Grimoire Echo Voca",
   "/Lotus/Types/Gameplay/EntratiLab/Resources/EntratiLabMiscItemA": "Grimoire Entrati Obols",
   "/Lotus/Types/Gameplay/EntratiLab/Resources/EntratiLabMiscItemB": "Grimoire Necracoil",
   "/Lotus/Types/Gameplay/Venus/Resources/CoolantItem": "Bad Baby Thermal Sludge",
   "/Lotus/Types/Gameplay/Venus/Resources/FungusHeartItem": "Para Moa Mytocardia Spore",
   "/Lotus/Types/Gameplay/Zariman/Resources/ZarimanMiscItemB": "Grimoire Entrati Lanthorn",
+  "/Lotus/Types/Items/Fish/Eidolon/FishParts/DayCommonFishAPartItem": "Ruhang Mawfish Bones",
   "/Lotus/Types/Items/Fish/Solaris/FishParts/CorpusFishParralelBiodeItem": "Bad Baby Mirewinder Parallel Biode",
   "/Lotus/Types/Items/Fish/Solaris/FishParts/GenericFishScrapItem": "Bad Baby Scrap",
+  "/Lotus/Types/Items/Gems/Eidolon/CommonOreAAlloyAItem": "Ruhang Pyrotic Alloy",
   "/Lotus/Types/Items/Gems/Solaris/SolarisCommonGemACutItem": "Para Moa Smooth Phasmin",
   "/Lotus/Types/Items/Gems/Solaris/SolarisCommonOreBAlloyItem": "Para Moa Axidrol Alloy",
   "/Lotus/Types/Items/MiscItems/Alertium": "Broken War Nitain Extract",
@@ -2122,6 +2521,10 @@
   "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeHelmetComponent": "Garuda Prime Neuroptics",
   "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeSystemsComponent": "Garuda Prime Systems",
   "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsComponent": "Garuda Systems",
+  "/Lotus/Types/Recipes/WarframeRecipes/GlassBlueprint": "Gara Blueprint",
+  "/Lotus/Types/Recipes/WarframeRecipes/GlassChassisComponent": "Gara Chassis",
+  "/Lotus/Types/Recipes/WarframeRecipes/GlassHelmetComponent": "Gara Neuroptics",
+  "/Lotus/Types/Recipes/WarframeRecipes/GlassSystemsComponent": "Gara Systems",
   "/Lotus/Types/Recipes/Weapons/AkbroncoPrimeBlueprint": "Akbronco Prime Blueprint",
   "/Lotus/Types/Recipes/Weapons/AkmagnusPrimeBlueprint": "Akmagnus Prime Blueprint",
   "/Lotus/Types/Recipes/Weapons/AkvastoPrimeBlueprint": "Akvasto Prime Blueprint",
@@ -2132,6 +2535,7 @@
   "/Lotus/Types/Recipes/Weapons/DetronBlueprint": "Detron Blueprint",
   "/Lotus/Types/Recipes/Weapons/GrimoireBlueprint": "Grimoire Blueprint",
   "/Lotus/Types/Recipes/Weapons/GrineerCombatKnifeSortieBlueprint": "Sheev Blueprint",
+  "/Lotus/Types/Recipes/Weapons/KuvaWeapons/KuvaGrnBowBlueprint": "Kuva Bramma Blueprint",
   "/Lotus/Types/Recipes/Weapons/MagnusPrimeBlueprint": "Magnus Prime Blueprint",
   "/Lotus/Types/Recipes/Weapons/VastoPrimeBlueprint": "Vasto Prime Blueprint",
   "/Lotus/Types/Recipes/Weapons/WeaponParts/AkbroncoPrimeLink": "Akbronco Prime Link",
@@ -2161,7 +2565,11 @@
   "/Lotus/Upgrades/Skins/Kubrows/Collars/PrimeKubrowCollarA": "Kavasa Prime Kubrow Collar",
   "/Lotus/Weapons/Corpus/Melee/Gunblade/CrpGunBlade/CrpGunbladeWeapon": "Stropha",
   "/Lotus/Weapons/Corpus/Pistols/CorpusHandShotgun/CorpusHandCannon": "Detron",
+  "/Lotus/Weapons/Grineer/Bows/GrnBow/GrnBowWeapon": "Kuva Bramma",
   "/Lotus/Weapons/Grineer/Melee/GrineerCombatKnife/GrineerCombatKnife": "Sheev",
+  "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Balance/BalanceDamageI": "Ruhang",
+  "/Lotus/Weapons/Ostron/Melee/ModularMelee01/Balance/BalanceDamageIBlueprint": "Ruhang Blueprint",
+  "/Lotus/Weapons/Syndicates/SteelMeridian/Pistols/SMMarelok": "Vaykor Marelok",
   "/Lotus/Weapons/Tenno/Akimbo/DualMagnusPrime": "Akmagnus Prime",
   "/Lotus/Weapons/Tenno/Akimbo/PrimeAkimboShotGun": "Akbronco Prime",
   "/Lotus/Weapons/Tenno/Archwing/Primary/ArchwingHeavyPistols/ArchHeavyPistols": "Dual Decurion",
@@ -2240,6 +2648,41 @@
      "Uncommon",
      25.33,
      16.67
+    ]
+   },
+   "vaulted": true
+  },
+  "Axi C13": {
+   "rewards": {
+    "Braton Prime Receiver": [
+     "Uncommon",
+     11,
+     20
+    ],
+    "Bronco Prime Barrel": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Caliban Prime Neuroptics Blueprint": [
+     "Rare",
+     2,
+     10
+    ],
+    "Forma Blueprint": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Sarofang Prime Handle": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Voruna Prime Chassis Blueprint": [
+     "Uncommon",
+     11,
+     20
     ]
    },
    "vaulted": true
@@ -2345,6 +2788,76 @@
      "Uncommon",
      11,
      20
+    ]
+   },
+   "vaulted": false
+  },
+  "Lith K12": {
+   "rewards": {
+    "2X Forma Blueprint": [
+     "Uncommon",
+     11,
+     20
+    ],
+    "Braton Prime Stock": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Caliban Prime Chassis Blueprint": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Cedo Prime Receiver": [
+     "Uncommon",
+     11,
+     20
+    ],
+    "Kompressa Prime Barrel": [
+     "Rare",
+     2,
+     10
+    ],
+    "Trumna Prime Blueprint": [
+     "Uncommon",
+     25.33,
+     16.67
+    ]
+   },
+   "vaulted": false
+  },
+  "Lith Q3": {
+   "rewards": {
+    "Afentis Prime Handle": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Bronco Prime Blueprint": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Cedo Prime Receiver": [
+     "Uncommon",
+     11,
+     20
+    ],
+    "Gyre Prime Blueprint": [
+     "Uncommon",
+     11,
+     20
+    ],
+    "Paris Prime String": [
+     "Uncommon",
+     25.33,
+     16.67
+    ],
+    "Quassus Prime Blade": [
+     "Rare",
+     2,
+     10
     ]
    },
    "vaulted": false
@@ -3206,6 +3719,898 @@
    ],
    [
     0.67,
+    "Earth/Cetus (Level 15 - 25 Plague Star), Rotation A"
+   ],
+   [
+    0.58,
+    "Earth/Cetus (Level 15 - 25 Plague Star), Rotation A"
+   ],
+   [
+    0.42,
+    "Earth/Cetus (Level 15 - 25 Plague Star), Rotation A"
+   ]
+  ],
+  "Lith K12": [
+   [
+    15,
+    "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 2), Rotation C"
+   ],
+   [
+    14.29,
+    "Venus/Vesper (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Venus/Unda (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Phobos/Shklovsky (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Phobos/Grildrig (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Mercury/Suisei (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Mars/Olympus (Disruption), Rotation B"
+   ],
+   [
+    14.29,
+    "Mars/Olympus (Disruption), Rotation A"
+   ],
+   [
+    14.29,
+    "Mars/Arval (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Earth/Cambria (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Ceres/Hapke (Spy), Rotation B"
+   ],
+   [
+    11.11,
+    "Deimos/Terrorem (Survival), Rotation A"
+   ],
+   [
+    11.11,
+    "Deimos/Hyf (Defense), Rotation A"
+   ],
+   [
+    11.06,
+    "Void/Taranis (Defense), Rotation B"
+   ],
+   [
+    11.06,
+    "Void/Ani (Survival), Rotation A"
+   ],
+   [
+    11.06,
+    "Venus/V Prime (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Venus/Malva (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Venus/Kiliken (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Phobos/Wendell (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Phobos/Stickney (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Phobos/Flimnap (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Mercury/Apollodorus (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Mars/Augustus (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Mars/Arcadia (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Earth/Tikal (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Earth/Everest (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Duviri/The Circuit (The Circuit), Rotation C"
+   ],
+   [
+    11.06,
+    "Ceres/Gabii (Survival), Rotation C"
+   ],
+   [
+    10,
+    "Venus/Orvin-Haarc (Skirmish), Rotation B"
+   ],
+   [
+    10,
+    "Venus/Cytherean (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Phobos/Memphis (Defection), Rotation C"
+   ],
+   [
+    10,
+    "Phobos/Memphis (Defection), Rotation B"
+   ],
+   [
+    10,
+    "Mercury/Odin (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Mars/Alator (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Earth/Gaia (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Ceres/Cinxia (Interception), Rotation A"
+   ],
+   [
+    9.68,
+    "Phobos/Kepler (Rush), Rotation C"
+   ],
+   [
+    9.09,
+    "Venus/Tessera (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Phobos/Gulliver (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Phobos/Drunlo (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Mercury/Lares (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Mars/Spear (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Earth/Lith (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Ceres/Varro (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Ceres/Egeria (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Ceres/Casta (Defense), Rotation A"
+   ],
+   [
+    7.69,
+    "Venus/V Prime (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Venus/Malva (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Venus/Kiliken (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Phobos/Wendell (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Phobos/Stickney (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Phobos/Flimnap (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Mercury/Apollodorus (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Mars/Augustus (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Mars/Arcadia (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Earth/Tikal (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Earth/Everest (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Duviri/The Circuit (The Circuit), Rotation B"
+   ],
+   [
+    7.69,
+    "Ceres/Gabii (Survival), Rotation B"
+   ],
+   [
+    7.14,
+    "Sanctuary Onslaught, Rotation A"
+   ],
+   [
+    7.04,
+    "Elite Sanctuary Onslaught, Rotation A"
+   ],
+   [
+    6.9,
+    "Venus/Romula (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Sedna/Sangeru (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Pluto/Sechura (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Mars/Kadesh (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Jupiter/Sinai (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Europa/Larzac (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Eris/Akkad (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Earth/Coba (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Ceres/Seimeni (Defense), Rotation A"
+   ],
+   [
+    6.67,
+    "Void/Teshub (Exterminate)"
+   ],
+   [
+    6.67,
+    "Void/Taranis (Defense), Rotation A"
+   ],
+   [
+    6.67,
+    "Void/Hepit (Capture)"
+   ],
+   [
+    6.67,
+    "Venus/Luckless Expanse (Skirmish), Rotation A"
+   ],
+   [
+    6.67,
+    "Venus/Falling Glory (Skirmish), Rotation A"
+   ],
+   [
+    6.25,
+    "Void/Tiwaz (Mobile Defense)"
+   ],
+   [
+    6.25,
+    "Void/Taranis (Defense), Rotation C"
+   ],
+   [
+    6.25,
+    "Void/Stribog (Sabotage)"
+   ],
+   [
+    5,
+    "Earth/Sover Strait (Caches)"
+   ],
+   [
+    5,
+    "Earth/Ogal Cluster (Caches)"
+   ],
+   [
+    5,
+    "Earth/Korm's Belt (Caches)"
+   ],
+   [
+    5,
+    "Earth/Iota Temple (Caches)"
+   ],
+   [
+    5,
+    "Earth/Bendar Cluster (Caches)"
+   ],
+   [
+    4.76,
+    "Venus/Vesper Strait (Skirmish), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Vesper Strait (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Orvin-Haarc (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Luckless Expanse (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Falling Glory (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Bifrost Echo (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Beacon Shield Ring (Caches), Rotation A"
+   ],
+   [
+    3,
+    "Earth/Sover Strait (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Ogal Cluster (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Korm's Belt (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Iota Temple (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Bendar Cluster (Skirmish)"
+   ],
+   [
+    2.5,
+    "Void Storm (Venus)"
+   ],
+   [
+    2.5,
+    "Void Storm (Earth)"
+   ],
+   [
+    2.44,
+    "Venus/Bifrost Echo (Skirmish)"
+   ],
+   [
+    2.44,
+    "Venus/Beacon Shield Ring (Skirmish)"
+   ],
+   [
+    2.21,
+    "Time's Up, Rotation A"
+   ],
+   [
+    2.21,
+    "The Aftermath, Rotation A"
+   ],
+   [
+    2.21,
+    "Table For Two, Rotation A"
+   ],
+   [
+    2.21,
+    "Sunkiller, Rotation A"
+   ],
+   [
+    2.21,
+    "Recover The Orokin Archive, Rotation A"
+   ],
+   [
+    2.21,
+    "Phobos/Opik (Rush), Rotation A"
+   ],
+   [
+    2.21,
+    "Hot Mess, Rotation A"
+   ],
+   [
+    2.21,
+    "Family Reunion, Rotation A"
+   ],
+   [
+    2.21,
+    "Another Betrayer, Rotation A"
+   ],
+   [
+    0.67,
+    "Earth/Cetus (Level 15 - 25 Plague Star), Rotation A"
+   ],
+   [
+    0.58,
+    "Earth/Cetus (Level 15 - 25 Plague Star), Rotation A"
+   ],
+   [
+    0.42,
+    "Earth/Cetus (Level 15 - 25 Plague Star), Rotation A"
+   ]
+  ],
+  "Lith Q3": [
+   [
+    15,
+    "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 1), Rotation C"
+   ],
+   [
+    14.29,
+    "Venus/Vesper (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Venus/Unda (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Phobos/Shklovsky (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Phobos/Grildrig (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Mercury/Suisei (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Mars/Olympus (Disruption), Rotation B"
+   ],
+   [
+    14.29,
+    "Mars/Olympus (Disruption), Rotation A"
+   ],
+   [
+    14.29,
+    "Mars/Arval (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Earth/Cambria (Spy), Rotation B"
+   ],
+   [
+    14.29,
+    "Ceres/Hapke (Spy), Rotation B"
+   ],
+   [
+    11.11,
+    "Deimos/Terrorem (Survival), Rotation A"
+   ],
+   [
+    11.11,
+    "Deimos/Hyf (Defense), Rotation A"
+   ],
+   [
+    11.06,
+    "Void/Taranis (Defense), Rotation B"
+   ],
+   [
+    11.06,
+    "Void/Ani (Survival), Rotation A"
+   ],
+   [
+    11.06,
+    "Venus/V Prime (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Venus/Malva (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Venus/Kiliken (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Phobos/Wendell (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Phobos/Stickney (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Phobos/Flimnap (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Mercury/Apollodorus (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Mars/Augustus (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Mars/Arcadia (Survival), Rotation C"
+   ],
+   [
+    11.06,
+    "Earth/Tikal (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Earth/Everest (Excavation), Rotation C"
+   ],
+   [
+    11.06,
+    "Duviri/The Circuit (The Circuit), Rotation C"
+   ],
+   [
+    11.06,
+    "Ceres/Gabii (Survival), Rotation C"
+   ],
+   [
+    10,
+    "Venus/Orvin-Haarc (Skirmish), Rotation B"
+   ],
+   [
+    10,
+    "Venus/Cytherean (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Phobos/Memphis (Defection), Rotation C"
+   ],
+   [
+    10,
+    "Phobos/Memphis (Defection), Rotation B"
+   ],
+   [
+    10,
+    "Mercury/Odin (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Mars/Alator (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Earth/Gaia (Interception), Rotation A"
+   ],
+   [
+    10,
+    "Ceres/Cinxia (Interception), Rotation A"
+   ],
+   [
+    9.68,
+    "Phobos/Kepler (Rush), Rotation C"
+   ],
+   [
+    9.09,
+    "Venus/Tessera (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Phobos/Gulliver (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Phobos/Drunlo (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Mercury/Lares (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Mars/Spear (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Earth/Lith (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Ceres/Varro (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Ceres/Egeria (Defense), Rotation A"
+   ],
+   [
+    9.09,
+    "Ceres/Casta (Defense), Rotation A"
+   ],
+   [
+    7.69,
+    "Venus/V Prime (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Venus/Malva (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Venus/Kiliken (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Phobos/Wendell (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Phobos/Stickney (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Phobos/Flimnap (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Mercury/Apollodorus (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Mars/Augustus (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Mars/Arcadia (Survival), Rotation B"
+   ],
+   [
+    7.69,
+    "Earth/Tikal (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Earth/Everest (Excavation), Rotation B"
+   ],
+   [
+    7.69,
+    "Duviri/The Circuit (The Circuit), Rotation B"
+   ],
+   [
+    7.69,
+    "Ceres/Gabii (Survival), Rotation B"
+   ],
+   [
+    7.14,
+    "Sanctuary Onslaught, Rotation A"
+   ],
+   [
+    7.04,
+    "Elite Sanctuary Onslaught, Rotation A"
+   ],
+   [
+    6.9,
+    "Venus/Romula (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Sedna/Sangeru (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Pluto/Sechura (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Mars/Kadesh (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Jupiter/Sinai (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Europa/Larzac (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Eris/Akkad (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Earth/Coba (Defense), Rotation A"
+   ],
+   [
+    6.9,
+    "Ceres/Seimeni (Defense), Rotation A"
+   ],
+   [
+    6.67,
+    "Void/Teshub (Exterminate)"
+   ],
+   [
+    6.67,
+    "Void/Taranis (Defense), Rotation A"
+   ],
+   [
+    6.67,
+    "Void/Hepit (Capture)"
+   ],
+   [
+    6.67,
+    "Venus/Luckless Expanse (Skirmish), Rotation A"
+   ],
+   [
+    6.67,
+    "Venus/Falling Glory (Skirmish), Rotation A"
+   ],
+   [
+    6.25,
+    "Void/Tiwaz (Mobile Defense)"
+   ],
+   [
+    6.25,
+    "Void/Taranis (Defense), Rotation C"
+   ],
+   [
+    6.25,
+    "Void/Stribog (Sabotage)"
+   ],
+   [
+    5,
+    "Earth/Sover Strait (Caches)"
+   ],
+   [
+    5,
+    "Earth/Ogal Cluster (Caches)"
+   ],
+   [
+    5,
+    "Earth/Korm's Belt (Caches)"
+   ],
+   [
+    5,
+    "Earth/Iota Temple (Caches)"
+   ],
+   [
+    5,
+    "Earth/Bendar Cluster (Caches)"
+   ],
+   [
+    4.76,
+    "Venus/Vesper Strait (Skirmish), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Vesper Strait (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Orvin-Haarc (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Luckless Expanse (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Falling Glory (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Bifrost Echo (Caches), Rotation A"
+   ],
+   [
+    4.35,
+    "Venus/Beacon Shield Ring (Caches), Rotation A"
+   ],
+   [
+    3,
+    "Earth/Sover Strait (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Ogal Cluster (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Korm's Belt (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Iota Temple (Skirmish)"
+   ],
+   [
+    3,
+    "Earth/Bendar Cluster (Skirmish)"
+   ],
+   [
+    2.5,
+    "Void Storm (Venus)"
+   ],
+   [
+    2.5,
+    "Void Storm (Earth)"
+   ],
+   [
+    2.44,
+    "Venus/Bifrost Echo (Skirmish)"
+   ],
+   [
+    2.44,
+    "Venus/Beacon Shield Ring (Skirmish)"
+   ],
+   [
+    2.21,
+    "Time's Up, Rotation A"
+   ],
+   [
+    2.21,
+    "The Aftermath, Rotation A"
+   ],
+   [
+    2.21,
+    "Table For Two, Rotation A"
+   ],
+   [
+    2.21,
+    "Sunkiller, Rotation A"
+   ],
+   [
+    2.21,
+    "Recover The Orokin Archive, Rotation A"
+   ],
+   [
+    2.21,
+    "Phobos/Opik (Rush), Rotation A"
+   ],
+   [
+    2.21,
+    "Hot Mess, Rotation A"
+   ],
+   [
+    2.21,
+    "Family Reunion, Rotation A"
+   ],
+   [
+    2.21,
+    "Another Betrayer, Rotation A"
+   ],
+   [
+    1.14,
     "Earth/Cetus (Level 15 - 25 Plague Star), Rotation A"
    ],
    [

@@ -96,6 +96,19 @@ no longer permits before the switch completes.
 > memory. TennoScope never writes to the game or automates an action. It is an unofficial
 > project and is not endorsed by Digital Extremes.
 
+TennoScope contacts these hosts and no others. The access screen shows the same list.
+
+| Host | Why | Feature |
+| --- | --- | --- |
+| `mobile.warframe.com` | Your inventory, with the account ID and nonce read from the game (Full only) | Inventory sync |
+| `api.warframestat.us` | WFCD item catalog | Collection |
+| `raw.githubusercontent.com` | WFCD relic table and item images | Collection, reward overlay |
+| `relics.run` | Daily warframe.market price summary | Prices |
+| `api.warframe.market` | Live orders, and your listings once you link an account | warframe.market |
+| `github.com` | Update checks | Updates |
+| `content.warframe.com` | DE's public recipe export: credits and build times, at most daily | Item graph |
+| `drops.warframestat.us` | Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily | Item graph |
+
 <div align="center">
 
 ## Install

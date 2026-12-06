@@ -31,6 +31,7 @@ use warframe_acquisition::LinuxProc as GameMemory;
 use warframe_acquisition::WindowsProc as GameMemory;
 
 mod access;
+pub mod item_graph;
 mod kiosk_geometry;
 mod kiosk_log;
 mod kiosk_ocr;
@@ -968,17 +969,20 @@ fn apply_inventory_access(runtime: &mut Runtime, policy: &AccessPolicy) {
 #[tauri::command]
 async fn set_access_mode(
     app: AppHandle,
+    item_graph: State<'_, Arc<item_graph::ItemGraphState>>,
     state: State<'_, SharedRuntime>,
     access_mode: AccessMode,
 ) -> Result<SetupStatus, String> {
     let shared = Arc::clone(state.inner());
     let worker_shared = Arc::clone(&shared);
+    let item_graph = Arc::clone(item_graph.inner());
     let result = tauri::async_runtime::spawn_blocking(move || {
         transition_monitor(&worker_shared, app, access_mode)
     })
     .await
     .map_err(|_| "setup task failed".to_owned())?;
     if result.is_ok() {
+        start_item_graph(&item_graph, &shared);
         start_collection_prices(shared);
     }
     result
@@ -1871,6 +1875,14 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
 /// under one hold of it. Folding in a table read *before* the download would silently erase any
 /// price a page refresh landed while it was in flight (prices the player has already paid
 /// requests for), and erase them from disk as well as memory. Do not reorder these.
+/// Builds the item graph once, in the background, after setup: the network hosts it reads are
+/// listed on the access screen the player confirms first.
+fn start_item_graph(state: &Arc<item_graph::ItemGraphState>, shared: &SharedRuntime) {
+    if let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) {
+        item_graph::start(Arc::clone(state), app_data);
+    }
+}
+
 fn start_collection_prices(shared: SharedRuntime) {
     std::thread::spawn(move || {
         let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) else {
@@ -2230,7 +2242,10 @@ pub fn run() {
             // The kiosk window's whole IPC surface: `get_kiosk_view` pulls whatever the poller
             // last published, so the cell exists from the start, empty until a kiosk opens.
             app.manage(kiosk_view::KioskState::default());
+            let item_graph_state = Arc::new(item_graph::ItemGraphState::default());
+            app.manage(Arc::clone(&item_graph_state));
             if let Some(access_mode) = startup.access_mode {
+                start_item_graph(&item_graph_state, app.state::<SharedRuntime>().inner());
                 start_collection_prices(Arc::clone(app.state::<SharedRuntime>().inner()));
                 // The stored mode is installed here without a transition, so the switch a
                 // transition would throw is thrown here.
@@ -2290,6 +2305,8 @@ pub fn run() {
             create_order,
             set_order_quantity,
             update_order,
+            item_graph::item_graph_lookup,
+            item_graph::item_graph_freshness,
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             update::get_version_info,
             #[cfg(not(any(target_os = "android", target_os = "ios")))]

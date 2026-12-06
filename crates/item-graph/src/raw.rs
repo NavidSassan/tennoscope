@@ -13,6 +13,17 @@ enum CatalogDoc<T> {
     Bare(Vec<T>),
 }
 
+/// When TennoScope fetched a cached catalog; None for a bare upstream file.
+pub(crate) fn fetched_unix(bytes: &[u8]) -> Option<u64> {
+    #[derive(Deserialize)]
+    struct Fetched {
+        fetched_unix: u64,
+    }
+    serde_json::from_slice::<Fetched>(bytes)
+        .ok()
+        .map(|doc| doc.fetched_unix)
+}
+
 pub(crate) fn catalog<T: for<'de> Deserialize<'de>>(bytes: &[u8]) -> Result<Vec<T>, GraphError> {
     match serde_json::from_slice::<CatalogDoc<T>>(bytes) {
         Ok(CatalogDoc::Cached { catalog } | CatalogDoc::Bare(catalog)) => Ok(catalog),

@@ -172,34 +172,102 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
 
 ## F1. Item graph
 
-Branch `feat/planner-f1-item-graph`. New crate `crates/item-graph`.
+Branch `feat/planner-f1-item-graph`. New crate `crates/item-graph`; the app builds it at start
+(`app/src-tauri/src/item_graph.rs`).
 
 ### Built
 
 - `ItemGraph::from_exports` builds one graph from the WFCD item catalog
   (`catalog-generation.json`), WFCD's relic catalog (`relic-generation.json`) and, when fetched,
-  DE's `ExportRecipes_en.json`. Everything is keyed by internal path. Store paths
-  (`/Lotus/StoreItems/…`) and `#rank` ids are normalised on lookup.
+  DE's `ExportRecipes_en.json` and the official drop tables (`drops.warframestat.us/data/all.json`).
+  Everything is keyed by internal path. Store paths (`/Lotus/StoreItems/…`, the prefix only),
+  `#rank` ids and `…Blueprint`/`…Component` spellings of one part are normalised on lookup.
 - Relic tables (`relics()`): every relic, its rewards keyed by the part's own path, chances at
-  Intact, Exceptional, Flawless and Radiant, the vaulted flag, and where the relic drops. The 112
-  catalog-only relic entries (Neo Y2, Lith C15, Axi C13 and others; 28 relics) are included.
+  Intact, Exceptional, Flawless and Radiant, the displayed rarity (from the Intact chance, as the
+  planner shows it; WFCD's own label is kept as `table_rarity`), the vaulted flag with what
+  decided it, and where the relic drops. Catalog-only relics (Neo Y2, Lith C15, Axi C13 and
+  others) are included. Requiem Eterna is a relic that cannot be refined (`Chances::Unrefinable`).
   `vault_status(part)` gives the (V) mark. `decode_relic` decodes inventory, store and EE.log
   relic paths, including Requiem and Vanguard.
 - Recipes (`recipes_for`, `recipe`, `recipe_tree`): every ingredient with its total count,
   including whole items consumed (2× Bronco Prime in Akbronco Prime), with credits and build time.
-  `recipe_tree` expands sub-component recipes down to resources and lists every node's sources.
-- Sources (`sources`, typed `Source`): relic rewards; mission, bounty, activity, enemy and
-  syndicate drops parsed from WFCD's drop lists, each with its stack size; and Market prices. The
-  `Source` enum also has typed records for Dojo research, vendors, Baro, Varzia, quests, invasions,
-  the Circuit, Nightwave and Lich/Sister/Coda weapons. Later features fill those from the
-  worldstate and the wiki.
+  `recipe_tree` accepts an item, a part or a DE blueprint path, expands sub-component recipes down
+  to resources and lists every node's sources. Every DE blueprint in the real export has a tree.
+- Sources (`sources`, typed `Source`, serialised with a `source` tag): see "Who fills which
+  source" below. A relic's own path gives where it drops; a refined relic's path gives the
+  refinement it is made by.
+- Drop tables (`drop_tables.rs`): bounty rewards with their stage, syndicate offers with vendor,
+  rank and standing, joined to paths by display name only where the name means exactly one item.
+  On the real data: 2,953 records joined, 918 unknown (Endo, credit caches and the like), 84
+  ambiguous, all skipped and counted (`drop_table_join()`).
 - The planner's part matching (`masterable_groups`, `slots`, `parts`, `part_ids`): built
   Component vs Blueprint ids, nested masterables expanded by shortfall up to depth 2 (Vasto Prime
   in Akvasto Prime), and duplicate names collapsed (Grimoire). Founders items and Moa/Hound parts
   are skipped.
-- `PublicExportCache`: caches DE's `ExportRecipes_en.json` from `content.warframe.com`. It refetches
-  only when the index hash changes, never replaces a good copy with a bad download, and reports a
-  `public_export` freshness row.
+- Caches, in `<app data>/item-graph`: `PublicExportCache` (DE's recipes, refetched only when the
+  index hash changes) and `DropTablesCache` (refetched only when `info.json`'s hash changes). Both
+  keep the cached copy when a download fails or does not parse, and report a freshness row
+  (`public_export`, `drop_tables`).
+- App (decision B, option 1): after setup, one background build per start, never on the UI thread.
+  It refreshes the two caches when older than a day, falls back to them offline, downloads WFCD's
+  two catalogs only if this install never cached them, and builds the graph. Commands:
+  `item_graph_lookup(path)` (name, item, vault status, sources, recipe tree) and
+  `item_graph_freshness` (loading/ready/failed and the two rows). No new tab.
+- The access screen has one "Network hosts" table, backed by `NETWORK_HOSTS` in
+  `app/src/access.ts` (host, purpose, feature). It lists every host the app contacts, including
+  `content.warframe.com` and `drops.warframestat.us`; a test keeps the README's copy in sync. F8
+  appends `api.warframestat.us` for the worldstate.
+
+### Vaulting (official drop tables)
+
+Rule (`VaultAuthority`, `Relic::vaulted_by`). With the drop tables available, a relic is
+**unvaulted exactly when a current mission, key mission, rotating mission (Void Storm, Kuva
+Siphon/Flood, Faceoff) or bounty drops it**, at any refinement; absence means vaulted. Syndicate
+offers do not count, and Varzia's stock is not in the tables and does not count either
+(`add_offer(Source::Varzia)` changes nothing). A drop-tables file without `missionRewards` is not
+an authority. Without the tables, WFCD's flag from whichever of relic-generation.json and the
+item catalog has the later `fetched_unix` decides (relic-generation.json first when either time
+is missing, as the planner does). `vault_status`, `Source::Relic::vaulted` and `decode_relic`
+all carry the result.
+
+Evidence, from the supplied catalogs (catalog fetched 1796583274, relic-generation 1796515979)
+and all.json: the two WFCD files disagree on 15 relics (60 entries). In all 15, relic-generation
+says unvaulted, the newer catalog says vaulted, and no mission, key, rotating-mission or bounty
+table lists the relic: Axi S20, Axi T13, Lith A12, Lith K12, Lith Q3, Lith T14, Meso K8, Meso L5,
+Meso V15, Meso X1, Neo C8, Neo C9, Neo T11, Neo V11, Neo Y1. All 15 are vaulted. One relic goes the
+other way: **Axi C13** (catalog only, flagged vaulted) drops from missions, Void Storms and
+Faceoff, so it is unvaulted. Requiem Eterna (flagged vaulted) drops from Kuva Siphons and Floods,
+so it is unvaulted. 36 relics are unvaulted in total.
+
+Tests: `tests/graph.rs` (vaulting section) covers absence (Axi S20, Lith K12, Lith Q3), presence
+by mission and by a Radiant bounty listing, Axi C13, Varzia and syndicate offers, the fallback in
+both directions of `fetched_unix`, and propagation to a part's (V) mark. The full-data test checks
+Axi S20, Axi C13 and the parts below.
+
+**Parts whose (V) mark the rule decides.** These parts are dropped only by vaulted relics plus at
+least one of the 15. The Python planner (relic-generation flags) shows them "in relics"; the rule
+makes all of them (V). Axi C13 changes no part, since every part it drops also drops from another
+unvaulted relic. The first 11 are on the account's need list (`summary.json` `need_relics`).
+
+| Part | Overruled relics | Rule | Python planner | Navid's relics.py |
+| --- | --- | --- | --- | --- |
+| Epitaph Prime Barrel | Neo V11 | (V) | in relics | (V), per F5 |
+| Quassus Prime Blade | Lith Q3 | (V) | in relics | (V), per F5 |
+| Quassus Prime Blueprint | Lith T14 | (V) | in relics | (V), per F5 |
+| Quassus Prime Handle | Axi T13, Neo C8 | (V) | in relics | (V), per F5 |
+| Trumna Prime Barrel | Axi T13, Lith T14 | (V) | in relics | (V), per F5 |
+| Trumna Prime Blueprint | Lith K12, Meso V15, Neo Y1 | (V) | in relics | (V), per F5 |
+| Trumna Prime Receiver | Neo T11 | (V) | in relics | (V), per F5 |
+| Trumna Prime Stock | Meso L5 | (V) | in relics | (V), per F5 |
+| Xaku Prime Blueprint | Meso X1 | (V) | in relics | (V), per F5 |
+| Xaku Prime Chassis Blueprint | Neo C9, Neo V11 | (V) | in relics | (V), per F5 |
+| Xaku Prime Systems Blueprint | Axi S20, Lith A12 | (V) | in relics | (V), per F5 |
+| Xaku Prime Neuroptics Blueprint (not needed) | Axi T13, Meso K8 | (V) | in relics | not reported |
+
+**Missing comparison data.** Navid's `relics.py` and its output are not in this orb, so the last
+column is not checked here. It is F5's audit as the coordinator relayed it: none of the 15 has a
+current drop location, and all 11 disputed parts keep (V), matching relics.py. Whether relics.py
+agrees on Axi C13 and on the Xaku Prime Neuroptics Blueprint is not known.
 
 ### Merge rule (DE's export wins over WFCD)
 
@@ -248,41 +316,54 @@ entirely (Garuda Prime Chassis: 15,000 credits, 12 h, 5,500 Alloy Plate…).
      (Plague Star, Hallowed Flame, Faceoff).
    - **Enemy drops** (blueprint and resource tables, Acolytes, Liches).
    - **Clan/Dojo** covers research only. **Login rewards** and **Alerts** have no data source.
-   `Source::Vendor { vendor, currency, cost }` covers every currency vendor (Teshin, Arbitration
-   Honors, Little Duck, Grandmother, Acrithis…). `Source::Activity` covers named reward tables.
+   `Source::Vendor { vendor, currency, cost, availability }` covers every currency vendor
+   (Teshin, Arbitration Honors, Little Duck, Grandmother, Acrithis…). `Source::Activity` covers
+   named reward tables.
+
+   **Who fills which source** (coordinator decision A). A cost or stock F1 cannot know is `None`,
+   never 0, and `Availability` says whether an offer is always there, rotating, live now or
+   unknown.
+   - **F1**, from its own exports: `Relic`, `Refine` (Void Traces per refinement), `Mission`,
+     `Bounty` (with stage), `Activity`, `Enemy`, `Syndicate` (with vendor, rank and standing),
+     `Market`, `Adversary` (Kuva Lich, Sister of Parvos and Coda weapons, by path) and `Other`.
+   - **F8** (worldstate): `Baro`, `Varzia`, `Invasion`, `Circuit`, `Nightwave`.
+   - **F6** (wiki): `DojoResearch`, `Quest`.
+   - **F14** (export-plus vendors): `Vendor` (Teshin, Arbitration Honors, Ergo Glast as
+     `Availability::Rotating`).
+   Other features add their records with `ItemGraph::add_offer(path, source)`.
 
 ### Parity with the Python planner
 
-- `tests/fixtures/cut_fixtures.py` cuts 20 items and 8 relic bases from the real exports. It
-  drops prose and wiki-derived fields, then writes the planner's own output on the cut to
-  `expected.json`. The expected values come from Python, not from the Rust code.
+- `tests/fixtures/cut_fixtures.py` cuts 24 items and 11 relic bases from the real exports (with
+  the drop-table records that name them). It drops prose and wiki-derived fields, then writes the
+  planner's own output on the cut to `expected.json`, and the planner's displayed rewards for the
+  cut's relics from the real `summary.json` to `expected-displayed.json`. The expected values come
+  from Python, not from the Rust code.
 - `tests/parity.rs` compares the graph with the planner's `relic_tables` (info, locations,
-  drops_from), `PartMatcher.merge_components`/`item_parts`, `part_ids` (with DE's recipe index as
-  `by_result`), `dedup_items`, `decode_relic_path` and `Catalog.name_of`.
+  drops_from), its displayed rewards (rarity and all four chances), `PartMatcher.merge_components`/
+  `item_parts`, `part_ids` (with DE's recipe index as `by_result`), `dedup_items`,
+  `decode_relic_path` and `Catalog.name_of`.
+- The vaulted flag is compared everywhere except on the relics the drop tables overrule, and
+  that set must be exact: Axi S20, Lith K12, Lith Q3 and Axi C13 in the cut; the 15 conflicts plus
+  Axi C13 on the whole data. `name_of` tolerates the planner's null for real `/Lotus/Types/StoreItems/`
+  paths (it strips `/StoreItems/` anywhere) and requires the graph to name them.
 - On the **whole** real exports (777 masterable items, 799 relics, 3,216 decoded paths, 20,166
-  names) the `#[ignore]`d full test passes too. Run it with
+  names, every relic in `summary.json`) the `#[ignore]`d full tests pass too. Run them with
   `ITEM_GRAPH_REAL_DATA=<dir> cargo test -p item-graph -- --ignored` after
-  `cut_fixtures.py --full`. A mutation check confirmed it is not vacuous: an off-by-one in the
-  expansion depth fails it.
-- The exports themselves are not committed. The committed cut is about 730 KB.
+  `cut_fixtures.py --full`.
+- The exports themselves are not committed. The committed cut is about 1.2 MB.
 
 ### Checks
 
-On the whole workspace, with CI's apt dependencies installed in the orb: `cargo fmt --all --check` ok,
-`cargo clippy --workspace --all-targets -- -D warnings` ok, `cargo test --workspace` 1,056 passed,
-0 failed, 9 ignored, `cd app && pnpm check` ok. The ignored full-export parity test and the live
-`content.warframe.com` refresh test also pass.
+On the whole workspace, with CI's apt dependencies installed in the orb: `cargo fmt --all --check`
+ok, `cargo clippy --workspace --all-targets -- -D warnings` ok, `cargo test --workspace` 1,074
+passed, 0 failed, 10 ignored, `cd app && pnpm check` ok (263 tests). The `#[ignore]`d full-data
+parity and path-query tests also pass on the real exports. The access screen's hosts table was
+checked rendered, wide and narrow.
 
 ### Open
 
-- **App wiring.** `PublicExportCache` is not called by the app yet, so the app contacts no new
-  host. When F7 wires it (fetch at start, never on a timer mid-mission), it must add
-  `content.warframe.com` to F8's `NETWORK_HOSTS` list in `app/src/access.ts` and to the README.
-- **Official drop tables** (`drops.warframestat.us`). Not used. WFCD's embedded drops already give
-  node, mission type, rotation and chance for every mission, bounty and enemy drop the planner
-  needs. Bounty **stages** are only in the official tables and are left `None`. There is no
-  `drop_tables` cache, so there is no freshness row for it.
-- **Syndicate standing costs** (`standing`) are `None`: WFCD's drops do not carry them. The
-  official tables' `syndicates` section has them by item name.
-- Non-drop records other than Market are typed but not filled: Baro, Varzia, the Circuit and
-  Nightwave come from the worldstate (F8); Dojo research, vendors and quests from the wiki (F6).
+- F8 appends its `api.warframestat.us` worldstate row to `NETWORK_HOSTS`; F6, F8 and F14 fill
+  their sources through `add_offer`.
+- relics.py's own output is still needed to confirm the last column of the vaulting table.
+- Login rewards and Alerts have no data source.

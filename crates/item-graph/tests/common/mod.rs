@@ -22,6 +22,7 @@ pub fn graph() -> ItemGraph {
         catalog: &fixture("fixture-catalog.json"),
         relics: &fixture("fixture-relics.json"),
         recipes: Some(&fixture("fixture-recipes.json")),
+        drop_tables: Some(&fixture("fixture-drop-tables.json")),
     })
     .unwrap()
 }
@@ -32,13 +33,15 @@ pub fn wfcd_only_graph() -> ItemGraph {
         catalog: &fixture("fixture-catalog.json"),
         relics: &fixture("fixture-relics.json"),
         recipes: None,
+        drop_tables: None,
     })
     .unwrap()
 }
 
 /// Where the full-data parity test finds the real exports and the planner's answers on them:
-/// `catalog-generation.json`, `relic-generation.json`, `ExportRecipes_en.json` and
-/// `expected-full.json` (written by `cut_fixtures.py --full`).
+/// `catalog-generation.json`, `relic-generation.json`, `ExportRecipes_en.json`,
+/// `drop-tables.json` (all.json), the planner's `summary.json`, and `expected-full.json` (written
+/// by `cut_fixtures.py --full`).
 pub fn real_data_dir() -> Option<PathBuf> {
     std::env::var_os("ITEM_GRAPH_REAL_DATA").map(PathBuf::from)
 }

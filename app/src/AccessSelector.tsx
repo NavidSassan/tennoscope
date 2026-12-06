@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent } from 'react'
 import type { AccessMode } from './backend'
-import { ACCESS_MODES, ALWAYS_OFF, accessGrantedBetween, accessLevel, accessMode } from './access'
+import { ACCESS_MODES, ALWAYS_OFF, NETWORK_HOSTS, accessGrantedBetween, accessLevel, accessMode } from './access'
 
 interface AccessSelectorProps {
   value: AccessMode
@@ -94,5 +94,20 @@ export function AccessSelector({ value, onChange, effectiveMode = null, onConfir
       <h3>Always prohibited, at every level</h3>
       <ul>{ALWAYS_OFF.map(item => <li key={item}>{item}</li>)}</ul>
     </section>
+
+    <NetworkHosts/>
   </div>
+}
+
+/** The hosts TennoScope contacts at every access level, and why. */
+export function NetworkHosts() {
+  return <section className="access-network-hosts" aria-label="Network hosts">
+    <h3>Network hosts, at every level</h3>
+    <table>
+      <thead><tr><th scope="col">Host</th><th scope="col">Purpose</th><th scope="col">Feature</th></tr></thead>
+      <tbody>{NETWORK_HOSTS.map(row => <tr key={`${row.host} ${row.purpose}`}>
+        <td><code>{row.host}</code></td><td>{row.purpose}</td><td>{row.feature}</td>
+      </tr>)}</tbody>
+    </table>
+  </section>
 }

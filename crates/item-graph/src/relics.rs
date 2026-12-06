@@ -3,12 +3,30 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::path::Refinement;
+use serde::Serialize;
+
+use crate::path::{Refinement, parse_relic_path};
 use crate::raw::WfcdItem;
+
+/// What decided a relic's vaulted flag.
+///
+/// The official drop tables when they have been fetched: a relic is unvaulted exactly when some
+/// mission, key mission, rotating mission (Void Storm, Kuva Siphon) or bounty drops it there, at
+/// any refinement. Varzia's stock and syndicate offers do not count. Without the tables, WFCD's
+/// flag from whichever of relic-generation.json and the item catalog was fetched later; the two
+/// disagree on 15 relics (Axi S20 among them), and the older one is the stale one.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VaultAuthority {
+    DropTables,
+    RelicGeneration,
+    Catalog,
+}
 
 /// Which file a relic came from. relic-generation.json (WFCD's `Relics.json`) is the primary
 /// table; the item catalog fills relics it does not have yet, such as Neo Y2.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum RelicSource {
     RelicGeneration,
     Catalog,
@@ -22,15 +40,29 @@ impl RelicSource {
             Self::Catalog => "catalog",
         }
     }
+
+    const fn authority(self) -> VaultAuthority {
+        match self {
+            Self::RelicGeneration => VaultAuthority::RelicGeneration,
+            Self::Catalog => VaultAuthority::Catalog,
+        }
+    }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Relic {
-    /// "Axi A1": the name without its refinement.
+    /// "Axi A1": the name without its refinement. A relic that cannot be refined keeps its whole
+    /// name ("Requiem Eterna Relic"), as `decode_relic` reports it.
     pub base: String,
-    /// The relic's path without the refinement suffix, one key for all four refinements.
+    /// The relic's path without the refinement suffix, one key for all four refinements. For a
+    /// relic that cannot be refined, its only path.
     pub stem: String,
+    /// False for a relic whose path carries no refinement (Requiem Eterna): it is opened as it
+    /// drops, and its rewards have one chance, not four.
+    pub refinable: bool,
+    /// Whether no current mission or bounty drops it: see [`VaultAuthority`] for who decides.
     pub vaulted: bool,
+    pub vaulted_by: VaultAuthority,
     pub source: RelicSource,
     /// In the order the Intact table lists them.
     pub rewards: Vec<RelicReward>,
@@ -38,32 +70,84 @@ pub struct Relic {
     pub locations: Vec<Location>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct RelicReward {
     /// As the relic tables and the reward screen spell it: "Lavos Prime Chassis Blueprint".
     pub name: String,
     /// The part's own path. None only if no catalog entry names it.
     pub path: Option<String>,
-    /// The Intact table's label, or the first refinement's that lists it when Intact does not.
-    pub rarity: Option<String>,
-    /// Percent, indexed by [`Refinement::index`]; 0 where the table has no entry.
-    pub chances: [f64; 4],
+    /// The rarity the planner shows: from the chance as the relic drops (Intact), Common at 20%
+    /// or more, Uncommon at 10% or more, else Rare. WFCD's own labels are unreliable (it calls
+    /// a 25.33% reward Uncommon), which is why plan.py derives it.
+    pub rarity: &'static str,
+    /// WFCD's label from the Intact table (what the planner's `relic_tables` carries).
+    pub table_rarity: Option<String>,
+    pub chances: Chances,
+}
+
+/// A reward's chance in percent: at each refinement, or once for a relic that cannot be refined.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Chances {
+    /// Indexed by [`Refinement::index`]; 0 where that refinement's table has no entry.
+    Refinements([f64; 4]),
+    Unrefinable(f64),
 }
 
 impl Relic {
     /// The inventory path of this relic at a refinement: `…T4VoidProjectionInarosPrimeBBronze`.
-    pub fn path(&self, refinement: Refinement) -> String {
-        format!("{}{}", self.stem, refinement.path_suffix())
+    /// None for a relic that cannot be refined.
+    pub fn path(&self, refinement: Refinement) -> Option<String> {
+        self.refinable
+            .then(|| format!("{}{}", self.stem, refinement.path_suffix()))
+    }
+
+    /// How the official drop tables name it: "Axi S20 Relic", and "Requiem Eterna Relic" as is.
+    pub fn table_name(&self) -> String {
+        if self.refinable {
+            format!("{} Relic", self.base)
+        } else {
+            self.base.clone()
+        }
+    }
+
+    /// The path the relic drops as: Intact, or the only path of one that cannot be refined.
+    pub fn drop_path(&self) -> String {
+        self.path(Refinement::Intact)
+            .unwrap_or_else(|| self.stem.clone())
     }
 }
 
 impl RelicReward {
-    pub fn chance(&self, refinement: Refinement) -> f64 {
-        self.chances[refinement.index()]
+    /// The chance at a refinement; None for a relic that cannot be refined.
+    pub fn chance(&self, refinement: Refinement) -> Option<f64> {
+        match self.chances {
+            Chances::Refinements(chances) => Some(chances[refinement.index()]),
+            Chances::Unrefinable(_) => None,
+        }
+    }
+
+    /// The chance as the relic drops: Intact, or the only chance of one that cannot be refined.
+    pub fn base_chance(&self) -> f64 {
+        match self.chances {
+            Chances::Refinements(chances) => chances[Refinement::Intact.index()],
+            Chances::Unrefinable(chance) => chance,
+        }
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+/// plan.py's displayed rarity, from the chance as the relic drops.
+pub(crate) fn displayed_rarity(chance: f64) -> &'static str {
+    if chance >= 20.0 {
+        "Common"
+    } else if chance >= 10.0 {
+        "Uncommon"
+    } else {
+        "Rare"
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Location {
     pub chance: f64,
     pub location: String,
@@ -175,6 +259,24 @@ impl RelicTable {
                 }
             }
         }
+        // Relics with no refinement in their path (Requiem Eterna). Placeholder entries with no
+        // rewards (the bare "Lith Relic" at T1VoidProjection) are not relics anyone can hold.
+        for (source, entries) in &sources_all(generation, catalog_relics) {
+            for entry in entries {
+                let unrefinable = parse_relic_path(&entry.unique_name)
+                    .is_some_and(|parsed| parsed.refinement.is_none());
+                if unrefinable && !entry.rewards.is_empty() && table.by_base(&entry.name).is_none()
+                {
+                    let catalog_twin = catalog_by_path.get(entry.unique_name.as_str()).copied();
+                    table.add_unrefinable(entry, *source, catalog_twin);
+                }
+            }
+        }
+        for relic in &mut table.relics {
+            for reward in &mut relic.rewards {
+                reward.rarity = displayed_rarity(reward.base_chance());
+            }
+        }
         for (index, relic) in table.relics.iter().enumerate() {
             for path in relic
                 .rewards
@@ -190,6 +292,39 @@ impl RelicTable {
         table
     }
 
+    fn add_unrefinable(
+        &mut self,
+        entry: &WfcdItem,
+        source: RelicSource,
+        catalog_twin: Option<&WfcdItem>,
+    ) {
+        self.by_base.insert(entry.name.clone(), self.relics.len());
+        let mut rewards: Vec<RelicReward> = Vec::new();
+        for reward in &entry.rewards {
+            let name = reward.item.name.as_str();
+            if rewards.iter().any(|known| known.name == name) {
+                continue;
+            }
+            rewards.push(RelicReward {
+                name: name.to_owned(),
+                path: reward_path(reward.item.unique_name.as_deref(), name, catalog_twin),
+                rarity: "Rare",
+                table_rarity: reward.rarity.clone(),
+                chances: Chances::Unrefinable(reward.chance.unwrap_or(0.0)),
+            });
+        }
+        self.relics.push(Relic {
+            base: entry.name.clone(),
+            stem: entry.unique_name.clone(),
+            refinable: false,
+            vaulted: entry.vaulted.unwrap_or(false),
+            vaulted_by: source.authority(),
+            source,
+            rewards,
+            locations: sorted_locations(entry),
+        });
+    }
+
     fn add(
         &mut self,
         entry: &WfcdItem,
@@ -202,7 +337,9 @@ impl RelicTable {
             self.relics.push(Relic {
                 base: base.to_owned(),
                 stem: relic_stem(&entry.unique_name),
+                refinable: true,
                 vaulted: entry.vaulted.unwrap_or(false),
+                vaulted_by: source.authority(),
                 source,
                 rewards: Vec::new(),
                 locations: Vec::new(),
@@ -219,17 +356,20 @@ impl RelicTable {
                     relic.rewards.push(RelicReward {
                         name: name.to_owned(),
                         path: None,
-                        rarity: reward.rarity.clone(),
-                        chances: [0.0; 4],
+                        rarity: "Rare",
+                        table_rarity: reward.rarity.clone(),
+                        chances: Chances::Refinements([0.0; 4]),
                     });
                     relic.rewards.len() - 1
                 }
             };
             let known = &mut relic.rewards[slot];
-            known.chances[refinement.index()] = reward.chance.unwrap_or(0.0);
-            // WFCD's labels disagree between refinements; the planner shows Intact's.
+            if let Chances::Refinements(chances) = &mut known.chances {
+                chances[refinement.index()] = reward.chance.unwrap_or(0.0);
+            }
+            // WFCD's labels disagree between refinements; relic_tables keeps Intact's.
             if refinement == Refinement::Intact {
-                known.rarity.clone_from(&reward.rarity);
+                known.table_rarity.clone_from(&reward.rarity);
             }
             if known.path.is_none() {
                 known.path = path;
@@ -239,21 +379,7 @@ impl RelicTable {
             && relic.locations.is_empty()
             && !entry.locations.is_empty()
         {
-            let mut locations: Vec<Location> = entry
-                .locations
-                .iter()
-                .map(|drop| Location {
-                    chance: drop.chance.unwrap_or(0.0),
-                    location: drop.location.clone(),
-                })
-                .collect();
-            // Best first; ties by location, descending, as the planner sorts its tuples.
-            locations.sort_by(|a, b| {
-                b.chance
-                    .total_cmp(&a.chance)
-                    .then_with(|| b.location.cmp(&a.location))
-            });
-            relic.locations = locations;
+            relic.locations = sorted_locations(entry);
         }
     }
 
@@ -291,6 +417,35 @@ fn reward_path(given: Option<&str>, name: &str, catalog_twin: Option<&WfcdItem>)
         .filter(|path| !path.contains("/Projections/"))
 }
 
+fn sources_all<'a>(
+    generation: &'a [WfcdItem],
+    catalog_relics: &[&'a WfcdItem],
+) -> [(RelicSource, Vec<&'a WfcdItem>); 2] {
+    [
+        (RelicSource::RelicGeneration, generation.iter().collect()),
+        (RelicSource::Catalog, catalog_relics.to_vec()),
+    ]
+}
+
+/// Where a relic drops, best first; ties by location, descending, as the planner sorts its
+/// tuples.
+fn sorted_locations(entry: &WfcdItem) -> Vec<Location> {
+    let mut locations: Vec<Location> = entry
+        .locations
+        .iter()
+        .map(|drop| Location {
+            chance: drop.chance.unwrap_or(0.0),
+            location: drop.location.clone(),
+        })
+        .collect();
+    locations.sort_by(|a, b| {
+        b.chance
+            .total_cmp(&a.chance)
+            .then_with(|| b.location.cmp(&a.location))
+    });
+    locations
+}
+
 fn relic_stem(path: &str) -> String {
     Refinement::ALL
         .into_iter()
@@ -300,7 +455,8 @@ fn relic_stem(path: &str) -> String {
 }
 
 /// Whether a part can still be farmed from relics.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum VaultStatus {
     /// At least one unvaulted relic drops it.
     InRelics,
@@ -308,4 +464,13 @@ pub enum VaultStatus {
     Vaulted,
     /// No relic drops it.
     NotInRelics,
+}
+
+impl RelicTable {
+    /// Replaces every relic's vaulted flag with what `decide` says.
+    pub(crate) fn decide_vaulting(&mut self, decide: impl Fn(&Relic) -> (bool, VaultAuthority)) {
+        for relic in &mut self.relics {
+            (relic.vaulted, relic.vaulted_by) = decide(relic);
+        }
+    }
 }

@@ -8,12 +8,16 @@
 //!   DE also lists is replaced, and WFCD's recipes stand only where DE's export is absent.
 //! - Relic rewards: WFCD's relic-generation.json, with the item catalog's relic entries for
 //!   relics the former lacks (Neo Y2). Reward paths come from the catalog's entries.
-//! - Drops, market prices, masterable flags: the WFCD item catalog.
+//! - Drops, market prices, masterable flags: the WFCD item catalog, with bounty stages and
+//!   syndicate standing from the official drop tables.
+//! - Vaulted: the official drop tables when present (a relic some mission or bounty drops is
+//!   unvaulted); otherwise the newer WFCD file's flag. See [`VaultAuthority`].
 //!
 //! Ported from the Python planner (`plan.relic_tables`, `plan.PartMatcher`, `plan.part_ids`,
 //! `plan.dedup_items`, `wfdata.decode_relic_path`, `wfdata.Catalog`); `tests/parity.rs` checks
 //! it against the planner's own output.
 
+mod drop_tables;
 mod path;
 mod public_export;
 mod raw;
@@ -22,17 +26,21 @@ mod sources;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use serde::Serialize;
 use thiserror::Error;
 
+pub use drop_tables::DROP_TABLES_HOST;
 pub use path::{
     Refinement, RelicPath, base_id, is_blueprint_path, parse_relic_path, part_name, store_to_path,
 };
 pub use public_export::{
-    ExportFetch, FetchError, HttpExportFetch, PUBLIC_EXPORT_HOST, PUBLIC_EXPORT_MAX_AGE_SECS,
-    PublicExportCache, RefreshError, SourceHealth,
+    DropTablesCache, ExportFetch, FetchError, HttpExportFetch, PUBLIC_EXPORT_HOST,
+    PUBLIC_EXPORT_MAX_AGE_SECS, PublicExportCache, RefreshError, SourceHealth,
 };
-pub use relics::{Location, Relic, RelicReward, RelicSource, RelicTable, VaultStatus};
-pub use sources::{Adversary, Source, drop_quantity, parse_drop_location};
+pub use relics::{
+    Chances, Location, Relic, RelicReward, RelicSource, RelicTable, VaultAuthority, VaultStatus,
+};
+pub use sources::{Adversary, Availability, Source, drop_quantity, parse_drop_location};
 
 use raw::{DeRecipesDoc, WfcdDrop, WfcdItem};
 
@@ -73,10 +81,22 @@ pub struct Exports<'a> {
     /// DE's `ExportRecipes_en.json`. None until it has been fetched once; WFCD's recipes stand
     /// in, without component recipes.
     pub recipes: Option<&'a [u8]>,
+    /// The official drop tables (`drops.warframestat.us/data/all.json`): bounty stages and
+    /// syndicate standing prices. None until fetched once; those fields are then None.
+    pub drop_tables: Option<&'a [u8]>,
+}
+
+/// How the drop tables joined to the graph: records joined, and records skipped because their
+/// name means no item or more than one.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]
+pub struct JoinReport {
+    pub joined: usize,
+    pub unknown: usize,
+    pub ambiguous: usize,
 }
 
 /// A catalog item's facts, for the UI and for the planner's filters.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Item {
     pub path: String,
     pub name: String,
@@ -106,7 +126,7 @@ pub struct Item {
     pub components: Vec<Component>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Component {
     pub path: String,
     pub name: String,
@@ -115,14 +135,15 @@ pub struct Component {
     pub tradable: Option<bool>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Origin {
     Wfcd,
     De,
 }
 
 /// One blueprint: what it takes and what it builds.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Recipe {
     /// The blueprint's path.
     pub path: String,
@@ -137,14 +158,14 @@ pub struct Recipe {
     pub origin: Origin,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Ingredient {
     pub path: String,
     pub count: u32,
 }
 
 /// One node of an item's full recipe tree.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct RecipeNode {
     pub path: String,
     pub name: Option<String>,
@@ -157,14 +178,14 @@ pub struct RecipeNode {
     pub recipes: Vec<RecipeBranch>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct RecipeBranch {
     pub recipe: Recipe,
     pub ingredients: Vec<RecipeNode>,
 }
 
 /// One masterable item, with the catalog duplicates that share its name.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct MasterableGroup {
     /// The entry to plan with: the one held, else the one with components, else the first.
     pub pick: String,
@@ -173,20 +194,20 @@ pub struct MasterableGroup {
 }
 
 /// An item's components as its build needs them, before anything is held.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Slots {
     pub parts: Vec<Slot>,
     pub resources: Vec<ResourceNeed>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Slot {
     pub path: String,
     pub name: String,
     pub need: u32,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct ResourceNeed {
     pub name: String,
     pub path: String,
@@ -194,7 +215,7 @@ pub struct ResourceNeed {
 }
 
 /// One part of an item against what is held (the planner's `make_part`).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct PartNode {
     /// "Link", or "for Vasto Prime: Barrel" inside an expanded sub-item.
     pub label: String,
@@ -213,7 +234,7 @@ pub struct PartNode {
 }
 
 /// A relic path decoded against the relic tables (the planner's `decode_relic_path`).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct DecodedRelic {
     pub path: String,
     pub tier: u8,
@@ -246,6 +267,14 @@ pub struct ItemGraph {
     /// Result -> blueprints, DE's export order first.
     recipes_by_result: BTreeMap<String, Vec<String>>,
     relics: RelicTable,
+    /// Display name -> every canonical path it names (items, parts, their blueprints, relic
+    /// rewards). Only the drop tables join by it, and only to a name with one path.
+    paths_by_name: BTreeMap<String, BTreeSet<String>>,
+    table_bounties: BTreeMap<String, Vec<(drop_tables::BountyRecord, u32)>>,
+    table_offers: BTreeMap<String, Vec<drop_tables::OfferRecord>>,
+    join_report: JoinReport,
+    /// Records other features add (worldstate, wiki, vendors), by canonical path.
+    offers: BTreeMap<String, Vec<Source>>,
 }
 
 impl ItemGraph {
@@ -265,7 +294,49 @@ impl ItemGraph {
             .iter()
             .filter(|item| item.unique_name.contains("/Projections/"))
             .collect();
-        let relics = RelicTable::build(&generation, &catalog_relics);
+        let mut relics = RelicTable::build(&generation, &catalog_relics);
+        let tables = exports.drop_tables.map(drop_tables::parse).transpose()?;
+        match tables
+            .as_ref()
+            .and_then(|tables| tables.relic_drops.as_ref())
+        {
+            Some(dropping) => relics.decide_vaulting(|relic| {
+                (
+                    !dropping.contains(&relic.table_name()),
+                    VaultAuthority::DropTables,
+                )
+            }),
+            None => {
+                let flags = |items: &[&WfcdItem]| -> BTreeMap<String, bool> {
+                    items
+                        .iter()
+                        .filter_map(|item| Some((item.unique_name.clone(), item.vaulted?)))
+                        .collect()
+                };
+                let generation_flags = flags(&generation.iter().collect::<Vec<_>>());
+                let catalog_flags = flags(&catalog_relics);
+                // The later fetch is the fresher flag; with no times to compare, the planner's
+                // choice: relic-generation.json first.
+                let catalog_newer = matches!(
+                    (raw::fetched_unix(exports.catalog), raw::fetched_unix(exports.relics)),
+                    (Some(catalog), Some(relics)) if catalog > relics
+                );
+                let mut order = [
+                    (&generation_flags, VaultAuthority::RelicGeneration),
+                    (&catalog_flags, VaultAuthority::Catalog),
+                ];
+                if catalog_newer {
+                    order.reverse();
+                }
+                relics.decide_vaulting(|relic| {
+                    let path = relic.drop_path();
+                    order
+                        .iter()
+                        .find_map(|(flags, authority)| Some((*flags.get(&path)?, *authority)))
+                        .unwrap_or((relic.vaulted, relic.vaulted_by))
+                });
+            }
+        }
 
         let mut graph = Self {
             items: Vec::with_capacity(catalog.len()),
@@ -281,6 +352,11 @@ impl ItemGraph {
             recipes: BTreeMap::new(),
             recipes_by_result: BTreeMap::new(),
             relics,
+            paths_by_name: BTreeMap::new(),
+            table_bounties: BTreeMap::new(),
+            table_offers: BTreeMap::new(),
+            join_report: JoinReport::default(),
+            offers: BTreeMap::new(),
         };
 
         for mut raw_item in catalog {
@@ -398,6 +474,11 @@ impl ItemGraph {
             }
         }
 
+        graph.index_names();
+        if let Some(tables) = tables {
+            graph.join_drop_tables(tables);
+        }
+
         let groups = graph.masterable_groups(&BTreeSet::new());
         for group in groups {
             let pick = graph.by_path[&group.pick];
@@ -409,6 +490,112 @@ impl ItemGraph {
             }
         }
         Ok(graph)
+    }
+
+    /// The one key a part is known by: a store path is its inventory path, and a Warframe
+    /// part's `…Blueprint` is its `…Component` (the two are one part; see [`Self::part_ids`]).
+    pub fn canonical_path(&self, path: &str) -> String {
+        let path = store_to_path(base_id(path));
+        if let Some(stem) = path.strip_suffix("Blueprint") {
+            let component = format!("{stem}Component");
+            if self.component_of.contains_key(&component) {
+                return component;
+            }
+        }
+        path
+    }
+
+    fn index_names(&mut self) {
+        let mut names: Vec<(String, String)> = Vec::new();
+        for item in &self.items {
+            names.push((item.name.clone(), item.path.clone()));
+            for component in &item.components {
+                let name = part_name(&item.name, &component.name);
+                if component.path.ends_with("Component") {
+                    names.push((format!("{name} Blueprint"), component.path.clone()));
+                }
+                names.push((name, component.path.clone()));
+            }
+        }
+        for relic in self.relics.iter() {
+            // The drop tables name a relic as it drops: "Neo A16 Relic" is the Intact one.
+            if relic.refinable {
+                names.push((format!("{} Relic", relic.base), relic.drop_path()));
+            }
+            for reward in &relic.rewards {
+                if let Some(path) = &reward.path {
+                    names.push((reward.name.clone(), path.clone()));
+                }
+            }
+        }
+        for (name, path) in names {
+            let path = self.canonical_path(&path);
+            self.paths_by_name.entry(name).or_default().insert(path);
+        }
+    }
+
+    /// The one canonical path a display name means, with the stack its count prefix names
+    /// ("100X Oxium"). Unknown is Err(false), ambiguous Err(true).
+    fn resolve_name(&self, name: &str) -> Result<(String, u32), bool> {
+        let mut candidates = vec![(name, 1)];
+        if let Some((count, rest)) = name.split_once(' ')
+            && let Some(count) = count.strip_suffix('X')
+            && let Ok(count) = count.replace(',', "").parse::<u32>()
+        {
+            candidates.push((rest, count));
+        }
+        for (name, quantity) in candidates {
+            match self.paths_by_name.get(name) {
+                Some(paths) if paths.len() == 1 => {
+                    return Ok((paths.first().cloned().unwrap_or_default(), quantity));
+                }
+                Some(_) => return Err(true),
+                None => {}
+            }
+        }
+        Err(false)
+    }
+
+    fn join_drop_tables(&mut self, tables: drop_tables::DropTables) {
+        let mut report = JoinReport::default();
+        let mut count = |outcome: &Result<(String, u32), bool>| match outcome {
+            Ok(_) => report.joined += 1,
+            Err(true) => report.ambiguous += 1,
+            Err(false) => report.unknown += 1,
+        };
+        for record in tables.bounties {
+            let outcome = self.resolve_name(&record.item);
+            count(&outcome);
+            if let Ok((path, quantity)) = outcome {
+                self.table_bounties
+                    .entry(path)
+                    .or_default()
+                    .push((record, quantity));
+            }
+        }
+        for record in tables.offers {
+            let outcome = self.resolve_name(&record.item);
+            count(&outcome);
+            if let Ok((path, _)) = outcome {
+                self.table_offers.entry(path).or_default().push(record);
+            }
+        }
+        self.join_report = report;
+    }
+
+    /// How the drop tables joined, for diagnostics and tests.
+    pub fn drop_table_join(&self) -> JoinReport {
+        self.join_report
+    }
+
+    /// Adds a source another feature knows (a worldstate offer, a wiki route, a vendor's stock)
+    /// to the item at `path`. [`Self::sources`] returns it after the graph's own.
+    pub fn add_offer(&mut self, path: &str, source: Source) {
+        let path = self.canonical_path(path);
+        let offers = self.offers.entry(path).or_default();
+        if !offers.contains(&source) {
+            offers.push(source);
+        }
     }
 
     fn add_wfcd_recipe(&mut self, item: &WfcdItem, components: &[Component]) {
@@ -485,9 +672,18 @@ impl ItemGraph {
         if let Some(index) = self.by_path.get(&path) {
             return Some(self.items[*index].name.clone());
         }
-        let (item, slot) = self.component_of.get(&path)?;
-        let parent = &self.items[*item];
-        Some(part_name(&parent.name, &parent.components[*slot].name))
+        if let Some((item, slot)) = self.component_of.get(&path) {
+            let parent = &self.items[*item];
+            return Some(part_name(&parent.name, &parent.components[*slot].name));
+        }
+        // A blueprint the catalog does not list (DE's component recipes): name it after what
+        // it builds.
+        let result = self.name_of(&self.recipes.get(&path)?.result)?;
+        Some(if result.ends_with(" Blueprint") {
+            result
+        } else {
+            format!("{result} Blueprint")
+        })
     }
 
     /// Whether the item or component at this path can be traded; None when the catalog does not
@@ -503,10 +699,11 @@ impl ItemGraph {
     /// Inventory paths that count as holding this part: the built item or component first,
     /// then the blueprints that build it (`…Component` is held as `…Blueprint` too).
     pub fn part_ids(&self, path: &str) -> Vec<String> {
+        let path = store_to_path(base_id(path));
         path::part_ids(
-            path,
+            &path,
             self.recipes_by_result
-                .get(path)
+                .get(&path)
                 .into_iter()
                 .flatten()
                 .map(String::as_str),
@@ -558,6 +755,12 @@ impl ItemGraph {
             ),
             (name, _) => name.clone(),
         };
+        // The relic's decided flag; a path no relic in the table holds keeps its entry's.
+        let vaulted = base
+            .as_deref()
+            .and_then(|base| self.relics.by_base(base))
+            .map(|relic| relic.vaulted)
+            .or(entry.and_then(|entry| entry.vaulted));
         Some(DecodedRelic {
             intact_path: match parsed.refinement {
                 Some(_) => format!("{}Bronze", parsed.stem),
@@ -570,7 +773,7 @@ impl ItemGraph {
             refinement: parsed.refinement,
             name,
             base,
-            vaulted: entry.and_then(|entry| entry.vaulted),
+            vaulted,
             source: entry.map(|entry| entry.source),
         })
     }
@@ -594,12 +797,16 @@ impl ItemGraph {
     }
 
     /// Every known source for an item or part: relic rewards at all four refinements, typed
-    /// drop locations, and Market prices.
+    /// drop locations (with bounty stages and standing prices from the official drop tables),
+    /// Market prices, Lich and Sister weapons, and the offers other features added. A relic's
+    /// own path gives where the relic drops, or for a refined one, the refinement it is made by.
     pub fn sources(&self, path: &str) -> Vec<Source> {
         let path = store_to_path(base_id(path));
         let mut out = Vec::new();
+        self.relic_item_sources(&path, &mut out);
+        let canonical = self.canonical_path(&path);
         let mut seen_relics = BTreeSet::new();
-        for id in self.part_ids(&path) {
+        for id in self.part_ids(&canonical) {
             for relic in self.relics.dropping(&id) {
                 if !seen_relics.insert(relic.base.clone()) {
                     continue;
@@ -608,18 +815,22 @@ impl ItemGraph {
                     .rewards
                     .iter()
                     .find(|reward| reward.path.as_deref() == Some(id.as_str()));
+                let Some(reward) = reward else { continue };
                 out.push(Source::Relic {
                     relic: relic.stem.clone(),
                     name: relic.base.clone(),
-                    rarity: reward.and_then(|reward| reward.rarity.clone()),
-                    chances: reward.map_or([0.0; 4], |reward| reward.chances),
+                    rarity: reward.rarity,
+                    chances: reward.chances,
                     vaulted: relic.vaulted,
                 });
             }
         }
         let drops = match self.by_path.get(&path) {
             Some(index) => Some(&self.drops[*index]),
-            None => self.component_drops.get(&path),
+            None => self
+                .component_drops
+                .get(&path)
+                .or_else(|| self.component_drops.get(&canonical)),
         };
         let is_enemy = |name: &str| self.enemies.contains(name);
         for drop in drops.into_iter().flatten() {
@@ -635,15 +846,125 @@ impl ItemGraph {
                 out.push(source);
             }
         }
-        if let Some(item) = self.item(&path)
-            && (item.market_cost.is_some() || item.bp_cost.is_some())
-        {
-            out.push(Source::Market {
-                platinum: item.market_cost,
-                blueprint_credits: item.bp_cost,
-            });
+        self.table_sources(&canonical, &mut out);
+        if let Some(item) = self.item(&path) {
+            if item.market_cost.is_some() || item.bp_cost.is_some() {
+                out.push(Source::Market {
+                    platinum: item.market_cost,
+                    blueprint_credits: item.bp_cost,
+                });
+            }
+            if let Some(kind) = adversary_weapon(item) {
+                out.push(Source::Adversary { kind });
+            }
+        }
+        for offer in self.offers.get(&canonical).into_iter().flatten() {
+            if !out.contains(offer) {
+                out.push(offer.clone());
+            }
         }
         out
+    }
+
+    /// A relic as an item: the Intact (or unrefinable) relic drops where its table says; a
+    /// refined one is made from the Intact relic with Void Traces.
+    fn relic_item_sources(&self, path: &str, out: &mut Vec<Source>) {
+        let Some(decoded) = self.decode_relic(path) else {
+            return;
+        };
+        let Some(relic) = decoded
+            .base
+            .as_deref()
+            .and_then(|base| self.relics.by_base(base))
+        else {
+            return;
+        };
+        match decoded.refinement {
+            Some(refinement) if refinement != Refinement::Intact => out.push(Source::Refine {
+                from: relic.drop_path(),
+                void_traces: refinement_traces(refinement),
+            }),
+            _ => {
+                let is_enemy = |name: &str| self.enemies.contains(name);
+                for location in &relic.locations {
+                    let source =
+                        parse_drop_location(&location.location, location.chance, 1, &is_enemy);
+                    if !out.contains(&source) {
+                        out.push(source);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The drop tables' records for a part: each bounty reward with its stage, replacing the
+    /// catalog's stage-less copy of the same bounty and rotation, and each syndicate offering
+    /// with its standing, replacing the catalog's priceless copy.
+    fn table_sources(&self, canonical: &str, out: &mut Vec<Source>) {
+        let bounties = self
+            .table_bounties
+            .get(canonical)
+            .map_or(&[][..], Vec::as_slice);
+        let mut staged = Vec::new();
+        for (record, quantity) in bounties {
+            let place = out
+                .iter()
+                .find_map(|source| match source {
+                    Source::Bounty {
+                        place,
+                        bounty,
+                        rotation,
+                        ..
+                    } if drop_tables::same_bounty(bounty, &record.bounty)
+                        && *rotation == record.rotation =>
+                    {
+                        Some(place.clone())
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| record.place.to_owned());
+            staged.push(Source::Bounty {
+                place,
+                bounty: record.bounty.clone(),
+                rotation: record.rotation,
+                stage: record.stage.clone(),
+                chance: record.chance,
+                quantity: *quantity,
+            });
+        }
+        if !staged.is_empty() {
+            out.retain(|source| match source {
+                Source::Bounty {
+                    bounty,
+                    rotation,
+                    stage: None,
+                    ..
+                } => !bounties.iter().any(|(record, _)| {
+                    drop_tables::same_bounty(bounty, &record.bounty) && *rotation == record.rotation
+                }),
+                _ => true,
+            });
+            for source in staged {
+                if !out.contains(&source) {
+                    out.push(source);
+                }
+            }
+        }
+        for record in self.table_offers.get(canonical).into_iter().flatten() {
+            out.retain(|source| {
+                !matches!(source, Source::Syndicate { syndicate, vendor, rank, standing: None }
+                    if *syndicate == record.syndicate && *vendor == record.vendor && *rank == record.rank)
+            });
+            let source = Source::Syndicate {
+                syndicate: record.syndicate.clone(),
+                vendor: record.vendor.clone(),
+                rank: record.rank.clone(),
+                standing: record.standing,
+            };
+            if !out.contains(&source) {
+                out.push(source);
+            }
+        }
     }
 
     /// The full recipe tree under an item: every recipe that builds it, every ingredient's own
@@ -651,10 +972,23 @@ impl ItemGraph {
     /// not know at all.
     pub fn recipe_tree(&self, path: &str) -> Option<RecipeNode> {
         let path = store_to_path(base_id(path));
-        if self.name_of(&path).is_none() && self.recipes_for(&path).is_empty() {
+        if self.name_of(&path).is_none()
+            && self.recipes_for(&path).is_empty()
+            && self.recipe(&path).is_none()
+        {
             return None;
         }
         Some(self.node(&path, 1, &mut Vec::new()))
+    }
+
+    /// The recipes a node expands: what builds it, or for a blueprint, the recipe it holds.
+    fn node_recipes(&self, path: &str) -> Vec<&Recipe> {
+        let building = self.recipes_for(path);
+        if building.is_empty() {
+            self.recipe(path).into_iter().collect()
+        } else {
+            building
+        }
     }
 
     fn node(&self, path: &str, count: u32, ancestors: &mut Vec<String>) -> RecipeNode {
@@ -662,7 +996,7 @@ impl ItemGraph {
         // An item that is its own ancestor would recurse forever; it stays a leaf there.
         if !ancestors.iter().any(|ancestor| ancestor == path) {
             ancestors.push(path.to_owned());
-            for recipe in self.recipes_for(path) {
+            for recipe in self.node_recipes(path) {
                 let ingredients = recipe
                     .ingredients
                     .iter()
@@ -919,6 +1253,38 @@ fn name_key(name: &str) -> String {
     let mut parts: Vec<&str> = name.split(" & ").collect();
     parts.sort_unstable();
     parts.join(" & ")
+}
+
+/// Void Traces to refine an Intact relic to this refinement.
+fn refinement_traces(refinement: Refinement) -> u32 {
+    match refinement {
+        Refinement::Intact => 0,
+        Refinement::Exceptional => 25,
+        Refinement::Flawless => 50,
+        Refinement::Radiant => 100,
+    }
+}
+
+/// Kuva Lich, Sister of Parvos and Technocyte Coda weapons, by the path family DE files them
+/// under. Nine of them sit with ordinary weapons (Kuva Bramma, Tenet Envoy, …); for those the
+/// catalog's own name for the same entry decides.
+fn adversary_weapon(item: &Item) -> Option<Adversary> {
+    if !matches!(
+        item.category.as_str(),
+        "Primary" | "Secondary" | "Melee" | "Arch-Gun" | "Arch-Melee"
+    ) {
+        return None;
+    }
+    let path = item.path.as_str();
+    if path.contains("/KuvaLich/") || item.name.starts_with("Kuva ") {
+        Some(Adversary::KuvaLich)
+    } else if path.contains("/BoardExec/") || item.name.starts_with("Tenet ") {
+        Some(Adversary::SisterOfParvos)
+    } else if path.contains("/InfestedLich/") || item.name.starts_with("Coda ") {
+        Some(Adversary::TechnocyteCoda)
+    } else {
+        None
+    }
 }
 
 /// "Axi A5 Relic (Radiant)": a relic reward, which the relic table covers.

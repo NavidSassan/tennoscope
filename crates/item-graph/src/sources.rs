@@ -1,23 +1,38 @@
 //! Where an item comes from: drops with their odds, and non-drop offers with their cost.
 
+use serde::Serialize;
+
+use crate::relics::Chances;
+
 /// One way to get an item. Chances are percent per run (per rotation where one is named).
+/// A cost F1 cannot know is None, never 0.
 ///
-/// The graph fills the variants its exports carry: relic rewards, mission and bounty rotations,
-/// other activities, enemies and syndicate offerings from WFCD's drop lists, and Market prices.
-/// The remaining variants are the typed records later features fill from their own sources: the
-/// worldstate (Baro, Varzia, invasions, the Circuit, Nightwave) and the wiki (Dojo research,
-/// vendors, quests, Lich and Sister weapons). Nothing here invents an offer the data lacks.
-#[derive(Clone, Debug, PartialEq)]
+/// Who fills each variant (see docs/companion/STATUS.md, F1):
+/// - F1, from its exports: `Relic`, `Refine`, `Mission`, `Bounty` (stages from the official drop
+///   tables), `Activity`, `Enemy`, `Syndicate` (standing from the drop tables), `Market`,
+///   `Adversary` (Kuva/Tenet/Coda weapons, by path), `Other`.
+/// - F8 (worldstate): `Baro`, `Varzia`, `Invasion`, `Circuit`, `Nightwave`.
+/// - F6 (wiki): `DojoResearch`, `Quest`. F14 (export-plus vendors): `Vendor`.
+///
+/// Other features add their records with [`crate::ItemGraph::add_offer`].
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "source", rename_all = "snake_case")]
 pub enum Source {
     Relic {
         /// The relic's path without its refinement suffix.
         relic: String,
         /// "Axi A1".
         name: String,
-        rarity: Option<String>,
-        /// Percent at Intact, Exceptional, Flawless and Radiant.
-        chances: [f64; 4],
+        /// The displayed rarity (see [`crate::RelicReward::rarity`]).
+        rarity: &'static str,
+        chances: Chances,
         vaulted: bool,
+    },
+    /// A refined relic is made from the Intact one with Void Traces.
+    Refine {
+        /// The Intact relic's path.
+        from: String,
+        void_traces: u32,
     },
     Mission {
         /// "Lua/Apollo": planet and node.
@@ -56,8 +71,9 @@ pub enum Source {
         syndicate: String,
         /// The vendor inside an open-world syndicate: "Smokefinger" in Solaris United.
         vendor: Option<String>,
-        rank: String,
-        /// The standing it costs, where a source says.
+        /// None where the offering names no rank (Cephalon Simaris).
+        rank: Option<String>,
+        /// The standing it costs, from the official drop tables.
         standing: Option<u32>,
     },
     Market {
@@ -72,17 +88,21 @@ pub enum Source {
     /// at the Arbitration Honors, Grandmother's tokens.
     Vendor {
         vendor: String,
-        currency: String,
-        cost: u32,
+        /// The currency item's path: `/Lotus/Types/Items/MiscItems/SteelEssence`.
+        currency: Option<String>,
+        cost: Option<u32>,
+        availability: Availability,
     },
     Baro {
-        ducats: u32,
-        credits: u32,
+        ducats: Option<u32>,
+        credits: Option<u32>,
+        availability: Availability,
     },
     Varzia {
         /// Aya or Regal Aya, by path.
-        currency: String,
-        cost: u32,
+        currency: Option<String>,
+        cost: Option<u32>,
+        availability: Availability,
     },
     Quest {
         quest: String,
@@ -104,7 +124,21 @@ pub enum Source {
     },
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Whether an offer can be taken now.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Availability {
+    /// Always on sale.
+    Always,
+    /// In a rotating stock; derived from data, not confirmed live (Ergo Glast's 4-day reroll).
+    Rotating,
+    /// Confirmed in the live worldstate now.
+    LiveNow,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Adversary {
     KuvaLich,
     SisterOfParvos,
@@ -184,7 +218,7 @@ pub fn parse_drop_location(
         return Source::Syndicate {
             syndicate: syndicate.to_owned(),
             vendor: Some(vendor.to_owned()),
-            rank: rank.to_owned(),
+            rank: Some(rank.to_owned()),
             standing: None,
         };
     }
@@ -195,7 +229,7 @@ pub fn parse_drop_location(
         return Source::Syndicate {
             syndicate: syndicate.to_owned(),
             vendor: None,
-            rank: rank.to_owned(),
+            rank: Some(rank.to_owned()),
             standing: None,
         };
     }

@@ -5834,6 +5834,7 @@ dependencies = [
  "atomicwrites",
  "gtk",
  "image",
+ "item-graph",
  "libspa",
  "libwayshot-xcap",
  "local-store",

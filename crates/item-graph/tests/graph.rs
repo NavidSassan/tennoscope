@@ -6,8 +6,8 @@ mod common;
 use std::collections::BTreeSet;
 
 use item_graph::{
-    EXPAND_DEPTH, Exports, ItemGraph, Origin, Refinement, RelicSource, Source, VaultStatus,
-    drop_quantity, parse_drop_location, part_name,
+    Adversary, Chances, EXPAND_DEPTH, Exports, ItemGraph, Origin, Refinement, RelicSource, Source,
+    VaultAuthority, VaultStatus, drop_quantity, parse_drop_location, part_name,
 };
 
 const DETRON: &str = "/Lotus/Weapons/Corpus/Pistols/CorpusHandShotgun/CorpusHandCannon";
@@ -213,7 +213,14 @@ fn every_node_lists_its_sources() {
             _ => None,
         })
         .collect();
-    assert_eq!(relics, [("Axi A5", [11.0, 13.0, 17.0, 20.0], true)]);
+    assert_eq!(
+        relics,
+        [(
+            "Axi A5",
+            Chances::Refinements([11.0, 13.0, 17.0, 20.0]),
+            true
+        )]
+    );
 }
 
 // ---- sources ----------------------------------------------------------------------------------
@@ -234,8 +241,8 @@ fn a_catalog_only_relic_is_a_source_like_any_other() {
         .iter()
         .find(|reward| reward.path.as_deref() == Some(YARELI_PRIME_SYSTEMS_BP))
         .unwrap();
-    assert_eq!(reward.chance(Refinement::Intact), 2.0);
-    assert_eq!(reward.chance(Refinement::Radiant), 10.0);
+    assert_eq!(reward.chance(Refinement::Intact), Some(2.0));
+    assert_eq!(reward.chance(Refinement::Radiant), Some(10.0));
     assert_eq!(
         graph.vault_status(YARELI_PRIME_SYSTEMS_BP),
         VaultStatus::InRelics
@@ -329,7 +336,7 @@ fn drop_locations_parse_into_typed_sources() {
         Source::Syndicate {
             syndicate: "Solaris United".into(),
             vendor: Some("Smokefinger".into()),
-            rank: "Cove".into(),
+            rank: Some("Cove".into()),
             standing: None
         }
     );
@@ -338,7 +345,7 @@ fn drop_locations_parse_into_typed_sources() {
         Source::Syndicate {
             syndicate: "New Loka".into(),
             vendor: None,
-            rank: "Bountiful".into(),
+            rank: Some("Bountiful".into()),
             standing: None
         }
     );
@@ -433,6 +440,7 @@ fn rank_ceilings_are_believable_or_unknown() {
         catalog,
         relics: b"[]",
         recipes: None,
+        drop_tables: None,
     })
     .unwrap();
     let ranks: Vec<_> = graph.items().map(|item| item.max_rank).collect();
@@ -448,11 +456,11 @@ fn a_relic_names_its_path_at_every_refinement() {
     let graph = common::graph();
     let relic = graph.relics().by_base("Neo Y2").unwrap();
     assert_eq!(
-        relic.path(Refinement::Radiant),
-        "/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeEPlatinum"
+        relic.path(Refinement::Radiant).as_deref(),
+        Some("/Lotus/Types/Game/Projections/T3VoidProjectionCitrinePrimeEPlatinum")
     );
     let decoded = graph
-        .decode_relic(&relic.path(Refinement::Flawless))
+        .decode_relic(&relic.path(Refinement::Flawless).unwrap())
         .unwrap();
     assert_eq!(
         (decoded.base.as_deref(), decoded.refinement),
@@ -536,6 +544,7 @@ fn expansion_stops_at_the_depth_limit() {
         catalog: catalog.as_bytes(),
         relics: b"[]",
         recipes: None,
+        drop_tables: None,
     })
     .unwrap();
     let (parts, _) = graph.parts("/Lotus/X", EXPAND_DEPTH, &|_| 0).unwrap();
@@ -622,7 +631,418 @@ fn every_refinement_has_its_own_chance() {
         .unwrap();
     let chances: Vec<_> = Refinement::ALL
         .iter()
-        .map(|refinement| barrel.chance(*refinement))
+        .map(|refinement| barrel.chance(*refinement).unwrap())
         .collect();
     assert_eq!(chances, [11.0, 13.0, 17.0, 20.0]);
+}
+
+// ---- review round 1: displayed rarity, relic and blueprint paths, drop tables -------------------
+
+#[test]
+fn displayed_rarity_follows_the_intact_chance() {
+    // WFCD labels Trinity Prime Systems Blueprint in Axi A1 "Uncommon" at 25.33%; the planner
+    // shows Common (summary.json), because it derives the label from the chance.
+    let graph = common::graph();
+    let reward = graph
+        .relics()
+        .by_base("Axi A1")
+        .unwrap()
+        .rewards
+        .iter()
+        .find(|reward| reward.name == "Trinity Prime Systems Blueprint")
+        .unwrap();
+    assert_eq!(reward.table_rarity.as_deref(), Some("Uncommon"));
+    assert_eq!((reward.rarity, reward.base_chance()), ("Common", 25.33));
+}
+
+#[test]
+fn a_relic_that_cannot_be_refined_has_one_chance_per_reward() {
+    let graph = common::graph();
+    let relic = graph.relics().by_base("Requiem Eterna Relic").unwrap();
+    assert!(!relic.refinable);
+    assert_eq!(relic.rewards.len(), 8);
+    assert_eq!(relic.path(Refinement::Radiant), None);
+    assert_eq!(
+        relic.drop_path(),
+        "/Lotus/Types/Game/Projections/T5VoidProjectionImmortalOmniA"
+    );
+    let lohk = &relic.rewards[0];
+    assert_eq!(
+        (
+            lohk.name.as_str(),
+            lohk.chances,
+            lohk.chance(Refinement::Intact)
+        ),
+        ("Lohk", Chances::Unrefinable(9.5), None)
+    );
+    let decoded = graph.decode_relic(&relic.drop_path()).unwrap();
+    assert_eq!(decoded.base.as_deref(), Some("Requiem Eterna Relic"));
+}
+
+#[test]
+fn a_relic_path_lists_where_the_relic_drops() {
+    let graph = common::graph();
+    // Axi S20's catalog entry has no drops; its table entry has the locations.
+    let relic = graph.relics().by_base("Axi S20").unwrap();
+    assert!(!relic.locations.is_empty());
+    let sources = graph.sources(&relic.drop_path());
+    assert_eq!(sources.len(), relic.locations.len());
+    assert!(
+        sources
+            .iter()
+            .all(|source| !matches!(source, Source::Other { .. }))
+    );
+    // A refined relic is made, not dropped.
+    assert_eq!(
+        graph.sources(&relic.path(Refinement::Radiant).unwrap()),
+        [Source::Refine {
+            from: relic.drop_path(),
+            void_traces: 100
+        }]
+    );
+}
+
+#[test]
+fn a_blueprint_path_answers_with_its_recipe_and_sources() {
+    // DE's component blueprints are not top-level catalog entries.
+    let graph = common::graph();
+    let blueprint = "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint";
+    let tree = graph.recipe_tree(blueprint).unwrap();
+    assert_eq!(tree.name.as_deref(), Some("Garuda Prime Chassis Blueprint"));
+    assert_eq!(tree.recipes.len(), 1);
+    assert_eq!(tree.recipes[0].recipe.result, GARUDA_PRIME_CHASSIS);
+    // The blueprint and the built component are one part, with one set of sources.
+    assert_eq!(tree.sources, graph.sources(GARUDA_PRIME_CHASSIS));
+    // Store and ranked spellings of the same path are the same part.
+    let store = "/Lotus/StoreItems/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint";
+    assert_eq!(graph.part_ids(store), graph.part_ids(blueprint));
+    assert_eq!(graph.vault_status(store), graph.vault_status(blueprint));
+    assert_eq!(graph.sources(store), graph.sources(blueprint));
+}
+
+#[test]
+fn bounty_rewards_carry_their_stage_from_the_drop_tables() {
+    // From the real all.json: Gara Chassis Blueprint, Level 5 - 15 Cetus Bounty, rotation A,
+    // "Final Stage" at 30.56%, and "Stage 4 of 5" at 7.37%.
+    let graph = common::graph();
+    let chassis = graph
+        .item("/Lotus/Powersuits/Glass/Glass")
+        .unwrap()
+        .components
+        .iter()
+        .find(|component| component.name == "Chassis")
+        .unwrap()
+        .path
+        .clone();
+    let blueprint = chassis.replace("Component", "Blueprint");
+    let sources = graph.sources(&blueprint);
+    let staged: Vec<_> = sources
+        .iter()
+        .filter_map(|source| match source {
+            Source::Bounty {
+                place,
+                bounty,
+                rotation: Some('A'),
+                stage,
+                chance,
+                ..
+            } if bounty == "Level 5 - 15 Cetus Bounty" => {
+                Some((place.as_str(), stage.as_deref(), *chance))
+            }
+            _ => None,
+        })
+        .collect();
+    assert!(
+        staged.contains(&("Earth/Cetus", Some("Final Stage"), 30.56)),
+        "{staged:?}"
+    );
+    assert!(staged.contains(&("Earth/Cetus", Some("Stage 4 of 5"), 7.37)));
+    assert!(staged.iter().all(|(_, stage, _)| stage.is_some()));
+    // The built component's path is the same part.
+    assert_eq!(graph.sources(&chassis), sources);
+}
+
+#[test]
+fn syndicate_offerings_carry_their_standing_from_the_drop_tables() {
+    let graph = common::graph();
+    let offer = |path: &str| {
+        graph
+            .sources(path)
+            .into_iter()
+            .filter(|source| matches!(source, Source::Syndicate { .. }))
+            .collect::<Vec<_>>()
+    };
+    let marelok = offer("/Lotus/Weapons/Syndicates/SteelMeridian/Pistols/SMMarelok");
+    assert_eq!(
+        marelok,
+        [Source::Syndicate {
+            syndicate: "Steel Meridian".into(),
+            vendor: None,
+            rank: Some("General".into()),
+            standing: Some(100_000)
+        }]
+    );
+    let ruhang =
+        graph.part_ids("/Lotus/Weapons/Ostron/Melee/ModularMelee01/Balance/BalanceDamageI");
+    let ruhang_bp = graph
+        .recipes_for(&ruhang[0])
+        .first()
+        .map(|recipe| recipe.path.clone())
+        .unwrap();
+    assert!(offer(&ruhang_bp).contains(&Source::Syndicate {
+        syndicate: "Ostron".into(),
+        vendor: Some("Hok".into()),
+        rank: Some("Neutral".into()),
+        standing: Some(1_000)
+    }));
+    assert!(graph.drop_table_join().joined > 0);
+}
+
+#[test]
+fn a_drop_table_name_that_means_two_items_is_not_joined() {
+    // Two catalog entries are named Grimoire; a record naming it must not pick one.
+    let tables = br#"{"syndicates":{"Cephalon Simaris":[{"item":"Grimoire","place":"Cephalon Simaris","standing":5000},{"item":"No Such Thing","place":"Cephalon Simaris","standing":1}]}}"#;
+    let graph = ItemGraph::from_exports(Exports {
+        catalog: &common::fixture("fixture-catalog.json"),
+        relics: &common::fixture("fixture-relics.json"),
+        recipes: None,
+        drop_tables: Some(tables),
+    })
+    .unwrap();
+    let report = graph.drop_table_join();
+    assert_eq!((report.joined, report.ambiguous, report.unknown), (0, 1, 1));
+    for path in graph.paths_named("Grimoire") {
+        assert!(
+            !graph
+                .sources(path)
+                .iter()
+                .any(|source| matches!(source, Source::Syndicate { .. }))
+        );
+    }
+}
+
+#[test]
+fn des_export_wins_over_a_stale_wfcd_recipe() {
+    // A deliberately stale DE-overlapping WFCD value: WFCD says 15,000 credits for Akvasto
+    // Prime's blueprint; this DE export says 20,000 and one Link more. DE's must win.
+    let recipes = br#"{"ExportRecipes":[{"uniqueName":"/Lotus/Types/Recipes/Weapons/AkvastoPrimeBlueprint","resultType":"/Lotus/Weapons/Tenno/Pistols/PrimeVasto/AkPrimeVasto/AkPrimeVastoPistol","buildPrice":20000,"buildTime":86400,"num":1,"ingredients":[{"ItemType":"/Lotus/Types/Recipes/Weapons/WeaponParts/AkvastoPrimeLink","ItemCount":2}]}]}"#;
+    let graph = ItemGraph::from_exports(Exports {
+        catalog: &common::fixture("fixture-catalog.json"),
+        relics: &common::fixture("fixture-relics.json"),
+        recipes: Some(recipes),
+        drop_tables: None,
+    })
+    .unwrap();
+    let recipe = graph
+        .recipe("/Lotus/Types/Recipes/Weapons/AkvastoPrimeBlueprint")
+        .unwrap();
+    assert_eq!(
+        (recipe.credits, recipe.build_secs, recipe.origin),
+        (Some(20_000), Some(86_400), Origin::De)
+    );
+    assert_eq!(recipe.ingredients.len(), 1);
+    assert_eq!(recipe.ingredients[0].count, 2);
+    assert_eq!(graph.recipes_for(AKVASTO_PRIME).len(), 1);
+}
+
+#[test]
+fn lich_weapons_are_typed_by_path() {
+    let graph = common::graph();
+    assert!(
+        graph
+            .sources("/Lotus/Weapons/Grineer/Bows/GrnBow/GrnBowWeapon")
+            .contains(&Source::Adversary {
+                kind: Adversary::KuvaLich
+            })
+    );
+    assert!(
+        !graph
+            .sources(AKVASTO_PRIME)
+            .iter()
+            .any(|source| matches!(source, Source::Adversary { .. }))
+    );
+}
+
+#[test]
+fn other_features_add_offers_by_path() {
+    let mut graph = common::graph();
+    let offer = Source::Vendor {
+        vendor: "Teshin".into(),
+        currency: Some("/Lotus/Types/Items/MiscItems/SteelEssence".into()),
+        cost: None,
+        availability: item_graph::Availability::Rotating,
+    };
+    graph.add_offer(
+        "/Lotus/StoreItems/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint",
+        offer.clone(),
+    );
+    assert!(graph.sources(GARUDA_PRIME_CHASSIS).contains(&offer));
+}
+
+// ---- vaulting ---------------------------------------------------------------------------------
+
+/// Axi S20, Lith K12 and Lith Q3: relic-generation.json says unvaulted, the newer item catalog
+/// says vaulted, and the official drop tables list no mission or bounty for any of them.
+const CONFLICTS: [&str; 3] = ["Axi S20", "Lith K12", "Lith Q3"];
+
+fn relic<'a>(graph: &'a ItemGraph, base: &str) -> &'a item_graph::Relic {
+    graph
+        .relics()
+        .by_base(base)
+        .unwrap_or_else(|| panic!("{base}"))
+}
+
+/// The Xaku Prime Systems Blueprint: in the cut, only Axi S20 drops it.
+fn xaku_systems(graph: &ItemGraph) -> String {
+    relic(graph, "Axi S20")
+        .rewards
+        .iter()
+        .find(|reward| reward.name == "Xaku Prime Systems Blueprint")
+        .and_then(|reward| reward.path.clone())
+        .unwrap()
+}
+
+fn with_tables(tables: &[u8]) -> ItemGraph {
+    ItemGraph::from_exports(Exports {
+        catalog: &common::fixture("fixture-catalog.json"),
+        relics: &common::fixture("fixture-relics.json"),
+        recipes: None,
+        drop_tables: Some(tables),
+    })
+    .unwrap()
+}
+
+#[test]
+fn the_drop_tables_decide_vaulting_where_the_wfcd_files_disagree() {
+    let graph = common::graph();
+    for base in CONFLICTS {
+        let relic = relic(&graph, base);
+        assert!(relic.vaulted, "{base}");
+        assert_eq!(relic.vaulted_by, VaultAuthority::DropTables, "{base}");
+    }
+    // In the tables: a mission (Lith C15), a Void Storm or Conclave reward only (Axi C13, which
+    // the item catalog flags vaulted), a Kuva Siphon (Requiem Eterna, no refinements).
+    for base in ["Lith C15", "Neo Y2", "Axi C13", "Requiem Eterna Relic"] {
+        assert!(!relic(&graph, base).vaulted, "{base}");
+    }
+    let xaku = xaku_systems(&graph);
+    assert_eq!(graph.vault_status(&xaku), VaultStatus::Vaulted);
+    assert!(graph.sources(&xaku).iter().any(|source| matches!(
+        source,
+        Source::Relic { name, vaulted: true, .. } if name == "Axi S20"
+    )));
+    let decoded = graph
+        .decode_relic(&relic(&graph, "Axi S20").drop_path())
+        .unwrap();
+    assert_eq!(decoded.vaulted, Some(true));
+}
+
+#[test]
+fn a_mission_or_bounty_drop_in_the_tables_unvaults_a_relic() {
+    let mission = br#"{"missionRewards":{"Sedna":{"Hydron":{"gameMode":"Defense","rewards":{"A":[{"itemName":"Axi S20 Relic","chance":10}]}}}}}"#;
+    let bounty = br#"{"missionRewards":{},"cetusBountyRewards":[{"bountyLevel":"Level 5 - 15 Cetus Bounty","rewards":{"A":[{"itemName":"Lith K12 Relic (Radiant)","chance":5,"stage":"Stage 1"}]}}]}"#;
+    let graph = with_tables(mission);
+    assert!(!relic(&graph, "Axi S20").vaulted);
+    assert_eq!(
+        relic(&graph, "Axi S20").vaulted_by,
+        VaultAuthority::DropTables
+    );
+    assert!(relic(&graph, "Lith K12").vaulted);
+    assert_eq!(
+        graph.vault_status(&xaku_systems(&graph)),
+        VaultStatus::InRelics
+    );
+    let graph = with_tables(bounty);
+    assert!(!relic(&graph, "Lith K12").vaulted);
+    assert!(relic(&graph, "Axi S20").vaulted);
+    // A relic flagged unvaulted by both WFCD files is still vaulted when the tables omit it.
+    assert!(relic(&graph, "Axi A1").vaulted);
+}
+
+#[test]
+fn varzia_stock_and_syndicate_offers_do_not_unvault_a_relic() {
+    let offers = br#"{"missionRewards":{},"syndicates":{"Cephalon Simaris":[{"item":"Axi S20 Relic","place":"Cephalon Simaris","standing":1}]}}"#;
+    let mut graph = with_tables(offers);
+    let path = relic(&graph, "Axi S20").drop_path();
+    graph.add_offer(
+        &path,
+        Source::Varzia {
+            cost: None,
+            currency: None,
+            availability: item_graph::Availability::LiveNow,
+        },
+    );
+    assert!(relic(&graph, "Axi S20").vaulted);
+    assert_eq!(
+        graph.vault_status(&xaku_systems(&graph)),
+        VaultStatus::Vaulted
+    );
+}
+
+/// The cut's catalog and relic files with their `fetched_unix` swapped, so relic-generation.json
+/// is the newer one.
+fn relic_generation_newer() -> (Vec<u8>, Vec<u8>) {
+    let mut catalog: serde_json::Value =
+        serde_json::from_slice(&common::fixture("fixture-catalog.json")).unwrap();
+    let mut relics: serde_json::Value =
+        serde_json::from_slice(&common::fixture("fixture-relics.json")).unwrap();
+    let (old, new) = (
+        catalog["fetched_unix"].clone(),
+        relics["fetched_unix"].clone(),
+    );
+    assert!(
+        old.as_u64() > new.as_u64(),
+        "the cut's catalog is the newer file"
+    );
+    catalog["fetched_unix"] = new;
+    relics["fetched_unix"] = old;
+    (
+        serde_json::to_vec(&catalog).unwrap(),
+        serde_json::to_vec(&relics).unwrap(),
+    )
+}
+
+#[test]
+fn without_the_drop_tables_the_newer_wfcd_file_decides() {
+    // The real cut: the item catalog is newer, and flags the three vaulted.
+    let graph = common::wfcd_only_graph();
+    for base in CONFLICTS {
+        assert!(relic(&graph, base).vaulted, "{base}");
+        assert_eq!(relic(&graph, base).vaulted_by, VaultAuthority::Catalog);
+    }
+    assert_eq!(
+        graph.vault_status(&xaku_systems(&graph)),
+        VaultStatus::Vaulted
+    );
+
+    let (catalog, relics) = relic_generation_newer();
+    let graph = ItemGraph::from_exports(Exports {
+        catalog: &catalog,
+        relics: &relics,
+        recipes: None,
+        drop_tables: None,
+    })
+    .unwrap();
+    for base in CONFLICTS {
+        assert!(!relic(&graph, base).vaulted, "{base}");
+        assert_eq!(
+            relic(&graph, base).vaulted_by,
+            VaultAuthority::RelicGeneration
+        );
+    }
+    assert_eq!(
+        graph.vault_status(&xaku_systems(&graph)),
+        VaultStatus::InRelics
+    );
+    // Axi C13 is in the catalog only: its flag stands whichever file is newer.
+    assert!(relic(&graph, "Axi C13").vaulted);
+    assert_eq!(relic(&graph, "Axi C13").vaulted_by, VaultAuthority::Catalog);
+}
+
+#[test]
+fn drop_tables_without_mission_rewards_are_not_a_vaulting_authority() {
+    // A file with only syndicate offers says nothing about relics: fall back, don't vault all.
+    let graph = with_tables(br#"{"syndicates":{}}"#);
+    assert_eq!(relic(&graph, "Axi S20").vaulted_by, VaultAuthority::Catalog);
+    assert!(!relic(&graph, "Lith C15").vaulted);
 }
