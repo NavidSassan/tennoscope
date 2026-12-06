@@ -39,6 +39,131 @@ The F1/F2 *(verify)* items are settled by their own threads and not recorded her
 Per feature: what was built, which checks passed, what is open, and any *(verify)* item settled,
 with its evidence.
 
+## F2. Account model
+
+Branch `feat/planner-f2-account-model` (off `feat/planner`).
+
+### Decisions
+
+- **Storage: option B (coordinator, 2026-12-06).** No schema v7 in `tennoscope.sqlite3`. Upstream
+  owns local-store's version numbers, and #36 already takes v6. A fork-only v7 would claim a number
+  upstream will later use for something else. The account fields go into the planner's own file
+  (F3, crate `planner-state`) until upstream accepts a migration. This is review note 5's
+  fallback.
+- **The decoder is the upstream candidate** and stays independent of SQLite. One parse of the
+  response yields the snapshot, the mastery facts and the account:
+  `InventoryJsonDecoder::decode_with_account`.
+- **Commits stay separate:**
+  1. the decoder and model (upstream candidate);
+  2. this file;
+  3. rivens (fork-only);
+  4. F11's sections (fork-only);
+  5. fork persistence (audit rowid and the F3 write);
+  6. any later upstream migration.
+- **Scope exception: total mastery XP (coordinator, 2026-12-06).** The requirement line "Mastery
+  Rank and total mastery XP" is met in two parts.
+  - **F2:** MR (`PlayerLevel`) and the raw inputs, stored in the F3 file. The inputs are normal and
+    Steel Path node completions, junctions, Railjack and Drifter intrinsic ranks, and per-item
+    `XPInfo` affinity keyed by item path.
+  - **F11, after F1 merges:** the derived total. It caps each item's affinity by its max rank and
+    type, adds node mastery from ExportRegions, junctions, and intrinsics × 1500, and shows unknown
+    when an input is missing.
+  - **Why:** the response carries no total, and an honest one needs F1's catalog and ExportRegions.
+- **Per-item affinity is gear XP.** It goes only to the F3 file, never to `tennoscope.sqlite3`.
+  That keeps review note 4: `rank`, `max_rank` and `equipped` stay NULL for gear rows there,
+  confirmed on Dominik's copy.
+- **Shared database warning.** A fork build containing #36 migrates the shared
+  `tennoscope.sqlite3` to v6 on open. After that, upstream 0.14.0 refuses the database
+  (`UnsupportedSchemaVersion(6)`). Fork builds need their own data dir
+  (`XDG_DATA_HOME=...`) unless the player switches to the fork for good.
+- **Void Traces, Aya and ducats need no new field.** They are already `MiscItems` resource rows:
+  `/Lotus/Types/Items/MiscItems/VoidTearDrop` (489 on Dominik's copy), `.../SchismKey` (Aya, 26)
+  and `.../PrimeBucks` (ducats, 210).
+
+### Inventory field names *(verify)*, settled
+
+TennoScope's own decoder and `docs/research` name only the item sections (`Suits` ...
+`PendingRecipes`, `XPInfo`). The research doc names `RegularCredits` as FrameForge's blob needle.
+No account section was read before F2. The names below come from two independent open
+implementations of the same response. Nothing was fetched from the live endpoint.
+
+- **SNS:** OpenWF SpaceNinjaServer, commit `49bb777` (2026-11-29). It reimplements the server the
+  game client talks to, so its types are the client's contract.
+  `src/types/inventoryTypes/inventoryTypes.ts`.
+- **FF:** Sikewyrm/FrameForge, commit `0949f53`, `src-tauri/src/memory_scanner.rs`. It parses the
+  real in-memory account blob (GPLv3).
+
+| Feature | Key and shape | Evidence |
+| --- | --- | --- |
+| Mastery Rank | `PlayerLevel: number`, Legendary ranks included | SNS L467; FF L631 |
+| Standing per syndicate | `Affiliations: [{Tag, Standing, Title?, ...}]`. `Title` is the rank, negative when opposed, and absent at rank 0 | SNS L489, L607-615; `syndicateStandingHelper.ts` (missing title = rank 0) |
+| Standing left today | `DailyAffiliation`, `DailyAffiliationPvp`, `...Library`, `...Cetus`, `...Quills`, `...Solaris`, `...Ventkids`, `...Vox`, `...Entrati`, `...Necraloid`, `...Zariman`, `...Kahl`, `...Cavia`, `...Hex`: top-level numbers, one per limit bin | SNS L384-399; bin map `inventoryService.ts` L1999-2032, which subtracts earned standing |
+| Syndicate → bin | `dailyLimitBin` per syndicate | warframe-public-export-plus 0.6.13 `ExportSyndicates.json` |
+| Daily cap | 16,000 + 500 × MR, for every bin | SNS `inventoryController.ts` L95 (daily reset) and L660, model default 16000 L1809 |
+| Star chart | `Missions: [{Tag, Completes, Tier?}]`. `Tag` is the `ExportRegions` key | SNS L458, L991-999 |
+| Junctions | `Missions` rows tagged `<Planet>To<Planet>Junction` | SNS `missionInventoryUpdateService.ts` L1582; `ExportRegions.json` |
+| Steel Path | `Missions[].Tier == 1` | SNS `completeAllMissionsController.ts` L36-38; `missionInventoryUpdateService.ts` L421, L1337 |
+| Intrinsics | `PlayerSkills: {LPP_SPACE, LPS_PILOTING, LPS_GUNNERY, LPS_TACTICAL, LPS_ENGINEERING, LPS_COMMAND, LPP_DRIFTER, LPS_DRIFT_COMBAT, LPS_DRIFT_RIDING, LPS_DRIFT_OPPORTUNITY, LPS_DRIFT_ENDURANCE}`. `LPS_*` are ranks, `LPP_*` unspent points | SNS L1144-1156; `playerSkillsController.ts` L14 (cost by rank); `missionInventoryUpdateService.ts` L549-550 (points earned) |
+| Helminth | `InfestedFoundry: {ConsumedSuits: [{s: path, c?}], Resources: [{ItemType, Count}], XP, ...}` | SNS L882-906; FF L828 |
+| Foundry completion time | `PendingRecipes[].CompletionDate`: `{"$date":{"$numberLong":"<ms>"}}` or legacy `{sec, usec}` | SNS L1066-1073, `commonTypes.ts` L10-21; FF L819-821 |
+| Item affinity | `XPInfo: [{ItemType, XP}]` (already read for mastery marks) | SNS L462; FF L805-812 |
+| Credits | `RegularCredits` | SNS L432; FF L627 |
+| Platinum | `PremiumCredits`, of which `PremiumCreditsFree` was given | SNS L433-434; FF L629-630 |
+| Endo | `FusionPoints` | SNS L435; FF L628 |
+| Regal Aya | `PrimeTokens` | SNS L437; `addCurrencyController.ts` L63 (`PrimeTokens: "addRegalAya"`) |
+
+Not read on purpose: `InfestedFoundry.Name`, `ConsumedSuits[].c` (colours), `Affiliations[]`
+favour and weekly-mission lists, and every key not in this table.
+
+### How the account reads
+
+- **One parse.** Each allowlisted key is a named field of `RawInventory`, kept as sent; an explicit
+  null is kept apart from an absent key. Every other key is skipped by the parser and never kept.
+- **Unknown, empty and zero stay apart.**
+  - Absent, null or a shape this doesn't read is `None`.
+  - Only a well-formed empty section is known-empty.
+  - Zero is zero.
+- **Fail closed.** One malformed row, or a repeated tag, makes its whole section unknown, because
+  a section with a row missing cannot vouch for being complete. Helminth members are unknown on
+  their own, and a repeated `ConsumedSuits` path makes only `subsumed` unknown (F3 keys it by
+  path, so a repeat would otherwise fail the whole planner write). A repeated `XPInfo` path keeps
+  the larger reading, as the mastery facts do.
+- **Game content only.**
+  - Syndicate tags must be in the registry.
+  - `Missions` tags must be numbered nodes of a known family, a listed junction or a listed named
+    region.
+  - Intrinsics are the eleven defined skills.
+  - Paths pass the item decoder's `validate_item_type`.
+  - Anything else is dropped. A placeholder identity in any of these places never reaches the
+    serialized account (tested).
+  - The registries are generated by `scripts/gen-account-registries.py` from
+    warframe-public-export-plus 0.6.13 (MIT, credited in THIRD_PARTY_NOTICES.md).
+- **Limit bins.** One unreadable bin makes the whole map unknown. A bin not carried has no entry.
+  `AccountProgress::standing_left_today(tag)` and `standing_earned_today(tag)` go through the
+  syndicate's bin. They return unknown for:
+  - an unknown MR or bin;
+  - a syndicate without a cap;
+  - inputs that disagree.
+- **Steel Path.** `Tier` absent or 0 is false, 1 is true, anything else is unknown.
+- **Dates.** A date that can't be read exactly is unknown.
+- **The item rows are unchanged.** #36's counts read `PendingRecipes` as before, so an unreadable
+  section still means nothing is building there.
+- **Memory reads: unchanged.** The account comes from the response Full mode already fetches. No
+  new request, no new scan.
+
+### Checks
+
+Each commit is checked on its own in a scratch worktree. The checks are `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (the whole
+workspace, Tauri crate included, with CI's apt packages installed in the orb) and
+`cd app && pnpm check`.
+
+### Open
+
+- Verify on the next live sync: the daily cap formula, and that `Title` is absent rather than 0
+  at rank 0.
+- Upstream: an issue and PR draft for the decoder in `docs/companion/upstream/` (not written yet).
+
 ## F3. Planner state
 
 Branch `feat/planner-f3-planner-state`, new crate `crates/planner-state`.
