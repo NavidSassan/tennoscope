@@ -1999,8 +1999,8 @@ the code afterwards; the others are the audit's and still to verify.
   - F10 ready-to-claim on the overlay: `foundry::card` and `orbiter_line` have no overlay caller.
   - F13 buy list: `buy_verdict` is called only by tests.
 - **Partial, the ones that change what the player is told**
-  - ✔ F6/F13 live market: `MarketQuoteCache` is only loaded; nothing fetches orders or riven
-    auctions. `routes` passes `live_total: BTreeMap::new()` and `stock: &[]`, so no live
+  - ✔ F6/F13 live market (orders fixed below; riven auctions still open): `MarketQuoteCache`
+    is only loaded; nothing fetches orders or riven auctions. `routes` passes `live_total: BTreeMap::new()` and `stock: &[]`, so no live
     order and no Baro or Varzia stock reaches a route.
   - F9/F8: the overlay's picker, best reward and next relic, and the fissure ranking, use F5's
     single-goal plan even when a G4 or G5 wishlist is active.
@@ -2039,3 +2039,37 @@ the code afterwards; the others are the audit's and still to verify.
   the Epitaph Prime Blueprint, and items with no known source go from 180 to 174.
 - **Open:** `live_total` is still empty (no live warframe.market orders are fetched). An offer
   can outlive its vendor by up to one worldstate refresh (5 minutes).
+
+## F6/F13: live sell orders price the buy route (2026-12-07, local)
+
+- The audit's finding: `routes` planned with `live_total: BTreeMap::new()`, and nothing ever
+  fetched an order. Now:
+  - `economy::refresh_offers` asks `/v2/orders/itemId/<id>/top` for up to a limit of the
+    listings that are due (never asked, or older than an hour), in the plan's order. An item
+    warframe.market does not list costs no request; one nobody in game sells is filed as empty so
+    it is not asked again within the hour; a 429 stops the batch and leaves the rest due.
+  - `MarketQuoteCache::fresh_offers` gives the lots still young enough to call live.
+  - `AppCore::set_live_offers` and `market_need_paths`; `routes` fills `Prices.live_total` with
+    `economy::executable_cost` for each need's own count (whole lots, never a per-unit quotient).
+  - Shell command `refresh_live_prices`: the player's press only, never a timer; off the UI
+    thread; 60 listings a press (about 20 s at the shared pacer's three a second, and a reward
+    screen lookup made meanwhile interleaves, waiting one extra slot per request); no token
+    sent. `get_planner_view` reads the cache each time, so a price survives a restart and stops
+    counting as live after an hour.
+  - Routes tab: "Refresh live prices". One press works through every due listing, a batch at a
+    time, re-reading the plan after each and saying how far it is; the button reads "Stop
+    asking" meanwhile and the other controls stay usable. A 429, an unreachable server, a
+    batch that asked nothing, or leaving the page ends it.
+- Tests: 2 in `app-core/tests/planner_view.rs` (one copy takes the single 9p order and not half
+  a lot of two; two copies take the lot of two at 14p over 9p + 12p; orders that cannot fill
+  the count are no price), 2 in `economy/tests/market.rs` on a fake transport, 1 in
+  `economy/tests/cache.rs`, 2 in the frontend.
+- *(verify)* settled: `/v2/orders/itemId/<id>/top` answers with `data.sell[]` carrying
+  `platinum`, `perTrade`, `quantity`, `visible` and `user.status`, as the parser expects
+  (read once by hand on 2026-12-07 for Vasto Prime Blueprint: five sell orders, three in game).
+- Run headless on the seeded account against the real API: the first batch asked 60 of 333 due
+  listings in about 20 s, and Acceltra Prime Receiver went from "Buy ~5p" to "Buy 4p live · ~5p
+  daily".
+- **Open:** riven auctions and the riven catalog are still never fetched. The Mods view's Where
+  column gets no live price (its cards are not in the asked set). `buy_verdict` still has no
+  caller, so nothing yet says "buy this instead of farming".

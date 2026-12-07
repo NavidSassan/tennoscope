@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use economy::{LotOffer, executable_cost};
 use planner_state::SyncView;
 use source_planner::wiki::WikiCache;
 use source_planner::{
@@ -42,6 +43,26 @@ impl AppCore {
         &self.vendor_stock
     }
 
+    /// warframe.market's live in-game sell lots by item path. Replaces the last set, so a
+    /// listing that sold out or grew too old to call live stops pricing its route.
+    pub fn set_live_offers(&mut self, offers: BTreeMap<String, Vec<LotOffer>>) {
+        self.live_offers = offers;
+    }
+
+    /// The items a live price would help with: every missing part and short resource, each
+    /// once, in the plan's order. Empty until the plan's inputs are loaded.
+    pub fn market_need_paths(&self) -> Vec<String> {
+        let Ok(inputs) = self.plan_inputs() else {
+            return Vec::new();
+        };
+        let mut seen = BTreeSet::new();
+        needs(&inputs)
+            .into_iter()
+            .map(|need| need.path)
+            .filter(|path| seen.insert(path.clone()))
+            .collect()
+    }
+
     pub(crate) fn planner_routes(&self) -> RoutesView {
         match self.plan_inputs() {
             Ok(inputs) => routes(
@@ -49,6 +70,7 @@ impl AppCore {
                 &self.wiki,
                 self.prices.as_deref(),
                 &self.vendor_stock,
+                &self.live_offers,
             ),
             // `available: false`: the tab says which input is missing, not "nothing to get".
             Err(_) => RoutesView::default(),
@@ -56,14 +78,9 @@ impl AppCore {
     }
 }
 
-/// Every missing part group and every resource shortfall, routed.
-pub(crate) fn routes(
-    inputs: &PlanInputs,
-    wiki: &WikiCache,
-    prices: Option<&PriceTable>,
-    stock: &[StockOffer],
-) -> RoutesView {
-    let needs: Vec<Need> = inputs
+/// Every missing part group and every resource shortfall.
+fn needs(inputs: &PlanInputs) -> Vec<Need> {
+    inputs
         .sets
         .needs()
         .into_iter()
@@ -85,7 +102,30 @@ pub(crate) fn routes(
                     last: false,
                 }),
         )
-        .collect();
+        .collect()
+}
+
+/// What the live sell lots charge for each need's whole count, lots kept whole. A need the
+/// lots cannot fill has no live price.
+fn live_totals(needs: &[Need], offers: &BTreeMap<String, Vec<LotOffer>>) -> BTreeMap<String, u32> {
+    needs
+        .iter()
+        .filter_map(|need| {
+            let cost = executable_cost(offers.get(&need.path)?, need.count)?;
+            Some((need.path.clone(), u32::try_from(cost).ok()?))
+        })
+        .collect()
+}
+
+/// Every missing part group and every resource shortfall, routed.
+pub(crate) fn routes(
+    inputs: &PlanInputs,
+    wiki: &WikiCache,
+    prices: Option<&PriceTable>,
+    stock: &[StockOffer],
+    live: &BTreeMap<String, Vec<LotOffer>>,
+) -> RoutesView {
+    let needs = needs(inputs);
     let paths: BTreeSet<&str> = needs
         .iter()
         .flat_map(|need| {
@@ -108,7 +148,7 @@ pub(crate) fn routes(
         facts: &facts,
         holdings: &holdings(&inputs.sync),
         prices: &Prices {
-            live_total: BTreeMap::new(),
+            live_total: live_totals(&needs, live),
             daily,
         },
         stock,

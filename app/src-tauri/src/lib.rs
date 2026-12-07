@@ -615,9 +615,17 @@ async fn get_planner_view(
     let worldstate = now_feed.health();
     tauri::async_runtime::spawn_blocking(move || {
         let mut view = {
-            let runtime = shared
+            let mut runtime = shared
                 .lock()
                 .map_err(|_| "application state is unavailable".to_owned())?;
+            // Read from the cache each time, so a price fetched before a restart still counts
+            // and one that has grown too old to call live stops pricing its route.
+            let now_unix = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|since| since.as_secs())
+                .unwrap_or_default();
+            let live = economy::MarketQuoteCache::load(&runtime.app_data).fresh_offers(now_unix);
+            runtime.core.set_live_offers(live);
             runtime
                 .core
                 .planner_view()
@@ -659,6 +667,103 @@ async fn get_economy_view(
     })
     .await
     .map_err(|_| "economy view task failed".to_owned())?
+}
+
+/// What one press of "Refresh live prices" did, for the line beside the button.
+#[derive(serde::Serialize)]
+struct LivePriceRefresh {
+    asked: usize,
+    remaining: usize,
+    rate_limited: bool,
+}
+
+/// How many listings one press asks warframe.market about. The pacer spaces requests a third of
+/// a second apart and is shared with the reward screen's lookups, which interleave with these:
+/// one press runs for about twenty seconds and a lookup made meanwhile waits one extra slot per
+/// request, no more.
+const LIVE_PRICE_BATCH: usize = 60;
+
+/// One refresh at a time: two would read and rewrite the same cache file, and ask twice.
+static LIVE_PRICE_REFRESH: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Asks warframe.market for the live in-game sell orders of the plan's missing items (F6's buy
+/// route), on the player's press only and never on a timer. Public reads through the Orders
+/// page's paced transport; the account's token is not used. Only prices and lot sizes are kept:
+/// the parser drops the seller as it reads each order.
+#[tauri::command]
+async fn refresh_live_prices(state: State<'_, SharedRuntime>) -> Result<LivePriceRefresh, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        // A poisoned lock only means an earlier refresh panicked; the file it guards is whole,
+        // because every write to it is atomic.
+        let _one_at_a_time = LIVE_PRICE_REFRESH
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let (pacer, cached_items, paths, app_data) = {
+            let runtime = shared
+                .lock()
+                .map_err(|_| "application state is unavailable".to_owned())?;
+            (
+                runtime.live_prices.pacer(),
+                runtime.market.cached_items(),
+                runtime.core.market_need_paths(),
+                runtime.app_data.clone(),
+            )
+        };
+        let unreachable = || "warframe.market could not be reached".to_owned();
+        let transport = warframe_market::MarketHttp::new(pacer).map_err(|_| unreachable())?;
+        let items = match cached_items {
+            Some(items) => items,
+            None => Arc::new(
+                warframe_market::MarketItems::fetch(&transport).map_err(|_| unreachable())?,
+            ),
+        };
+        let now_unix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|since| since.as_secs())
+            .unwrap_or_default();
+        let mut quotes = economy::MarketQuoteCache::load(&app_data);
+        let outcome = economy::refresh_offers(
+            &transport,
+            &items,
+            &mut quotes,
+            &paths,
+            LIVE_PRICE_BATCH,
+            now_unix,
+        );
+        if outcome.asked > 0
+            && let Err(error) = quotes.store(&app_data)
+        {
+            // The prices still reach this session's routes; only the next start asks again.
+            log::warn!("market: live prices not cached: {}", error.kind());
+        }
+        log::info!(
+            "market: live prices asked={} remaining={} stopped={}",
+            outcome.asked,
+            outcome.remaining,
+            outcome.stopped.is_some()
+        );
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        runtime.market.set_items(items);
+        runtime.core.set_live_offers(quotes.fresh_offers(now_unix));
+        match outcome.stopped {
+            // Nothing was read at all and the server is not merely asking for a pause: say so.
+            Some(error)
+                if outcome.asked == 0 && error != warframe_market::MarketError::RateLimited =>
+            {
+                Err(unreachable())
+            }
+            stopped => Ok(LivePriceRefresh {
+                asked: outcome.asked,
+                remaining: outcome.remaining,
+                rate_limited: stopped == Some(warframe_market::MarketError::RateLimited),
+            }),
+        }
+    })
+    .await
+    .map_err(|_| "live price task failed".to_owned())?
 }
 
 /// The player's plat for one farm run (F13), stored in the planner file. `None` clears it.
@@ -2591,6 +2696,7 @@ pub fn run() {
             mastery_report::get_mastery_report,
             set_buy_plat_per_run,
             get_planner_view,
+            refresh_live_prices,
             get_economy_view,
             add_planner_goal,
             remove_planner_goal,

@@ -206,6 +206,21 @@ export const setPlannerSources = (sources: Sources) => invoke<PlannerView>('set_
 export const setPlannerScoring = (scoring: Scoring) => invoke<PlannerView>('set_planner_scoring', { scoring })
 export const setPlannerEconomy = (economy: Economy) => invoke<PlannerView>('set_planner_economy', { economy })
 
+/** What one press of "Refresh live prices" did: listings asked, and listings still due. */
+export type LivePriceRefresh = { asked: number; remaining: number; rate_limited: boolean }
+/** Asks warframe.market for the live sell orders of the plan's missing items. Never on a timer. */
+export const refreshLivePrices = () => invoke<LivePriceRefresh>('refresh_live_prices')
+
+/** The line beside the button: progress while a press is `running`, the outcome after it. */
+export function livePriceNote({ asked, remaining, rate_limited }: LivePriceRefresh, running = false): string {
+  if (running && remaining > 0 && !rate_limited) return `Asking warframe.market: ${asked} done, ${remaining} to go…`
+  const items = `${asked} item${asked === 1 ? '' : 's'}`
+  if (rate_limited) return `warframe.market asked for a pause${asked > 0 ? ` after ${items}` : ''}; ${remaining} more to ask: try again in a minute.`
+  const did = asked > 0 ? `Asked warframe.market about ${items}` : ''
+  if (remaining > 0) return `${did}; ${remaining} more to ask: press again.`
+  return asked > 0 ? `${did}. Live prices are up to date.` : 'Live prices are up to date.'
+}
+
 // ---- F16: duo planner ------------------------------------------------------------------------
 // Two players swap the parts they need as item paths only, and each ranks their own relics by
 // both lists. The partner's paths stay in the planner file; the page sees only their count.
