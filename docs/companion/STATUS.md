@@ -201,13 +201,15 @@ Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet
   tolerance, and `rank_held(relics, mine, partner, held)` values each held relic with F5's
   `relic_value`. Parity test: with an empty partner it equals `plan(.., None, ..).ranked`
   (order, refinement, score, chance) under Chance and Weighted on F5's DB-copy fixtures.
-- **Agreed with F3:** the imported list is kept in the planner file as the next free migration
-  (`duo_partner_part`, `duo_partner`), written here after F3 merges.
+- **Planner file v3** (agreed with F3): `schema_v3.sql` adds `duo_partner` (one row, `imported_at`)
+  and `duo_partner_part` (item paths). `PlannerState::partner_needs`, `set_partner_needs` (replaces
+  the whole list in one transaction) and `clear_partner_needs`. No row means no partner; a row with
+  no parts means a partner who needs nothing. Migration test from a v2 file. If F13's migration
+  merges first, this one renumbers (a version is only its position in `MIGRATIONS`).
 - **Checks:** fmt, clippy, `cargo test --workspace` and `pnpm check` pass on the whole workspace.
 - **Branch state:** rebased onto feat/planner 6e73362 (F3 merged) and merged F5's head 481cafa,
   the one dependency the crate compiles against; F5's own branch stays the source for its review.
-- **Open:** the planner-state migration for the imported list, Tauri commands (needs F1's catalog
-  lookup) and the F7 UI.
+- **Open:** Tauri commands (need F1's catalog lookup) and the F7 UI.
 
 ## F5: relic and refinement planner
 

@@ -10,9 +10,9 @@ use std::time::Instant;
 use local_store::{SnapshotInstant, SnapshotMeta, SqliteStore};
 use planner_state::{
     AccountRecord, CorrectionValue, Currencies, Economy, FoundryBuild, GearType, Goal, GoalEntry,
-    Helminth, InstalledShard, ItemPath, NemesisWeapon, NodeProgress, PlannerError, PlannerState,
-    Recorded, Riven, Scoring, Settings, SnapshotId, SnapshotInfo, Sources, Standing, SyncId,
-    SyncRecord, path_in, session_baseline,
+    Helminth, InstalledShard, ItemPath, NemesisWeapon, NodeProgress, PartnerNeeds, PlannerError,
+    PlannerState, Recorded, Riven, Scoring, Settings, SnapshotId, SnapshotInfo, Sources, Standing,
+    SyncId, SyncRecord, path_in, session_baseline,
 };
 use rusqlite::Connection;
 use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
@@ -1168,4 +1168,67 @@ fn records_a_real_account_sized_sync() {
     assert!(count > 100);
     assert_eq!(view.rows.len(), count);
     assert!(state.delta(id, id).unwrap().is_empty());
+}
+
+// ---- F16: the duo partner's needs ----------------------------------------------------------
+
+fn parts(paths: &[&str]) -> std::collections::BTreeSet<ItemPath> {
+    paths.iter().map(|p| path(p)).collect()
+}
+
+#[test]
+fn a_partners_needs_are_kept_replaced_and_cleared() {
+    let dirs = Dirs::new();
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    assert_eq!(state.partner_needs().unwrap(), None);
+    assert!(!state.clear_partner_needs().unwrap());
+
+    state
+        .set_partner_needs(&parts(&[SYDON, GAUSS_BP]), LOGIN)
+        .unwrap();
+    drop(state);
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    assert_eq!(
+        state.partner_needs().unwrap(),
+        Some(PartnerNeeds {
+            parts: parts(&[SYDON, GAUSS_BP]),
+            imported_at: LOGIN,
+        })
+    );
+
+    // A new import replaces the whole list, not merges into it.
+    state
+        .set_partner_needs(&parts(&[KUVA]), LOGIN + 60)
+        .unwrap();
+    assert_eq!(
+        state.partner_needs().unwrap(),
+        Some(PartnerNeeds {
+            parts: parts(&[KUVA]),
+            imported_at: LOGIN + 60,
+        })
+    );
+
+    // An empty import is a partner who needs nothing, not no partner.
+    state.set_partner_needs(&parts(&[]), LOGIN + 120).unwrap();
+    assert_eq!(
+        state.partner_needs().unwrap(),
+        Some(PartnerNeeds {
+            parts: parts(&[]),
+            imported_at: LOGIN + 120,
+        })
+    );
+
+    assert!(state.clear_partner_needs().unwrap());
+    assert_eq!(state.partner_needs().unwrap(), None);
+}
+
+#[test]
+fn deleting_the_file_forgets_the_partner() {
+    let dirs = Dirs::new();
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    state.set_partner_needs(&parts(&[SYDON]), LOGIN).unwrap();
+    drop(state);
+    fs::remove_file(dirs.planner()).unwrap();
+    let state = PlannerState::open(&dirs.planner()).unwrap();
+    assert_eq!(state.partner_needs().unwrap(), None);
 }
