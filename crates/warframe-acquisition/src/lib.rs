@@ -21,6 +21,7 @@ mod relic_catalog;
 mod reward_memory;
 mod reward_ui_memory;
 mod riven;
+mod weekly;
 #[cfg(windows)]
 mod windows_proc;
 

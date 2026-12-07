@@ -30,6 +30,13 @@ pub struct WeeklyProgress {
     pub descendia: Option<Vec<DescendiaProgress>>,
 }
 
+impl WeeklyProgress {
+    /// Nothing was read: every task is unknown.
+    pub fn is_unknown(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
 /// Search pulses spent this week. The count, and both Archimedea flags, belong to the week that
 /// ends at `resets_at_ms`; once that time has passed they describe an older week.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]

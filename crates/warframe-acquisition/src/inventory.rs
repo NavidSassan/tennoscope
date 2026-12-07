@@ -16,6 +16,7 @@ use crate::{
     account::{AccountSections, read_account},
     progression::{Progression, gear, read_progression},
     riven::read_rivens,
+    weekly::{Weekly, read_weekly},
 };
 
 pub const INVENTORY_ENDPOINT: &str = "https://mobile.warframe.com/api/inventory.php";
@@ -281,6 +282,23 @@ struct RawInventory {
     quest_keys: Option<serde_json::Value>,
     #[serde(default, deserialize_with = "present")]
     evolution_progress: Option<serde_json::Value>,
+    // Fork-only weekly progress for the reset checklist; see `weekly`.
+    #[serde(default, deserialize_with = "present")]
+    last_sortie_reward: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    last_lite_sortie_reward: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    entrati_vault_count_last_period: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    entrati_vault_count_reset_date: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    entrati_lab_conquest_unlocked: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    echoes_hex_conquest_unlocked: Option<serde_json::Value>,
+    #[serde(rename = "EndlessXP", default, deserialize_with = "present")]
+    endless_xp: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "present")]
+    descent_rewards: Option<serde_json::Value>,
     #[serde(default, deserialize_with = "present")]
     player_level: Option<serde_json::Value>,
     #[serde(default, deserialize_with = "present")]
@@ -526,6 +544,16 @@ impl InventoryJsonDecoder<'_> {
         );
         let account = AccountProgress {
             rivens: raw.upgrades.as_ref().and_then(read_rivens),
+            weekly: read_weekly(Weekly {
+                last_sortie_reward: raw.last_sortie_reward.take(),
+                last_lite_sortie_reward: raw.last_lite_sortie_reward.take(),
+                entrati_vault_count_last_period: raw.entrati_vault_count_last_period.take(),
+                entrati_vault_count_reset_date: raw.entrati_vault_count_reset_date.take(),
+                entrati_lab_conquest_unlocked: raw.entrati_lab_conquest_unlocked.take(),
+                echoes_hex_conquest_unlocked: raw.echoes_hex_conquest_unlocked.take(),
+                endless_xp: raw.endless_xp.take(),
+                descent_rewards: raw.descent_rewards.take(),
+            }),
             ..read_progression(
                 Progression {
                     quest_keys: raw.quest_keys.take(),

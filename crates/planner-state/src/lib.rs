@@ -41,6 +41,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("schema_v2.sql"),
     include_str!("schema_v3.sql"),
     include_str!("schema_v4.sql"),
+    include_str!("schema_v5.sql"),
 ];
 
 /// Snapshots kept, as history.py's `KEEP`: 300 syncs of ~2,300 rows is a few MB, and at one sync
@@ -513,6 +514,8 @@ pub struct AccountRecord {
     /// Every held weapon path -> Incarnon adapter installed; `None` when unreadable.
     pub incarnon_installed: Option<BTreeMap<String, Option<bool>>>,
     pub installed_shards: Option<Vec<InstalledShard>>,
+    /// F14's week; each part is unknown on its own, and the default is all unknown.
+    pub weekly: warframe_domain::WeeklyProgress,
 }
 
 /// Everything one sync stores, all from the same decoded response. `audit_rowid` is TennoScope's
@@ -1352,6 +1355,15 @@ fn insert_account(
         optional(helminth.and_then(|helminth| helminth.xp), "helminth xp")?,
     ];
     values.extend(known.map(|known| Value::Integer(i64::from(known))));
+    // An all-unknown week is NULL, as a snapshot from before version 5 is.
+    values.push(if account.weekly.is_unknown() {
+        Value::Null
+    } else {
+        Value::Text(
+            serde_json::to_string(&account.weekly)
+                .map_err(|error| PlannerError::InvalidRecord(format!("weekly: {error}")))?,
+        )
+    });
     let placeholders = (1..=values.len())
         .map(|index| format!("?{index}"))
         .collect::<Vec<_>>()
@@ -1359,7 +1371,7 @@ fn insert_account(
     connection.execute(
         &format!(
             "INSERT INTO snapshot_account (snapshot_id, mastery_rank, credits, platinum, \
-             platinum_free, endo, regal_aya, helminth_xp, {}) VALUES ({placeholders})",
+             platinum_free, endo, regal_aya, helminth_xp, {}, weekly) VALUES ({placeholders})",
             known_columns()
         ),
         params_from_iter(values),
@@ -1577,6 +1589,18 @@ fn read_account(connection: &Connection, id: i64) -> Result<AccountRecord, Plann
             .position(|name| *name == section)
             .is_some_and(|index| flags[index])
     };
+    let weekly = connection
+        .query_row(
+            "SELECT weekly FROM snapshot_account WHERE snapshot_id = ?1",
+            [id],
+            |row| row.get::<_, Option<String>>(0),
+        )?
+        .map(|document| {
+            serde_json::from_str(&document)
+                .map_err(|error| PlannerError::InvalidRecord(format!("weekly: {error}")))
+        })
+        .transpose()?
+        .unwrap_or_default();
     let unsigned = |value: Option<i64>, what| value.map(|v| from_sql_u64(v, what)).transpose();
     let [
         credits,
@@ -1788,6 +1812,7 @@ fn read_account(connection: &Connection, id: i64) -> Result<AccountRecord, Plann
                 )
             })
             .transpose()?,
+        weekly,
     })
 }
 
@@ -2009,12 +2034,46 @@ mod tests {
             .connection
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 4);
+        assert_eq!(version, MIGRATIONS.len() as i64);
         assert_eq!(state.settings().unwrap().economy, Economy::Ducats);
         assert_eq!(state.buy_plat_per_run().unwrap(), None);
         assert_eq!(state.trades().unwrap(), []);
         state.set_buy_plat_per_run(Some(2.5)).unwrap();
         assert_eq!(state.buy_plat_per_run().unwrap(), Some(2.5));
+    }
+
+    #[test]
+    fn a_version_4_file_migrates_to_version_5_and_its_snapshots_have_an_unknown_week() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = path_in(directory.path());
+        let mut connection = Connection::open(&path).unwrap();
+        migrate(&mut connection, 0, &MIGRATIONS[..4]).unwrap();
+        // A snapshot as version 4 wrote it: Mastery Rank 31 and every section unknown.
+        connection
+            .execute_batch(&format!(
+                "INSERT INTO snapshot (sync_id, audit_rowid, observed_at, game_build, source, \
+                 item_count) VALUES ('old', NULL, 1796500000, 'b', 'warframe-memory', 0);
+                 INSERT INTO snapshot_account (snapshot_id, mastery_rank, {}) \
+                 VALUES (last_insert_rowid(), 31, {});",
+                known_columns(),
+                vec!["0"; SECTIONS.len()].join(", ")
+            ))
+            .unwrap();
+        drop(connection);
+
+        let state = PlannerState::open(&path).unwrap();
+        let version: i64 = state
+            .connection
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, 5);
+        let account = state
+            .latest_sync()
+            .unwrap()
+            .expect("the old snapshot")
+            .account;
+        assert_eq!(account.mastery_rank, Some(31));
+        assert_eq!(account.weekly, warframe_domain::WeeklyProgress::default());
     }
 
     #[test]

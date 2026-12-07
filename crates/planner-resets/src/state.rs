@@ -33,8 +33,7 @@ pub fn account(sync: &SyncView) -> Account {
         items,
         credits: record.currencies.credits,
         regal_aya: record.currencies.regal_aya,
-        // The weekly fields join F3's snapshot in their own migration.
-        weekly: None,
+        weekly: Some(record.weekly.clone()),
     }
 }
 
@@ -107,6 +106,10 @@ mod tests {
                     regal_aya: None,
                     ..Currencies::default()
                 },
+                weekly: warframe_domain::WeeklyProgress {
+                    last_sortie: Some("aaaaaaaaaaaaaaaaaaaa0001".into()),
+                    ..warframe_domain::WeeklyProgress::default()
+                },
                 ..AccountRecord::default()
             },
             rows: BTreeMap::from([
@@ -128,7 +131,10 @@ mod tests {
             ("InventedSyndicate", -1200, None)
         );
         assert_eq!(a.daily_standing_left.unwrap()["DailyAffiliation"], 7);
-        assert_eq!(a.weekly, None);
+        assert_eq!(
+            a.weekly.and_then(|weekly| weekly.last_sortie).as_deref(),
+            Some("aaaaaaaaaaaaaaaaaaaa0001")
+        );
     }
 
     #[test]
