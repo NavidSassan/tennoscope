@@ -33,7 +33,7 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
             let parent = graph.parent_of(path);
             Need {
                 path: path.to_owned(),
-                name: need_name(graph, path),
+                name: graph.name_of(path).unwrap_or_else(|| path.to_owned()),
                 item: parent.map(|item| ItemRef {
                     path: item.path.clone(),
                     name: item.name.clone(),
@@ -99,27 +99,6 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
         holdings,
         catalog: GraphCatalog::new(Arc::clone(graph)),
     }
-}
-
-/// The part's name. Until DE's recipes are fetched the graph names a component but not the
-/// blueprint that builds it (`…HelmetBlueprint` for `…HelmetComponent`); F1's `part_ids` still
-/// ties the two, so the blueprint is named after its component.
-fn need_name(graph: &ItemGraph, path: &str) -> String {
-    if let Some(name) = graph.name_of(path) {
-        return name;
-    }
-    graph
-        .parent_of(path)
-        .and_then(|item| {
-            item.components
-                .iter()
-                .find(|component| {
-                    component.path != path
-                        && graph.part_ids(&component.path).iter().any(|id| id == path)
-                })
-                .map(|component| format!("{} Blueprint", part_name(&item.name, &component.name)))
-        })
-        .unwrap_or_else(|| path.to_owned())
 }
 
 /// Reward tables of rotating activities that hold this path (F1's drop lists).

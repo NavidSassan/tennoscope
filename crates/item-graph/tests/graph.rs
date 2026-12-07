@@ -1254,3 +1254,21 @@ fn canonical_paths_named_covers_components_and_their_blueprints() {
     assert_eq!(graph.canonical_paths_named("Grimoire").len(), 2);
     assert!(graph.canonical_paths_named("No Such Thing").is_empty());
 }
+
+/// WFCD lists a Warframe part as its `…Component`; relics and the inventory hold the
+/// `…Blueprint`. Before DE's recipes are fetched the graph must still name the blueprint, or
+/// every list that checks a wanted path against the graph drops it.
+#[test]
+fn a_part_blueprint_is_named_after_its_component_without_des_recipes() {
+    const BLUEPRINT: &str = "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint";
+    for graph in [common::wfcd_only_graph(), common::graph()] {
+        assert_eq!(
+            graph.name_of(BLUEPRINT).as_deref(),
+            Some("Garuda Prime Chassis Blueprint")
+        );
+    }
+    assert_eq!(
+        common::wfcd_only_graph().name_of("/Lotus/Types/Recipes/WarframeRecipes/NoSuchBlueprint"),
+        None
+    );
+}

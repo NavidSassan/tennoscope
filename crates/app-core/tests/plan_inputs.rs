@@ -218,6 +218,15 @@ fn the_eyes_db_plans_the_akbolto_prime_and_489_traces() {
         .find(|set| set.name == "Akbolto Prime")
         .expect("Akbolto Prime");
     assert_eq!((akbolto.parts_held, akbolto.parts_needed), (5, 6));
+    // Every want is a path the duo file may carry: the export is my wants, checked.
+    let unnamed: Vec<&str> = inputs
+        .wants
+        .iter()
+        .map(|(path, _)| path)
+        .filter(|path| inputs.graph.name_of(path).is_none())
+        .collect();
+    assert!(unnamed.is_empty(), "{unnamed:?}");
+    core.duo_export().expect("duo export");
     if let Some(path) = std::env::var_os("PLANNER_VIEW_EYES_DUMP") {
         let view = serde_json::to_value(core.planner_view().expect("view")).expect("json");
         std::fs::write(path, view.to_string()).expect("dump");

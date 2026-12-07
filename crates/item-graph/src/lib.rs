@@ -710,8 +710,13 @@ impl ItemGraph {
             return Some(part_name(&parent.name, &parent.components[*slot].name));
         }
         // A blueprint the catalog does not list (DE's component recipes): name it after what
-        // it builds.
-        let result = self.name_of(&self.recipes.get(&path)?.result)?;
+        // it builds. Before those recipes are fetched, a `…Blueprint` still builds its
+        // `…Component`, which is how relics and the inventory hold every Warframe part.
+        let builds = match self.recipes.get(&path) {
+            Some(recipe) => recipe.result.clone(),
+            None => Some(self.canonical_path(&path)).filter(|component| *component != path)?,
+        };
+        let result = self.name_of(&builds)?;
         Some(if result.ends_with(" Blueprint") {
             result
         } else {

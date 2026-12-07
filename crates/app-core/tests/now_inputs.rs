@@ -173,16 +173,15 @@ fn a_sync_becomes_the_feeds_needs_relic_values_and_holdings() {
 }
 
 #[test]
-fn a_part_the_graph_cannot_name_takes_its_relic_reward_name() {
-    // Before DE's recipes are fetched, the graph has no name for a component blueprint; the
-    // relic table that drops it does, and the feed must not print its path.
+fn a_part_blueprint_is_named_before_des_recipes_are_fetched() {
+    // Before DE's recipes are fetched, the catalog lists only the component; the feed must
+    // name the blueprint a relic drops, not print its path.
     const NEUROPTICS_BLUEPRINT: &str =
         "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeHelmetBlueprint";
     let dir = tempfile::tempdir().expect("dir");
     let plan = core_on(graph(false), dir.path(), vec![], None)
         .plan_inputs()
         .expect("plan");
-    assert_eq!(plan.graph.name_of(NEUROPTICS_BLUEPRINT), None, "premise");
     let inputs = now_inputs(&plan);
     let need = inputs
         .needs

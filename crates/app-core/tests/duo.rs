@@ -125,6 +125,34 @@ fn the_export_is_my_goals_part_paths_and_nothing_else() {
     );
 }
 
+/// Relics drop a Warframe part as its `…Blueprint`, which WFCD's catalog lists only as the
+/// `…Component`. On the real account 142 of 1,032 wanted paths had that shape and the export
+/// failed on the first one.
+#[test]
+fn a_warframe_goal_exports_its_part_blueprints_and_they_import() {
+    const GARUDA_PRIME: &str = "/Lotus/Powersuits/Garuda/GarudaPrime";
+    const CHASSIS_BLUEPRINT: &str =
+        "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint";
+    let dirs = Dirs::new();
+    let mut partner = core(&dirs.partner());
+    let goal = Goal::Target {
+        item: ItemPath::new(GARUDA_PRIME).expect("path"),
+    };
+    partner.add_planner_goal(goal).expect("added");
+    let text = partner.duo_export().expect("export");
+    let file: Value = serde_json::from_str(&text).expect("json");
+    let parts: Vec<&str> = file["parts"]
+        .as_array()
+        .expect("parts")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert!(parts.contains(&CHASSIS_BLUEPRINT), "{parts:?}");
+
+    let mut me = core(&dirs.me());
+    me.duo_import(&text, LOGIN).expect("import");
+}
+
 #[test]
 fn an_imported_partner_ranks_with_me_and_survives_a_restart() {
     let dirs = Dirs::new();
