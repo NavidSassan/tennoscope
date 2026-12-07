@@ -197,7 +197,8 @@ pub enum Route {
     Standing {
         syndicate: String,
         vendor: Option<String>,
-        rank: String,
+        /// `None` where the offering names no rank (Cephalon Simaris).
+        rank: Option<String>,
         /// Per copy, where a source says.
         standing: Option<u32>,
         held_standing: Option<i64>,

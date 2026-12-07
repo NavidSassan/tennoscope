@@ -1,11 +1,12 @@
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
-use crate::input::{Holdings, ItemFacts, Need, Prices, Recipe, Source, Sources, StockOffer};
+use crate::input::{Holdings, ItemFacts, Need, Prices, Recipe, Sources, StockOffer};
 use crate::route::{
     Build, Credit, Event, FarmSource, ItemRoutes, Named, Refinement, RelicOffer, ResourceUse,
     Route, RoutesView,
 };
+use crate::{Availability, Chances, Source};
 
 const DUCATS: &str = "/Lotus/Types/Items/MiscItems/PrimeBucks";
 const AYA: &str = "/Lotus/Types/Items/MiscItems/SchismKey";
@@ -149,8 +150,11 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
                     routes.push(route);
                 }
                 // A vendor selling the relic itself (Varzia's Prime Resurgence) is a route to
-                // its rewards, vaulted or not.
-                let chance = chances[0] / 100.0;
+                // its rewards, vaulted or not. It sells Intact copies.
+                let chance = match chances {
+                    Chances::Refinements(chances) => chances[Refinement::Intact as usize],
+                    Chances::Unrefinable(chance) => *chance,
+                } / 100.0;
                 for offer in input.stock.iter().filter(|o| o.item == *relic) {
                     if chance > 0.0 {
                         routes.push(vendor_route(
@@ -283,11 +287,14 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
                 lab: lab.clone(),
                 hours: None,
             }),
-            // Permanent vendor stock (F14: Teshin, Arbitration Honors, Ergo Glast).
+            // Permanent vendor stock (F14: Teshin, Arbitration Honors). Rotating and live stock
+            // is a route only as the worldstate's stock list (below) says, and an offer without
+            // its price can't be ranked.
             Source::Vendor {
                 vendor,
-                currency,
-                cost,
+                currency: Some(currency),
+                cost: Some(cost),
+                availability: Availability::Always,
             } => routes.push(vendor_route(
                 input.holdings,
                 &StockOffer {
@@ -317,7 +324,9 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
             ),
             // Only live stock (below) makes these a route: the catalog saying Baro once sold it
             // is no route while he is away.
-            Source::Baro { .. } | Source::Varzia { .. } => {}
+            Source::Vendor { .. } | Source::Baro { .. } | Source::Varzia { .. } => {}
+            // Refining a relic is F5's plan, not a way to get a part.
+            Source::Refine { .. } => {}
         }
     }
     for offer in input.stock.iter().filter(|o| o.item == need.path) {
@@ -384,12 +393,30 @@ fn relic_route(
     holdings: &Holdings,
     relic: &str,
     name: &str,
-    chances: &[f64; 4],
+    chances: &Chances,
     vaulted: bool,
     count: f64,
 ) -> Option<Route> {
-    let held_at =
-        |refinement: Refinement| holdings.count(&format!("{relic}{}", refinement.path_suffix()));
+    // A relic that cannot be refined (Requiem Eterna) is held under its bare path, at its one
+    // chance; it reads as Intact.
+    let refinable = matches!(chances, Chances::Refinements(_));
+    let chances = match *chances {
+        Chances::Refinements(chances) => chances,
+        Chances::Unrefinable(chance) => {
+            let mut only = [0.0; 4];
+            only[Refinement::Intact as usize] = chance;
+            only
+        }
+    };
+    let held_at = |refinement: Refinement| {
+        if refinable {
+            holdings.count(&format!("{relic}{}", refinement.path_suffix()))
+        } else if refinement == Refinement::Intact {
+            holdings.count(relic)
+        } else {
+            holdings.count(relic).map(|_| 0)
+        }
+    };
     let best = Refinement::ALL
         .into_iter()
         .filter(|r| held_at(*r).unwrap_or(0) > 0)
@@ -701,13 +728,18 @@ fn describe(route: &Route, count: u32) -> String {
             rank,
             standing,
             ..
-        } => match standing {
-            Some(s) => format!(
-                "{} {syndicate} standing ({rank})",
-                thousands(u64::from(*s) * copies)
-            ),
-            None => format!("{syndicate} standing ({rank})"),
-        },
+        } => {
+            let rank = rank
+                .as_ref()
+                .map_or_else(String::new, |r| format!(" ({r})"));
+            match standing {
+                Some(s) => format!(
+                    "{} {syndicate} standing{rank}",
+                    thousands(u64::from(*s) * copies)
+                ),
+                None => format!("{syndicate} standing{rank}"),
+            }
+        }
         Route::Market {
             credits: Some(c),
             units,

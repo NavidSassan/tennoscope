@@ -13,9 +13,9 @@ mod route;
 pub mod wiki;
 
 pub use input::{
-    Adversary, Holdings, Ingredient, ItemFacts, Need, Prices, Recipe, Source, Sources, Standing,
-    StockOffer, WikiText,
+    Holdings, Ingredient, ItemFacts, Need, Prices, Recipe, Sources, Standing, StockOffer, WikiText,
 };
+pub use item_graph::{Adversary, Availability, Chances, Source};
 pub use plan::{PlanInput, plan};
 pub use route::{
     Build, Credit, Event, FarmSource, ItemRoutes, Named, Refinement, RelicOffer, ResourceUse,

@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use source_planner::{Availability, Chances};
 use source_planner::{
     Build, Credit, FarmSource, Holdings, Ingredient, ItemFacts, Named, Need, PlanInput, Prices,
     Recipe, Refinement, ResourceUse, Route, RoutesView, Source, Sources, Standing, StockOffer,
@@ -49,8 +50,8 @@ fn relic(path: &str, name: &str, vaulted: bool) -> Source {
     Source::Relic {
         relic: path.to_owned(),
         name: name.to_owned(),
-        rarity: Some("Rare".to_owned()),
-        chances: RARE,
+        rarity: "Rare",
+        chances: Chances::Refinements(RARE),
         vaulted,
     }
 }
@@ -357,7 +358,7 @@ fn a_syndicate_offering_shows_the_standing_you_hold() {
         vec![Source::Syndicate {
             syndicate: "New Loka".to_owned(),
             vendor: None,
-            rank: "Bountiful".to_owned(),
+            rank: Some("Bountiful".to_owned()),
             standing: None,
         }],
     );
@@ -373,7 +374,7 @@ fn a_syndicate_offering_shows_the_standing_you_hold() {
         vec![Route::Standing {
             syndicate: "New Loka".to_owned(),
             vendor: None,
-            rank: "Bountiful".to_owned(),
+            rank: Some("Bountiful".to_owned()),
             standing: None,
             held_standing: Some(12_000),
             rank_held: Some(4),
@@ -389,7 +390,7 @@ fn unknown_standing_stays_unknown() {
         vec![Source::Syndicate {
             syndicate: "New Loka".to_owned(),
             vendor: None,
-            rank: "Bountiful".to_owned(),
+            rank: Some("Bountiful".to_owned()),
             standing: None,
         }],
     );
@@ -409,8 +410,9 @@ fn primed_continuity_case() -> Case {
     let mod_ = facts(
         "Primed Continuity",
         vec![Source::Baro {
-            ducats: 350,
-            credits: 110_000,
+            ducats: Some(350),
+            credits: Some(110_000),
+            availability: Availability::Unknown,
         }],
     );
     let mut case = Case::new(
@@ -769,8 +771,8 @@ fn a_common_reward_cracks_at_intact_when_radiant_lowers_its_odds() {
         vec![Source::Relic {
             relic: AXI_A3.to_owned(),
             name: "Axi A3".to_owned(),
-            rarity: Some("Common".to_owned()),
-            chances: [25.33, 23.33, 20.0, 16.67],
+            rarity: "Common",
+            chances: Chances::Refinements([25.33, 23.33, 20.0, 16.67]),
             vaulted: false,
         }],
     );
@@ -971,8 +973,9 @@ fn a_permanent_vendor_offer_is_a_route() {
                 "Some Item",
                 vec![Source::Vendor {
                     vendor: "Teshin".to_owned(),
-                    currency: essence.to_owned(),
-                    cost: 50,
+                    currency: Some(essence.to_owned()),
+                    cost: Some(50),
+                    availability: Availability::Always,
                 }],
             ),
         )],
@@ -1105,8 +1108,9 @@ fn two_vendors(order: [(&str, u32); 2]) -> Case {
         .iter()
         .map(|(name, cost)| Source::Vendor {
             vendor: (*name).to_owned(),
-            currency: token.to_owned(),
-            cost: *cost,
+            currency: Some(token.to_owned()),
+            cost: Some(*cost),
+            availability: Availability::Always,
         })
         .collect();
     Case::new(
@@ -1391,4 +1395,153 @@ fn crafting_goes_first_only_when_everything_for_it_is_held() {
         case.run().items[0].routes[0],
         Route::Market { .. } | Route::Vendor { .. }
     ));
+}
+
+const REQUIEM_ETERNA: &str = "/Lotus/Types/Game/Projections/T5VoidProjectionImmortalOmniA";
+const LOHK: &str = "/Lotus/Upgrades/Mods/Immortal/ImmortalOneMod";
+
+fn lohk_case() -> Case {
+    let lohk = facts(
+        "Lohk",
+        vec![Source::Relic {
+            relic: REQUIEM_ETERNA.to_owned(),
+            name: "Requiem Eterna".to_owned(),
+            rarity: "Rare",
+            chances: Chances::Unrefinable(9.5),
+            vaulted: false,
+        }],
+    );
+    Case::new(vec![need(LOHK, 1)], vec![(LOHK, lohk)])
+}
+
+#[test]
+fn a_relic_that_cannot_be_refined_cracks_at_its_one_chance() {
+    let mut case = lohk_case();
+    // Requiem Eterna is held under its bare path; a refinement suffix is some other item.
+    case.holdings = holdings(&[(REQUIEM_ETERNA, 2), (&format!("{REQUIEM_ETERNA}Gold"), 5)]);
+    let Route::Relic {
+        refinement,
+        chance,
+        held,
+        ..
+    } = &case.run().items[0].routes[0]
+    else {
+        panic!("expected a relic route");
+    };
+    assert_eq!(*refinement, Refinement::Intact);
+    assert!((chance - 0.095).abs() < 1e-12);
+    assert_eq!(*held, Some(2));
+}
+
+#[test]
+fn an_unheld_relic_that_cannot_be_refined_is_held_zero_times() {
+    let mut case = lohk_case();
+    case.holdings = holdings(&[]);
+    let Route::Relic { held, runs, .. } = &case.run().items[0].routes[0] else {
+        panic!("expected a relic route");
+    };
+    assert_eq!(*held, Some(0));
+    assert!((runs - 1.0 / 0.095).abs() < 1e-9);
+}
+
+fn vendor(availability: Availability, cost: Option<u32>) -> Source {
+    Source::Vendor {
+        vendor: "Ergo Glast".to_owned(),
+        currency: Some("/Lotus/Types/Items/MiscItems/SomeToken".to_owned()),
+        cost,
+        availability,
+    }
+}
+
+#[test]
+fn only_a_priced_offer_always_on_sale_is_a_vendor_route() {
+    let path = "/Lotus/Some/VendorItem";
+    let not_routes = [
+        // Live and rotating stock only counts as the worldstate's stock list says.
+        vendor(Availability::Rotating, Some(40)),
+        vendor(Availability::LiveNow, Some(40)),
+        vendor(Availability::Unknown, Some(40)),
+        // A price the data doesn't give can't be ranked.
+        vendor(Availability::Always, None),
+        Source::Vendor {
+            vendor: "Ergo Glast".to_owned(),
+            currency: None,
+            cost: Some(40),
+            availability: Availability::Always,
+        },
+    ];
+    for source in not_routes {
+        let view = Case::new(
+            vec![need(path, 1)],
+            vec![(path, facts("Some Item", vec![source.clone()]))],
+        )
+        .run();
+        assert!(view.items.is_empty(), "{source:?} gave {:?}", view.items);
+        assert_eq!(view.no_source.len(), 1);
+    }
+    let view = Case::new(
+        vec![need(path, 1)],
+        vec![(
+            path,
+            facts("Some Item", vec![vendor(Availability::Always, Some(40))]),
+        )],
+    )
+    .run();
+    assert!(matches!(
+        &view.items[0].routes[..],
+        [Route::Vendor {
+            cost: 40,
+            until: None,
+            ..
+        }]
+    ));
+}
+
+#[test]
+fn a_syndicate_offering_without_a_rank_names_none() {
+    let path = "/Lotus/Some/SimarisItem";
+    let view = Case::new(
+        vec![need(path, 1)],
+        vec![(
+            path,
+            facts(
+                "Some Item",
+                vec![Source::Syndicate {
+                    syndicate: "Cephalon Simaris".to_owned(),
+                    vendor: None,
+                    rank: None,
+                    standing: Some(25_000),
+                }],
+            ),
+        )],
+    )
+    .run();
+    let item = &view.items[0];
+    assert!(matches!(
+        &item.routes[0],
+        Route::Standing { rank: None, .. }
+    ));
+    assert_eq!(item.summary, "25,000 Cephalon Simaris standing");
+}
+
+#[test]
+fn refining_is_no_route_to_the_rewards() {
+    // A refined relic is made from the Intact one; that plan is F5's, not a way to get a part.
+    let path = "/Lotus/Types/Game/Projections/T4VoidProjectionMiragePrimeBGold";
+    let view = Case::new(
+        vec![need(path, 1)],
+        vec![(
+            path,
+            facts(
+                "Axi A3 Relic [Flawless]",
+                vec![Source::Refine {
+                    from: format!("{AXI_A3}Bronze"),
+                    void_traces: 50,
+                }],
+            ),
+        )],
+    )
+    .run();
+    assert!(view.items.is_empty());
+    assert_eq!(view.no_source.len(), 1);
 }

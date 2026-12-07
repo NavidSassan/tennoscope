@@ -1,101 +1,11 @@
 //! What the planner reads. Every item is keyed by its internal path (`/Lotus/...`).
 //!
-//! `Source` and `Need` mirror F1's `item_graph::Source` and F4's `completion::Need` field for
-//! field, because neither crate has merged yet. They become re-exports of those crates on the
-//! rebase, so nothing here may drift from them.
+//! Sources are F1's own `item_graph::Source`. `Need` mirrors F4's `completion::Need` field for
+//! field, because the completion engine hasn't merged yet; it becomes a re-export when it does.
 
 use std::collections::BTreeMap;
 
-/// One way to get an item, as F1's item graph types it. Chances are percent per run (per rotation
-/// where one is named); `quantity` is the stack one drop gives ("500X Nano Spores").
-#[derive(Clone, Debug, PartialEq)]
-pub enum Source {
-    Relic {
-        /// The relic's path without its refinement suffix.
-        relic: String,
-        /// "Axi A1".
-        name: String,
-        rarity: Option<String>,
-        /// Percent at Intact, Exceptional, Flawless and Radiant.
-        chances: [f64; 4],
-        vaulted: bool,
-    },
-    Mission {
-        node: String,
-        mission_type: String,
-        rotation: Option<char>,
-        chance: f64,
-        quantity: u32,
-    },
-    Bounty {
-        place: String,
-        bounty: String,
-        rotation: Option<char>,
-        stage: Option<String>,
-        chance: f64,
-        quantity: u32,
-    },
-    Activity {
-        name: String,
-        rotation: Option<char>,
-        chance: f64,
-        quantity: u32,
-    },
-    Enemy {
-        enemy: String,
-        chance: f64,
-        quantity: u32,
-    },
-    Syndicate {
-        syndicate: String,
-        vendor: Option<String>,
-        rank: String,
-        standing: Option<u32>,
-    },
-    Market {
-        platinum: Option<u32>,
-        blueprint_credits: Option<u32>,
-    },
-    DojoResearch {
-        lab: Option<String>,
-    },
-    Vendor {
-        vendor: String,
-        currency: String,
-        cost: u32,
-    },
-    Baro {
-        ducats: u32,
-        credits: u32,
-    },
-    Varzia {
-        currency: String,
-        cost: u32,
-    },
-    Quest {
-        quest: String,
-    },
-    Invasion,
-    Circuit,
-    Nightwave {
-        cred: Option<u32>,
-    },
-    Adversary {
-        kind: Adversary,
-    },
-    Other {
-        location: String,
-        chance: f64,
-        quantity: u32,
-    },
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Adversary {
-    KuvaLich,
-    SisterOfParvos,
-    TechnocyteCoda,
-}
+use crate::Source;
 
 /// One thing the account is short of, as F4's completion engine reports it: a part group (the
 /// component path) or a resource, with the copies or units still missing.
