@@ -82,8 +82,13 @@ fn plan(inventory: InventorySnapshot, account: AccountRecord) -> FoundryView {
     let dir = tempfile::tempdir().unwrap();
     let mut core = AppCore::in_memory().unwrap();
     core.open_planner(dir.path()).unwrap();
-    core.record_planner_sync(&SnapshotMeta::fake("build").unwrap(), &inventory, &account)
-        .unwrap();
+    record(
+        &mut core,
+        &SnapshotMeta::fake("build").unwrap(),
+        &inventory,
+        &account,
+    )
+    .unwrap();
     core.set_item_graph(graph());
     foundry_view(&core.plan_inputs().expect("plan inputs"), NOW)
 }
@@ -257,7 +262,8 @@ fn the_planner_view_carries_the_foundry_once_the_plan_inputs_exist() {
         1,
         None,
     );
-    core.record_planner_sync(
+    record(
+        &mut core,
         &SnapshotMeta::fake("build").unwrap(),
         &frame_with(built, 0),
         &account(Vec::new(), 100_000),
@@ -266,4 +272,23 @@ fn the_planner_view_carries_the_foundry_once_the_plan_inputs_exist() {
     let view = json(&core);
     assert_eq!(view["foundry"]["available"], true);
     assert_eq!(view["foundry"]["ready"][0]["path"], FRAME);
+}
+
+/// Stores a sync with a chosen account record in the planner file, the row F7's spine writes
+/// after TennoScope's commit, so a test controls the account fields directly.
+fn record(
+    core: &mut AppCore,
+    meta: &SnapshotMeta,
+    inventory: &InventorySnapshot,
+    account: &app_core::planner_state::AccountRecord,
+) -> Result<app_core::planner_state::Recorded, app_core::planner_state::PlannerError> {
+    core.planner_mut()
+        .expect("planner file")
+        .record_sync(&app_core::planner_state::SyncRecord {
+            sync_id: app_core::planner_state::SyncId::fresh(),
+            audit_rowid: None,
+            meta,
+            inventory,
+            account,
+        })
 }

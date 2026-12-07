@@ -85,8 +85,7 @@ fn each_missing_input_says_which_one() {
     let mut core = AppCore::in_memory().expect("core");
     core.open_planner(dir.path()).expect("planner");
     let meta = SnapshotMeta::fake("synced").expect("meta");
-    core.record_planner_sync(&meta, &inventory(), &AccountRecord::default())
-        .expect("recorded");
+    record(&mut core, &meta, &inventory(), &AccountRecord::default()).expect("recorded");
     assert_eq!(core.plan_inputs().err(), Some(PlanUnavailable::NoGraph));
 }
 
@@ -97,8 +96,7 @@ fn a_recorded_sync_plans_from_the_stored_rows_and_a_goal_change_reranks_after_re
         let mut core = AppCore::in_memory().expect("core");
         core.open_planner(dir.path()).expect("planner");
         let meta = SnapshotMeta::fake("synced").expect("meta");
-        core.record_planner_sync(&meta, &inventory(), &AccountRecord::default())
-            .expect("recorded");
+        record(&mut core, &meta, &inventory(), &AccountRecord::default()).expect("recorded");
         core.set_item_graph(fixture_graph());
 
         let inputs = core.plan_inputs().expect("inputs");
@@ -194,8 +192,7 @@ fn the_eyes_db_plans_the_akbolto_prime_and_489_traces() {
     .expect("meta");
     let mut core = AppCore::in_memory().expect("core");
     core.open_planner(dir.path()).expect("planner");
-    core.record_planner_sync(&meta, &snapshot, &AccountRecord::default())
-        .expect("recorded");
+    record(&mut core, &meta, &snapshot, &AccountRecord::default()).expect("recorded");
     let catalog = std::fs::read(eyes.join("catalog-generation.json")).expect("catalog");
     let relics = std::fs::read(eyes.join("relic-generation.json")).expect("relics");
     core.set_item_graph(Arc::new(
@@ -233,8 +230,7 @@ fn planned_core(dir: &Path, account: &AccountRecord) -> AppCore {
     let mut core = AppCore::in_memory().expect("core");
     core.open_planner(dir).expect("planner");
     let meta = SnapshotMeta::fake("synced").expect("meta");
-    core.record_planner_sync(&meta, &inventory(), account)
-        .expect("recorded");
+    record(&mut core, &meta, &inventory(), account).expect("recorded");
     core.set_item_graph(fixture_graph());
     core
 }
@@ -317,8 +313,7 @@ fn a_correction_only_row_is_known_not_a_legacy_foundry_guess() {
         InventorySnapshot::coherent(vec![entry(AXI_A5, "Axi A5 Intact", Category::Relic, 1)])
             .expect("coherent");
     let meta = SnapshotMeta::fake("synced").expect("meta");
-    core.record_planner_sync(&meta, &synced, &AccountRecord::default())
-        .expect("recorded");
+    record(&mut core, &meta, &synced, &AccountRecord::default()).expect("recorded");
     core.set_item_graph(fixture_graph());
     let planner = core.planner_mut().expect("planner");
     planner
@@ -390,4 +385,23 @@ fn the_tab_gets_computed_sections_in_the_shape_it_is_tested_against() {
         .observed_at()
         .unix_seconds();
     assert_eq!(inventory["last_success"], observed.to_string());
+}
+
+/// Stores a sync with a chosen account record in the planner file, the row F7's spine writes
+/// after TennoScope's commit, so a test controls the account fields directly.
+fn record(
+    core: &mut AppCore,
+    meta: &SnapshotMeta,
+    inventory: &InventorySnapshot,
+    account: &app_core::planner_state::AccountRecord,
+) -> Result<app_core::planner_state::Recorded, app_core::planner_state::PlannerError> {
+    core.planner_mut()
+        .expect("planner file")
+        .record_sync(&app_core::planner_state::SyncRecord {
+            sync_id: app_core::planner_state::SyncId::fresh(),
+            audit_rowid: None,
+            meta,
+            inventory,
+            account,
+        })
 }

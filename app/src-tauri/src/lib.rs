@@ -668,6 +668,8 @@ async fn get_economy_view(
     })
     .await
     .map_err(|_| "economy view task failed".to_owned())?
+}
+
 /// F3's own errors ("the goal list needs at least one goal") are written for the player; any other
 /// failure gets a generic line so no path or SQL text reaches the page.
 fn planner_error(error: app_core::AppError) -> String {

@@ -53,7 +53,8 @@ fn eyes_db_matches_plan_py_ready_sets() {
     let planner_dir = tempfile::tempdir().unwrap();
     let mut core = AppCore::in_memory().unwrap();
     core.open_planner(planner_dir.path()).unwrap();
-    core.record_planner_sync(
+    record(
+        &mut core,
         &SnapshotMeta::fake("eyes").unwrap(),
         &InventorySnapshot::coherent(entries).unwrap(),
         &AccountRecord::default(),
@@ -110,4 +111,23 @@ fn eyes_db_matches_plan_py_ready_sets() {
         "{:?}",
         garuda.start
     );
+}
+
+/// Stores a sync with a chosen account record in the planner file, the row F7's spine writes
+/// after TennoScope's commit, so a test controls the account fields directly.
+fn record(
+    core: &mut AppCore,
+    meta: &SnapshotMeta,
+    inventory: &InventorySnapshot,
+    account: &app_core::planner_state::AccountRecord,
+) -> Result<app_core::planner_state::Recorded, app_core::planner_state::PlannerError> {
+    core.planner_mut()
+        .expect("planner file")
+        .record_sync(&app_core::planner_state::SyncRecord {
+            sync_id: app_core::planner_state::SyncId::fresh(),
+            audit_rowid: None,
+            meta,
+            inventory,
+            account,
+        })
 }
