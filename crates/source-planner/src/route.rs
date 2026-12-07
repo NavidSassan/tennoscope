@@ -169,7 +169,8 @@ pub enum Route {
         chance: f64,
         /// The stack one drop gives.
         quantity: u32,
-        /// Expected runs (rotations where one is named): ⌈missing ÷ quantity⌉ ÷ chance.
+        /// Expected runs (rotations where one is named): ⌈missing ÷ quantity⌉ ÷ chance. For an
+        /// enemy the chance is per kill, so this is expected kills.
         runs: f64,
     },
     /// Trade on warframe.market.

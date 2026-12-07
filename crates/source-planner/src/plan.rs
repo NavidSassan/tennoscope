@@ -600,6 +600,13 @@ fn cheapest_first(a: &Route, b: &Route) -> Ordering {
         match route {
             // Everything for the build is held: build now.
             Route::Craft { ready: true, .. } => (0, "", 0.0, 0.0, 0),
+            // An enemy's count is kills, and a mission holds many: it never outranks a route
+            // measured in runs by comparing the two.
+            Route::Farm {
+                source: FarmSource::Enemy,
+                runs,
+                ..
+            } => (0, "~kills", *runs, 0.0, 1),
             Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, "", *runs, 0.0, 1),
             // A relic and the item itself sold for the same currency compare on their totals;
             // the certain direct offer wins a tie over expected cracks.
@@ -735,6 +742,17 @@ fn describe(route: &Route, count: u32) -> String {
             runs,
             ..
         } => format!("{} of {relic_name} {}", runs_text(*runs), refinement.name()),
+        Route::Farm {
+            source: FarmSource::Enemy,
+            place,
+            runs,
+            ..
+        } => format!("{} of {place}", runs_text(*runs).replace("run", "kill")),
+        Route::Farm {
+            source: FarmSource::Other,
+            place,
+            ..
+        } => place.clone(),
         Route::Farm {
             place,
             rotation,

@@ -364,7 +364,11 @@ export function routeLabel(route: Route): string {
       const activity = route.activity ? ` (${route.activity})` : ''
       const stage = route.stage ? `, ${route.stage}` : ''
       const rotation = route.rotation ? `, rot. ${route.rotation}` : ''
-      return `${route.place}${activity}${stage}${rotation} · ${percent(route.chance)} · ~${Math.round(route.runs)} runs`
+      const where = `${route.place}${activity}${stage}${rotation} · ${percent(route.chance)}`
+      // A chance per kill is no chance per mission, and an untyped location is neither.
+      if (route.source === 'enemy') return `${where} per kill · ~${Math.round(route.runs)} kills`
+      if (route.source === 'other') return where
+      return `${where} · ~${Math.round(route.runs)} runs`
     }
     case 'buy':
       // Totals for the whole missing count; the daily figure is an estimate, so it carries "~".
