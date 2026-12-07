@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use planner_state::SyncView;
 use source_planner::wiki::WikiCache;
 use source_planner::{
-    Holdings, Need, PlanInput, Prices, RoutesView, Sources, Standing, facts_from_graph,
+    Holdings, Need, PlanInput, Prices, RoutesView, Sources, Standing, StockOffer, facts_from_graph,
 };
 use warframe_acquisition::PriceTable;
 
@@ -18,9 +18,38 @@ impl AppCore {
         self.wiki = cache;
     }
 
+    /// What Baro and Varzia sell right now, from the worldstate the shell last read. Replaces
+    /// the last list, so a vendor who left stops being a route at the next worldstate.
+    pub fn set_vendor_stock(&mut self, offers: Vec<now_feed::Offer>) {
+        self.vendor_stock = offers
+            .into_iter()
+            .map(|offer| StockOffer {
+                item: offer.item,
+                vendor: offer.vendor.name().to_owned(),
+                currency: offer
+                    .currency
+                    .path()
+                    .unwrap_or(source_planner::REGAL_AYA)
+                    .to_owned(),
+                cost: offer.cost,
+                credits: offer.credits,
+                until: offer.until,
+            })
+            .collect();
+    }
+
+    pub(crate) fn vendor_stock(&self) -> &[StockOffer] {
+        &self.vendor_stock
+    }
+
     pub(crate) fn planner_routes(&self) -> RoutesView {
         match self.plan_inputs() {
-            Ok(inputs) => routes(&inputs, &self.wiki, self.prices.as_deref()),
+            Ok(inputs) => routes(
+                &inputs,
+                &self.wiki,
+                self.prices.as_deref(),
+                &self.vendor_stock,
+            ),
             // `available: false`: the tab says which input is missing, not "nothing to get".
             Err(_) => RoutesView::default(),
         }
@@ -32,6 +61,7 @@ pub(crate) fn routes(
     inputs: &PlanInputs,
     wiki: &WikiCache,
     prices: Option<&PriceTable>,
+    stock: &[StockOffer],
 ) -> RoutesView {
     let needs: Vec<Need> = inputs
         .sets
@@ -81,7 +111,7 @@ pub(crate) fn routes(
             live_total: BTreeMap::new(),
             daily,
         },
-        stock: &[],
+        stock,
         sources: match inputs.settings.sources {
             planner_state::Sources::RelicsOnly => Sources::RelicsOnly,
             planner_state::Sources::Everything => Sources::Everything,
@@ -95,6 +125,7 @@ pub(crate) fn summaries<'a>(
     inputs: &PlanInputs,
     wiki: &WikiCache,
     prices: Option<&PriceTable>,
+    stock: &[StockOffer],
     paths: impl IntoIterator<Item = &'a str>,
 ) -> BTreeMap<String, String> {
     let needs: Vec<Need> = paths
@@ -128,7 +159,7 @@ pub(crate) fn summaries<'a>(
             live_total: BTreeMap::new(),
             daily,
         },
-        stock: &[],
+        stock,
         // The card list is not the goal's relic plan: every source counts.
         sources: Sources::Everything,
     })

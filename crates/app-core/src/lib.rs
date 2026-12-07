@@ -88,6 +88,8 @@ pub struct AppCore {
     pending_planner_sync: Option<planner_sync::PendingSync>,
     /// F6's wiki acquisition pages, as the shell loaded them from the device's cache.
     wiki: source_planner::wiki::WikiCache,
+    /// What Baro and Varzia sell now, as the last worldstate named it (F6's stock routes).
+    vendor_stock: Vec<source_planner::StockOffer>,
 }
 
 /// A snapshot of what mastery marks may say, taken once per overlay publish.
@@ -186,6 +188,7 @@ impl AppCore {
             item_graph: None,
             pending_planner_sync: None,
             wiki: source_planner::wiki::WikiCache::default(),
+            vendor_stock: Vec::new(),
             mastery_facts: None,
             reads_inventory: false,
         })

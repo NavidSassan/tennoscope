@@ -18,7 +18,7 @@ pub use input::{
     Holdings, Ingredient, ItemFacts, Need, Prices, Recipe, Sources, Standing, StockOffer, WikiText,
 };
 pub use item_graph::{Adversary, Availability, Chances, Source};
-pub use plan::{PlanInput, plan};
+pub use plan::{PlanInput, REGAL_AYA, plan};
 pub use route::{
     Build, Credit, Event, FarmSource, ItemRoutes, Named, Refinement, RelicOffer, ResourceUse,
     Route, RoutesView,

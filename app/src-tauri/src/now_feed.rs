@@ -69,6 +69,15 @@ pub fn start(app: &AppHandle, app_data: PathBuf) {
 }
 
 fn publish(app: &AppHandle, snapshot: Snapshot) {
+    // F6's stock routes: Baro and Varzia count only while this worldstate says they are here.
+    // A snapshot that was never fetched names no vendor, so the list is then empty.
+    if let Some(shared) = app.try_state::<crate::SharedRuntime>()
+        && let Ok(mut runtime) = shared.lock()
+    {
+        runtime
+            .core
+            .set_vendor_stock(now_feed::offers(&snapshot.world, now_unix()));
+    }
     let state = app.state::<NowFeedState>();
     if let Ok(mut held) = state.snapshot.lock() {
         *held = Some(snapshot);

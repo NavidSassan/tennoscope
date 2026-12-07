@@ -377,6 +377,91 @@ fn routes_read_relics_held_from_the_planner_file_not_the_old_store() {
     assert_eq!(relic["held"], 1);
 }
 
+fn vendor_routes(core: &AppCore, path: &str) -> Vec<Value> {
+    view_json(core)["routes"]["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .find(|item| item["path"] == path)
+        .expect("the part is routed")["routes"]
+        .as_array()
+        .expect("routes")
+        .iter()
+        .filter(|route| route["kind"] == "vendor")
+        .cloned()
+        .collect()
+}
+
+/// Found by the audit: the routes were always planned with an empty stock list, so Baro and
+/// Varzia never appeared however often the worldstate named them.
+#[test]
+fn a_vendor_in_the_worldstate_becomes_a_route_while_in_stock() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = planned(dir.path());
+    assert!(vendor_routes(&core, AKVASTO_PRIME_LINK).is_empty());
+
+    let offer = |vendor, currency, cost, credits| now_feed::Offer {
+        item: AKVASTO_PRIME_LINK.to_owned(),
+        vendor,
+        currency,
+        cost,
+        credits,
+        until: Some(1_796_800_000),
+    };
+    core.set_vendor_stock(vec![
+        offer(
+            now_feed::Vendor::Baro,
+            now_feed::Currency::Ducats,
+            350,
+            Some(110_000),
+        ),
+        offer(
+            now_feed::Vendor::Varzia,
+            now_feed::Currency::RegalAya,
+            3,
+            None,
+        ),
+    ]);
+    let routes = vendor_routes(&core, AKVASTO_PRIME_LINK);
+    let line = |route: &Value| {
+        (
+            route["vendor"].as_str().expect("vendor").to_owned(),
+            route["currency_name"]
+                .as_str()
+                .expect("currency")
+                .to_owned(),
+            route["cost"].as_u64().expect("cost"),
+            route["credits"].as_u64(),
+            route["until"].as_i64(),
+        )
+    };
+    let mut lines: Vec<_> = routes.iter().map(line).collect();
+    lines.sort();
+    assert_eq!(
+        lines,
+        [
+            (
+                "Baro Ki'Teer".to_owned(),
+                "Orokin Ducats".to_owned(),
+                350,
+                Some(110_000),
+                Some(1_796_800_000)
+            ),
+            (
+                "Varzia".to_owned(),
+                "Regal Aya".to_owned(),
+                3,
+                None,
+                Some(1_796_800_000)
+            ),
+        ]
+    );
+
+    // The vendor left: the next worldstate names no offer, and the route goes with it.
+    core.set_vendor_stock(Vec::new());
+    assert!(vendor_routes(&core, AKVASTO_PRIME_LINK).is_empty());
+}
+
 #[test]
 fn the_wiki_row_reports_the_local_cache() {
     let mut core = AppCore::in_memory().expect("core");
