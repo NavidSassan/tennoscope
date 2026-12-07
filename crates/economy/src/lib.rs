@@ -29,7 +29,7 @@ mod cache;
 pub use cache::{CacheAge, MARKET_QUOTE_MAX_AGE_SECS, MarketQuoteCache, QUOTE_CACHE_FILE};
 
 mod ledger;
-pub use ledger::{Trade, TradeLine, TradeLog};
+pub use ledger::{NameIndex, Trade, TradeLine, TradeLog};
 
 mod rivens;
 pub use rivens::{

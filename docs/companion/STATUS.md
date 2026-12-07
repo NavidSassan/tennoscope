@@ -605,7 +605,9 @@ Void Traces):
 
 ## F13 Economy
 
-Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet wired into the app.
+Branch `feat/planner-f13-economy`, crate `crates/economy`, view `app_core::economy_view` and the
+Orders page's Economy section. In progress: wired into the app with the reserved map and the
+planner file as explicit inputs, which this branch does not have yet (see the wiring branch below).
 
 - **Sell list** (`economy::sell_list`): port of plan.py:753-783 and the verdict at :1303. Spare =
   held − F4's `SetsReport::reserved()` (agreed with F4), by path only. Parity: plan.py's 144 rows and
@@ -679,11 +681,25 @@ Branch `feat/planner-f13-economy`, crate `crates/economy`. In progress; not yet 
   and `economy/tests/ledger_store.rs`, which runs the dojo fixture through `TradeLog` into the
   file twice and asserts the stored columns, one row, and no `SquadmateB` in any value or in the
   file's bytes. Deleting the planner file (the reset) clears the ledger too, by F3's design.
-- Open, waiting on merges: the app wiring (Tauri commands and the Economy view, which the
-  coordinator placed as a section inside the Orders page), and a planner-state migration on F3's
-  schema for `buy_plat_per_run` and the ledger table (UNIQUE trade key, `INSERT OR IGNORE`).
-  Until F4 merges, the sell list takes `reserved` as input. That migration adds a test reading back
-  the stored ledger rows to assert no counterpart column or value.
+- **App wiring on this branch**: the monitor builds an `economy::TradeLog` when it resolves
+  EE.log (session start read from the log head, catalog names via `economy::NameIndex`, which
+  refuses ambiguous names) and feeds it the bytes it already reads when `observe_ee_log` is on, so
+  there is no extra file read. Session trades are deduped by key into the runtime. The Tauri
+  command `get_economy_view` reads the collection, the daily prices, the quote cache and those
+  trades. It never touches the network or the game, so it answers in every access mode.
+  `reserved`, the G4 setting, the plat-per-run rate, the stored ledger and the rivens are passed as
+  `None` here. The view then says the sell list waits for the completion engine, labels the mode as
+  "default, not saved", and marks the session's trades "not saved yet".
+- **Orders-page UI** (`EconomySection`, under the order list and shown while unlinked): the G4
+  mode with whether it is saved, the daily-dump age and the quote-cache age (stale past an hour,
+  said in words), the sell list with verdict, spare, plat, ducats and time to sell, the trade
+  ledger newest first with its plat delta, and rivens with all-sales and same-roll medians. Six
+  vitest cases in `EconomySection.test.tsx`. Checked rendered in both states with a throwaway Vite
+  entry.
+- Open: the wiring branch `feat/planner-f13-wiring` (from `planner-integration`, then F7's spine)
+  passes the real `reserved()`, reads and writes the G4 setting, the rate, the ledger
+  (`record_trade` for session trades) and the rivens through the planner file, and makes the G4
+  selector editable.
 - Network hosts: F1 owns the access screen's single shared host list (coordinator decision).
   F13's reads (`api.warframe.market` v2 orders/riven tables, deprecated v1 `/auctions/search`) are
   named in the README now and get appended to F1's list on the rebase.

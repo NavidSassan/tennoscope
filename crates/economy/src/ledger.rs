@@ -84,7 +84,13 @@ pub struct TradeLog {
     resolve: Resolver,
     session_unix: Option<i64>,
     pending: Option<Pending>,
+    /// An incomplete last line from `observe_bytes`, held only until its newline arrives. Capped,
+    /// so a log without newlines cannot grow it.
+    carry: Vec<u8>,
 }
+
+/// The longest partial line kept between reads. A trade dialog line is far shorter.
+const CARRY_LIMIT: usize = 64 * 1024;
 
 /// What one line inside a dialog turned out to be.
 enum Item {
@@ -100,7 +106,36 @@ impl TradeLog {
             resolve: Box::new(resolve),
             session_unix: None,
             pending: None,
+            carry: Vec::new(),
         }
+    }
+
+    /// The session this log belongs to, for a reader that starts mid-file: the header is the one
+    /// line that says when the session began, and a tail read never sees it. Clears any open
+    /// dialog, which belonged to whatever was read before.
+    pub fn set_session_start(&mut self, unix: i64) {
+        self.session_unix = Some(unix);
+        self.pending = None;
+        self.carry.clear();
+    }
+
+    /// Feed raw log bytes as they arrive, in any chunking.
+    pub fn observe_bytes(&mut self, bytes: &[u8]) -> Vec<Trade> {
+        let mut joined = std::mem::take(&mut self.carry);
+        joined.extend_from_slice(bytes);
+        let mut trades = Vec::new();
+        let mut start = 0;
+        for (index, byte) in joined.iter().enumerate() {
+            if *byte == b'\n' {
+                let line = String::from_utf8_lossy(&joined[start..index]);
+                trades.extend(self.observe_line(&line));
+                start = index + 1;
+            }
+        }
+        if joined.len() - start <= CARRY_LIMIT {
+            self.carry = joined[start..].to_vec();
+        }
+        trades
     }
 
     pub fn observe_line(&mut self, line: &str) -> Option<Trade> {
@@ -216,6 +251,41 @@ impl TradeLog {
             offered: pending.offered,
             received: pending.received,
         })
+    }
+}
+
+/// Display names to catalog paths, case-insensitively, for [`TradeLog::new`].
+///
+/// The trade dialog prints a name the way the game's UI does, sometimes in capitals. A name two
+/// different paths share resolves to nothing: guessing which one was traded would put a wrong item
+/// in the ledger, and the ledger fails closed.
+#[derive(Clone, Debug, Default)]
+pub struct NameIndex {
+    paths: std::collections::HashMap<String, Option<String>>,
+}
+
+impl NameIndex {
+    pub fn new<'a>(entries: impl IntoIterator<Item = (&'a str, &'a str)>) -> Self {
+        let mut paths: std::collections::HashMap<String, Option<String>> =
+            std::collections::HashMap::new();
+        for (path, name) in entries {
+            if !path.starts_with("/Lotus/") || name.trim().is_empty() {
+                continue;
+            }
+            paths
+                .entry(name.trim().to_lowercase())
+                .and_modify(|seen| {
+                    if seen.as_deref() != Some(path) {
+                        *seen = None;
+                    }
+                })
+                .or_insert_with(|| Some(path.to_owned()));
+        }
+        Self { paths }
+    }
+
+    pub fn resolve(&self, name: &str) -> Option<String> {
+        self.paths.get(&name.trim().to_lowercase())?.clone()
     }
 }
 

@@ -258,3 +258,53 @@ fn a_dialog_that_closes_before_the_other_side_records_nothing() {
     );
     assert_eq!(read(&log), []);
 }
+
+/// The app tails EE.log from its end, so it reads the session header from the file's head and
+/// hands it over. The tail then yields the same key a full replay does.
+#[test]
+fn a_tail_read_with_the_session_handed_over_matches_the_full_replay() {
+    let mut tail = TradeLog::new(resolve);
+    tail.set_session_start(1_796_582_749);
+    let keys: Vec<String> = tail
+        .observe_bytes(DOJO_TRADE.as_bytes())
+        .into_iter()
+        .map(|trade| trade.key)
+        .collect();
+    let full: Vec<String> = read(&with_header(DOJO_TRADE))
+        .into_iter()
+        .map(|trade| trade.key)
+        .collect();
+    assert_eq!(keys, full);
+}
+
+/// Bytes arrive in arbitrary chunks; a line split across two reads is joined before it is read.
+#[test]
+fn bytes_split_mid_line_are_joined() {
+    let log = with_header(DOJO_TRADE);
+    let bytes = log.as_bytes();
+    for split in [1, 100, bytes.len() / 2, bytes.len() - 3] {
+        let mut ledger = TradeLog::new(resolve);
+        let mut trades = ledger.observe_bytes(&bytes[..split]);
+        trades.extend(ledger.observe_bytes(&bytes[split..]));
+        assert_eq!(trades.len(), 1, "split at {split}");
+    }
+}
+
+#[test]
+fn the_name_index_ignores_case_and_refuses_a_shared_name() {
+    let index = economy::NameIndex::new([
+        (
+            "/Lotus/Types/Recipes/Weapons/IgnisWraithBlueprint",
+            "Ignis Wraith Blueprint",
+        ),
+        ("/Lotus/Weapons/Grimoire/One", "Grimoire"),
+        ("/Lotus/Weapons/Grimoire/Two", "Grimoire"),
+        ("not a path", "Junk"),
+    ]);
+    assert_eq!(
+        index.resolve("IGNIS WRAITH BLUEPRINT").as_deref(),
+        Some("/Lotus/Types/Recipes/Weapons/IgnisWraithBlueprint")
+    );
+    assert_eq!(index.resolve("Grimoire"), None);
+    assert_eq!(index.resolve("Junk"), None);
+}

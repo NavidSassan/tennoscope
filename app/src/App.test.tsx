@@ -23,6 +23,10 @@ const windowApi = vi.hoisted(() => ({
   watchWindowResized: vi.fn(),
 }))
 vi.mock('./backend', () => backend)
+vi.mock('./economy', async importOriginal => ({
+  ...await importOriginal<typeof import('./economy')>(),
+  getEconomyView: vi.fn(() => new Promise(() => {})),
+}))
 vi.mock('./overlay', () => overlay)
 vi.mock('./window', () => windowApi)
 const events = vi.hoisted(() => ({

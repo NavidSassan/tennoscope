@@ -527,6 +527,9 @@ struct Runtime {
     game_running: bool,
     /// Last-known EE.log path, cached so reports can include it even after the game exits.
     last_ee_log_path: Option<PathBuf>,
+    /// Trades read from this session's EE.log (F13). Item paths, quantities, plat and time only:
+    /// the parser drops the other player's name as it reads the line.
+    session_trades: Vec<economy::Trade>,
     // Survives across missions on purpose: the same relic pools recur all evening, so a price
     // fetched two runs ago is one this run does not have to make. Shared with the collection, so
     // a pool warmed mid-mission also prices those items in the browser.
@@ -590,6 +593,43 @@ async fn get_view(state: State<'_, SharedRuntime>) -> Result<AppView, String> {
     })
     .await
     .map_err(|_| "application view task failed".to_owned())?
+}
+
+/// The Orders page's Economy section (F13). Reads the saved collection, cached prices, the quote
+/// cache and this session's trades; never the game and never the network, so it answers in every
+/// access mode.
+#[tauri::command]
+async fn get_economy_view(
+    state: State<'_, SharedRuntime>,
+) -> Result<app_core::EconomyView, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        let quotes = economy::MarketQuoteCache::load(&runtime.app_data);
+        let now_unix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|since| since.as_secs())
+            .unwrap_or_default();
+        // The reserved map is F4's and the settings, ledger and rivens are F3's file; neither is
+        // wired on this branch, so the view says what it is waiting for.
+        runtime
+            .core
+            .economy_view(&app_core::EconomyInputs {
+                reserved: None,
+                mode: None,
+                plat_per_run: None,
+                stored_trades: None,
+                session_trades: &runtime.session_trades,
+                rivens: None,
+                quotes: &quotes,
+                now_unix,
+            })
+            .map_err(|_| "the economy view could not be built".to_owned())
+    })
+    .await
+    .map_err(|_| "economy view task failed".to_owned())?
 }
 
 /// Assemble the GitHub-safe report text only (used by "Copy diagnostics").
@@ -1841,6 +1881,7 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
         monitor: MonitorLifecycle::default(),
         game_running: false,
         last_ee_log_path: None,
+        session_trades: Vec::new(),
         live_prices,
         market: market_account::MarketSession::new(warframe_market::open_credential_store(
             paths.database.clone(),
@@ -2281,6 +2322,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_view,
+            get_economy_view,
             get_setup_status,
             get_preferences,
             set_mastery_marks,
@@ -2570,6 +2612,7 @@ mod tests {
             monitor: MonitorLifecycle::default(),
             game_running: false,
             last_ee_log_path: None,
+            session_trades: Vec::new(),
             live_prices: MarketPriceCache::new(),
             market: market_account::MarketSession::new(Box::new(MemoryStore::default())),
             presence: PresenceHold::default(),
