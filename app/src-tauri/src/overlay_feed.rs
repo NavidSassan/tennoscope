@@ -24,7 +24,7 @@ use std::{
 use atomicwrites::{AtomicFile, OverwriteBehavior};
 use overlay_contexts::{
     cards::{Director, Plan, RewardCard},
-    eelog::RelicNameFn,
+    eelog::{Location, RelicNameFn},
     feed::{FEED_FILE, Feed, FeedWriter},
     follower::{Follower, Poll},
 };
@@ -67,6 +67,47 @@ impl GameLogSlot {
 
     fn get(&self) -> Option<GameLog> {
         self.0.lock().ok().and_then(|slot| slot.clone())
+    }
+}
+
+/// Where the player is, as the worker last read it from EE.log. `None` until the worker has a
+/// live state (no game, no log, or the log still being restored): unknown, not "safe".
+#[derive(Clone, Default)]
+pub struct LocationSlot(Arc<Mutex<Option<Location>>>);
+
+impl LocationSlot {
+    fn set(&self, location: Option<Location>) {
+        if let Ok(mut slot) = self.0.lock() {
+            *slot = location;
+        }
+    }
+
+    pub fn get(&self) -> Option<Location> {
+        self.0.lock().ok().and_then(|slot| *slot)
+    }
+}
+
+/// An automatic inventory refresh waits until the player is out of a mission (AGENTS.md: never
+/// mid-mission until F15 clears it). Seen live: starting the app during an endless fissure ran
+/// the attach refresh at the relic picker. A refresh asked for meanwhile is kept, not dropped.
+#[derive(Default)]
+pub struct RefreshHold {
+    held: bool,
+}
+
+impl RefreshHold {
+    /// `requested`: the monitor wants a refresh now. Returns whether to run one.
+    pub fn due(&mut self, requested: bool, location: Option<Location>) -> bool {
+        self.held |= requested;
+        let safe = matches!(
+            location,
+            Some(Location::Orbiter | Location::Dojo | Location::Relay | Location::Menu)
+        );
+        if self.held && safe {
+            self.held = false;
+            return true;
+        }
+        false
     }
 }
 
@@ -347,6 +388,10 @@ impl Worker {
         Some(Feed::new(follower.state(), card.as_ref(), now))
     }
 
+    fn location(&self) -> Option<Location> {
+        self.follower.as_ref().map(|(_, f)| f.state().location)
+    }
+
     /// Forget the session: the next log is read from the start, with fresh per-session state.
     fn detach(&mut self) {
         if self.follower.take().is_some() {
@@ -362,6 +407,7 @@ pub fn run(
     generation: MonitorGeneration,
     game: GameLogSlot,
     rewards: RewardCardSlot,
+    location: LocationSlot,
 ) {
     let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) else {
         return;
@@ -380,7 +426,9 @@ pub fn run(
         let log = game
             .as_ref()
             .and_then(|(pid, path)| Some((*pid, path.as_deref()?)));
-        let result = match worker.step(log, rewards.take(), unix_now()) {
+        let feed = worker.step(log, rewards.take(), unix_now());
+        location.set(feed.as_ref().and(worker.location()));
+        let result = match feed {
             Some(feed) => writer.write(feed).map(|_written| {
                 #[cfg(target_os = "linux")]
                 if _written {
@@ -660,6 +708,33 @@ mod tests {
         )
         .unwrap();
         assert!(start().director.uses().is_empty());
+    }
+
+    /// Seen live: the app started at a fissure's relic picker refreshed the inventory there.
+    /// A refresh asked for in a mission waits for the Orbiter and then runs once.
+    #[test]
+    fn an_automatic_refresh_waits_until_the_mission_is_over() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("EE.log");
+        fs::write(&log, reward_screen_log()).unwrap();
+        let mut worker = Worker::new(dir.path().join(PLAN_FILE));
+        attach(&mut worker, &log, 1000.0);
+        let in_mission = worker.location();
+        assert_eq!(in_mission, Some(Location::Mission));
+
+        let mut hold = RefreshHold::default();
+        assert!(!hold.due(true, in_mission), "the attach refresh is held");
+        assert!(!hold.due(false, Some(Location::Loading)));
+        assert!(!hold.due(false, None), "an unknown place is not safe");
+        assert!(
+            hold.due(false, Some(Location::Orbiter)),
+            "runs once back home"
+        );
+        assert!(!hold.due(false, Some(Location::Orbiter)), "and only once");
+        assert!(
+            hold.due(true, Some(Location::Orbiter)),
+            "a request at home runs at once"
+        );
     }
 
     #[test]

@@ -2254,3 +2254,17 @@ the code afterwards; the others are the audit's and still to verify.
   run used the standalone drawer rather than launching the Tauri window.
 - Passed `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`, and `pnpm check` in `app`.
+
+## Inventory refresh only out of a mission (2026-12-07, local)
+
+- Seen live in Full mode: the app, restarted at an endless fissure's relic picker, ran its
+  attach refresh (process memory read and inventory fetch) right there. AGENTS.md forbids a
+  refresh mid-mission until F15 clears it.
+- The feed worker now publishes where the player is (`LocationSlot`, from its EE.log state;
+  unknown while the log is being restored). The monitor's automatic refreshes, on attach and
+  on "Inventory sync done", go through `RefreshHold`: held in a mission, while loading or when
+  the place is unknown, and run once in the Orbiter, a dojo, a relay or the menu. The Refresh
+  button is unchanged. In practice the log's sync marker only comes after a mission anyway
+  (the player's log: 7 markers, none between fissure rounds), so this mainly stops the attach
+  refresh.
+- Test: `an_automatic_refresh_waits_until_the_mission_is_over`.
