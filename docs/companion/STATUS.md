@@ -169,3 +169,50 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
 - The scrubbed DB copy in the eyes bundle has no `market_credential` table, so
   `SqliteStore::open` refuses it (`QueryReturnedNoRows` in the v5 → v6 migration). Read it with
   plain SQL, as the ignored test does.
+
+## F12: mods and arcanes
+
+2026-12-07, branch `feat/planner-f12-mods` on `feat/planner` 6e73362.
+
+### Done
+
+- `crates/mods-planner`: pure `plan(&ModsInput) -> ModsView`.
+  - Missing cards: augments for held frames first, matched by the frame's
+    `/Lotus/Powersuits/<Frame>/` folder so Primes and Umbras count. Then sorted by daily price.
+  - Equipped mods below max rank, with Endo and credits for every installed copy:
+    base × (2^to − 2^from). Bases per rarity are 10/20/30/40 Endo and 483/966/1,449/1,932
+    credits, checked against the wiki's Fusion tables.
+  - Arcane copies held toward max rank, counting a rank-r arcane as (r+1)(r+2)/2 copies. Each is
+    short, spare, maxed or unknown.
+- Catalog traps:
+  - A Flawed (`/Beginner/`) copy never holds the real card.
+  - Maglev, Quick Thinking, Reflex Coil, Rifle Aptitude and Sure Shot exist in WFCD only at their
+    Beginner path; they move to the plain path the inventory uses.
+  - Same-named Intermediate/Expert variants fold into one card. Primed cards stay their own card.
+  - Rivens, Focus Ways and codex-hidden entries are not listed.
+- `app-core::mods_view`: reads holdings and `currencies.{endo, credits}` from F3's newest
+  `SyncView`, never from `tennoscope.sqlite3`. It says `available: false` without a catalog or a
+  sync.
+- `app/src/ModsView.tsx` and `mods.ts`: one-sentence lead, Missing / To rank up / Arcanes, and the
+  tab's row cut. Rendered and inspected with F7's styles in planner-integration.
+- Copies worth selling stay TennoScope's Collection filters (spec: already done).
+
+### Checks
+
+fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm check`
+(270 tests): all pass.
+
+### Parity with plan.py on the eyes DB copy
+
+- Missing: 940 cards, the same as plan.py.
+- Augments: 139 against plan.py's 140. Ambush is a sentinel precept that plan.py tags only
+  through a name match; the spec asks for Warframe augments.
+- Price order and arcane copy counts are identical.
+- Upgrades: 128 rows, 787,140 Endo, 3 rows with an unknown max rank. plan.py has no equivalent.
+
+### Open
+
+- Mounting the view as `PlannerView.mods` in F7's tab, once F7 is on `feat/planner`.
+- F6's per-card summaries through `source_planner::facts_from_graph`, which is on F6's branch at
+  c1aed33 and not yet in planner-integration. Until then `summary` is `None` and shows "–".
+- Building `ModCatalog` from F1's `ItemGraph` instead of reading WFCD JSON directly.
