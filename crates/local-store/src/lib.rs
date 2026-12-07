@@ -272,11 +272,14 @@ impl SqliteStore {
         Ok(Self { connection })
     }
 
+    /// Replaces the collection and appends its audit row in one transaction. Returns that audit
+    /// row's id once the transaction has committed, so a caller never holds the id of a sync
+    /// that rolled back.
     pub fn replace_collection(
         &mut self,
         snapshot: &InventorySnapshot,
         meta: &SnapshotMeta,
-    ) -> Result<(), StoreError> {
+    ) -> Result<i64, StoreError> {
         self.replace_collection_with_hook(snapshot, meta, || Ok(()))
     }
 
@@ -285,7 +288,7 @@ impl SqliteStore {
         snapshot: &InventorySnapshot,
         meta: &SnapshotMeta,
         after_delete: F,
-    ) -> Result<(), StoreError>
+    ) -> Result<i64, StoreError>
     where
         F: FnOnce() -> Result<(), StoreError>,
     {
@@ -327,8 +330,9 @@ impl SqliteStore {
                 item_count
             ],
         )?;
+        let audit_id = transaction.last_insert_rowid();
         transaction.commit()?;
-        Ok(())
+        Ok(audit_id)
     }
 
     pub fn load_collection(&self) -> Result<Collection, StoreError> {

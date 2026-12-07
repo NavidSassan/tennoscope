@@ -608,3 +608,47 @@ fn a_version_five_database_migrates_to_six_with_foundry_builds_unknown() {
         .collect();
     assert_eq!(stored, vec![Some(1)]);
 }
+
+/// The planner records which sync its own snapshot came from, so the id has to name the audit
+/// row this very sync wrote, including after a sync that rolled back.
+#[test]
+fn a_sync_returns_the_audit_row_it_committed() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("store.sqlite3");
+    let mut store = SqliteStore::open(&path).unwrap();
+    let one = snapshot(vec![entry("lex", "Lex", Category::Weapon, 1, false)]);
+    let first = store
+        .replace_collection(&one, &SnapshotMeta::fake("build-1").unwrap())
+        .unwrap();
+
+    let side = rusqlite::Connection::open(&path).unwrap();
+    side.execute_batch(
+        "CREATE TRIGGER reject BEFORE INSERT ON inventory BEGIN SELECT RAISE(ABORT, 'no'); END;",
+    )
+    .unwrap();
+    assert!(
+        store
+            .replace_collection(&one, &SnapshotMeta::fake("rolled-back").unwrap())
+            .is_err()
+    );
+    side.execute_batch("DROP TRIGGER reject;").unwrap();
+
+    let second = store
+        .replace_collection(&one, &SnapshotMeta::fake("build-2").unwrap())
+        .unwrap();
+    let ids: Vec<(i64, String)> = side
+        .prepare("SELECT id, game_build FROM snapshot_audit ORDER BY id")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        ids,
+        vec![
+            (first, "build-1".to_owned()),
+            (second, "build-2".to_owned())
+        ]
+    );
+    assert_ne!(first, second);
+}

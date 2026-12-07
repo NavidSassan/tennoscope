@@ -1,8 +1,11 @@
+use std::collections::BTreeMap;
+
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::json;
 use warframe_domain::{
-    CatalogItem, Category, Collection, InventoryEntry, InventorySnapshot, ItemId, MasteryMark,
-    RewardAdvisor, RewardCandidate, SetPart,
+    AccountProgress, CatalogItem, Category, Collection, Currencies, Helminth, InventoryEntry,
+    InventorySnapshot, ItemId, MasteryMark, NodeProgress, RewardAdvisor, RewardCandidate, SetPart,
+    daily_limit_bin, is_known_syndicate,
 };
 
 fn item(id: &str, name: &str) -> CatalogItem {
@@ -447,4 +450,120 @@ fn a_known_zero_building_stays_distinct_from_unknown() {
             .pending,
         None
     );
+}
+
+/// An account read before the app knew a section, or a response without it, must not claim zero:
+/// MR 0, no standing left today or no Regal Aya are answers a planner acts on.
+#[test]
+fn account_progress_keeps_unknown_apart_from_zero_on_the_wire() {
+    assert_serializable::<AccountProgress>();
+    let unknown = AccountProgress::default();
+    assert_eq!(
+        serde_json::to_value(&unknown).unwrap(),
+        json!({"currencies": {}})
+    );
+
+    let known = AccountProgress {
+        mastery_rank: Some(0),
+        daily_standing_left: Some([("DailyAffiliationCetus".to_owned(), 0)].into()),
+        nodes: Some(vec![NodeProgress {
+            tag: "SolNode27".to_owned(),
+            completes: 0,
+            steel_path: Some(false),
+        }]),
+        junctions: Some(Vec::new()),
+        helminth: Some(Helminth {
+            subsumed: Some(Vec::new()),
+            resources: None,
+            xp: Some(0),
+        }),
+        affinity: Some([("/Lotus/Weapons/Tenno/Rifle/Braton".to_owned(), 0)].into()),
+        currencies: Currencies {
+            regal_aya: Some(0),
+            ..Currencies::default()
+        },
+        ..AccountProgress::default()
+    };
+    let wire = serde_json::to_value(&known).unwrap();
+    assert_eq!(wire["mastery_rank"], json!(0));
+    assert_eq!(
+        wire["daily_standing_left"],
+        json!({"DailyAffiliationCetus": 0})
+    );
+    assert_eq!(wire["junctions"], json!([]));
+    assert_eq!(wire["helminth"], json!({"subsumed": [], "xp": 0}));
+    assert_eq!(
+        wire["affinity"],
+        json!({"/Lotus/Weapons/Tenno/Rifle/Braton": 0})
+    );
+    assert_eq!(wire["currencies"], json!({"regal_aya": 0}));
+    assert!(wire.get("syndicates").is_none());
+    assert_eq!(
+        serde_json::from_value::<AccountProgress>(wire).unwrap(),
+        known
+    );
+}
+
+/// The cap grows by 500 per rank on top of 16,000, Legendary ranks included, so it is unknown
+/// until the rank is.
+#[test]
+fn the_daily_standing_cap_follows_mastery_rank() {
+    let at = |rank| AccountProgress {
+        mastery_rank: Some(rank),
+        ..AccountProgress::default()
+    };
+    assert_eq!(AccountProgress::default().daily_standing_cap(), None);
+    assert_eq!(at(0).daily_standing_cap(), Some(16_000));
+    assert_eq!(at(30).daily_standing_cap(), Some(31_000));
+    assert_eq!(at(34).daily_standing_cap(), Some(33_000));
+}
+
+/// Earned today is the bin's cap less what it has left. Syndicates share bins, a bin the read did
+/// not carry is unknown rather than untouched, and a syndicate without a cap has no figure.
+#[test]
+fn standing_earned_today_is_read_through_the_syndicates_bin() {
+    let account = AccountProgress {
+        mastery_rank: Some(10),
+        daily_standing_left: Some(BTreeMap::from([
+            ("DailyAffiliation".to_owned(), 20_000),
+            ("DailyAffiliationCetus".to_owned(), 21_000),
+            ("DailyAffiliationVox".to_owned(), 22_000),
+        ])),
+        ..AccountProgress::default()
+    };
+    // MR 10 caps every bin at 21,000.
+    assert_eq!(
+        account.standing_left_today("SteelMeridianSyndicate"),
+        Some(20_000)
+    );
+    assert_eq!(
+        account.standing_earned_today("SteelMeridianSyndicate"),
+        Some(1_000)
+    );
+    // The six faction syndicates share one bin.
+    assert_eq!(
+        account.standing_earned_today("RedVeilSyndicate"),
+        Some(1_000)
+    );
+    assert_eq!(account.standing_earned_today("CetusSyndicate"), Some(0));
+    // Not carried: unknown, never "nothing earned".
+    assert_eq!(account.standing_left_today("SolarisSyndicate"), None);
+    assert_eq!(account.standing_earned_today("SolarisSyndicate"), None);
+    // More left than the cap allows: the inputs disagree, so no figure.
+    assert_eq!(account.standing_earned_today("VoxSyndicate"), None);
+    // No daily cap, and a tag the game does not define.
+    assert_eq!(daily_limit_bin("RadioLegionSyndicate"), None);
+    assert_eq!(account.standing_earned_today("RadioLegionSyndicate"), None);
+    assert_eq!(account.standing_earned_today("TestTennoSyndicate"), None);
+    assert!(!is_known_syndicate("TestTennoSyndicate"));
+    // Without the rank there is no cap to measure against.
+    let rank_unknown = AccountProgress {
+        mastery_rank: None,
+        ..account
+    };
+    assert_eq!(
+        rank_unknown.standing_left_today("CetusSyndicate"),
+        Some(21_000)
+    );
+    assert_eq!(rank_unknown.standing_earned_today("CetusSyndicate"), None);
 }

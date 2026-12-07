@@ -2,9 +2,10 @@
 
 use std::{error::Error, fmt};
 
-use warframe_domain::InventorySnapshot;
+use warframe_domain::{AccountProgress, InventorySnapshot};
 use zeroize::Zeroizing;
 
+mod account;
 mod authorization;
 mod catalog;
 mod catalog_cache;
@@ -15,9 +16,11 @@ mod linux_proc;
 mod market;
 mod mastery;
 mod orchestrator;
+mod progression;
 mod relic_catalog;
 mod reward_memory;
 mod reward_ui_memory;
+mod riven;
 #[cfg(windows)]
 mod windows_proc;
 
@@ -569,6 +572,9 @@ pub struct AcquisitionResult {
     snapshot: InventorySnapshot,
     health: AcquisitionHealth,
     mastery_facts: MasteryFacts,
+    /// Boxed: most results carry an unknown account, and the outcome enums holding a result
+    /// should not grow by its size.
+    account: Box<AccountProgress>,
 }
 
 impl AcquisitionResult {
@@ -583,6 +589,7 @@ impl AcquisitionResult {
             snapshot,
             health,
             mastery_facts: MasteryFacts::default(),
+            account: Box::default(),
         })
     }
 
@@ -595,6 +602,17 @@ impl AcquisitionResult {
 
     pub fn mastery_facts(&self) -> &MasteryFacts {
         &self.mastery_facts
+    }
+
+    /// The account sections the same response carried. All unknown unless set: results built
+    /// without a decode know nothing about the account.
+    pub fn with_account(mut self, account: AccountProgress) -> Self {
+        self.account = Box::new(account);
+        self
+    }
+
+    pub fn account(&self) -> &AccountProgress {
+        &self.account
     }
 
     pub fn snapshot(&self) -> &InventorySnapshot {
