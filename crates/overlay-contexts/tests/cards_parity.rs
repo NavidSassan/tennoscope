@@ -268,7 +268,7 @@ fn unknown_relic_path_falls_back_to_tier() {
 #[test]
 fn markup_is_escaped() {
     let d = Director::new(summary(), None);
-    let c = d.foundry_card().unwrap();
+    let c = d.foundry_card(0.0).unwrap();
     let row = c.row("BUILD NOW").unwrap();
     assert!(row.markup().contains("Sun &amp; Moon"));
     assert!(row.text().contains("Sun & Moon"));
@@ -316,7 +316,7 @@ fn mission_panel_left_only_when_actionable() {
     let c = d.card(&st, 926.5).unwrap();
     assert_eq!((c.surface, c.kind), (Surface::Left, CardKind::Mission));
     assert!(c.text().contains("Kronen Prime Blade"));
-    assert!(c.text().contains("reactant"));
+    assert_eq!(c.row("").unwrap().text(), "collect reactant to open it");
     assert!(d.card(&st, 926.5 + MISSION_SHOW + 1.0).is_none());
     let mut plan = summary();
     plan.parts.get_mut("Kronen Prime Blade").unwrap().need = false;

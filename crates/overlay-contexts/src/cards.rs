@@ -61,6 +61,9 @@ pub struct Plan {
     /// Projection path stem (`T4VoidProjectionLimboPrimeA`) -> relic name.
     pub relic_names: BTreeMap<String, String>,
     pub parts: BTreeMap<String, PartInfo>,
+    /// First goal served by each drop path; value only when that goal is G4.
+    #[serde(skip)]
+    pub reward_priorities: BTreeMap<String, (usize, Option<f64>)>,
     pub void_traces: Option<u32>,
     pub traces_to_radiant: Option<u32>,
     /// The relics carry F5's refining advice (`PlanRelic::refine`), so the cards give that and
@@ -71,6 +74,9 @@ pub struct Plan {
     pub now: Option<Vec<NowLine>>,
     /// Pre-formatted world-state lines (the Python planner's `today`).
     pub today: Vec<String>,
+    /// The live planner shares this view with the Foundry tab. Legacy summaries have no timers.
+    #[serde(skip)]
+    pub foundry: Option<foundry::FoundryView>,
     pub ready_now: Vec<String>,
     pub ready_blocked: Vec<String>,
     pub closest: Vec<Closest>,
@@ -97,6 +103,8 @@ pub struct PlanRelic {
     /// Chance in percent of a needed part at the refinement to run, and at Radiant.
     pub p: f64,
     pub p_rad: f64,
+    /// Display value instead of a drop chance when G4 drives this recommendation.
+    pub value_per_run: Option<String>,
     pub last: bool,
     pub rewards: Vec<RewardRow>,
     /// No mission drops it any more: every copy run is one fewer for good.
@@ -473,12 +481,25 @@ pub fn reward_part<'a>(plan: &'a Plan, card: &RewardCard) -> Option<&'a PartInfo
     found
 }
 
-/// Which of the reward cards (in screen order) is best for the goal: a part the goal needs, the
-/// last part of a set first, then platinum, then ducats. `None` when the plan knows none of them.
+fn reward_priority(plan: &Plan, card: &RewardCard) -> Option<(usize, Option<f64>)> {
+    if plan.reward_priorities.is_empty() {
+        return None;
+    }
+    card.paths
+        .iter()
+        .flat_map(|path| path_aliases(path))
+        .find_map(|path| plan.reward_priorities.get(&path).copied())
+}
+
+/// First goal served wins. Within a value goal, compare the chosen currency; within a part
+/// goal, prefer the last part of a set, then platinum and ducats.
 pub fn best_reward(plan: &Plan, cards: &[RewardCard]) -> Option<usize> {
     let key = |i: usize, card: &RewardCard| {
         let p = reward_part(plan, card)?;
+        let (goal, value) = reward_priority(plan, card).unwrap_or((usize::MAX, None));
         let rank = (
+            std::cmp::Reverse(goal),
+            relic_planner::order_key(value.unwrap_or(0.0)),
             p.need,
             p.need && p.last,
             (p.plat.unwrap_or(0.0) * 100.0) as i64,
@@ -918,7 +939,7 @@ impl Director {
         {
             let card = match t.kind {
                 TimedKind::Mission => self.mission_card(st),
-                TimedKind::Foundry => self.foundry_card(),
+                TimedKind::Foundry => self.foundry_card(now),
             };
             if card.is_some() {
                 return card;
@@ -946,15 +967,18 @@ impl Director {
     // --- relic picker -------------------------------------------------------------------------
 
     fn relic_line(&self, r: &PlanRelic, left: u32) -> Line {
-        let refinement = if r.use_refinement.as_deref() == Some("Radiant") {
-            Refinement::Radiant
-        } else {
-            r.refs
-                .keys()
-                .filter_map(|k| Refinement::from_word(k))
-                .max()
-                .unwrap_or(Refinement::Intact)
-        };
+        // A valuable common drop can make a lower held refinement the better pick.
+        let refinement = r
+            .use_refinement
+            .as_deref()
+            .and_then(Refinement::from_word)
+            .unwrap_or_else(|| {
+                r.refs
+                    .keys()
+                    .filter_map(|k| Refinement::from_word(k))
+                    .max()
+                    .unwrap_or(Refinement::Intact)
+            });
         let mut need: Vec<&String> = self
             .plan
             .need_relics
@@ -971,9 +995,10 @@ impl Director {
             .dim(format!("{} ×{left}", refinement.abbr()))
             .plain("  ");
         // What refining buys, next to what it gives as held.
-        line = match &r.refine {
-            Some(refine) => line.plain(pct(r.p)).dim(" → ").bold(pct(refine.p)),
-            None => line.bold(pct(r.p)),
+        line = match (&r.value_per_run, &r.refine) {
+            (Some(value), _) => line.bold(value),
+            (None, Some(refine)) => line.plain(pct(r.p)).dim(" → ").bold(pct(refine.p)),
+            (None, None) => line.bold(pct(r.p)),
         };
         for (i, nm) in need.iter().take(2).enumerate() {
             line = line.plain(if i == 0 { "  " } else { ", " });
@@ -996,7 +1021,7 @@ impl Director {
         self.plan.parts.get(part).is_some_and(|p| p.need)
     }
 
-    /// The best `n` held relics for `era` (`None`: any era) that drop a needed part, minus the
+    /// The best `n` held relics for `era` (`None`: any era) that serve a goal, minus the
     /// copies used since the plan's snapshot.
     pub fn best_relics(&self, era: Option<Era>, n: usize) -> Vec<(&PlanRelic, u32)> {
         let mut best = self
@@ -1007,7 +1032,8 @@ impl Director {
                 let left =
                     r.n.saturating_sub(self.used.get(&r.base).copied().unwrap_or(0));
                 let era_ok = era.is_none_or(|e| r.era == e.name());
-                (r.p > 0.0 && left > 0 && era_ok).then_some((r, left))
+                ((r.p > 0.0 || r.value_per_run.is_some()) && left > 0 && era_ok)
+                    .then_some((r, left))
             })
             .collect::<Vec<_>>();
         // A vaulted relic waiting for its traces goes behind every relic that can be run now;
@@ -1390,8 +1416,7 @@ impl Director {
                 .row("★")
             })
             .collect();
-        // The fissure opens the relic after 10 reactant; EE.log doesn't log the count picked up.
-        rows.push(Line::default().dim("open it: 10 reactant").row(""));
+        rows.push(Line::default().dim("collect reactant to open it").row(""));
         Some(Card {
             surface: Surface::Left,
             kind: CardKind::Mission,
@@ -1408,11 +1433,12 @@ impl Director {
 
     fn reward_card(&self, era: Option<Era>) -> Option<Card> {
         let best = best_reward(&self.plan, &self.reward_cards)?;
-        let name = &self.reward_cards[best].name;
-        let part = reward_part(&self.plan, &self.reward_cards[best])
-            .cloned()
-            .unwrap_or_default();
-        let why = if part.need && part.last {
+        let picked = &self.reward_cards[best];
+        let name = &picked.name;
+        let part = reward_part(&self.plan, picked).cloned().unwrap_or_default();
+        let why = if reward_priority(&self.plan, picked).is_some_and(|(_, value)| value.is_some()) {
+            "best value for your goal".to_owned()
+        } else if part.need && part.last {
             format!(
                 "last part{}",
                 part.for_item
@@ -1521,7 +1547,11 @@ impl Director {
         if let Some(line) = self.now_line(now, 2) {
             rows.push(Line::default().plain(line).row("NOW"));
         }
-        if !p.ready_now.is_empty() {
+        if let Some(view) = &p.foundry {
+            if let Some(line) = foundry::orbiter_line(view, (now * 1_000.0) as i64) {
+                rows.push(Line::default().plain(line).row("FOUNDRY"));
+            }
+        } else if !p.ready_now.is_empty() {
             rows.push(names_list(&p.ready_now, 3).row("BUILD"));
         }
         if let Some(c) = p.crack.first() {
@@ -1548,20 +1578,32 @@ impl Director {
         })
     }
 
-    pub fn foundry_card(&self) -> Option<Card> {
+    pub fn foundry_card(&self, now: f64) -> Option<Card> {
         let p = &self.plan;
         let mut rows = Vec::new();
-        if !p.ready_now.is_empty() {
-            rows.push(names_list(&p.ready_now, 4).row("BUILD NOW"));
+        if let Some(view) = &p.foundry {
+            if let Some(card) = foundry::card(view, (now * 1_000.0) as i64) {
+                rows.extend(
+                    card.rows
+                        .into_iter()
+                        .map(|(label, text)| Line::default().plain(text).row(&label)),
+                );
+            }
+        } else {
+            if !p.ready_now.is_empty() {
+                rows.push(names_list(&p.ready_now, 4).row("BUILD NOW"));
+            }
+            if !p.ready_blocked.is_empty() {
+                rows.push(
+                    names_list(&p.ready_blocked, 3)
+                        .dim("  (all parts held)")
+                        .row("NEED RES."),
+                );
+            }
         }
-        if !p.ready_blocked.is_empty() {
-            rows.push(
-                names_list(&p.ready_blocked, 3)
-                    .dim("  (all parts held)")
-                    .row("NEED RES."),
-            );
-        }
-        if let Some(c) = p.closest.first() {
+        if rows.len() < 4
+            && let Some(c) = p.closest.first()
+        {
             let mut line = Line::default()
                 .plain(&c.name)
                 .plain(" ")

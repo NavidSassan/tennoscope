@@ -10,6 +10,8 @@ use app_core::planner_state::{AccountRecord, Currencies, FoundryBuild};
 use foundry::FoundryView;
 use item_graph::{Exports, ItemGraph};
 use local_store::SnapshotMeta;
+use overlay_contexts::cards::{CardKind, Director};
+use overlay_contexts::eelog::{Event, EventKind, LogContext};
 use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
 
 const WF: &str = "/Lotus/Types/Recipes/WarframeRecipes/";
@@ -79,6 +81,10 @@ fn snapshot(entries: Vec<InventoryEntry>) -> InventorySnapshot {
 
 /// Plans through the shared pipeline: the sync is recorded in a fresh planner file.
 fn plan(inventory: InventorySnapshot, account: AccountRecord) -> FoundryView {
+    foundry_view(&plan_inputs(inventory, account), NOW)
+}
+
+fn plan_inputs(inventory: InventorySnapshot, account: AccountRecord) -> app_core::PlanInputs {
     let dir = tempfile::tempdir().unwrap();
     let mut core = AppCore::in_memory().unwrap();
     core.open_planner(dir.path()).unwrap();
@@ -90,7 +96,7 @@ fn plan(inventory: InventorySnapshot, account: AccountRecord) -> FoundryView {
     )
     .unwrap();
     core.set_item_graph(graph());
-    foundry_view(&core.plan_inputs().expect("plan inputs"), NOW)
+    core.plan_inputs().expect("plan inputs")
 }
 
 /// Main blueprint, Chassis and Neuroptics built, five Orokin Cells; Systems as given.
@@ -130,6 +136,70 @@ fn account(builds: Vec<FoundryBuild>, credits: u64) -> AccountRecord {
         },
         ..AccountRecord::default()
     }
+}
+
+#[test]
+fn overlay_shows_finished_builds_at_the_deadline_without_another_sync() {
+    let built = entry(
+        &format!("{WF}TestPrimeSystemsComponent"),
+        Category::PrimePart,
+        1,
+        None,
+    );
+    let inputs = plan_inputs(
+        frame_with(built, 0),
+        account(
+            vec![
+                FoundryBuild {
+                    recipe: FORMA_BP.into(),
+                    completes_at_ms: Some(NOW + 1_000),
+                },
+                FoundryBuild {
+                    recipe: format!("{WF}TestPrimeHelmetBlueprint"),
+                    completes_at_ms: None,
+                },
+            ],
+            100_000,
+        ),
+    );
+    let now = NOW as f64 / 1_000.0;
+    let plan = inputs.overlay_plan(NOW);
+    let mut d = Director::new(plan.clone(), None);
+    let mut log = LogContext::new();
+    for line in
+        include_str!("../../overlay-contexts/tests/fixtures/eelog_client_fissure.log").lines()
+    {
+        for event in log.feed(line) {
+            if event.kind == EventKind::FoundryOpen {
+                d.on_event(&event, log.state(), now);
+                let before = d.card(log.state(), now).unwrap();
+                assert_eq!(before.kind, CardKind::Foundry);
+                assert!(before.row("READY").is_none());
+                assert_eq!(before.row("BUILD NOW").unwrap().text(), "Test Prime");
+                let after = d.card(log.state(), now + 1.0).unwrap();
+                assert_eq!(after.row("READY").unwrap().text(), "Forma");
+
+                let mut orbiter = Director::new(plan, None);
+                // Keep the existing Orbiter sync trigger; time passes without updating the plan.
+                orbiter.on_event(
+                    &Event {
+                        kind: EventKind::InventorySync,
+                        ..event
+                    },
+                    log.state(),
+                    now - 91.0,
+                );
+                let before = orbiter.card(log.state(), now).unwrap();
+                assert_eq!(before.kind, CardKind::Orbiter);
+                assert!(before.text().contains("Build Test Prime"));
+                assert!(!before.text().contains("Forma"));
+                let after = orbiter.card(log.state(), now + 1.0).unwrap();
+                assert!(after.text().contains("Ready: Forma · build Test Prime"));
+                return;
+            }
+        }
+    }
+    panic!("fixture did not open the Foundry");
 }
 
 #[test]

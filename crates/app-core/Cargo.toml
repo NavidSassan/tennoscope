@@ -17,6 +17,7 @@ thiserror.workspace = true
 local-store = { path = "../local-store" }
 mods-planner = { path = "../mods-planner" }
 now-feed = { path = "../now-feed" }
+overlay-contexts = { path = "../overlay-contexts" }
 planner-state = { path = "../planner-state" }
 progression = { path = "../progression" }
 completion = { path = "../completion" }

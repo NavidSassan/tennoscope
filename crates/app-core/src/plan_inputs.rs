@@ -61,6 +61,8 @@ pub struct PlanInputs {
 pub struct Steering<'a> {
     pub wants: std::borrow::Cow<'a, Wants>,
     pub plan: std::borrow::Cow<'a, RelicPlan>,
+    /// Also carries G4, which the overlay ranks separately with the Wishlist value model.
+    pub(crate) goals: Vec<Goal>,
 }
 
 impl PlanInputs {
@@ -69,8 +71,8 @@ impl PlanInputs {
     /// F5's plan for the single goal otherwise.
     ///
     /// The list is resolved as the tab resolves it: finished targets dropped, completion last
-    /// as the fallback. A max-value goal names no part, so it steers nothing here; the
-    /// completion fallback covers what it would.
+    /// as the fallback. A max-value goal names no part, so it stays in `goals` but does not
+    /// contribute to `wants` or the F5 `plan`.
     pub fn steering(&self) -> Steering<'_> {
         use std::borrow::Cow;
         let resolved = wishlist::resolve(&self.goals, |path| {
@@ -80,10 +82,16 @@ impl PlanInputs {
                 .find(|set| set.path == path)
                 .map(|set| set.state)
         });
-        if resolved.goals.len() < 2 {
+        if resolved.goals.len() == 1
+            && self
+                .goals
+                .first()
+                .is_none_or(|entry| entry.goal == Goal::Completion)
+        {
             return Steering {
                 wants: Cow::Borrowed(&self.wants),
                 plan: Cow::Borrowed(&self.relic_plan),
+                goals: resolved.goals,
             };
         }
         let scoring = match self.settings.scoring {
@@ -116,6 +124,7 @@ impl PlanInputs {
         Steering {
             wants: Cow::Owned(wants),
             plan: Cow::Owned(plan),
+            goals: resolved.goals,
         }
     }
 }

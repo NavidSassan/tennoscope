@@ -595,7 +595,8 @@ fn rarity(intact_pct: f64) -> Rarity {
     }
 }
 
-fn reward_views(relic: &Relic, wants: &Wants) -> Vec<RewardView> {
+/// A relic's drops, most common first, including drops outside the current goal.
+pub fn reward_views(relic: &Relic, wants: &Wants) -> Vec<RewardView> {
     let mut views: Vec<RewardView> = relic
         .rewards
         .iter()

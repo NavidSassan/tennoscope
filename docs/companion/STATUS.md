@@ -2310,3 +2310,23 @@ the code afterwards; the others are the audit's and still to verify.
   `cargo clippy --workspace --all-targets -- -D warnings` both stopped at `gdk-sys` because this
   orb lacks the `gdk-3.0` development library (`sudo apt install libgtk-3-dev` on Debian/Ubuntu).
   Native Tauri verification remains open; see `packaging/README.md` for the full prerequisites.
+## F9 and F10: goal-aware cards and Foundry claims (2026-12-07)
+
+- F10: The Foundry and Orbiter cards read the same Foundry view as `FoundryPanel`. They show
+  finished builds before what to start. Known deadlines turn into claim advice on the overlay's
+  clock while the card is open, without an inventory refresh. A missing deadline is not a claim.
+  A claim or a new build still needs a new stored snapshot to be reflected.
+- F9: The host and client EE.log fixtures contain no reactant pickup count. The mission card
+  says "collect reactant to open it" without a number. No new game reads.
+- F9: TAKE follows the first goal that the reward serves, with completion last. NEXT and the
+  picker keep F5's priority plan for part goals. When Max Value is on the list, they use the
+  Wishlist's expected value at held refinements in the chosen currency, including relics that
+  don't drop a missing part. The overlay reranks when the price or ducat table arrives or changes.
+  These changes do not alter reward, NEXT, or picker timing. F8's fissure ranking is unchanged.
+- Fixture tests failed before the fixes and pass after them. The native card renderer was checked
+  at 1080p using the replayed cards. A live game test is still open.
+- `cargo fmt --all --check` and `pnpm check` passed. Clippy and tests passed for `app-core`,
+  `overlay-contexts`, `foundry`, `wishlist`, and `relic-planner` (337 tests passed, 5 ignored).
+  `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace` both stopped
+  at `gdk-sys`: `pkg-config` could not find `gdk-3.0`. On Debian, the missing development package
+  is available via `sudo apt-get install --no-install-recommends libgtk-3-dev`.

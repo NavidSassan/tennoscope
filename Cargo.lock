@@ -122,6 +122,7 @@ dependencies = [
  "log",
  "mods-planner",
  "now-feed",
+ "overlay-contexts",
  "planner-state",
  "progression",
  "relic-planner",
@@ -3941,12 +3942,14 @@ name = "overlay-contexts"
 version = "0.14.0"
 dependencies = [
  "completion",
+ "foundry",
  "memchr",
  "regex",
  "relic-planner",
  "serde",
  "serde_json",
  "tempfile",
+ "wishlist",
 ]
 
 [[package]]

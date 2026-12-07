@@ -172,36 +172,14 @@ fn plan_with(sets: &[SetProgress]) -> overlay_contexts::cards::Plan {
 }
 
 #[test]
-fn sets_with_every_part_held_split_by_whether_they_can_be_built_now() {
-    let mut cells_short = set("Paris Prime", SetState::AllParts, &[]);
-    cells_short.build_resources = vec![completion::ResourceCount {
-        path: "/Lotus/Types/Items/MiscItems/OrokinCell".to_owned(),
-        name: "Orokin Cell".to_owned(),
-        held: 2,
-        needed: 5,
-    }];
-    let mut cells_held = set("Lex Prime", SetState::AllParts, &[]);
-    cells_held.build_resources = vec![completion::ResourceCount {
-        path: "/Lotus/Types/Items/MiscItems/OrokinCell".to_owned(),
-        name: "Orokin Cell".to_owned(),
-        held: 5,
-        needed: 5,
-    }];
-    let mut credits_short = set("Braton Prime", SetState::AllParts, &[]);
-    credits_short.credits_short = Some(9_000);
+fn only_built_unmastered_gear_is_listed_to_level() {
     let plan = plan_with(&[
-        cells_short,
-        cells_held,
-        credits_short,
         set("Burston Prime", SetState::AllParts, &[]),
         set("Fang Prime", SetState::Building, &[]),
         set("Bronco Prime", SetState::Built, &[]),
         set("Akbronco Prime", SetState::Mastered, &[]),
         set("Kronen Prime", SetState::SomeParts, &["Kronen Prime Blade"]),
     ]);
-    assert_eq!(plan.ready_now, ["Burston Prime", "Lex Prime"]);
-    assert_eq!(plan.ready_blocked, ["Braton Prime", "Paris Prime"]);
-    // Built and not mastered: bring it along to level.
     assert_eq!(plan.level, ["Bronco Prime"]);
 }
 

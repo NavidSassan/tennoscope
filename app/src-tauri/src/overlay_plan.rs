@@ -1,7 +1,7 @@
 //! F9's plan from the planner itself: F7's `AppCore::plan_inputs` (F3's latest sync, F4's sets,
 //! F5's relic plan) adapted to the overlay's [`Plan`], with F8's NOW line built from the same
-//! inputs. Recomputed only when the planner file changes (a sync was recorded, a goal or setting
-//! changed) or while no plan is available yet; the NOW line is refreshed once a minute.
+//! inputs. Recomputed when the planner file or value tables change, or while no plan is available
+//! yet; the NOW line is refreshed once a minute.
 
 use std::{
     path::PathBuf,
@@ -10,7 +10,6 @@ use std::{
 };
 
 use overlay_contexts::{
-    adapt::{PlannerInput, plan_from},
     cards::{NowLine, Plan},
     eelog::RelicNameFn,
 };
@@ -30,6 +29,7 @@ pub struct PlannerPlans {
     app: AppHandle,
     planner_file: PathBuf,
     seen: Option<SystemTime>,
+    seen_values: u64,
     tried: Option<Instant>,
     /// The adapted plan without its NOW lines, its time, the relic names, and the feed's side.
     current: Option<(Plan, f64, RelicNameFn, Arc<PlannerSide>)>,
@@ -43,6 +43,7 @@ impl PlannerPlans {
             app,
             planner_file: app_core::planner_state::path_in(app_data),
             seen: None,
+            seen_values: 0,
             tried: None,
             current: None,
             now_at: None,
@@ -55,10 +56,15 @@ impl PlannerPlans {
         let modified = std::fs::metadata(&self.planner_file)
             .and_then(|m| m.modified())
             .ok();
+        let values = self
+            .shared
+            .try_lock()
+            .map_or(self.seen_values, |rt| rt.core.planner_value_revision());
         let retry = self.current.is_none() && self.tried.is_none_or(|t| t.elapsed() >= RETRY);
         let mut changed = false;
-        if self.tried.is_none() || modified != self.seen || retry {
+        if self.tried.is_none() || modified != self.seen || values != self.seen_values || retry {
             self.seen = modified;
+            self.seen_values = values;
             self.tried = Some(Instant::now());
             let before = self.current.is_some();
             self.current = self.compute();
@@ -77,27 +83,20 @@ impl PlannerPlans {
     }
 
     fn compute(&self) -> Option<(Plan, f64, RelicNameFn, Arc<PlannerSide>)> {
-        // The planner pipeline runs under the runtime lock, as F7's own views do; only here,
-        // on this worker's thread, and only when the planner file changed.
+        // Read one stored snapshot under the lock, then rank and plan builds off the UI thread.
         let runtime = self.shared.lock().ok()?;
         let inputs = runtime.core.plan_inputs().ok()?;
+        drop(runtime);
         let synced = inputs.sync.info.observed_at as f64;
-        // The picker, the best reward and the next relic follow the whole goal list (F17).
-        let steering = inputs.steering();
-        let plan = plan_from(&PlannerInput {
-            relics: &inputs.relics,
-            plan: &steering.plan,
-            wants: &steering.wants,
-            prices: &inputs.prices,
-            synced: Some(synced),
-            sets: &inputs.sets.sets,
-        });
+        let now_ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX));
+        let plan = inputs.overlay_plan(now_ms);
         let side = Arc::new(app_core::now_inputs::now_inputs(&inputs));
         // F1 decodes EE.log's projection paths, Requiem's included.
         let graph = Arc::clone(&inputs.graph);
         let names: RelicNameFn =
             Arc::new(move |path: &str| graph.decode_relic(path).and_then(|relic| relic.base));
-        drop(runtime);
         let at = self
             .seen
             .and_then(|m| m.duration_since(UNIX_EPOCH).ok())

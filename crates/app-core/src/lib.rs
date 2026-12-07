@@ -8,6 +8,7 @@ mod planner_sync;
 pub use planner_sync::account_record;
 mod mastery_report;
 pub mod now_inputs;
+mod overlay_plan;
 mod plan_inputs;
 mod plan_sections;
 pub mod planner_foundry;
@@ -67,6 +68,7 @@ pub struct AppCore {
     health: HealthView,
     prices: Option<Arc<PriceTable>>,
     ducats: Option<Arc<DucatTable>>,
+    planner_value_revision: u64,
     live: Option<MarketPriceCache>,
     pricing: Option<PricingProgress>,
     market_account: MarketAccountView,
@@ -181,6 +183,7 @@ impl AppCore {
             health: HealthView::phase_one()?,
             prices: None,
             ducats: None,
+            planner_value_revision: 0,
             live: None,
             pricing: None,
             market_account: MarketAccountView::unlinked(),
@@ -235,12 +238,19 @@ impl AppCore {
     /// because the view is rebuilt every 2.5 seconds and the table changes once a day.
     pub fn set_collection_prices(&mut self, prices: Arc<PriceTable>) {
         self.prices = Some(prices);
+        self.planner_value_revision += 1;
     }
 
     /// The catalogue's ducat values, once the catalogue has loaded. Held like the price table and
     /// for the same reason: the values move with each new Prime Access, not between renders.
     pub fn set_collection_ducats(&mut self, ducats: Arc<DucatTable>) {
         self.ducats = Some(ducats);
+        self.planner_value_revision += 1;
+    }
+
+    /// Price tables can arrive after the overlay has read the planner file.
+    pub fn planner_value_revision(&self) -> u64 {
+        self.planner_value_revision
     }
 
     /// The live price cache, shared with the reward overlay. Cheap to clone and entries expire on
