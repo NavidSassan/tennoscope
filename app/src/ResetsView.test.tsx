@@ -1,7 +1,8 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { ResetsReport } from './backend'
-import { ResetsContent, timeLeft, utcDay } from './ResetsView'
+import { ResetsContent } from './ResetsView'
+import { timeLeft, utcDay } from './resets'
 
 afterEach(cleanup)
 

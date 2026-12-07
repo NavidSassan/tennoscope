@@ -1646,8 +1646,8 @@ runtime.
   nothing wanted. `cdn.jsdelivr.net` and `wiki.warframe.com` are in F1's `NETWORK_HOSTS` and the
   README table.
 - `ResetsView` is a panel and adds no row to the primary navigation (the coordinator ruled out
-  new nav rows; F7's Planner tab is the eighth). Nothing mounts it yet; it becomes a fifth
-  "Resets" button in the Planner tab's view strip.
+  new nav rows; F7's Planner tab is the eighth). It is the fifth button, "Resets", in the
+  Planner tab's view strip.
 - Still open: the switch from `report::world_from_warframestat` to F8's `now-feed` snapshot, the
   weekly decoder and its F3 migration, the `reset_mark` migration for manual ticks, and feeding
   `buy::vendor_offers` into F1's graph with `add_offer`.

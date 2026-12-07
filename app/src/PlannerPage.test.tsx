@@ -260,6 +260,15 @@ describe('views', () => {
     expect(verdicts).toEqual(['refine', 'refine', 'later', 'no'])
   })
 
+  it('shows F14 as a fifth planner view, with no row of its own in the primary navigation', async () => {
+    const user = userEvent.setup()
+    await open()
+    expect(screen.queryByRole('region', { name: 'Resets' })).not.toBeInTheDocument()
+    await user.click(within(screen.getByRole('group', { name: 'Planner views' })).getByRole('button', { name: /Resets/ }))
+    expect(screen.getByRole('region', { name: 'Resets' })).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Sets' })).not.toBeInTheDocument()
+  })
+
   it('lists routes with the wiki credit next to wiki text, and toggles the sources', async () => {
     const user = userEvent.setup()
     await open()

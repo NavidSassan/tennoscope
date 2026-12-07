@@ -7,6 +7,7 @@ import { readyBuilds } from './foundry'
 import { NowPanel } from './NowPanel'
 import { isAugment } from './mods'
 import { ModsView } from './ModsView'
+import { ResetsView } from './ResetsView'
 import { stampReading } from './freshness'
 import {
   addPlannerGoal,
@@ -46,13 +47,13 @@ import {
   type SourceId,
 } from './planner'
 
-type PlanView = 'sets' | 'relics' | 'refining' | 'routes' | 'foundry' | 'mods'
+type PlanView = 'sets' | 'relics' | 'refining' | 'routes' | 'foundry' | 'mods' | 'resets'
 
 /** Rows a view shows before "Show all": what fits one screen at the shipped 760px height, so the
  * answer and its runners-up are read in one look, without scrolling. */
 export const PLAN_ROWS = 8
 
-const viewLabel: Record<PlanView, string> = { sets: 'Sets', relics: 'Relics', refining: 'Refining', routes: 'Routes', foundry: 'Foundry', mods: 'Mods' }
+const viewLabel: Record<PlanView, string> = { sets: 'Sets', relics: 'Relics', refining: 'Refining', routes: 'Routes', foundry: 'Foundry', mods: 'Mods', resets: 'Resets' }
 
 const sourceLabel: Record<SourceId, string> = {
   inventory: 'Inventory',
@@ -144,7 +145,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
         <LeadBand plan={plan}/>
         <NowPanel snapshotAt={snapshotAt} sourcesRevision={sourcesRevision}/>
         <div className="shield-strip plan-views" role="group" aria-label="Planner views">
-          {(['sets', 'relics', 'refining', 'routes', 'foundry', 'mods'] as const).map(item => <button
+          {(['sets', 'relics', 'refining', 'routes', 'foundry', 'mods', 'resets'] as const).map(item => <button
             type="button"
             key={item}
             className="shield"
@@ -156,6 +157,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
         {view === 'relics' && <RelicsPanel plan={plan} busy={busy} onScoring={scoring => change(() => setPlannerScoring(scoring), 'Could not change the scoring.')}/>}
         {view === 'refining' && <RefiningPanel plan={plan}/>}
         {view === 'mods' && <ModsView view={plan.mods} rows={PLAN_ROWS}/>}
+        {view === 'resets' && <ResetsView/>}
         {view === 'routes' && <RoutesPanel plan={plan} busy={busy} onSources={sources => change(() => setPlannerSources(sources), 'Could not change the sources.')}/>}
         {view === 'foundry' && <FoundryPanel view={plan.foundry} now={now}/>}
         <FreshnessPanel rows={plan.freshness}/>
@@ -164,6 +166,8 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
 }
 
 function viewCount(plan: PlannerView, view: PlanView, now: number): string {
+  // F14 reads its own report, not the plan; it has no count to show here.
+  if (view === 'resets') return '·'
   const section = plan[view]
   if (!section.available) return '–'
   if (view === 'sets') return String(filterSets(plan.sets.sets, { group: 'started', gear: 'all', prime: 'all' }).length)
