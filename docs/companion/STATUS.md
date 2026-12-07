@@ -1955,3 +1955,30 @@ planner file. The worldstate, Public Export, drop tables and daily prices were f
   - A fourth wrapped row in the picker card would reach the "Select a Relic" text.
   - Nothing starts the drawer with the app, and the Python overlay still draws its own cards
     until the player stops it.
+
+## First live run of the overlay, and two fixes from it (2026-12-07, local)
+
+- **Live on the player's Hyprland**, Overlay mode, as a client in a public Omnia survival: the
+  feed followed mission, reward screen, end of mission, loading, Orbiter and Foundry, and the
+  drawer drew the in-mission card (the equipped relic's needed drops and the reactant line) on
+  the left edge, 27 px under the mission timer, over no HUD element. The installed TennoScope
+  0.14.0 and the Python overlay were stopped for the session, with the player's consent: both
+  use the app's single-instance name, and the Python overlay restarts 0.14.0 whenever the game
+  runs without it.
+- **The Foundry and Orbiter cards were empty.** `overlay_contexts::adapt::plan_from` filled the
+  relic rows only. It now takes F4's sets: `ready_now` (every part held, resources and credits
+  there), `ready_blocked`, `level` (built, not mastered) and the three closest started sets
+  with each missing part's source (a held relic, else one that still drops, else a trade), as
+  plan.py's summary has them. Two tests, written from the inputs.
+- **A set ready to build was not on the set list** (reported by the second tester with a
+  Sarofang, every part held). The list opened on "Started", which is `some_parts` only, so a
+  finished set sat behind another button. It now opens on "Do next": builds that can start now
+  first, then the started sets in F4's order. One test; rendered headlessly on the seeded data
+  (Sarofang Prime 3/3 leads, the 5/6 sets follow).
+- **Checks:** the four checks (1,728 Rust tests) and the release build pass at `fb4169a`.
+- **Open, seen live:**
+  - No card on the reward screen: no reward names reached the director, so O2 never showed.
+  - The picker and Orbiter slots of the drawer are still unseen over the live game.
+  - The loading card's "bring one" row, the mastery row and the session rows of the Orbiter
+    card are not filled by the planner's plan (`mastery`, `delta_session`, `delta_last`).
+  - No Full-mode Refresh yet, so the planner still works on the inventory of 2026-12-06.
