@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { DuoPanel } from './DuoPanel'
@@ -23,12 +23,14 @@ import {
   gearTypeLabel,
   getPlannerView,
   goalLabel,
+  livePriceNote,
   movePlannerGoal,
   partLabel,
   partsFraction,
   percent,
   REFINEMENTS,
   refinementLabel,
+  refreshLivePrices,
   removePlannerGoal,
   routeLabel,
   ECONOMIES,
@@ -96,6 +98,10 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
   const [plan, setPlan] = useState<PlannerView | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [liveNote, setLiveNote] = useState<string | null>(null)
+  const [pricing, setPricing] = useState(false)
+  const pricingRef = useRef(false)
+  const stopPricing = useRef(false)
   const [view, setView] = useState<PlanView>('sets')
   // The Foundry view's clock: builds turn ready between syncs without a refresh.
   const [now, setNow] = useState(() => Date.now())
@@ -153,6 +159,39 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
     }
   }, [])
 
+  // Leaving the page ends a refresh at its current batch instead of asking on unseen.
+  useEffect(() => () => { stopPricing.current = true }, [])
+
+  // The player's press, never a timer: batches of public reads until nothing is due, the plan
+  // read again after each so the buy routes fill in as they are priced. It runs beside the
+  // other controls rather than under `busy`, because a long list takes a couple of minutes.
+  const livePrices = useCallback(async () => {
+    if (pricingRef.current) { stopPricing.current = true; return }
+    pricingRef.current = true
+    stopPricing.current = false
+    setPricing(true)
+    setLiveNote('Asking warframe.market…')
+    const total = { asked: 0, remaining: 0, rate_limited: false }
+    try {
+      for (;;) {
+        const batch = await refreshLivePrices()
+        total.asked += batch.asked
+        total.remaining = batch.remaining
+        total.rate_limited = batch.rate_limited
+        setPlan(await getPlannerView())
+        // A batch that asked nothing with listings still due would loop for ever: stop on it.
+        const more = batch.remaining > 0 && batch.asked > 0 && !batch.rate_limited && !stopPricing.current
+        setLiveNote(livePriceNote(total, more))
+        if (!more) break
+      }
+    } catch {
+      setLiveNote('warframe.market could not be reached. The prices shown are the last ones read.')
+    } finally {
+      pricingRef.current = false
+      setPricing(false)
+    }
+  }, [])
+
   return <section className="page planner" aria-labelledby="planner-title">
     <div className="mark-head">
       <h1 id="planner-title" className="mark">Planner</h1>
@@ -187,7 +226,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
         {view === 'mods' && <ModsView view={plan.mods} rows={PLAN_ROWS}/>}
         {view === 'resets' && <ResetsView/>}
         {view === 'duo' && <DuoPanel planRevision={`${planRevision}|${snapshotAt}|${sourcesRevision}`}/>}
-        {view === 'routes' && <RoutesPanel plan={plan} busy={busy} onSources={sources => change(() => setPlannerSources(sources), 'Could not change the sources.')}/>}
+        {view === 'routes' && <RoutesPanel plan={plan} busy={busy} pricing={pricing} liveNote={liveNote} onLivePrices={() => { void livePrices() }} onSources={sources => change(() => setPlannerSources(sources), 'Could not change the sources.')}/>}
         {view === 'foundry' && <FoundryPanel view={plan.foundry} now={now}/>}
         <FreshnessPanel rows={plan.freshness}/>
       </>}
@@ -569,7 +608,7 @@ function RefineRow({ entry }: { entry: RefineAdvice }) {
   </tr>
 }
 
-function RoutesPanel({ plan, busy, onSources }: { plan: PlannerView; busy: boolean; onSources: (sources: PlannerView['settings']['sources']) => void }) {
+function RoutesPanel({ plan, busy, pricing, liveNote, onLivePrices, onSources }: { plan: PlannerView; busy: boolean; pricing: boolean; liveNote: string | null; onLivePrices: () => void; onSources: (sources: PlannerView['settings']['sources']) => void }) {
   const { routes } = plan
   const { shown, more } = useCut(routes.items)
   if (!routes.available) return <Unavailable what="Routes" reason={null}/>
@@ -579,6 +618,8 @@ function RoutesPanel({ plan, busy, onSources }: { plan: PlannerView; busy: boole
       <div className="tally" role="group" aria-label="Sources">
         {([['everything', 'Every source'], ['relics_only', 'Relics only']] as const).map(([sources, label]) => <button type="button" key={sources} disabled={busy || !plan.goals_available} aria-pressed={plan.settings.sources === sources} onClick={() => onSources(sources)}>{label}</button>)}
       </div>
+      <button type="button" className="stamp" disabled={routes.items.length === 0} aria-pressed={pricing} onClick={onLivePrices}><span>{pricing ? 'Stop asking' : 'Refresh live prices'}</span></button>
+      {liveNote && <span className="register-line" aria-live="polite">{liveNote}</span>}
       {routes.hidden_by_sources > 0 && <span className="register-line">{routes.hidden_by_sources} item{routes.hidden_by_sources === 1 ? '' : 's'} hidden: no relic drops {routes.hidden_by_sources === 1 ? 'it' : 'them'}</span>}
     </div>
     {routes.items.length > 0 && <>

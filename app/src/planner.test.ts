@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fixture from './planner.fixture.json'
-import { closestSet, durationLabel, filterSets, goalLabel, plannedGoalLabel, runValueLabel, sameGoal, wishlistActive, type WishRelic, partLabel, partsFraction, percent, refineTotals, routeLabel, sourcesRevision, targetChoices, type PlannerView, type RefineAdvice, type SetProgress } from './planner'
+import { closestSet, durationLabel, filterSets, goalLabel, plannedGoalLabel, runValueLabel, sameGoal, wishlistActive, type WishRelic, partLabel, partsFraction, percent, refineTotals, routeLabel, sourcesRevision, targetChoices, type PlannerView, type RefineAdvice, type SetProgress, livePriceNote } from './planner'
 
 // The payload the backend's shape test (crates/app-core/tests/planner_view.rs) pins, cut from the
 // real account the Python planner was run on.
@@ -189,6 +189,17 @@ describe('routeLabel', () => {
     expect(routeLabel({ kind: 'buy', total_live: 9, unit_daily: null, total_daily: null })).toBe('Buy 9p live')
     expect(routeLabel({ kind: 'buy', total_live: null, unit_daily: 5, total_daily: 10 })).toBe('Buy ~10p')
     expect(routeLabel({ kind: 'buy', total_live: null, unit_daily: null, total_daily: null })).toBe('Buy (no price yet)')
+  })
+
+  it('says what one press of the live-price refresh did', () => {
+    expect(livePriceNote({ asked: 60, remaining: 85, rate_limited: false })).toBe('Asked warframe.market about 60 items; 85 more to ask: press again.')
+    expect(livePriceNote({ asked: 1, remaining: 0, rate_limited: false })).toBe('Asked warframe.market about 1 item. Live prices are up to date.')
+    expect(livePriceNote({ asked: 0, remaining: 0, rate_limited: false })).toBe('Live prices are up to date.')
+    // A 429 is the server asking for a pause, not a failure: say so and say what is left.
+    expect(livePriceNote({ asked: 12, remaining: 30, rate_limited: true })).toBe('warframe.market asked for a pause after 12 items; 30 more to ask: try again in a minute.')
+    expect(livePriceNote({ asked: 0, remaining: 30, rate_limited: true })).toBe('warframe.market asked for a pause; 30 more to ask: try again in a minute.')
+    // While the press is still working through the list, it says how far it is.
+    expect(livePriceNote({ asked: 60, remaining: 85, rate_limited: false }, true)).toBe('Asking warframe.market: 60 done, 85 to go…')
   })
 
   it('reads vendor, standing, market and research routes', () => {

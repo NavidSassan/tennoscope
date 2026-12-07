@@ -462,6 +462,95 @@ fn a_vendor_in_the_worldstate_becomes_a_route_while_in_stock() {
     assert!(vendor_routes(&core, AKVASTO_PRIME_LINK).is_empty());
 }
 
+const VASTO_PRIME_BLUEPRINT: &str = "/Lotus/Types/Recipes/Weapons/VastoPrimeBlueprint";
+
+fn live_total(core: &AppCore, path: &str) -> Option<u64> {
+    view_json(core)["routes"]["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .find(|item| item["path"] == path)
+        .expect("the part is routed")["routes"]
+        .as_array()
+        .expect("routes")
+        .iter()
+        .find(|route| route["kind"] == "buy")
+        .and_then(|route| route["total_live"].as_u64())
+}
+
+/// Found by the audit: the routes were always planned with no live orders, so "Buy" never showed
+/// what warframe.market's sellers ask right now.
+#[test]
+fn live_sell_orders_price_the_buy_route_for_the_copies_still_needed() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = planned(dir.path());
+    assert_eq!(live_total(&core, AKVASTO_PRIME_LINK), None);
+    assert_eq!(live_total(&core, VASTO_PRIME_BLUEPRINT), None);
+
+    // A lot of two for 14p, one copy for 9p and three single copies at 12p.
+    let lots = vec![
+        economy::LotOffer {
+            platinum: 14,
+            per_trade: 2,
+            quantity: 2,
+        },
+        economy::LotOffer {
+            platinum: 9,
+            per_trade: 1,
+            quantity: 1,
+        },
+        economy::LotOffer {
+            platinum: 12,
+            per_trade: 1,
+            quantity: 3,
+        },
+    ];
+    core.set_live_offers(
+        [AKVASTO_PRIME_LINK, VASTO_PRIME_BLUEPRINT]
+            .into_iter()
+            .map(|path| (path.to_owned(), lots.clone()))
+            .collect(),
+    );
+    // One link is missing: the single copy at 9p, not half the lot of two (7p nobody sells at).
+    assert_eq!(live_total(&core, AKVASTO_PRIME_LINK), Some(9));
+    // Two Vasto Prime blueprints are missing: the lot of two at 14p beats 9p + 12p.
+    assert_eq!(live_total(&core, VASTO_PRIME_BLUEPRINT), Some(14));
+
+    // Orders that cannot supply the count are not a price for it.
+    core.set_live_offers(
+        [(
+            VASTO_PRIME_BLUEPRINT.to_owned(),
+            vec![economy::LotOffer {
+                platinum: 9,
+                per_trade: 1,
+                quantity: 1,
+            }],
+        )]
+        .into_iter()
+        .collect(),
+    );
+    assert_eq!(live_total(&core, VASTO_PRIME_BLUEPRINT), None);
+    assert_eq!(live_total(&core, AKVASTO_PRIME_LINK), None);
+}
+
+/// The shell asks warframe.market about these: every missing part and short resource, once.
+#[test]
+fn the_paths_to_price_are_the_needs_of_the_plan() {
+    let dir = tempfile::tempdir().expect("dir");
+    let core = planned(dir.path());
+    let paths = core.market_need_paths();
+    assert!(paths.iter().any(|path| path == AKVASTO_PRIME_LINK));
+    assert!(paths.iter().any(|path| path == VASTO_PRIME_BLUEPRINT));
+    let unique: std::collections::BTreeSet<&String> = paths.iter().collect();
+    assert_eq!(unique.len(), paths.len());
+    assert!(
+        AppCore::in_memory()
+            .expect("core")
+            .market_need_paths()
+            .is_empty()
+    );
+}
+
 #[test]
 fn the_wiki_row_reports_the_local_cache() {
     let mut core = AppCore::in_memory().expect("core");

@@ -90,6 +90,9 @@ pub struct AppCore {
     wiki: source_planner::wiki::WikiCache,
     /// What Baro and Varzia sell now, as the last worldstate named it (F6's stock routes).
     vendor_stock: Vec<source_planner::StockOffer>,
+    /// warframe.market's live in-game sell lots by item path, as the shell last read them and
+    /// still young enough to call live (F6's buy route).
+    live_offers: std::collections::BTreeMap<String, Vec<economy::LotOffer>>,
 }
 
 /// A snapshot of what mastery marks may say, taken once per overlay publish.
@@ -189,6 +192,7 @@ impl AppCore {
             pending_planner_sync: None,
             wiki: source_planner::wiki::WikiCache::default(),
             vendor_stock: Vec::new(),
+            live_offers: std::collections::BTreeMap::new(),
             mastery_facts: None,
             reads_inventory: false,
         })

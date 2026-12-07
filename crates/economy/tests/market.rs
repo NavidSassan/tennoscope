@@ -3,7 +3,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use economy::{LotOffer, RIVEN_SEARCH_GAP, fetch_order_book, fetch_riven_auctions, live_offers};
+use economy::{
+    LotOffer, MarketQuoteCache, RIVEN_SEARCH_GAP, fetch_order_book, fetch_riven_auctions,
+    live_offers, refresh_offers,
+};
 use warframe_acquisition::{MARKET_MIN_GAP, RequestPacer};
 use warframe_market::{MarketError, MarketItems, MarketRequest, MarketResponse, MarketTransport};
 
@@ -201,4 +204,73 @@ fn concurrent_riven_searches_leave_at_least_the_search_gap_apart() {
     let gap = sent[1] - sent[0];
     assert!(gap >= RIVEN_SEARCH_GAP, "searches left {gap:?} apart");
     assert!(gap < RIVEN_SEARCH_GAP + Duration::from_secs(2));
+}
+
+const BRATON: &str = "/Lotus/Types/Recipes/Weapons/BratonPrimeBlueprint";
+const LOKI: &str = "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeSystemsBlueprint";
+/// A relic is listed per refinement; this is the Radiant one.
+const AXI: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionAPlatinum";
+
+fn paths(list: &[&str]) -> Vec<String> {
+    list.iter().map(|path| (*path).to_owned()).collect()
+}
+
+/// One refresh asks at most `limit` listings, says how many are still due, and an item nobody
+/// sells is remembered as asked so the next press spends its request elsewhere.
+#[test]
+fn a_refresh_asks_only_what_is_due_and_within_its_limit() {
+    let mut cache = MarketQuoteCache::default();
+    let wanted = paths(&[BRATON, "/Lotus/Types/Recipes/Weapons/Unlisted", LOKI, AXI]);
+
+    let transport = FakeTransport::new(vec![
+        reply(200, &top(4)),
+        reply(200, r#"{"data":{"sell":[]}}"#),
+    ]);
+    let first = refresh_offers(&transport, &items(), &mut cache, &wanted, 2, 1_000);
+    assert_eq!((first.asked, first.remaining, first.stopped), (2, 1, None));
+    assert_eq!(
+        transport.urls(),
+        [
+            "https://api.warframe.market/v2/orders/itemId/braton_bp/top",
+            "https://api.warframe.market/v2/orders/itemId/loki_sys/top"
+        ]
+    );
+    assert_eq!(cache.fresh_offers(1_000).len(), 1);
+    assert_eq!(cache.fresh_offers(1_000)[BRATON][0].platinum, 4);
+
+    // The second press asks only the one listing still due: not the priced one, not the one
+    // with no seller, and never the item warframe.market does not list.
+    let transport = FakeTransport::new(vec![reply(200, &top(30))]);
+    let second = refresh_offers(&transport, &items(), &mut cache, &wanted, 2, 1_060);
+    assert_eq!(
+        (second.asked, second.remaining, second.stopped),
+        (1, 0, None)
+    );
+    assert_eq!(
+        transport.urls(),
+        ["https://api.warframe.market/v2/orders/itemId/axi_a1/top?subtype=radiant"]
+    );
+
+    // Nothing due: no request at all.
+    let transport = FakeTransport::new(Vec::new());
+    let third = refresh_offers(&transport, &items(), &mut cache, &wanted, 2, 1_120);
+    assert_eq!((third.asked, third.remaining, third.stopped), (0, 0, None));
+    assert!(transport.urls().is_empty());
+}
+
+/// A 429 ends the refresh at once. The listing it was asked about stays due.
+#[test]
+fn a_rate_limited_refresh_stops_and_leaves_the_rest_due() {
+    let mut cache = MarketQuoteCache::default();
+    let wanted = paths(&[BRATON, LOKI, AXI]);
+    let transport = FakeTransport::new(vec![reply(200, &top(4)), reply(429, "{}")]);
+    let outcome = refresh_offers(&transport, &items(), &mut cache, &wanted, 10, 1_000);
+    assert_eq!(outcome.asked, 1);
+    assert_eq!(outcome.remaining, 2);
+    assert_eq!(outcome.stopped, Some(MarketError::RateLimited));
+    assert_eq!(transport.urls().len(), 2);
+    assert_eq!(
+        cache.needs_refresh(&wanted, 1_000),
+        [&wanted[1], &wanted[2]]
+    );
 }

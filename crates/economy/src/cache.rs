@@ -98,6 +98,18 @@ impl MarketQuoteCache {
         Some((&entry.value, CacheAge::at(entry.fetched_unix, now_unix)))
     }
 
+    /// The sell lots young enough to call live, by path. An item asked about and found with no
+    /// seller is left out: it has no live price.
+    pub fn fresh_offers(&self, now_unix: u64) -> BTreeMap<String, Vec<LotOffer>> {
+        self.offers
+            .iter()
+            .filter(|(_, entry)| {
+                !entry.value.is_empty() && !CacheAge::at(entry.fetched_unix, now_unix).stale
+            })
+            .map(|(path, entry)| (path.clone(), entry.value.clone()))
+            .collect()
+    }
+
     /// The paths a refresh should ask about: those never asked, and those past their age.
     pub fn needs_refresh<'a>(&self, paths: &'a [String], now_unix: u64) -> Vec<&'a String> {
         paths

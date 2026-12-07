@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const api = vi.hoisted(() => ({
   getPlannerView: vi.fn(), addPlannerGoal: vi.fn(), removePlannerGoal: vi.fn(), movePlannerGoal: vi.fn(),
   setPlannerSources: vi.fn(), setPlannerScoring: vi.fn(), setPlannerEconomy: vi.fn(),
+  refreshLivePrices: vi.fn(),
 }))
 vi.mock('./planner', async importOriginal => ({ ...await importOriginal<typeof import('./planner')>(), ...api }))
 const opener = vi.hoisted(() => ({ openUrl: vi.fn(() => Promise.resolve()) }))
@@ -299,6 +300,52 @@ describe('views', () => {
     expect(api.setPlannerSources).toHaveBeenCalledWith('relics_only')
     expect(await screen.findByText('2 items hidden: no relic drops them')).toBeInTheDocument()
   })
+})
+
+it('asks for live prices on a press, then shows the plan priced with them', async () => {
+  const user = userEvent.setup()
+  await open()
+  await user.click(screen.getByRole('button', { name: /Routes/ }))
+  const priced = copy()
+  const item = priced.routes.items.find(entry => entry.routes.some(route => route.kind === 'buy'))!
+  const buy = item.routes.find(route => route.kind === 'buy') as Extract<typeof item.routes[number], { kind: 'buy' }>
+  buy.total_live = 41
+  // One press works through the whole list, a batch at a time, and adds the batches up.
+  api.refreshLivePrices.mockResolvedValueOnce({ asked: 60, remaining: 3, rate_limited: false })
+  api.refreshLivePrices.mockResolvedValueOnce({ asked: 3, remaining: 0, rate_limited: false })
+  api.getPlannerView.mockResolvedValue(priced)
+  await user.click(screen.getByRole('button', { name: 'Refresh live prices' }))
+  expect(await screen.findByText('Asked warframe.market about 63 items. Live prices are up to date.')).toBeInTheDocument()
+  expect(api.refreshLivePrices).toHaveBeenCalledTimes(2)
+  expect(within(screen.getByRole('article', { name: item.name })).getByText(/Buy 41p live/)).toBeInTheDocument()
+
+  // A pause the server asks for ends the press there; it does not keep asking.
+  api.refreshLivePrices.mockReset()
+  api.refreshLivePrices.mockResolvedValue({ asked: 12, remaining: 30, rate_limited: true })
+  await user.click(screen.getByRole('button', { name: 'Refresh live prices' }))
+  expect(await screen.findByText('warframe.market asked for a pause after 12 items; 30 more to ask: try again in a minute.')).toBeInTheDocument()
+  expect(api.refreshLivePrices).toHaveBeenCalledTimes(1)
+
+  api.refreshLivePrices.mockRejectedValue('warframe.market could not be reached')
+  await user.click(screen.getByRole('button', { name: 'Refresh live prices' }))
+  expect(await screen.findByText('warframe.market could not be reached. The prices shown are the last ones read.')).toBeInTheDocument()
+})
+
+it('stops asking for live prices when the player says so, and leaves the other controls usable meanwhile', async () => {
+  const user = userEvent.setup()
+  await open()
+  await user.click(screen.getByRole('button', { name: /Routes/ }))
+  let finish: (value: { asked: number; remaining: number; rate_limited: boolean }) => void = () => {}
+  api.refreshLivePrices.mockImplementation(() => new Promise(resolve => { finish = resolve }))
+  api.getPlannerView.mockResolvedValue(copy())
+  await user.click(screen.getByRole('button', { name: 'Refresh live prices' }))
+  // Two minutes of asking must not lock the plan: the sources toggle still works.
+  expect(screen.getByRole('button', { name: 'Relics only' })).toBeEnabled()
+  await user.click(await screen.findByRole('button', { name: 'Stop asking' }))
+  await act(async () => { finish({ asked: 60, remaining: 200, rate_limited: false }) })
+  expect(await screen.findByText('Asked warframe.market about 60 items; 200 more to ask: press again.')).toBeInTheDocument()
+  expect(api.refreshLivePrices).toHaveBeenCalledTimes(1)
+  expect(screen.getByRole('button', { name: 'Refresh live prices' })).toBeEnabled()
 })
 
 it('leaves out a build cost the recipe does not state, instead of calling it zero', async () => {
