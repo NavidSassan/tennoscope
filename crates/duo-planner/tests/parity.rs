@@ -174,3 +174,49 @@ fn a_partner_alone_can_put_a_relic_on_the_list() {
     );
     assert!(duo.iter().all(|r| r.partner > 0.0));
 }
+
+#[test]
+fn the_order_does_not_depend_on_input_order_when_scores_differ_by_noise() {
+    // The reviewer's case: each step is below F5's 1e-12 tie tolerance, but C beats A by more.
+    // A pairwise tolerance is not transitive, so it used to give ABC, BCA or CAB.
+    let relic = |name: &str, part: &str| Relic {
+        path: format!("/Lotus/Types/Game/Projections/{name}"),
+        name: name.to_owned(),
+        vaulted: false,
+        rewards: vec![Reward {
+            path: Some(part.to_owned()),
+            name: part.to_owned(),
+            chances: [25.0; 4],
+        }],
+        locations: vec![],
+    };
+    let parts = ["/Lotus/PartA", "/Lotus/PartB", "/Lotus/PartC"];
+    let relics = [
+        relic("A", parts[0]),
+        relic("B", parts[1]),
+        relic("C", parts[2]),
+    ];
+    let prices: Prices = parts
+        .iter()
+        .zip([8.0, 8.0 + 3e-12, 8.0 + 6e-12])
+        .map(|(p, price)| (p.to_string(), price))
+        .collect();
+    let held: Held = relics
+        .iter()
+        .map(|r| (r.path.clone(), [1, 0, 0, 0]))
+        .collect();
+    let mine = Wants::from_paths(parts.map(String::from), Scoring::Weighted, &prices, &relics);
+    let nobody = Wants::from_paths(Vec::<String>::new(), Scoring::Weighted, &prices, &relics);
+
+    let mut orders = std::collections::BTreeSet::new();
+    for rotation in 0..3 {
+        let mut input = relics.to_vec();
+        input.rotate_left(rotation);
+        let ranked = rank_held(&input, &mine, &nobody, &held);
+        orders.insert(ranked.iter().map(|r| r.name.clone()).collect::<Vec<_>>());
+        input.reverse();
+        let ranked = rank_held(&input, &mine, &nobody, &held);
+        orders.insert(ranked.iter().map(|r| r.name.clone()).collect::<Vec<_>>());
+    }
+    assert_eq!(orders.len(), 1, "{orders:?}");
+}

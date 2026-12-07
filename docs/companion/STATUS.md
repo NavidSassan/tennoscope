@@ -488,14 +488,17 @@ Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet
 - **Agreed with F5:** `Wants::iter()` gives the export paths (every `held_as` path of each missing
   part); `Wants::from_paths(paths, scoring, prices, relics)` builds the partner's wants (Weighted:
   price rule without x1.5/x2, since flags aren't exported); `relic_value` gives the per-refinement
-  values `rank` takes. Since the rebase, duo-planner uses F5's `RelicValue` and F5's tie
-  tolerance, and `rank_held(relics, mine, partner, held)` values each held relic with F5's
+  values `rank` takes. Since the rebase, duo-planner uses F5's `RelicValue`. Scores and chances
+  compare on a fixed 1e-9 grid (a pairwise tolerance isn't transitive and made the order depend
+  on input order; F5 asked to adopt the same key), and `rank_held(relics, mine, partner, held)` values each held relic with F5's
   `relic_value`. Parity test: with an empty partner it equals `plan(.., None, ..).ranked`
   (order, refinement, score, chance) under Chance and Weighted on F5's DB-copy fixtures.
 - **Planner file v3** (agreed with F3): `schema_v3.sql` adds `duo_partner` (one row, `imported_at`)
   and `duo_partner_part` (item paths). `PlannerState::partner_needs`, `set_partner_needs` (replaces
   the whole list in one transaction) and `clear_partner_needs`. No row means no partner; a row with
-  no parts means a partner who needs nothing. Migration test from a v2 file. If F13's migration
+  no parts means a partner who needs nothing. `partner_needs` reads both tables in one LEFT JOIN
+  statement, so a second handle's write can't pair one import's time with another's parts
+  (reproduced with a two-handle stress run, kept in `.amp/in/orb-backup/scratch_torn.rs`). Migration test from a v2 file. If F13's migration
   merges first, this one renumbers (a version is only its position in `MIGRATIONS`).
 - **Checks:** fmt, clippy, `cargo test --workspace` and `pnpm check` pass on the whole workspace.
 - **Branch state:** rebased onto feat/planner 6e73362 (F3 merged) and merged F5's head 481cafa,
