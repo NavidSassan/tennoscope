@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use completion::{SetProgress, State};
-use relic_planner::{Rarity, Refinement, Relic, RelicPlan, Verdict, Wants};
+use relic_planner::{Held, Rarity, Refinement, Relic, RelicPlan, RewardView, Verdict, Wants};
 
 use crate::cards::{Closest, PartInfo, Plan, PlanRelic, Refine, RewardRow};
 use crate::eelog::ProjectedRelic;
@@ -21,6 +21,27 @@ pub struct PlannerInput<'a> {
     pub synced: Option<f64>,
     /// F4's sets in the report's order (closest to done first).
     pub sets: &'a [SetProgress],
+}
+
+fn reward_row(v: &RewardView) -> RewardRow {
+    let [a, b, c, d] = v.chances.map(|x| x * 100.0);
+    RewardRow(v.name.clone(), rarity_name(v.rarity).to_owned(), a, b, c, d)
+}
+
+fn relic_refs(held: [u32; 4]) -> BTreeMap<String, u32> {
+    Refinement::ALL
+        .iter()
+        .zip(held)
+        .filter(|(_, n)| *n > 0)
+        .map(|(rf, n)| (refinement_name(*rf).to_owned(), n))
+        .collect()
+}
+
+fn relic_era(name: &str) -> String {
+    name.split_whitespace()
+        .next()
+        .unwrap_or_default()
+        .to_owned()
 }
 
 fn refinement_name(r: Refinement) -> &'static str {
@@ -43,12 +64,6 @@ fn rarity_name(r: Rarity) -> &'static str {
 /// The Closest row shows this many sets, as plan.py's summary does.
 const CLOSEST_SETS: usize = 3;
 
-/// Whether a set with every part held still waits for resources or credits.
-fn resources_short(set: &SetProgress) -> bool {
-    set.build_resources.iter().any(|r| r.held < r.needed)
-        || set.credits_short.is_some_and(|credits| credits > 0)
-}
-
 /// Where a missing part comes from: a relic you hold, else one that still drops, else a trade
 /// (plan.py's `via`).
 fn via(part: &str, input: &PlannerInput<'_>) -> Option<String> {
@@ -70,19 +85,14 @@ fn via(part: &str, input: &PlannerInput<'_>) -> Option<String> {
     .or_else(|| Some("trade".to_owned()))
 }
 
-/// The Foundry rows from F4's sets: what can be built now, what waits for resources, what to
-/// level, and the started sets closest to done.
-fn fill_builds(plan: &mut Plan, input: &PlannerInput<'_>) {
-    for set in input.sets {
-        match set.state {
-            State::AllParts if resources_short(set) => plan.ready_blocked.push(set.name.clone()),
-            State::AllParts => plan.ready_now.push(set.name.clone()),
-            State::Built => plan.level.push(set.name.clone()),
-            _ => {}
-        }
-    }
-    plan.ready_now.sort();
-    plan.ready_blocked.sort();
+/// Leveling and closest-set advice still come from F4. Foundry starts and claims come from F10.
+fn fill_progress(plan: &mut Plan, input: &PlannerInput<'_>) {
+    plan.level = input
+        .sets
+        .iter()
+        .filter(|set| set.state == State::Built)
+        .map(|set| set.name.clone())
+        .collect();
     plan.level.sort();
     plan.closest = input
         .sets
@@ -136,6 +146,86 @@ fn refine_for(plan: &RelicPlan, relic_path: &str) -> Option<Refine> {
     pick(Verdict::Refine).or_else(|| pick(Verdict::Later))
 }
 
+/// G5 part goals use F5's priority plan and trace advice. A list with G4 uses the Wishlist's
+/// per-run ranking, which can include relics that drop no needed parts.
+pub fn plan_for_goals(
+    input: &PlannerInput<'_>,
+    goals: &[wishlist::Want],
+    held: &Held,
+    values: &wishlist::Values<'_>,
+) -> Plan {
+    let mut plan = plan_from(input);
+    for part in plan.parts.values_mut() {
+        for path in &part.ids {
+            if part.ducats.is_none() {
+                part.ducats = values.ducats.get(path).copied().map(f64::from);
+            }
+            if let Some(priority) = goals
+                .iter()
+                .enumerate()
+                .find_map(|(index, goal)| match goal {
+                    wishlist::Want::Parts(parts) => {
+                        parts.contains_key(path).then_some((index, None))
+                    }
+                    wishlist::Want::Value => {
+                        let worth = wishlist::reward_value(path, values);
+                        (worth > 0.0).then_some((index, Some(worth)))
+                    }
+                })
+            {
+                plan.reward_priorities.insert(path.clone(), priority);
+            }
+        }
+    }
+
+    if !goals.contains(&wishlist::Want::Value) {
+        return plan;
+    }
+    let catalog: HashMap<_, _> = input.relics.iter().map(|r| (r.path.as_str(), r)).collect();
+    let mut f5: HashMap<_, _> = input
+        .plan
+        .ranked
+        .iter()
+        .map(|r| r.path.as_str())
+        .zip(std::mem::take(&mut plan.relics))
+        .collect();
+    let unit = match values.economy {
+        wishlist::Economy::Platinum => "p",
+        wishlist::Economy::Ducats => "d",
+        wishlist::Economy::Both => "p equiv.",
+    };
+    plan.relics = wishlist::rank(input.relics, held, goals, values)
+        .into_iter()
+        .map(|wish| {
+            let relic = catalog[wish.path.as_str()];
+            let mut row = f5.remove(wish.path.as_str()).unwrap_or_else(|| PlanRelic {
+                base: wish.name.clone(),
+                era: relic_era(&wish.name),
+                n: wish.held.iter().sum(),
+                refs: relic_refs(wish.held),
+                vaulted: wish.vaulted,
+                rewards: relic_planner::reward_views(relic, input.wants)
+                    .iter()
+                    .map(reward_row)
+                    .collect(),
+                ..PlanRelic::default()
+            });
+            row.use_refinement = Some(refinement_name(wish.use_refinement).to_owned());
+            row.p = relic_planner::relic_value(relic, input.wants).chance
+                [wish.use_refinement.index()]
+                * 100.0;
+            if goals[wish.serves] == wishlist::Want::Value {
+                let value = wish.scores[wish.serves];
+                row.value_per_run = Some(format!("{value:.2}{unit}/run"));
+                // F5's trace plan optimizes part drops, not return in the chosen currency.
+                row.refine = None;
+            }
+            row
+        })
+        .collect();
+    plan
+}
+
 /// The overlay's plan from F5's and F4's. Holdings of parts are unknown here (`have: None`); the
 /// NOW line (`now`) is the caller's to set.
 pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
@@ -150,39 +240,20 @@ pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
         .plan
         .ranked
         .iter()
-        .map(|r| {
-            let refs: BTreeMap<String, u32> = Refinement::ALL
-                .iter()
-                .zip(r.held)
-                .filter(|(_, n)| *n > 0)
-                .map(|(rf, n)| (refinement_name(*rf).to_owned(), n))
-                .collect();
-            PlanRelic {
-                base: r.name.clone(),
-                era: r
-                    .name
-                    .split_whitespace()
-                    .next()
-                    .unwrap_or_default()
-                    .to_owned(),
-                n: r.held.iter().sum(),
-                refs,
-                use_refinement: Some(refinement_name(r.use_refinement).to_owned()),
-                // Percent, as summary.json has it.
-                p: r.chance[r.use_refinement.index()] * 100.0,
-                p_rad: r.chance[Refinement::Radiant.index()] * 100.0,
-                last: r.last_part,
-                vaulted: r.vaulted,
-                refine: refine_for(input.plan, &r.path),
-                rewards: r
-                    .rewards
-                    .iter()
-                    .map(|v| {
-                        let [a, b, c, d] = v.chances.map(|x| x * 100.0);
-                        RewardRow(v.name.clone(), rarity_name(v.rarity).to_owned(), a, b, c, d)
-                    })
-                    .collect(),
-            }
+        .map(|r| PlanRelic {
+            base: r.name.clone(),
+            era: relic_era(&r.name),
+            n: r.held.iter().sum(),
+            refs: relic_refs(r.held),
+            use_refinement: Some(refinement_name(r.use_refinement).to_owned()),
+            // Percent, as summary.json has it.
+            p: r.chance[r.use_refinement.index()] * 100.0,
+            p_rad: r.chance[Refinement::Radiant.index()] * 100.0,
+            last: r.last_part,
+            vaulted: r.vaulted,
+            refine: refine_for(input.plan, &r.path),
+            rewards: r.rewards.iter().map(reward_row).collect(),
+            value_per_run: None,
         })
         .collect();
     for relic in input.relics {
@@ -217,6 +288,6 @@ pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
             }
         }
     }
-    fill_builds(&mut plan, input);
+    fill_progress(&mut plan, input);
     plan
 }

@@ -13,6 +13,8 @@ use local_store::{SnapshotInstant, SnapshotMeta};
 use now_feed::{
     AYA_PATH, Catalog, DUCATS_PATH, Freshness, FreshnessState, Kind, Needs, WorldState, build_feed,
 };
+use overlay_contexts::cards::{CardKind, Director, RewardCard};
+use overlay_contexts::eelog::LogContext;
 use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
 
 const BRONCO: &str = "/Lotus/Weapons/Tenno/Pistol/BroncoPrime";
@@ -227,6 +229,116 @@ fn a_target_on_the_goal_list_steers_the_relics_before_the_completion_fallback() 
         ["Lith Q3", "Axi A5"]
     );
     assert!(steering.wants.weight(AKVASTO_LINK).is_some());
+}
+
+#[test]
+fn overlay_goal_list_picks_the_pinned_reward_before_the_more_valuable_fallback() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut inventory = account();
+    inventory.push(entry(&format!("{AXI_A5}Bronze"), Category::Relic, 1));
+    let mut core = core(dir.path(), inventory, None);
+    core.add_planner_goal(app_core::planner_state::Goal::Target {
+        item: app_core::planner_state::ItemPath::new(BRONCO).unwrap(),
+    })
+    .unwrap();
+    let mut inputs = core.plan_inputs().unwrap();
+    inputs.prices.insert(AKVASTO_LINK.into(), 100.0);
+    inputs.prices.insert(BRONCO_BLUEPRINT.into(), 1.0);
+    let mut director = Director::new(inputs.overlay_plan(0), None);
+    director.set_reward_cards(reward_options(), 1_580.0);
+    let reward = director
+        .card(overlay_log_at(1_580.0).state(), 1_580.0)
+        .unwrap();
+    assert!(
+        reward
+            .row("TAKE")
+            .unwrap()
+            .text()
+            .starts_with("★ Bronco Prime Blueprint")
+    );
+    assert!(reward.row("NEXT").unwrap().text().starts_with("Lith Q3"));
+    let picker = director
+        .card(overlay_log_at(2_117.5).state(), 2_117.5)
+        .unwrap();
+    assert!(picker.row("CRACK").unwrap().text().starts_with("Lith Q3"));
+}
+
+#[test]
+fn overlay_value_goal_uses_ducats_for_reward_next_and_picker() {
+    use app_core::planner_state::{Economy, Goal};
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut core = core(
+        dir.path(),
+        vec![
+            entry(&format!("{AXI_A5}Bronze"), Category::Relic, 1),
+            entry(&format!("{LITH_Q3}Bronze"), Category::Relic, 1),
+            entry(BRONCO, Category::Weapon, 1).with_mastered(true),
+            entry(AKBRONCO, Category::Weapon, 1).with_mastered(true),
+        ],
+        None,
+    );
+    core.add_planner_goal(Goal::MaxValue).unwrap();
+    core.set_planner_economy(Economy::Ducats).unwrap();
+    let mut inputs = core.plan_inputs().unwrap();
+    inputs.prices.insert(AKVASTO_LINK.into(), 100.0);
+    inputs.ducats.insert(BRONCO_BLUEPRINT.into(), 45);
+    // This copy serves G4 only. Its 25.33% drop pays 45 ducats, or 11.40 per run.
+    assert!(inputs.relic_plan.ranked.iter().all(|r| r.name != "Lith Q3"));
+    let mut director = Director::new(inputs.overlay_plan(0), None);
+    let log = overlay_log_at(1_580.0);
+    director.set_reward_cards(reward_options(), 1_580.0);
+    let reward = director.card(log.state(), 1_580.0).unwrap();
+    assert_eq!(reward.kind, CardKind::Reward);
+    assert!(
+        reward
+            .row("TAKE")
+            .unwrap()
+            .text()
+            .contains("Bronco Prime Blueprint")
+    );
+    assert_eq!(
+        reward.row("NEXT").unwrap().text(),
+        "Lith Q3 (V) Int ×1  11.40d/run"
+    );
+    director.set_reward_cards(Vec::new(), 1_581.0);
+    let next = director.card(log.state(), 1_581.0).unwrap();
+    assert_eq!(next.kind, CardKind::Next);
+    assert!(next.row("NEXT").unwrap().text().starts_with("Lith Q3"));
+
+    let picker = director
+        .card(overlay_log_at(2_117.5).state(), 2_117.5)
+        .unwrap();
+    assert_eq!(picker.kind, CardKind::Picker);
+    assert!(picker.row("CRACK").unwrap().text().starts_with("Lith Q3"));
+}
+
+fn reward_options() -> Vec<RewardCard> {
+    [
+        ("Akvasto Prime Link", AKVASTO_LINK),
+        ("Bronco Prime Blueprint", BRONCO_BLUEPRINT),
+    ]
+    .into_iter()
+    .map(|(name, path)| RewardCard::resolved(name, vec![path.into()]))
+    .collect()
+}
+
+fn overlay_log_at(until: f64) -> LogContext {
+    let mut log = LogContext::new();
+    for line in
+        include_str!("../../overlay-contexts/tests/fixtures/eelog_client_fissure.log").lines()
+    {
+        if line
+            .split_whitespace()
+            .next()
+            .and_then(|t| t.parse::<f64>().ok())
+            .is_some_and(|t| t > until)
+        {
+            break;
+        }
+        log.feed(line);
+    }
+    log
 }
 
 /// An invasion paying Fieldron is only news when the feed knows Fieldron is short, so what the
