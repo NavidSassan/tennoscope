@@ -217,14 +217,25 @@ impl AppCore {
     /// F12 from `plan_inputs()`: the stored sync and F1's graph. Until both exist the section
     /// says it is not computed. Prices for missing cards are TennoScope's daily table.
     fn mods_section(&self) -> ModsView {
-        match self.plan_inputs() {
-            Ok(inputs) => mods_view(
-                Some(&catalog_from_graph(&inputs.graph)),
-                Some(&inputs.sync),
-                self.prices.as_deref(),
-            ),
-            Err(_) => ModsView::default(),
+        let Ok(inputs) = self.plan_inputs() else {
+            return ModsView::default();
+        };
+        let mut view = mods_view(
+            Some(&catalog_from_graph(&inputs.graph)),
+            Some(&inputs.sync),
+            self.prices.as_deref(),
+        );
+        // The Where column: F6's one-line route for each missing card.
+        let mut routes = crate::routes::summaries(
+            &inputs,
+            &self.wiki,
+            self.prices.as_deref(),
+            view.missing.iter().map(|card| card.path.as_str()),
+        );
+        for card in &mut view.missing {
+            card.summary = routes.remove(&card.path);
         }
+        view
     }
 
     pub fn planner(&self) -> Option<&PlannerState> {

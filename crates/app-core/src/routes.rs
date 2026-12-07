@@ -89,6 +89,56 @@ pub(crate) fn routes(
     })
 }
 
+/// F6's one-line route for each of `paths`, one copy each: where to get a card the account
+/// holds no copy of. A path with no known source is left out.
+pub(crate) fn summaries<'a>(
+    inputs: &PlanInputs,
+    wiki: &WikiCache,
+    prices: Option<&PriceTable>,
+    paths: impl IntoIterator<Item = &'a str>,
+) -> BTreeMap<String, String> {
+    let needs: Vec<Need> = paths
+        .into_iter()
+        .map(|path| Need {
+            path: path.to_owned(),
+            count: 1,
+            for_items: Vec::new(),
+            last: false,
+        })
+        .collect();
+    let facts = facts_from_graph(
+        &inputs.graph,
+        needs.iter().map(|need| need.path.as_str()),
+        Some(wiki),
+    );
+    let daily = prices.map_or_else(BTreeMap::new, |table| {
+        needs
+            .iter()
+            .filter_map(|need| {
+                let name = &facts.get(&need.path)?.name;
+                Some((need.path.clone(), f64::from(table.price_for(name)?)))
+            })
+            .collect()
+    });
+    source_planner::plan(&PlanInput {
+        needs: &needs,
+        facts: &facts,
+        holdings: &holdings(&inputs.sync),
+        prices: &Prices {
+            live_total: BTreeMap::new(),
+            daily,
+        },
+        stock: &[],
+        // The card list is not the goal's relic plan: every source counts.
+        sources: Sources::Everything,
+    })
+    .items
+    .into_iter()
+    .filter(|item| !item.summary.is_empty())
+    .map(|item| (item.path, item.summary))
+    .collect()
+}
+
 /// What the account holds, from the latest sync in F3's file and nothing else. Ranked copies
 /// (`<path>#<rank>`) count toward their path.
 fn holdings(sync: &SyncView) -> Holdings {

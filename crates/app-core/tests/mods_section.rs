@@ -129,6 +129,66 @@ fn the_mods_section_plans_from_the_recorded_sync_and_the_graph() {
     assert_eq!(saved["endo"], 12_000);
 }
 
+/// The tab's Where column is F6's one-line route. Nothing filled it, so every missing card
+/// read "–" although the graph knew the syndicate that sells it.
+#[test]
+fn a_missing_card_says_where_to_get_it() {
+    const ABATING_LINK: &str = "/Lotus/Powersuits/Trinity/LinkAugmentCard";
+    let catalog = json!([
+        {"uniqueName": ABATING_LINK, "name": "Abating Link", "category": "Mods",
+         "type": "Warframe Mod", "rarity": "Rare", "fusionLimit": 3, "tradable": true,
+         "drops": [{"location": "Steel Meridian, General", "chance": 100, "type": "Abating Link"}]},
+        {"uniqueName": SERRATION, "name": "Serration", "category": "Mods", "type": "Primary Mod",
+         "rarity": "Uncommon", "fusionLimit": 10, "tradable": true},
+    ]);
+    let graph = Arc::new(
+        ItemGraph::from_exports(Exports {
+            catalog: &serde_json::to_vec(&catalog).expect("catalog"),
+            relics: b"[]",
+            recipes: None,
+            drop_tables: None,
+        })
+        .expect("graph"),
+    );
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = AppCore::in_memory().expect("core");
+    core.open_planner(dir.path()).expect("planner");
+    let inventory = InventorySnapshot::coherent(vec![entry(
+        MERCILESS,
+        "Primary Merciless",
+        Category::Arcane,
+        1,
+    )])
+    .expect("coherent");
+    record(
+        &mut core,
+        &SnapshotMeta::fake("synced").expect("meta"),
+        &inventory,
+        &AccountRecord::default(),
+    )
+    .expect("recorded");
+    core.set_item_graph(graph);
+    let view = mods(&core);
+    let card = |path: &str| {
+        view["missing"]
+            .as_array()
+            .expect("missing")
+            .iter()
+            .find(|card| card["path"] == path)
+            .unwrap_or_else(|| panic!("{path} is missing"))
+            .clone()
+    };
+    let summary = card(ABATING_LINK)["summary"].clone();
+    assert!(
+        summary
+            .as_str()
+            .is_some_and(|s| s.contains("Steel Meridian")),
+        "{summary}"
+    );
+    // A card the graph has no source for stays unknown, not invented.
+    assert_eq!(card(SERRATION)["summary"], Value::Null);
+}
+
 #[test]
 fn without_a_stored_sync_the_section_is_not_computed_in_any_mode() {
     let dir = tempfile::tempdir().expect("dir");

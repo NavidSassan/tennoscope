@@ -1819,6 +1819,9 @@ failed first. Evidence on the real account is from the scrubbed DB copy (the eye
 - **F10.** A resource's catalog "Location:" line reaches the routes and the Foundry view (Orokin
   Cell: "Ceres, Saturn, and Deimos"). An enemy drop counts kills and ranks behind any route
   counted in runs. The Foundry view uses the tab's styles.
+- **F12.** The Mods view's Where column is filled from F6 (it was never set): on the eyes data
+  744 of 949 missing cards and 137 of 139 augments now name a source. Prices need the daily
+  price table, which the eyes run does not load.
 - **F16.** The export works on the real account (142 of 1,032 wanted paths were refused before
   the F1 naming fix). An import before the first sync saves nothing. Each relic names the one
   card each player takes (`propose_picks`).
@@ -1827,8 +1830,6 @@ failed first. Evidence on the real account is from the scrubbed DB copy (the eye
 - **Open.**
   - Archon Hunt in the Now feed: the drop tables list only each Archon's own shard under the
     boss's name, so a match needs this week's boss; no masterable item depends on it. Not done.
-  - The Mods view shows no price and no source for augments on the eyes data (no price table
-    and no drop tables in that run); not checked against a full data set.
   - The second reviewer has not yet read the app wiring of F6, F7, F9, F11, F12, F13, F14 and
     F17; its blockers above are from F5, F8, F10 and F16.
   - Not run against the live game in this pass.
