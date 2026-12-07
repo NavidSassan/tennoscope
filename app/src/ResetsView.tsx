@@ -62,14 +62,15 @@ export function ResetsContent({ report }: { report: ResetsReport }) {
       </li>)}</ul>
     </section>}
 
-    {buyNow.length > 0 && <section aria-labelledby="buy-title">
-      <h2 id="buy-title">Buy now with what you hold</h2>
-      <ul className="reset-list">{buyNow.map(b => <li key={`${b.vendor}${b.path}`} className="buy-row">
+    {/* An unknown balance stays under Buy now; a known shortfall does not. */}
+    {([['buy-title', 'Buy now with what you hold', buyNow.filter(b => b.affordable !== false)], ['short-title', 'On sale, not enough held', buyNow.filter(b => b.affordable === false)]] as const).map(([id, title, rows]) => rows.length > 0 && <section key={id} aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <ul className="reset-list">{rows.map(b => <li key={`${b.vendor}${b.path}`} className="buy-row">
         <span className="reset-title">{b.name} <small>{b.vendor}</small></span>
         <span>{b.cost} {currencyLabel[b.currency] ?? b.currency}{b.held !== null && <small> · you hold {b.held}</small>}</span>
         <span>{b.until !== null ? timeLeft(b.until - now) : 'permanent'}</span>
       </li>)}</ul>
-    </section>}
+    </section>)}
 
     <section aria-labelledby="vendors-title">
       <h2 id="vendors-title">Rotating vendors, next 9 weeks</h2>
