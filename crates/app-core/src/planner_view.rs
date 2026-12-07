@@ -387,8 +387,11 @@ impl AppCore {
         let Goal::Target { item } = goal else {
             return None;
         };
-        let catalog = self.mastery_catalog.as_ref()?;
-        Some(catalog.resolve(item.as_str())?.name().to_owned())
+        // The mastery catalog only exists after a refresh; the item graph is read at start.
+        self.mastery_catalog
+            .as_ref()
+            .and_then(|catalog| Some(catalog.resolve(item.as_str())?.name().to_owned()))
+            .or_else(|| self.item_graph.as_ref()?.name_of(item.as_str()))
     }
 
     fn planner_health(&self) -> Result<BackendHealth, AppError> {

@@ -9,7 +9,7 @@ use crate::wiki::WikiCache;
 
 /// Facts for each path, keyed by the path as given. Pass every needed path and every item a
 /// need completes (its `for_items`), so the plan can name them. A path the graph lacks gets its
-/// path as its name and nothing else.
+/// path as its name and nothing else. The blueprint of each recipe is added by name alone.
 ///
 /// The wiki cache is keyed by page title, which is a display name, and names are not unique: two
 /// Grimoires, two "Boot Trophy Blueprint"s, two "Pride Blade"s. Text is attached only where the
@@ -20,7 +20,7 @@ pub fn facts_from_graph<'a>(
     paths: impl IntoIterator<Item = &'a str>,
     wiki: Option<&WikiCache>,
 ) -> BTreeMap<String, ItemFacts> {
-    paths
+    let mut facts: BTreeMap<String, ItemFacts> = paths
         .into_iter()
         .map(|path| {
             let name = graph.name_of(path).unwrap_or_else(|| path.to_owned());
@@ -64,5 +64,24 @@ pub fn facts_from_graph<'a>(
             };
             (path.to_owned(), facts)
         })
-        .collect()
+        .collect();
+    // A build names its blueprint, which is rarely one of the needed paths.
+    let blueprints: Vec<String> = facts
+        .values()
+        .flat_map(|item| &item.recipes)
+        .filter_map(|recipe| recipe.blueprint.clone())
+        .filter(|path| !facts.contains_key(path))
+        .collect();
+    for path in blueprints {
+        if let Some(name) = graph.name_of(&path) {
+            facts.insert(
+                path,
+                ItemFacts {
+                    name,
+                    ..ItemFacts::default()
+                },
+            );
+        }
+    }
+    facts
 }

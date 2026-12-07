@@ -148,6 +148,23 @@ fn the_graph_facts_plan_a_relic_route() {
     assert!(item.vaulted);
 }
 
+/// Seen in the running app: "Build: /Lotus/…/DuviriRifleBarrelBlueprint 0/1". The blueprint is
+/// not one of the needed paths, so its name has to come with the facts all the same.
+#[test]
+fn a_build_names_its_blueprint_not_its_path() {
+    let view = run(&graph(), GARUDA_PRIME_CHASSIS, 1, &Holdings::default());
+    let blueprint = view.items[0]
+        .routes
+        .iter()
+        .find_map(|route| match route {
+            Route::Craft { build, .. } => build.blueprint.clone(),
+            _ => None,
+        })
+        .expect("a craft route with a blueprint");
+    assert_eq!(blueprint.path, GARUDA_PRIME_CHASSIS_BP);
+    assert_eq!(blueprint.name, "Garuda Prime Chassis Blueprint");
+}
+
 fn run(
     graph: &ItemGraph,
     path: &str,

@@ -244,6 +244,31 @@ fn planned_core(dir: &Path, account: &AccountRecord) -> AppCore {
     core
 }
 
+/// Seen in the running app: after a restart the goal read "/Lotus/Powersuits/Runner/Runner".
+/// The mastery catalog only exists after a refresh; the item graph is there from the start.
+#[test]
+fn a_target_goal_is_named_before_any_refresh_loaded_the_catalog() {
+    const VASTO_PRIME: &str = "/Lotus/Weapons/Tenno/Pistols/PrimeVasto/PrimeVastoPistol";
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = planned_core(dir.path(), &AccountRecord::default());
+    let view = core
+        .add_planner_goal(Goal::Target {
+            item: ItemPath::new(VASTO_PRIME).expect("path"),
+        })
+        .expect("goal added");
+    let view = serde_json::to_value(view).expect("json");
+    let names: Vec<&serde_json::Value> = view["goals"]
+        .as_array()
+        .expect("goals")
+        .iter()
+        .map(|goal| &goal["target_name"])
+        .collect();
+    assert!(
+        names.contains(&&serde_json::json!("Vasto Prime")),
+        "{names:?}"
+    );
+}
+
 fn vasto(inputs: &app_core::PlanInputs) -> &completion::SetProgress {
     inputs
         .sets

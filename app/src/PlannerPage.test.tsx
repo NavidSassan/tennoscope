@@ -539,6 +539,15 @@ describe('wishlist (F17)', () => {
     expect(within(band('crack')).getByText('Axi C5')).toBeInTheDocument()
   })
 
+  // Seen in the running app: the line said "Planning for Gauss" while the badge sat on Game completion.
+  it('puts the Planning for badge on the goal the line names', async () => {
+    await open(wishlist())
+    await userEvent.click(screen.getByRole('button', { name: 'Edit goals' }))
+    const badged = within(screen.getByRole('list', { name: 'Goals' })).getAllByRole('listitem').filter(item => within(item).queryByText('Planning for'))
+    expect(badged).toHaveLength(1)
+    expect(badged[0]).toHaveTextContent('Akbolto Prime')
+  })
+
   it('answers Crack next and the Relics view from the same wishlist ranking', async () => {
     await open(wishlist())
     expect(within(band('crack')).getByText('Meso G5')).toBeInTheDocument()
