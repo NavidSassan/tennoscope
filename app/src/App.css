@@ -1592,6 +1592,12 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
 .route-list { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--hair) var(--step); margin: 0; padding: 0; list-style: none; color: var(--platinum-deep); font-size: .8rem; }
 .route-list a { color: var(--platinum-dim); }
 
+/* The Foundry view: one answer, then short labelled lists in the register's rules. */
+.foundry h3.register-line { margin: var(--step) 0 0; }
+.foundry ul { list-style: none; margin: 0; padding: 0; }
+.foundry li { padding: var(--tight) 0; border-bottom: 1px solid var(--rule); color: var(--platinum); }
+.foundry li small { font-size: .8rem; color: var(--platinum-deep); }
+.foundry li[data-ready] small { color: var(--gold); }
 .plan-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .plan-table th, .plan-table td { padding: var(--tight) var(--step) var(--tight) 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
 .plan-table thead th { font-family: var(--face-register); font-size: .62rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--platinum-deep); }
