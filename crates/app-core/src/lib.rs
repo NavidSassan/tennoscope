@@ -7,6 +7,9 @@ pub use planner_sync::account_record;
 mod planner_view;
 
 pub use planner_view::PlannerView;
+mod mods_view;
+
+pub use mods_view::mods_view;
 
 use std::path::Path;
 use std::sync::Arc;
