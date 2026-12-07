@@ -331,7 +331,12 @@ fn cinematic_and_reward_screen_hide() {
     assert!(d.card(&st, 925.7).is_none());
     let (mut d, st) = replay(CLIENT, 1580.0); // reward screen open, cards unknown
     assert_eq!(st.context(), overlay_contexts::eelog::Context::RewardScreen);
-    assert!(d.card(&st, 1580.0).is_none());
+    // No reward pick without cards. Unlike the Python overlay, which shows nothing here, the
+    // screen may name the relic to crack next: the picker's own line arrives too late.
+    assert!(
+        d.card(&st, 1580.0)
+            .is_none_or(|card| card.kind == CardKind::Next)
+    );
 }
 
 #[test]
@@ -548,7 +553,10 @@ fn o2_publication_lives_for_its_screen_only() {
     );
     // The next round's screen, before its own publication: no card from the last round.
     d.on_event(&ev(EventKind::RewardScreenOpen), &screen, 400.0);
-    assert!(d.card(&screen, 400.5).is_none());
+    assert!(
+        d.card(&screen, 400.5)
+            .is_none_or(|card| card.kind == CardKind::Next)
+    );
     // A publication whose screen never showed (or whose close was missed) expires.
     let mut d = Director::new(o2_plan(), None);
     d.set_reward_cards(o2_cards(), 100.0);
@@ -557,7 +565,10 @@ fn o2_publication_lives_for_its_screen_only() {
         100.0 + overlay_contexts::cards::REWARD_CARDS_HOLD + 1.0,
     );
     d.on_event(&ev(EventKind::RewardScreenOpen), &screen, 300.0);
-    assert!(d.card(&screen, 300.5).is_none());
+    assert!(
+        d.card(&screen, 300.5)
+            .is_none_or(|card| card.kind == CardKind::Next)
+    );
     // The log read silently ends on the screen: the publication made during it stays.
     let mut d = Director::new(o2_plan(), None);
     d.set_reward_cards(o2_cards(), 100.0);

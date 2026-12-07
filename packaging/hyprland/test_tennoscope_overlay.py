@@ -129,6 +129,14 @@ class Placement(unittest.TestCase):
         self.assertFalse(overlaps(card, self.PICKER_FILTER_ROW), card)
         self.assertFalse(overlaps(card, self.PICKER_GRID_AND_DETAILS), card)
 
+    def test_a_card_the_feed_sends_to_the_right_edge_sits_where_the_picker_card_does(self):
+        # The next-relic card that stands in for the picker while EE.log is still late.
+        next_card = overlay.placement("next", "right", 2560, 1440)
+        picker = overlay.placement("picker", "top", 2560, 1440)
+        self.assertEqual(next_card, picker)
+        # Elsewhere the next-relic card stays where the feed says: top centre.
+        self.assertEqual(overlay.placement("next", "top", 2560, 1440)["slot"], "top")
+
     def test_the_orbiter_card_stays_off_the_menu_and_the_squad_lists(self):
         slot = overlay.placement("orbiter", "top", 2560, 1440)
         card = rect(slot, 2560, 1440, slot["max_width"], 201)

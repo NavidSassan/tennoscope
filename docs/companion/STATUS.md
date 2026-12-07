@@ -2145,3 +2145,31 @@ the code afterwards; the others are the audit's and still to verify.
   upstream's `a_size_refused_read_is_not_a_closed_screen` (`tests/reward_recognition.rs`)
   failed once there and passed three times of three at normal class, so it is timing-sensitive
   under load, not broken by this change.
+
+## F9: the pick is shown before the picker, not after it (2026-12-07, local)
+
+- The player, in an endless fissure: "it doesn't show me which relics to pick". Measured with
+  a watcher on the feed and on the drawer's layer: the picker card was drawn (right edge,
+  852x305) from 21:21:50 to 21:21:59, when the log already had his choice, and until then the
+  reward card stayed at top centre over the picker for 17 s. EE.log is written late (about
+  7.5 s, `docs/research`), so a card that waits for the picker's log line comes as the picker
+  ends. The reward cards are read off the screen, in real time.
+- `cards.rs`:
+  - The reward card has NEXT rows: the two best relics for the fissure's era, with the same
+    vaulted and refining marks as the picker.
+  - `REWARD_ON_SCREEN` (12 s after the cards were read) and `REWARD_UNREAD_ON_SCREEN` (8 s
+    after the log's open line was read, when they were not; timed on the overlay's own clock,
+    since the screen's `since` is the log's): past these the reward screen is over
+    whatever the log says, and the card becomes the next-relic card on the new
+    `Surface::Right`, which the Hyprland drawer places where the picker card goes, clear of
+    the picker's tabs and search box.
+  - A reward screen whose cards were not read (a start mid-mission, a failed read) shows the
+    next-relic card instead of nothing. This differs from the Python overlay on purpose; two
+    parity tests now accept a next-relic card there.
+- Tests: 2 in `overlay-contexts/tests/adapt.rs`, 1 in the drawer's.
+- Also seen live the same evening: the reward card itself works ("REWARD · CARD 2 OF 4 · TAKE
+  Chroma Prime Blueprint", five seconds into the screen) when the planner has run since before
+  the round's relics loaded. A restart mid-mission loses that round's relic list (upstream
+  reads EE.log from its end on attach), so it shows no TAKE line for that round.
+- **Open:** not yet seen live. The twelve seconds assume the public-squad fifteen-second
+  reward timer.
