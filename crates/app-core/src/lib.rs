@@ -77,6 +77,8 @@ pub struct AppCore {
     planner_open_error: Option<String>,
     /// F1's item graph, set by the shell once its loader has built it.
     item_graph: Option<Arc<item_graph::ItemGraph>>,
+    /// A sync TennoScope committed whose planner write failed, kept for a retry under its id.
+    pending_planner_sync: Option<planner_sync::PendingSync>,
 }
 
 /// A snapshot of what mastery marks may say, taken once per overlay publish.
@@ -173,6 +175,7 @@ impl AppCore {
             planner: None,
             planner_open_error: None,
             item_graph: None,
+            pending_planner_sync: None,
             mastery_facts: None,
             reads_inventory: false,
         })
@@ -596,14 +599,10 @@ impl AppCore {
     ) -> Result<AppView, AppError> {
         match attempt {
             Ok((result, meta)) => {
-                self.store.replace_collection(result.snapshot(), &meta)?;
+                let audit_rowid = self.store.replace_collection(result.snapshot(), &meta)?;
                 // The planner keeps its own copy of every sync (F3). Its failure never fails the
-                // sync TennoScope just committed; the planner's history only misses this one.
-                if let Err(error) = self.record_planner_sync(
-                    &meta,
-                    result.snapshot(),
-                    &planner_state::AccountRecord::default(),
-                ) {
+                // sync TennoScope just committed; the write waits for a retry under its sync id.
+                if let Err(error) = self.record_planner_sync(&result, &meta, audit_rowid) {
                     log::warn!("planner sync not recorded: {error}");
                 }
                 // The inventory did not change when the request failed, so a failed refresh

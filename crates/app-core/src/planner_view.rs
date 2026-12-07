@@ -10,14 +10,12 @@
 use std::path::Path;
 
 use local_store::SnapshotMeta;
-use planner_state::{
-    AccountRecord, Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sources, SyncId,
-    SyncRecord,
-};
+use planner_state::{Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sources};
 use serde::Serialize;
-use warframe_domain::InventorySnapshot;
+use warframe_acquisition::AcquisitionResult;
 
 use crate::plan_sections::{self, FarmRow, RankedRow, RefineRow, SetRow};
+use crate::planner_sync::PendingSync;
 use crate::{AppCore, AppError, BackendHealth, PlanUnavailable};
 
 /// A row type with no values, standing in for an engine's row until that engine is wired in.
@@ -215,26 +213,51 @@ impl AppCore {
         self.planner.as_mut()
     }
 
-    /// Stores one successful inventory sync in the planner file, after TennoScope's own commit.
-    /// `account` is all-unknown until F2 maps its account fields. Without the file this is a
-    /// no-op that says so.
+    /// Stores one successful inventory sync in the planner file, after TennoScope's own commit:
+    /// the same decoded result, its account fields (F2) and the audit row that commit wrote.
+    /// Without the file this is a no-op that says so. A failed write waits in memory for
+    /// `retry_planner_sync` under the same sync id; a sync still waiting goes first.
     pub fn record_planner_sync(
         &mut self,
+        result: &AcquisitionResult,
         meta: &SnapshotMeta,
-        inventory: &InventorySnapshot,
-        account: &AccountRecord,
+        audit_rowid: i64,
     ) -> Result<Option<Recorded>, AppError> {
+        if self.planner.is_none() {
+            return Ok(None);
+        }
+        if let Err(error) = self.retry_planner_sync() {
+            log::warn!("planner: an earlier sync is dropped, its write failed again: {error}");
+            self.pending_planner_sync = None;
+        }
+        let pending = PendingSync::new(result, meta, audit_rowid);
         let Some(planner) = self.planner.as_mut() else {
             return Ok(None);
         };
-        let record = SyncRecord {
-            sync_id: SyncId::fresh(),
-            audit_rowid: None,
-            meta,
-            inventory,
-            account,
+        match pending.record(planner) {
+            Ok(recorded) => Ok(Some(recorded)),
+            Err(error) => {
+                self.pending_planner_sync = Some(pending);
+                Err(error.into())
+            }
+        }
+    }
+
+    /// Whether a committed sync still waits for its planner write.
+    pub fn planner_sync_pending(&self) -> bool {
+        self.pending_planner_sync.is_some()
+    }
+
+    /// Writes the waiting planner snapshot under its original sync id, a no-op once stored.
+    /// `Ok(None)` when nothing waits; on failure it keeps waiting.
+    pub fn retry_planner_sync(&mut self) -> Result<Option<Recorded>, AppError> {
+        let (Some(planner), Some(pending)) = (self.planner.as_mut(), &self.pending_planner_sync)
+        else {
+            return Ok(None);
         };
-        Ok(Some(planner.record_sync(&record)?))
+        let recorded = pending.record(planner)?;
+        self.pending_planner_sync = None;
+        Ok(Some(recorded))
     }
 
     pub fn add_planner_goal(&mut self, goal: Goal) -> Result<PlannerView, AppError> {

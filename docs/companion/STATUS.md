@@ -206,13 +206,14 @@ after the decoder, are read from the same parse, and are stored only in the F3 f
 - `app_core::account_record(&AccountProgress)` maps the decoded account to F3's `AccountRecord`
   field for field: `None` stays unknown, `Some` of nothing stays known-empty. It is a function
   rather than a `From`, because both types are foreign to app-core.
-- F7 owns the planner handle on `AppCore` and the call after the main commit. This branch does
-  not open the planner file. The wiring that passes `account_record` and the audit rowid to F7's
-  `record_planner_sync`, and retries a failed write under the same `SyncId`, lives on top of
-  `planner-integration` (branch `feat/planner-f2-on-integration`), because `feat/planner` has no
-  F7 spine yet.
+- F7 owns the planner handle on `AppCore` and the call after the main commit. On
+  `planner-integration`, `finish_inventory_refresh` passes the decoded result and the audit rowid
+  to F7's `record_planner_sync`, which writes `account_record(result.account())` under a fresh
+  `SyncId` with the rowid as provenance (`feat/planner-f2-on-integration`). `feat/planner` has no
+  F7 spine yet, so that wiring is not on the F2 branch.
 - If the main commit fails, F3 gets nothing. If the F3 write fails, the main sync stands and the
-  record waits in memory for a retry under its sync id, a no-op once stored.
+  record waits in memory under its sync id: `retry_planner_sync` and the next sync's write retry
+  it first, a no-op once stored. F7's open-failure path turns the planner off.
 - `tennoscope.sqlite3` gains no table or column. Affinity and the other account fields exist only
   in `<app_data>/tennoscope-planner.sqlite3`.
 
