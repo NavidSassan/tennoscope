@@ -184,11 +184,18 @@ Nix dev shell (webkitgtk 4.1, pipewire, mesa/gbm, clang, tesseract), without sud
     credits, checked against the wiki's Fusion tables.
   - Arcane copies held toward max rank, counting a rank-r arcane as (r+1)(r+2)/2 copies. Each is
     short, spare, maxed or unknown.
-- Catalog traps:
+- Catalog identity is the exact path; a display name never joins two paths.
   - A Flawed (`/Beginner/`) copy never holds the real card.
-  - Maglev, Quick Thinking, Reflex Coil, Rifle Aptitude and Sure Shot exist in WFCD only at their
-    Beginner path; they move to the plain path the inventory uses.
-  - Same-named Intermediate/Expert variants fold into one card. Primed cards stay their own card.
+  - Maglev and Quick Thinking exist in WFCD only at their Beginner path and nowhere else by name;
+    they are listed at the plain path the inventory uses, with name and type only. The Flawed
+    ceiling (3) and rarity are not the real card's, so its rank and cost stay unknown unless the
+    inventory row carries them. Reflex Coil, Rifle Aptitude and Sure Shot have Beginner paths too,
+    but are published (and held) at another path, so their Beginner path is just Flawed.
+  - `/Intermediate/XIntermediate` and `/Expert/XExpert` hold the card at `/X` when that path is
+    published with the same name and type. Every other same-named path is its own card.
+- Equipped counts the read did not establish are counted (`equipped_unknown`), never read as 0;
+  the view never says every equipped mod is maxed while any row is unjudged.
+- Arcanes: `ready` (enough copies, not yet fused to max) is kept apart from `maxed`.
   - Rivens, Focus Ways and codex-hidden entries are not listed.
 - `app-core::mods_view`: reads holdings and `currencies.{endo, credits}` from F3's newest
   `SyncView`, never from `tennoscope.sqlite3`. It says `available: false` without a catalog or a
@@ -204,15 +211,20 @@ fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm
 
 ### Parity with plan.py on the eyes DB copy
 
-- Missing: 940 cards, the same as plan.py.
+- Missing: 949 cards against plan.py's 940. plan.py dedupes by display name; the 9 extra are
+  same-named cards at unrelated paths (Health Conversion's Tau path, Adaptation, Pressure Point's
+  heavy-kill path, and Intermediate/Expert paths of Reflex Coil, Rifle Aptitude and Sure Shot
+  whose file names don't match the plain path).
 - Augments: 139 against plan.py's 140. Ambush is a sentinel precept that plan.py tags only
   through a name match; the spec asks for Warframe augments.
 - Price order and arcane copy counts are identical.
-- Upgrades: 128 rows, 787,140 Endo, 3 rows with an unknown max rank. plan.py has no equivalent.
+- Upgrades: 128 rows, 787,140 Endo, 5 rows with an unknown max rank (the plain R5 Maglev and
+  Quick Thinking rows store none). plan.py has no equivalent.
 
 ### Open
 
-- Mounting the view as `PlannerView.mods` in F7's tab, once F7 is on `feat/planner`.
+- Mounting the view as `PlannerView.mods` in F7's tab, once F7 is on `feat/planner`, with the
+  Full-mode gate the reviewer asked for.
 - F6's per-card summaries through `source_planner::facts_from_graph`, which is on F6's branch at
   c1aed33 and not yet in planner-integration. Until then `summary` is `None` and shows "–".
 - Building `ModCatalog` from F1's `ItemGraph` instead of reading WFCD JSON directly.

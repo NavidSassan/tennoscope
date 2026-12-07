@@ -420,6 +420,17 @@
    "rank": 5,
    "reachable_rank": 5,
    "state": "spare"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/FixtureLoose",
+   "name": "Arcane Loose (fixture)",
+   "copies": 21,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 5,
+   "state": "ready"
   }
- ]
+ ],
+ "equipped_unknown": 0
 }

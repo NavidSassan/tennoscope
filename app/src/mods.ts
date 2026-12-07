@@ -22,7 +22,8 @@ export interface MissingCard {
 /** An equipped mod below max rank. `cost` covers every installed copy, `null` when the rarity is unknown. */
 export interface Upgrade { id: string; path: string; name: string; rank: number; max_rank: number; copies: number; cost: FusionCost | null }
 
-export type ArcaneState = 'short' | 'spare' | 'maxed' | 'unknown'
+/** `ready`: enough copies for max rank, not yet fused into one. */
+export type ArcaneState = 'short' | 'ready' | 'spare' | 'maxed' | 'unknown'
 /** Copies count a ranked arcane as the unranked copies it was fused from (rank r = (r+1)(r+2)/2). */
 export interface ArcaneProgress {
   path: string
@@ -42,6 +43,8 @@ export interface ModsView {
   upgrade_total: FusionCost
   upgrades_unpriced: number
   upgrades_unknown: number
+  /** Held mods below max rank whose installed count the read did not establish. */
+  equipped_unknown: number
   endo: number | null
   credits: number | null
   arcanes: ArcaneProgress[]
@@ -66,10 +69,20 @@ export function modsLead(view: ModsView): string {
   } else {
     parts.push(view.missing.length ? `${count(view.missing.length, 'card')} missing, no augment for your Warframes` : 'Every mod and arcane is held')
   }
+  const ready = view.arcanes.filter(arcane => arcane.state === 'ready').length
+  if (ready) parts.push(`${count(ready, 'arcane')} ready to fuse to max rank`)
   if (view.upgrades.length) parts.push(`${count(view.upgrades.length, 'equipped mod')} below max rank (${number(view.upgrade_total.endo)} Endo)`)
   const short = view.arcanes.filter(arcane => arcane.state === 'short').length
   if (short) parts.push(`${count(short, 'arcane')} short of max rank`)
   return `${parts.join('; ')}.`
+}
+
+/** Why the rank-up list may be incomplete, or null when it is complete. Unknown is never read as done. */
+export function upgradeGaps(view: ModsView): string | null {
+  const gaps: string[] = []
+  if (view.upgrades_unknown) gaps.push(`${count(view.upgrades_unknown, 'equipped mod')} with an unknown max rank`)
+  if (view.equipped_unknown) gaps.push(`${count(view.equipped_unknown, 'mod')} below max rank whose equipped count is unknown`)
+  return gaps.length ? gaps.join(' · ') : null
 }
 
 export const fusionLabel = (cost: FusionCost | null) => cost ? `${number(cost.endo)} Endo · ${number(cost.credits)} credits` : 'cost unknown'
@@ -80,11 +93,12 @@ export function walletLabel(needed: number, held: number | null, unit: string): 
   return held >= needed ? `${number(needed)} of ${number(held)} ${unit} held` : `${number(needed)} ${unit}, short ${number(needed - held)}`
 }
 
-const stateLabel: Record<ArcaneState, string> = { short: 'Short', spare: 'Spare', maxed: 'Maxed', unknown: 'Max rank unknown' }
+const stateLabel: Record<ArcaneState, string> = { short: 'Short', ready: 'Ready to fuse', spare: 'Spare', maxed: 'Maxed', unknown: 'Max rank unknown' }
 
 /** "11/21 copies · rank 3 now" for an arcane short of max, "1 spare copy" past it. */
 export function arcaneLabel(arcane: ArcaneProgress): string {
   if (arcane.needed === null) return `${count(arcane.copies, 'copy', 'copies')} · ${stateLabel.unknown.toLowerCase()}`
+  if (arcane.state === 'ready') return `${arcane.copies}/${arcane.needed} copies · fuse to rank ${arcane.max_rank} now${arcane.copies > arcane.needed ? `, ${count(arcane.copies - arcane.needed, 'spare copy', 'spare copies')} after` : ''}`
   if (arcane.state === 'spare') return `${arcane.copies}/${arcane.needed} copies · ${count(arcane.copies - arcane.needed, 'spare copy', 'spare copies')}`
   if (arcane.state === 'maxed') return `${arcane.copies}/${arcane.needed} copies · maxed`
   return `${arcane.copies}/${arcane.needed} copies · rank ${arcane.reachable_rank} of ${arcane.max_rank} reachable now`

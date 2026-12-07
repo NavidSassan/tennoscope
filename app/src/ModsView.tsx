@@ -7,6 +7,7 @@ import {
   groupLabel,
   isAugment,
   modsLead,
+  upgradeGaps,
   walletLabel,
   type CardGroup,
   type MissingFilter,
@@ -63,9 +64,9 @@ export function ModsView({ view, rows }: { view: ModsViewModel; rows: number }) 
       <p className="register-line">
         To finish all: {walletLabel(view.upgrade_total.endo, view.endo, 'Endo')} · {walletLabel(view.upgrade_total.credits, view.credits, 'credits')}
         {view.upgrades_unpriced > 0 && ` · ${view.upgrades_unpriced} with an unknown cost left out`}
-        {view.upgrades_unknown > 0 && ` · ${view.upgrades_unknown} equipped with an unknown max rank`}
+        {upgradeGaps(view) && ` · not counted: ${upgradeGaps(view)}`}
       </p>
-      <Cut rows={rows} items={view.upgrades} empty="Every equipped mod is at max rank." render={shown =>
+      <Cut rows={rows} items={view.upgrades} empty={upgradeGaps(view) ? `No equipped mod is known to be below max rank. Not counted: ${upgradeGaps(view)}.` : 'Every equipped mod is at max rank.'} render={shown =>
         <table className="plan-table" aria-label="Equipped mods below max rank">
           <thead><tr><th scope="col">Mod</th><th scope="col">Rank</th><th scope="col">Copies equipped</th><th scope="col">To max</th></tr></thead>
           <tbody>{shown.map(upgrade => <tr key={upgrade.id}>
@@ -81,7 +82,7 @@ export function ModsView({ view, rows }: { view: ModsViewModel; rows: number }) 
         <thead><tr><th scope="col">Arcane</th><th scope="col">State</th><th scope="col">Copies</th></tr></thead>
         <tbody>{shown.map(arcane => <tr key={arcane.path} data-state={arcane.state}>
           <th scope="row">{arcane.name}</th>
-          <td><span className={arcane.state === 'unknown' ? 'hallmark doubt' : 'hallmark'}>{arcaneStateLabel(arcane.state)}</span></td>
+          <td><span className={arcane.state === 'unknown' ? 'hallmark doubt' : arcane.state === 'ready' ? 'hallmark ready' : 'hallmark'}>{arcaneStateLabel(arcane.state)}</span></td>
           <td>{arcaneLabel(arcane)}</td>
         </tr>)}</tbody>
       </table>}/>}

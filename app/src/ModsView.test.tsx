@@ -33,9 +33,20 @@ describe('ModsView', () => {
   it('shows what ranking the equipped mods up costs against the wallet', async () => {
     render(<ModsView view={view} rows={8}/>)
     await userEvent.click(screen.getByRole('button', { name: /^To rank up/ }))
-    expect(screen.getByText(/To finish all: 1,180 of 12,000 Endo held · 56,994 of 3,500,000 credits held/)).toBeInTheDocument()
+    expect(screen.getByText(/To finish all: 1,180 of 12,000 Endo held · 56,994 of 3,500,000 credits held · not counted: 3 equipped mods with an unknown max rank/)).toBeInTheDocument()
     const first = within(screen.getByRole('table', { name: 'Equipped mods below max rank' })).getAllByRole('row')[1]
     expect(first).toHaveTextContent('Suppress1/3160 Endo · 2,898 credits')
+  })
+
+  it('never says every equipped mod is maxed while some could not be judged', async () => {
+    render(<ModsView view={{ ...view, upgrades: [], upgrades_unknown: 0, equipped_unknown: 4 }} rows={8}/>)
+    await userEvent.click(screen.getByRole('button', { name: /^To rank up/ }))
+    expect(screen.queryByText('Every equipped mod is at max rank.')).toBeNull()
+    expect(screen.getByText('No equipped mod is known to be below max rank. Not counted: 4 mods below max rank whose equipped count is unknown.')).toBeInTheDocument()
+    cleanup()
+    render(<ModsView view={{ ...view, upgrades: [], upgrades_unknown: 0, equipped_unknown: 0 }} rows={8}/>)
+    await userEvent.click(screen.getByRole('button', { name: /^To rank up/ }))
+    expect(screen.getByText('Every equipped mod is at max rank.')).toBeInTheDocument()
   })
 
   it('lists arcanes short of max rank first', async () => {
@@ -45,5 +56,6 @@ describe('ModsView', () => {
     expect(rowNames(table)[0]).toBe('Primary Merciless')
     expect(within(table).getAllByRole('row')[1]).toHaveTextContent('11/21 copies · rank 3 of 5 reachable now')
     expect(within(table).getByText('Spare')).toBeInTheDocument()
+    expect(within(table).getByText('Ready to fuse')).toBeInTheDocument()
   })
 })
