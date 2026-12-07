@@ -7,11 +7,13 @@
 //! F3's planner state. Nothing here touches the network or a database.
 #![forbid(unsafe_code)]
 
+mod graph;
 mod input;
 mod plan;
 mod route;
 pub mod wiki;
 
+pub use graph::facts_from_graph;
 pub use input::{
     Holdings, Ingredient, ItemFacts, Need, Prices, Recipe, Sources, Standing, StockOffer, WikiText,
 };
