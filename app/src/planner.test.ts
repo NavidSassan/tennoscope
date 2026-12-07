@@ -4,7 +4,7 @@ import { closestSet, durationLabel, filterSets, goalLabel, plannedGoalLabel, run
 
 // The payload the backend's shape test (crates/app-core/tests/planner_view.rs) pins, cut from the
 // real account the Python planner was run on.
-const view = fixture as PlannerView
+const view = fixture as unknown as PlannerView
 
 function set(overrides: Partial<SetProgress>): SetProgress {
   return {
