@@ -670,6 +670,17 @@ impl ItemGraph {
             .collect()
     }
 
+    /// Every canonical path a display name means: top-level items, components (also by their
+    /// "… Blueprint" name) and relic rewards. Empty when no item carries the name.
+    pub fn canonical_paths_named(&self, name: &str) -> Vec<&str> {
+        self.paths_by_name
+            .get(name)
+            .into_iter()
+            .flatten()
+            .map(String::as_str)
+            .collect()
+    }
+
     /// A display name for a top-level item or a component ("Garuda Prime Chassis").
     pub fn name_of(&self, path: &str) -> Option<String> {
         let path = store_to_path(base_id(path));
