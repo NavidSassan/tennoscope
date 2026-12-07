@@ -1,0 +1,222 @@
+//! The shared planner pipeline (`AppCore::plan_inputs`) on F1's fixture catalog and relic table,
+//! and, ignored, on the scrubbed eyes DB copy with the full catalogs.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use app_core::planner_state::{AccountRecord, Goal, ItemPath};
+use app_core::{AppCore, PlanUnavailable};
+use item_graph::{Exports, ItemGraph};
+use local_store::{SnapshotInstant, SnapshotMeta};
+use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
+
+const AXI_A5: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionMagNovaVaultBBronze";
+const AXI_A5_RADIANT: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionMagNovaVaultBPlatinum";
+const LITH_Q3: &str = "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze";
+const VASTO_BARREL: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel";
+const BRONCO_PRIME: &str = "/Lotus/Weapons/Tenno/Pistol/BroncoPrime";
+const TRACES: &str = "/Lotus/Types/Items/MiscItems/VoidTearDrop";
+
+fn fixture(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../item-graph/tests/fixtures")
+        .join(name)
+}
+
+fn fixture_graph() -> Arc<ItemGraph> {
+    let catalog = std::fs::read(fixture("fixture-catalog.json")).expect("catalog");
+    let relics = std::fs::read(fixture("fixture-relics.json")).expect("relics");
+    Arc::new(
+        ItemGraph::from_exports(Exports {
+            catalog: &catalog,
+            relics: &relics,
+            recipes: None,
+            drop_tables: None,
+        })
+        .expect("graph"),
+    )
+}
+
+fn entry(path: &str, name: &str, category: Category, quantity: u32) -> InventoryEntry {
+    InventoryEntry::new(
+        CatalogItem::new(ItemId::new(path).expect("id"), name, category).expect("item"),
+        quantity,
+    )
+}
+
+/// Two Axi A5 (one Intact, one Radiant), one Lith Q3, a Vasto Prime Barrel and 100 traces.
+fn inventory() -> InventorySnapshot {
+    InventorySnapshot::coherent(vec![
+        entry(AXI_A5, "Axi A5 Intact", Category::Relic, 1),
+        entry(AXI_A5_RADIANT, "Axi A5 Radiant", Category::Relic, 1),
+        entry(LITH_Q3, "Lith Q3 Intact", Category::Relic, 1),
+        entry(VASTO_BARREL, "Vasto Prime Barrel", Category::PrimePart, 1),
+        entry(TRACES, "Void Traces", Category::Resource, 100),
+    ])
+    .expect("coherent")
+}
+
+fn ranked(core: &AppCore) -> Vec<String> {
+    let inputs = core
+        .plan_inputs()
+        .unwrap_or_else(|why| panic!("plan inputs: {why:?}"));
+    inputs
+        .relic_plan
+        .ranked
+        .iter()
+        .map(|relic| relic.path.clone())
+        .collect()
+}
+
+#[test]
+fn each_missing_input_says_which_one() {
+    let mut core = AppCore::in_memory().expect("core");
+    assert_eq!(
+        core.plan_inputs().err(),
+        Some(PlanUnavailable::NoPlannerFile)
+    );
+    let dir = tempfile::tempdir().expect("dir");
+    core.open_planner(dir.path()).expect("planner");
+    core.set_item_graph(fixture_graph());
+    assert_eq!(core.plan_inputs().err(), Some(PlanUnavailable::NoSync));
+
+    let mut core = AppCore::in_memory().expect("core");
+    core.open_planner(dir.path()).expect("planner");
+    let meta = SnapshotMeta::fake("synced").expect("meta");
+    core.record_planner_sync(&meta, &inventory(), &AccountRecord::default())
+        .expect("recorded");
+    assert_eq!(core.plan_inputs().err(), Some(PlanUnavailable::NoGraph));
+}
+
+#[test]
+fn a_recorded_sync_plans_from_the_stored_rows_and_a_goal_change_reranks_after_reopen() {
+    let dir = tempfile::tempdir().expect("dir");
+    {
+        let mut core = AppCore::in_memory().expect("core");
+        core.open_planner(dir.path()).expect("planner");
+        let meta = SnapshotMeta::fake("synced").expect("meta");
+        core.record_planner_sync(&meta, &inventory(), &AccountRecord::default())
+            .expect("recorded");
+        core.set_item_graph(fixture_graph());
+
+        let inputs = core.plan_inputs().expect("inputs");
+        assert_eq!(inputs.void_traces, Some(100));
+        // Held per refinement, keyed by the Intact path: [intact, exceptional, flawless, radiant].
+        assert_eq!(inputs.held.get(AXI_A5), Some(&[1, 0, 0, 1]));
+        assert_eq!(inputs.held.get(LITH_Q3), Some(&[1, 0, 0, 0]));
+        // The held barrel is not a need; the Vasto Prime's other parts are.
+        let vasto = inputs
+            .needs
+            .iter()
+            .find(|item| item.path.ends_with("/PrimeVastoPistol"))
+            .expect("Vasto Prime is needed");
+        assert!(vasto.started);
+        assert!(vasto.missing.iter().all(|part| part.path != VASTO_BARREL));
+        assert!(!vasto.missing.is_empty());
+        assert_eq!(vasto.kind, "secondary");
+        // Completion: both held relics drop something needed.
+        let all = ranked(&core);
+        assert!(
+            all.contains(&AXI_A5.to_owned()) && all.contains(&LITH_Q3.to_owned()),
+            "{all:?}"
+        );
+
+        let target = Goal::Target {
+            item: ItemPath::new(BRONCO_PRIME).expect("path"),
+        };
+        let view =
+            serde_json::to_value(core.add_planner_goal(target).expect("added")).expect("json");
+        let id = serde_json::from_value(view["goals"][1]["id"].clone()).expect("id");
+        core.move_planner_goal(id, 0).expect("moved");
+    }
+    // A fresh core on the same file: the goal came back from disk, and only Lith Q3 drops a
+    // Bronco Prime part.
+    let mut core = AppCore::in_memory().expect("core");
+    core.open_planner(dir.path()).expect("planner");
+    core.set_item_graph(fixture_graph());
+    assert_eq!(ranked(&core), [LITH_Q3]);
+}
+
+/// Run with `PLAN_INPUTS_EYES=DIR cargo test -p app-core --test plan_inputs -- --ignored`, where
+/// DIR holds `tennoscope-copy.sqlite3`, `catalog-generation.json` and `relic-generation.json`.
+#[test]
+#[ignore = "needs PLAN_INPUTS_EYES"]
+fn the_eyes_db_plans_the_akbolto_prime_and_489_traces() {
+    let eyes = PathBuf::from(std::env::var("PLAN_INPUTS_EYES").expect("PLAN_INPUTS_EYES"));
+    let dir = tempfile::tempdir().expect("dir");
+    // Read-only, as the Python tool reads it: the scrubbed copy is not a store TennoScope opens.
+    let db = rusqlite::Connection::open_with_flags(
+        eyes.join("tennoscope-copy.sqlite3"),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .expect("eyes db");
+    let mut rows = db
+        .prepare(
+            "SELECT item_id, name, category, quantity, mastered, rank, max_rank FROM inventory",
+        )
+        .expect("query");
+    let entries: Vec<InventoryEntry> = rows
+        .query_map([], |row| {
+            let category: String = row.get(2)?;
+            let category: Category =
+                serde_json::from_value(serde_json::Value::String(category)).expect("category");
+            let mut entry = entry(
+                &row.get::<_, String>(0)?,
+                &row.get::<_, String>(1)?,
+                category,
+                row.get(3)?,
+            )
+            .with_mastered(row.get::<_, i64>(4)? == 1);
+            if let Some(rank) = row.get::<_, Option<u32>>(5)? {
+                entry = entry.with_rank(rank, row.get(6)?);
+            }
+            Ok(entry)
+        })
+        .expect("rows")
+        .collect::<Result<_, _>>()
+        .expect("rows");
+    let snapshot = InventorySnapshot::coherent(entries).expect("coherent");
+    let (observed, build, source): (String, String, String) = db
+        .query_row(
+            "SELECT observed_at, game_build, source FROM snapshot_audit ORDER BY id DESC LIMIT 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .expect("audit row");
+    let meta = SnapshotMeta::new(
+        SnapshotInstant::from_unix_seconds(observed.parse().expect("unix seconds"))
+            .expect("instant"),
+        build,
+        source,
+    )
+    .expect("meta");
+    let mut core = AppCore::in_memory().expect("core");
+    core.open_planner(dir.path()).expect("planner");
+    core.record_planner_sync(&meta, &snapshot, &AccountRecord::default())
+        .expect("recorded");
+    let catalog = std::fs::read(eyes.join("catalog-generation.json")).expect("catalog");
+    let relics = std::fs::read(eyes.join("relic-generation.json")).expect("relics");
+    core.set_item_graph(Arc::new(
+        ItemGraph::from_exports(Exports {
+            catalog: &catalog,
+            relics: &relics,
+            recipes: None,
+            drop_tables: None,
+        })
+        .expect("graph"),
+    ));
+
+    let inputs = core.plan_inputs().expect("inputs");
+    assert_eq!(inputs.void_traces, Some(489));
+    assert!(!inputs.needs.is_empty());
+    assert!(!inputs.relics.is_empty());
+    assert!(!inputs.held.is_empty());
+    assert!(!inputs.relic_plan.ranked.is_empty());
+    let akbolto = inputs
+        .sets
+        .sets
+        .iter()
+        .find(|set| set.name == "Akbolto Prime")
+        .expect("Akbolto Prime");
+    assert_eq!((akbolto.parts_held, akbolto.parts_needed), (5, 6));
+}

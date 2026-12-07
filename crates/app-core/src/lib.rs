@@ -5,8 +5,10 @@ mod fake_session;
 mod planner_sync;
 
 pub use planner_sync::account_record;
+mod plan_inputs;
 mod planner_view;
 
+pub use plan_inputs::{PlanInputs, PlanUnavailable};
 pub use planner_state;
 pub use planner_view::PlannerView;
 mod mods_view;
@@ -72,6 +74,8 @@ pub struct AppCore {
     planner: Option<planner_state::PlannerState>,
     /// Why the planner file failed to open, for its freshness row.
     planner_open_error: Option<String>,
+    /// F1's item graph, set by the shell once its loader has built it.
+    item_graph: Option<Arc<item_graph::ItemGraph>>,
 }
 
 /// A snapshot of what mastery marks may say, taken once per overlay publish.
@@ -167,6 +171,7 @@ impl AppCore {
             mastery_catalog: None,
             planner: None,
             planner_open_error: None,
+            item_graph: None,
             mastery_facts: None,
             reads_inventory: false,
         })

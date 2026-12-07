@@ -2040,7 +2040,12 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
 /// listed on the access screen the player confirms first.
 fn start_item_graph(state: &Arc<item_graph::ItemGraphState>, shared: &SharedRuntime) {
     if let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) {
-        item_graph::start(Arc::clone(state), app_data);
+        let shared = Arc::clone(shared);
+        item_graph::start(Arc::clone(state), app_data, move |graph| {
+            if let Ok(mut runtime) = shared.lock() {
+                runtime.core.set_item_graph(graph);
+            }
+        });
     }
 }
 
