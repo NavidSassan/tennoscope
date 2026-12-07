@@ -134,8 +134,13 @@ fn ensure_wfcd_catalogs(app_data: &Path, now: u64) {
     }
 }
 
-/// Builds the graph once per process, on its own thread. Later calls do nothing.
-pub fn start(state: Arc<ItemGraphState>, app_data: PathBuf) {
+/// Builds the graph once per process, on its own thread. Later calls do nothing. `on_ready`
+/// receives the graph once it is built, so the planner pipeline (F7) reads the same one.
+pub fn start(
+    state: Arc<ItemGraphState>,
+    app_data: PathBuf,
+    on_ready: impl FnOnce(Arc<ItemGraph>) + Send + 'static,
+) {
     if state.started.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -154,7 +159,9 @@ pub fn start(state: Arc<ItemGraphState>, app_data: PathBuf) {
         let next = match result {
             Ok(graph) => {
                 log::info!("item graph: ready, {:?}", graph.drop_table_join());
-                Slot::Ready(Arc::new(graph))
+                let graph = Arc::new(graph);
+                on_ready(Arc::clone(&graph));
+                Slot::Ready(graph)
             }
             Err(error) => {
                 log::warn!("item graph: unavailable: {error}");
@@ -168,7 +175,7 @@ pub fn start(state: Arc<ItemGraphState>, app_data: PathBuf) {
 }
 
 impl ItemGraphState {
-    fn graph(&self) -> Result<Arc<ItemGraph>, String> {
+    pub(crate) fn graph(&self) -> Result<Arc<ItemGraph>, String> {
         match &*self
             .slot
             .read()

@@ -10,9 +10,9 @@ use std::time::Instant;
 use local_store::{SnapshotInstant, SnapshotMeta, SqliteStore};
 use planner_state::{
     AccountRecord, CorrectionValue, Currencies, Economy, FoundryBuild, GearType, Goal, GoalEntry,
-    Helminth, InstalledShard, ItemPath, NemesisWeapon, NodeProgress, PlannerError, PlannerState,
-    Recorded, Riven, Scoring, Settings, SnapshotId, SnapshotInfo, Sources, Standing, SyncId,
-    SyncRecord, path_in, session_baseline,
+    Helminth, InstalledShard, ItemPath, NemesisWeapon, NodeProgress, PartnerNeeds, PlannerError,
+    PlannerState, Recorded, Riven, Scoring, Settings, SnapshotId, SnapshotInfo, Sources, Standing,
+    SyncId, SyncRecord, path_in, session_baseline,
 };
 use rusqlite::Connection;
 use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
@@ -1168,4 +1168,126 @@ fn records_a_real_account_sized_sync() {
     assert!(count > 100);
     assert_eq!(view.rows.len(), count);
     assert!(state.delta(id, id).unwrap().is_empty());
+}
+
+// ---- F16: the duo partner's needs ----------------------------------------------------------
+
+fn parts(paths: &[&str]) -> std::collections::BTreeSet<ItemPath> {
+    paths.iter().map(|p| path(p)).collect()
+}
+
+#[test]
+fn a_partners_needs_are_kept_replaced_and_cleared() {
+    let dirs = Dirs::new();
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    assert_eq!(state.partner_needs().unwrap(), None);
+    assert!(!state.clear_partner_needs().unwrap());
+
+    state
+        .set_partner_needs(&parts(&[SYDON, GAUSS_BP]), LOGIN)
+        .unwrap();
+    drop(state);
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    assert_eq!(
+        state.partner_needs().unwrap(),
+        Some(PartnerNeeds {
+            parts: parts(&[SYDON, GAUSS_BP]),
+            imported_at: LOGIN,
+        })
+    );
+
+    // A new import replaces the whole list, not merges into it.
+    state
+        .set_partner_needs(&parts(&[KUVA]), LOGIN + 60)
+        .unwrap();
+    assert_eq!(
+        state.partner_needs().unwrap(),
+        Some(PartnerNeeds {
+            parts: parts(&[KUVA]),
+            imported_at: LOGIN + 60,
+        })
+    );
+
+    // An empty import is a partner who needs nothing, not no partner.
+    state.set_partner_needs(&parts(&[]), LOGIN + 120).unwrap();
+    assert_eq!(
+        state.partner_needs().unwrap(),
+        Some(PartnerNeeds {
+            parts: parts(&[]),
+            imported_at: LOGIN + 120,
+        })
+    );
+
+    assert!(state.clear_partner_needs().unwrap());
+    assert_eq!(state.partner_needs().unwrap(), None);
+}
+
+#[test]
+fn deleting_the_file_forgets_the_partner() {
+    let dirs = Dirs::new();
+    let mut state = PlannerState::open(&dirs.planner()).unwrap();
+    state.set_partner_needs(&parts(&[SYDON]), LOGIN).unwrap();
+    drop(state);
+    fs::remove_file(dirs.planner()).unwrap();
+    let state = PlannerState::open(&dirs.planner()).unwrap();
+    assert_eq!(state.partner_needs().unwrap(), None);
+}
+
+fn trade(key: &str, observed_unix: i64) -> planner_state::TradeRecord {
+    planner_state::TradeRecord {
+        key: key.to_owned(),
+        observed_unix,
+        offered: vec![planner_state::TradeLineRecord {
+            item: path("/Lotus/Weapons/Synoid/Heliocor"),
+            quantity: 1,
+        }],
+        received: vec![
+            planner_state::TradeLineRecord {
+                item: path("/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeHelmetBlueprint"),
+                quantity: 1,
+            },
+            planner_state::TradeLineRecord {
+                item: path("/Lotus/Types/Recipes/WarframeRecipes/StyanaxPrimeHelmetBlueprint"),
+                quantity: 2,
+            },
+        ],
+        platinum_delta: -15,
+    }
+}
+
+#[test]
+fn a_trade_is_stored_once_and_read_back_newest_first() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut state = PlannerState::open(&path_in(temp.path())).unwrap();
+    assert!(
+        state
+            .record_trade(&trade("1796582749:471288", 1_796_583_220))
+            .unwrap()
+    );
+    // The same key again, as a re-read of EE.log after a restart produces.
+    assert!(
+        !state
+            .record_trade(&trade("1796582749:471288", 1_796_583_220))
+            .unwrap()
+    );
+    assert!(
+        state
+            .record_trade(&trade("1796582749:900000", 1_796_583_649))
+            .unwrap()
+    );
+    let stored = state.trades().unwrap();
+    assert_eq!(stored.len(), 2);
+    assert_eq!(stored[0].key, "1796582749:900000");
+    assert_eq!(stored[1], trade("1796582749:471288", 1_796_583_220));
+}
+
+#[test]
+fn a_negative_or_unreadable_plat_rate_is_refused() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut state = PlannerState::open(&path_in(temp.path())).unwrap();
+    assert!(state.set_buy_plat_per_run(Some(-1.0)).is_err());
+    assert!(state.set_buy_plat_per_run(Some(f64::NAN)).is_err());
+    state.set_buy_plat_per_run(Some(3.0)).unwrap();
+    state.set_buy_plat_per_run(None).unwrap();
+    assert_eq!(state.buy_plat_per_run().unwrap(), None);
 }

@@ -71,6 +71,12 @@ Connect warframe.market only if you want to. Once linked, TennoScope flags listi
 items you no longer own or that oversell what you hold. You can also list, delist and change
 your online status without leaving the app.
 
+The planner's economy view reads public warframe.market data at `api.warframe.market`: the
+lowest live orders and order books of items you might buy or sell (v2), and riven auction prices
+from `api.warframe.market/v1/auctions/search` (v1, which warframe.market has deprecated; when it
+stops answering, rivens show no auction price). No account is needed for these reads, and no
+other player's name or ID is kept from them.
+
 ![The warframe.market orders page, with the listed platinum total, a count needing attention, the online status buttons, and each sell order with a remove button](docs/screenshots/market-orders.png)
 
 <div align="center">
@@ -88,6 +94,10 @@ no longer permits before the switch completes.
 
 ![The one-time setup screen, with Companion, Overlay and Full as the three access levels, Full selected, and the list of what Full adds](docs/screenshots/warframe-access.png)
 
+The Now feed reads the live worldstate (fissures, Baro, Varzia, invasions and the weekly
+rotations) from `api.warframestat.us` at most every 5 minutes, in every access mode, and keeps
+the last copy for offline use. It never contacts the game.
+
 > [!IMPORTANT]
 > **Choose the access you want before TennoScope observes Warframe.** First run
 > preselects Full and starts no running-game access until you confirm one. Full reads an
@@ -102,12 +112,24 @@ TennoScope contacts these hosts and no others. The access screen shows the same 
 | --- | --- | --- |
 | `mobile.warframe.com` | Your inventory, with the account ID and nonce read from the game (Full only) | Inventory sync |
 | `api.warframestat.us` | WFCD item catalog | Collection |
+| `api.warframestat.us` | Live worldstate (fissures, Baro, Varzia, invasions, weekly rotations), every 5 min at most | Now feed |
 | `raw.githubusercontent.com` | WFCD relic table and item images | Collection, reward overlay |
 | `relics.run` | Daily warframe.market price summary | Prices |
-| `api.warframe.market` | Live orders, and your listings once you link an account | warframe.market |
+| `api.warframe.market` | Live orders, and your listings once you link an account; for Economy, order books, the riven tables and riven auctions (v1 /auctions/search, deprecated) | warframe.market, Economy |
 | `github.com` | Update checks | Updates |
 | `content.warframe.com` | DE's public recipe export: credits and build times, at most daily | Item graph |
 | `drops.warframestat.us` | Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily | Item graph |
+| `cdn.jsdelivr.net` | Syndicate offerings, rank ladders and vendor stock from warframe-public-export-plus (MIT), one pinned version, at most weekly | Resets |
+| `wiki.warframe.com` | The Circuit's reward rotations and Ergo Glast's reroll timer (CC BY-NC-SA 3.0), fetched on your machine and credited, never bundled; at most daily | Resets |
+
+The planner's source routes fall back to an item's acquisition text from the Warframe wiki
+(`wiki.warframe.com`, CC BY-NC-SA 3.0) where no structured source exists. That text is fetched
+on your device, cached there, shown with a credit and a link to its page, and never shipped with
+TennoScope.
+
+The Resets view fetches its reference data at every access level and sends nothing about your
+account. Its export data comes from
+[warframe-public-export-plus](https://github.com/calamity-inc/warframe-public-export-plus).
 
 <div align="center">
 

@@ -1,0 +1,1834 @@
+{
+ "ducats": {
+  "/Lotus/Types/Recipes/SentinelRecipes/PrimeCarrierSentinelBlueprint": 15,
+  "/Lotus/Types/Recipes/SentinelRecipes/ShadePrimeSentinelBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeSystemsComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/BansheePrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeChassisComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeHelmetComponent": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeChassisComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeHelmetComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/GaussPrimeHelmetComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/GrendelPrimeHelmetComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeChassisComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeSystemsComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/HydroidPrimeChassisComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeHelmetComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeSystemsComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeChassisComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/LimboPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeChassisComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeHelmetComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeSystemsComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeChassisComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeHelmetComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/NezhaPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/NezhaPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/NovaPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeChassisComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeHelmetComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeSystemsComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/SevagothPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeBlueprint": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeSystemsComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/WukongPrimeSystemsComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/XakuPrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/Weapons/AcceltraPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/AkjagaraPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/AksomatiPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/BazaPrimeBlueprint": 65,
+  "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/BurstonPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/CorinthPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/FangPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/FragorPrimeBlueprint": 65,
+  "/Lotus/Types/Recipes/Weapons/FulminPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/KogakePrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint": 25,
+  "/Lotus/Types/Recipes/Weapons/NagantakaPrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/Weapons/PantheraPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PhantasmaPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/PolearmPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/PrimeDualKamasBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PrimeLightningGunBlueprint": 100,
+  "/Lotus/Types/Recipes/Weapons/PrimeNikanaBlueprint": 25,
+  "/Lotus/Types/Recipes/Weapons/PrimeTigrisBlueprint": 100,
+  "/Lotus/Types/Recipes/Weapons/PyranaPrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/Weapons/QuassusPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/RedeemerPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/StrunPrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/Weapons/SybarisPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/TenoraPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/VolnusPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AfurisPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkariusPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkariusPrimeReceiver": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeLink": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkbroncoPrimeLink": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AksomatiPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeBarrel": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeLink": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeStock": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeStock": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeBarrel": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeBlade": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeBarrel": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeStock": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorvasPrimeStock": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DestrezaPrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHandle": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHead": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeReceiver": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GramPrimeBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GuandaoPrimeBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/HystrixPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/MasseterPrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/NagantakaPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/NagantakaPrimeStock": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PanderoPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PhantasmaPrimeBarrel": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaLowerLimb": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowGrip": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowLowerLimb": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowString": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowUpperLimb": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordBlade": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDethcubeCerebrum": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDualKamasHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHeliosCerebrum": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHikouHolster": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimePolearmHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/QuassusPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/QuassusPrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeCerebrum": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeSystems": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SilvaAegisPrimeBlade": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeStock": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/StrunPrimeStock": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SybarisPrimeBarrel": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TekkoPrimeGauntlet": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TipedoPrimeOrnament": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeStock": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VeloxPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ZhugePrimeStock": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ZylokPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/ZylokPrimeBlueprint": 100
+ },
+ "prices": {
+  "/Lotus/Types/Recipes/SentinelRecipes/PrimeCarrierSentinelBlueprint": 10,
+  "/Lotus/Types/Recipes/SentinelRecipes/ShadePrimeSentinelBlueprint": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeBlueprint": 10,
+  "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeSystemsComponent": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/BansheePrimeBlueprint": 7,
+  "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeChassisComponent": 4,
+  "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeHelmetComponent": 17,
+  "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeChassisComponent": 4,
+  "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeHelmetComponent": 7,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeBlueprint": 4,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeHelmetComponent": 25,
+  "/Lotus/Types/Recipes/WarframeRecipes/GaussPrimeHelmetComponent": 8,
+  "/Lotus/Types/Recipes/WarframeRecipes/GrendelPrimeHelmetComponent": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeBlueprint": 35,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeChassisComponent": 9,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeSystemsComponent": 4,
+  "/Lotus/Types/Recipes/WarframeRecipes/HydroidPrimeChassisComponent": 9,
+  "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeBlueprint": 7,
+  "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeHelmetComponent": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeHelmetComponent": 25,
+  "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeSystemsComponent": 6,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeChassisComponent": 2,
+  "/Lotus/Types/Recipes/WarframeRecipes/LimboPrimeHelmetComponent": 25,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeChassisComponent": 8,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeHelmetComponent": 9,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeSystemsComponent": 14,
+  "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeHelmetComponent": 20,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeBlueprint": 28,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeChassisComponent": 7,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeHelmetComponent": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/NezhaPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/NezhaPrimeHelmetComponent": 25,
+  "/Lotus/Types/Recipes/WarframeRecipes/NovaPrimeBlueprint": 10,
+  "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeBlueprint": 10,
+  "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeHelmetComponent": 33,
+  "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeChassisComponent": 10,
+  "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeHelmetComponent": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeSystemsComponent": 7,
+  "/Lotus/Types/Recipes/WarframeRecipes/SevagothPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeBlueprint": 8,
+  "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsComponent": 9,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeBlueprint": 14,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeHelmetComponent": 30,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeSystemsComponent": 37,
+  "/Lotus/Types/Recipes/WarframeRecipes/WukongPrimeSystemsComponent": 14,
+  "/Lotus/Types/Recipes/WarframeRecipes/XakuPrimeBlueprint": 13,
+  "/Lotus/Types/Recipes/Weapons/AcceltraPrimeBlueprint": 3,
+  "/Lotus/Types/Recipes/Weapons/AkjagaraPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/AksomatiPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/BazaPrimeBlueprint": 7,
+  "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint": 3,
+  "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint": 3,
+  "/Lotus/Types/Recipes/Weapons/BurstonPrimeBlueprint": 2,
+  "/Lotus/Types/Recipes/Weapons/CorinthPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/FangPrimeBlueprint": 2,
+  "/Lotus/Types/Recipes/Weapons/FragorPrimeBlueprint": 12,
+  "/Lotus/Types/Recipes/Weapons/FulminPrimeBlueprint": 4,
+  "/Lotus/Types/Recipes/Weapons/KogakePrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint": 2,
+  "/Lotus/Types/Recipes/Weapons/NagantakaPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PantheraPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/PhantasmaPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/PolearmPrimeBlueprint": 2,
+  "/Lotus/Types/Recipes/Weapons/PrimeDualKamasBlueprint": 6,
+  "/Lotus/Types/Recipes/Weapons/PrimeLightningGunBlueprint": 8,
+  "/Lotus/Types/Recipes/Weapons/PrimeNikanaBlueprint": 4,
+  "/Lotus/Types/Recipes/Weapons/PrimeTigrisBlueprint": 25,
+  "/Lotus/Types/Recipes/Weapons/PyranaPrimeBlueprint": 34,
+  "/Lotus/Types/Recipes/Weapons/QuassusPrimeBlueprint": 3,
+  "/Lotus/Types/Recipes/Weapons/RedeemerPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/StrunPrimeBlueprint": 12,
+  "/Lotus/Types/Recipes/Weapons/SybarisPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/TenoraPrimeBlueprint": 5,
+  "/Lotus/Types/Recipes/Weapons/VolnusPrimeBlueprint": 4,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AfurisPrimeBarrel": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkariusPrimeBarrel": 8,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkariusPrimeReceiver": 30,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeLink": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkbroncoPrimeLink": 3,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AksomatiPrimeBarrel": 10,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeBarrel": 14,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeLink": 10,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeReceiver": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeBarrel": 18,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeStock": 49,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver": 4,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeStock": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeBarrel": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeReceiver": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeBarrel": 3,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeBlade": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeBarrel": 39,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeStock": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorvasPrimeStock": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DestrezaPrimeHandle": 12,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHandle": 11,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHead": 8,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeBarrel": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeReceiver": 26,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GramPrimeBlade": 4,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GuandaoPrimeBlade": 8,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeHandle": 7,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/HystrixPrimeBarrel": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeBlade": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeHandle": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeBarrel": 4,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeReceiver": 3,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/MasseterPrimeHandle": 4,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/NagantakaPrimeReceiver": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/NagantakaPrimeStock": 6,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PanderoPrimeBarrel": 6,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PhantasmaPrimeBarrel": 22,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaLowerLimb": 10,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowGrip": 3,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowLowerLimb": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowString": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowUpperLimb": 3,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordBlade": 16,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordHandle": 9,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDethcubeCerebrum": 30,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDualKamasHandle": 7,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangBlade": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineBlade": 4,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHeliosCerebrum": 29,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHikouHolster": 10,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimePolearmHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/QuassusPrimeBlade": 10,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/QuassusPrimeHandle": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeCerebrum": 6,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeSystems": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SilvaAegisPrimeBlade": 8,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeStock": 23,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/StrunPrimeStock": 8,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SybarisPrimeBarrel": 39,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TekkoPrimeGauntlet": 9,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TipedoPrimeOrnament": 11,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel": 10,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeBarrel": 23,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeStock": 20,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VeloxPrimeReceiver": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ZhugePrimeStock": 5,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ZylokPrimeBarrel": 5,
+  "/Lotus/Types/Recipes/Weapons/ZylokPrimeBlueprint": 13
+ },
+ "relics": [
+  {
+   "ev_intact": 7.202699999999999,
+   "ev_radiant": 7.7673000000000005,
+   "name": "Axi A1",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionEBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Akstiletto Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Braton Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeStock",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Dual Kamas Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDualKamasHandle",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Fragor Prime Head",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHead",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Nikana Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PrimeNikanaBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Trinity Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsComponent",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.499599999999999,
+   "ev_radiant": 5.1004000000000005,
+   "name": "Axi B4",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeCBronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Akjagara Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/AkjagaraPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Aksomati Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/AksomatiPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Baza Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/BazaPrimeBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Ivara Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 11,
+     "name": "Karyst Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeHandle",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime Lower Limb",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowLowerLimb",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 6.372799999999999,
+   "ev_radiant": 9.3672,
+   "name": "Axi C5",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Akbronco Prime Link",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkbroncoPrimeLink",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Braton Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Corinth Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeBarrel",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Panthera Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PantheraPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Tekko Prime Gauntlet",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/TekkoPrimeGauntlet",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Tipedo Prime Ornament",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/TipedoPrimeOrnament",
+     "radiant": 20
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.3432,
+   "ev_radiant": 5.6668,
+   "name": "Axi F1",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionAtlasVaubanVaultABronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Atlas Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeSystemsComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Braton Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeStock",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Fragor Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/FragorPrimeBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Lex Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Vauban Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeBlueprint",
+     "radiant": 20
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.9829,
+   "ev_radiant": 7.4671,
+   "name": "Axi H8",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionXakuPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Akarius Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkariusPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Fulmin Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/FulminPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Hildryn Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Shade Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/SentinelRecipes/ShadePrimeSentinelBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Zylok Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ZylokPrimeBarrel",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 9.272599999999999,
+   "ev_radiant": 11.6674,
+   "name": "Axi M4",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionMesaLimboVaultABronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Destreza Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/DestrezaPrimeHandle",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Limbo Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/LimboPrimeHelmetComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Mesa Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeHelmetComponent",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Redeemer Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/RedeemerPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Vasto Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.5764,
+   "ev_radiant": 8.133600000000001,
+   "name": "Axi P3",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionIvaraPrimeDBronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Bronco Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Burston Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Pyrana Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PyranaPrimeBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Wukong Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/WukongPrimeSystemsComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Zhuge Prime Grip",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ZhugePrimeStock",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 10.6657,
+   "ev_radiant": 12.3343,
+   "name": "Axi S4",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionMagNovaVaultABronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Boar Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeReceiver",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Dakra Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordBlade",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Mag Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeSystemsComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Nova Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/NovaPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Soma Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeStock",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 9.912399999999998,
+   "ev_radiant": 11.0676,
+   "name": "Axi V2",
+   "path": "/Lotus/Types/Game/Projections/T4VoidProjectionFBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Boar Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 11,
+     "name": "Braton Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Hikou Prime Pouch",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHikouHolster",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Mag Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeHelmetComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Trinity Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Vectis Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeStock",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.9362999999999997,
+   "ev_radiant": 5.8337,
+   "name": "Lith A6",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionGaussPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "2X Forma Blueprint",
+     "path": null,
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Akarius Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkariusPrimeReceiver",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Bronco Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Hildryn Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeSystemsComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Masseter Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/MasseterPrimeHandle",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Shade Prime Systems",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeSystems",
+     "radiant": 20
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 2.8098,
+   "ev_radiant": 4.3002,
+   "name": "Lith C6",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionTitaniaPrimeABronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Braton Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Corinth Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeStock",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Equinox Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeChassisComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Fang Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangBlade",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Mesa Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeBlueprint",
+     "radiant": 20
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.419599999999999,
+   "ev_radiant": 6.1004000000000005,
+   "name": "Lith G5",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionGarudaPrimeABronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "2X Forma Blueprint",
+     "path": null,
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Garuda Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeHelmetComponent",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Lex Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeReceiver",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Octavia Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeHelmetComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Strun Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/StrunPrimeStock",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Volnus Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/VolnusPrimeBlueprint",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 5.3995,
+   "ev_radiant": 7.000500000000001,
+   "name": "Lith K7",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionNidusPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "2X Forma Blueprint",
+     "path": null,
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Baza Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeReceiver",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Guandao Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GuandaoPrimeBlade",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Karyst Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeBlade",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Octavia Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeChassisComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime Lower Limb",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowLowerLimb",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.6695999999999995,
+   "ev_radiant": 4.1004000000000005,
+   "name": "Lith N14",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionGrendelPrimeEBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "2X Forma Blueprint",
+     "path": null,
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Afuris Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AfurisPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Braton Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Hystrix Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/HystrixPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Nagantaka Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/NagantakaPrimeBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Paris Prime Upper Limb",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowUpperLimb",
+     "radiant": 20
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.6662999999999997,
+   "ev_radiant": 4.8337,
+   "name": "Lith P8",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionGaussPrimeEBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "2X Forma Blueprint",
+     "path": null,
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Afuris Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AfurisPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Baruuk Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeChassisComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Bronco Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeReceiver",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Lex Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Phantasma Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PhantasmaPrimeBarrel",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.9529,
+   "ev_radiant": 7.6671000000000005,
+   "name": "Lith S7",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionMiragePrimeBBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Akbolto Prime Link",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeLink",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Galatine Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineBlade",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Lex Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Mirage Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeChassisComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Paris Prime Grip",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowGrip",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Sybaris Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SybarisPrimeBarrel",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 13.185299999999998,
+   "ev_radiant": 13.834700000000002,
+   "name": "Lith V7",
+   "path": "/Lotus/Types/Game/Projections/T1VoidProjectionAshVaubanVaultABronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Akstiletto Prime Link",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeLink",
+     "radiant": 20
+    },
+    {
+     "intact": 11,
+     "name": "Ash Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Carrier Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/SentinelRecipes/PrimeCarrierSentinelBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Fragor Prime Head",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHead",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Vauban Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeHelmetComponent",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Vectis Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeBarrel",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.6129999999999995,
+   "ev_radiant": 8.567,
+   "name": "Meso B1",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionFBronze",
+   "rewards": [
+    {
+     "intact": 2,
+     "name": "Boar Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeStock",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Dakra Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordHandle",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Mag Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeChassisComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 11,
+     "name": "Orthos Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PolearmPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Orthos Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimePolearmHandle",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 6.0495,
+   "ev_radiant": 8.5005,
+   "name": "Meso D6",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionOctaviaPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Aksomati Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AksomatiPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Dethcube Prime Cerebrum",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDethcubeCerebrum",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Ivara Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeHelmetComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Nezha Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/NezhaPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Octavia Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/OctaviaPrimeSystemsComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 5.0562,
+   "ev_radiant": 6.0338,
+   "name": "Meso G5",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Corvas Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorvasPrimeStock",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Gunsen Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeBlade",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Khora Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeSystemsComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Nagantaka Prime Stock",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/NagantakaPrimeStock",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Phantasma Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PhantasmaPrimeBlueprint",
+     "radiant": 20
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 7.306099999999999,
+   "ev_radiant": 10.1339,
+   "name": "Meso H1",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionMiragePrimeABronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Fragor Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/FragorPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Helios Prime Cerebrum",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHeliosCerebrum",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Hydroid Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/HydroidPrimeChassisComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Mirage Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeHelmetComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Oberon Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 5.932799999999999,
+   "ev_radiant": 7.8672,
+   "name": "Meso M3",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionEquinoxPrimeABronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Ballistica Prime Lower Limb",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaLowerLimb",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Equinox Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeHelmetComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Gram Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GramPrimeBlade",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Kogake Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/KogakePrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Mirage Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime String",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowString",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.7996,
+   "ev_radiant": 7.300400000000001,
+   "name": "Meso O6",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionIvaraOberonVaultABronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Braton Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Ivara Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeHelmetComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Lex Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Oberon Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeHelmetComponent",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Silva & Aegis Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SilvaAegisPrimeBlade",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Sybaris Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/SybarisPrimeBlueprint",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.9930999999999996,
+   "ev_radiant": 5.966900000000001,
+   "name": "Meso S10",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionNidusPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Aksomati Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AksomatiPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Corinth Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/CorinthPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime String",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowString",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Strun Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/StrunPrimeBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Titania Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeBlueprint",
+     "radiant": 20
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.4629999999999996,
+   "ev_radiant": 3.8670000000000004,
+   "name": "Meso V12",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionCalibanPrimeCBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Bronco Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Quassus Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/QuassusPrimeHandle",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Sevagoth Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/SevagothPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Vadarya Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PrimeLightningGunBlueprint",
+     "radiant": 10
+    },
+    {
+     "intact": 25.33,
+     "name": "Velox Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VeloxPrimeReceiver",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 2.6265,
+   "ev_radiant": 4.1335,
+   "name": "Meso Z6",
+   "path": "/Lotus/Types/Game/Projections/T2VoidProjectionGaussGrendelVaultBBronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Acceltra Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/AcceltraPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Bronco Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Gauss Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/GaussPrimeHelmetComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Paris Prime String",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowString",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Zylok Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/ZylokPrimeBlueprint",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.2131,
+   "ev_radiant": 4.8669,
+   "name": "Neo B9",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionSevagothPrimeEBronze",
+   "rewards": [
+    {
+     "intact": 2,
+     "name": "Baruuk Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeHelmetComponent",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Burston Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Burston Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Gunsen Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeHandle",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Velox Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VeloxPrimeReceiver",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.6464,
+   "ev_radiant": 5.9336,
+   "name": "Neo F2",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionWispPrimeABronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Braton Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Cobra & Crane Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeBlade",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Fulmin Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeReceiver",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Nagantaka Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/NagantakaPrimeReceiver",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Shade Prime Cerebrum",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeCerebrum",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.4831,
+   "ev_radiant": 5.8669,
+   "name": "Neo K7",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionGrendelPrimeDBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Baruuk Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeChassisComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Burston Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Fulmin Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Gunsen Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeHandle",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Khora Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeHelmetComponent",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 5.3862,
+   "ev_radiant": 8.033800000000001,
+   "name": "Neo N2",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionDBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "2X Forma Blueprint",
+     "path": null,
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Fang Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/FangPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Lex Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Nova Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/NovaPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Vasto Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 2,
+     "name": "Vauban Prime Systems Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeSystemsComponent",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.4963,
+   "ev_radiant": 6.5337000000000005,
+   "name": "Neo N20",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionGarudaPrimeABronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Fang Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangBlade",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Garuda Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Karyst Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeHandle",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Nezha Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/NezhaPrimeHelmetComponent",
+     "radiant": 10
+    },
+    {
+     "intact": 11,
+     "name": "Pandero Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PanderoPrimeBarrel",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Tenora Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/TenoraPrimeBlueprint",
+     "radiant": 16.67
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.1963,
+   "ev_radiant": 5.0337000000000005,
+   "name": "Neo Q1",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionXakuPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Burston Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Grendel Prime Neuroptics Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/GrendelPrimeHelmetComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Hildryn Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeChassisComponent",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Lex Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Orthos Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PolearmPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Quassus Prime Blade",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/QuassusPrimeBlade",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 4.506399999999999,
+   "ev_radiant": 7.4336,
+   "name": "Neo T1",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionRBronze",
+   "rewards": [
+    {
+     "intact": 11,
+     "name": "Banshee Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/BansheePrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Burston Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/BurstonPrimeBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Dual Kamas Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PrimeDualKamasBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Fragor Prime Handle",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHandle",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Tigris Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/PrimeTigrisBlueprint",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  },
+  {
+   "ev_intact": 3.5629999999999997,
+   "ev_radiant": 4.367,
+   "name": "Neo X1",
+   "path": "/Lotus/Types/Game/Projections/T3VoidProjectionLavosPrimeBBronze",
+   "rewards": [
+    {
+     "intact": 25.33,
+     "name": "Akarius Prime Barrel",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkariusPrimeBarrel",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Braton Prime Receiver",
+     "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver",
+     "radiant": 20
+    },
+    {
+     "intact": 25.33,
+     "name": "Forma Blueprint",
+     "path": "/Lotus/Types/Recipes/Components/FormaBlueprint",
+     "radiant": 16.67
+    },
+    {
+     "intact": 25.33,
+     "name": "Lavos Prime Chassis Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeChassisComponent",
+     "radiant": 16.67
+    },
+    {
+     "intact": 11,
+     "name": "Quassus Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/Weapons/QuassusPrimeBlueprint",
+     "radiant": 20
+    },
+    {
+     "intact": 2,
+     "name": "Xaku Prime Blueprint",
+     "path": "/Lotus/Types/Recipes/WarframeRecipes/XakuPrimeBlueprint",
+     "radiant": 10
+    }
+   ],
+   "vaulted": true
+  }
+ ]
+}

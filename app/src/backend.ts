@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import type { MasteryReport } from './progression'
 
 export type HealthState = 'ready' | 'idle' | 'degraded' | 'failed'
 export interface BackendHealth { state: HealthState; message: string; last_success: string | null }
@@ -87,6 +88,7 @@ export interface KioskView {
 }
 
 export const getView = () => invoke<AppView>('get_view')
+export const getMasteryReport = () => invoke<MasteryReport>('get_mastery_report')
 export const getKioskView = () => invoke<KioskView | null>('get_kiosk_view')
 export const refreshInventory = () => invoke<AppView>('refresh_inventory')
 export const refreshPrices = (ids: string[]) => invoke<AppView>('refresh_prices', { itemIds: ids })
@@ -145,3 +147,33 @@ export const getVersionInfo = () => invoke<VersionInfo>('get_version_info')
 export const updateCheck = (feed: string) => invoke<CheckResult>('update_check', { feed })
 export const updateDownloadAndInstall = (feed: string, expectedVersion: string) =>
   invoke<UpdateSummary>('update_download_and_install', { feed, expectedVersion })
+
+/** F14. Every list here may be empty: each part shows only what its sources could supply. */
+export type Provenance = 'live' | 'derived' | 'unknown'
+export interface Freshness { fetched_at: number | null; offline: boolean }
+export interface TraceStatus { held: number; cap: number; room: number; level: 'ok' | 'near' | 'at_cap' }
+export interface StandingSpend { path: string; name: string; standing: number; credits: number; reason: 'needed' | 'missing_mod' | 'relic_pack' }
+export interface SyndicateReport { tag: string; name: string; rank: number; standing: number; rank_max: number | null; room: number | null; daily_key: string | null; daily_left: number | null; waste: number | null; spend: StandingSpend[] }
+export type TaskStatus =
+  | { state: 'done' }
+  | { state: 'ticked' }
+  | { state: 'progress'; done: number; of: number }
+  | { state: 'not_done' }
+  | { state: 'unknown' }
+export interface ResetTask { id: string; title: string; detail: string | null; cadence: 'daily' | 'weekly'; resets_at: number; period_start: number; status: TaskStatus }
+export interface CircuitChoice { name: string; wanted: boolean }
+export interface ResetsReport {
+  now: number
+  traces: TraceStatus | null
+  standing: SyndicateReport[]
+  checklist: ResetTask[]
+  vendors: {
+    teshin: { starts: number; offer: { name: string; cost: number }; provenance: Provenance }[]
+    circuit: { starts: number; normal: CircuitChoice[]; normal_provenance: Provenance; steel_path: CircuitChoice[]; steel_path_provenance: Provenance }[]
+    glast: { items: { path: string; name: string; cost: number; currency: string; wanted: boolean }[]; next_reroll: number | null; provenance: Provenance } | null
+  }
+  buy_now: { vendor: string; path: string; name: string; cost: number; currency: string; held: number | null; affordable: boolean | null; until: number | null; provenance: Provenance }[]
+  sources: { account_synced_at: number | null; world: Freshness; peplus: Freshness; peplus_version: string; wiki: Freshness }
+  credits: string[]
+}
+export const getResetsReport = () => invoke<ResetsReport>('get_resets_report')

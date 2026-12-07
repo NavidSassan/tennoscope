@@ -1,0 +1,250 @@
+//! The planner's real outputs as the overlay's plan: F5's relic plan and wants (from F7's
+//! `plan_inputs`).
+//! Expected values are written out from the inputs below, not taken from the adapter.
+
+use std::collections::HashMap;
+
+use overlay_contexts::adapt::{PlannerInput, plan_from};
+use overlay_contexts::cards::{CardKind, Director, RewardCard};
+use overlay_contexts::eelog::{
+    Era, EventKind, Location, Mission, MissionKind, Picker, Refinement, RewardPhase, RewardScreen,
+    State,
+};
+use relic_planner::{Goal, NeededItem, NeededPart, Relic, Reward, Scoring, Wants};
+
+const PROJ: &str = "/Lotus/Types/Game/Projections";
+const PARTS: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts";
+
+fn reward(name: &str, path: Option<&str>, chances: [f64; 4]) -> Reward {
+    Reward {
+        path: path.map(|p| format!("{PARTS}/{p}")),
+        name: name.to_owned(),
+        chances,
+    }
+}
+
+/// Axi K1 drops the Kronen blade (the last part of Kronen Prime) and Forma; Neo N2, not held,
+/// drops the Akstiletto barrel (one of two missing parts).
+fn relics() -> Vec<Relic> {
+    vec![
+        Relic {
+            path: format!("{PROJ}/T4VoidProjectionKronenPrimeABronze"),
+            name: "Axi K1".to_owned(),
+            vaulted: false,
+            rewards: vec![
+                reward(
+                    "Kronen Prime Blade",
+                    Some("KronenPrimeBlade"),
+                    [2.0, 4.0, 6.0, 10.0],
+                ),
+                reward("Forma Blueprint", None, [25.33, 23.33, 20.0, 16.67]),
+                reward(
+                    "Lex Prime Barrel",
+                    Some("LexPrimeBarrel"),
+                    [25.33, 23.33, 20.0, 16.67],
+                ),
+            ],
+            locations: Vec::new(),
+        },
+        Relic {
+            path: format!("{PROJ}/T3VoidProjectionAkstilettoPrimeBBronze"),
+            name: "Neo N2".to_owned(),
+            vaulted: false,
+            rewards: vec![reward(
+                "Akstiletto Prime Barrel",
+                Some("AkstilettoPrimeBarrel"),
+                [11.0, 13.0, 17.0, 20.0],
+            )],
+            locations: Vec::new(),
+        },
+    ]
+}
+
+fn part(path: &str) -> NeededPart {
+    NeededPart {
+        path: format!("{PARTS}/{path}"),
+        held_as: vec![format!("{PARTS}/{path}")],
+        copies: 1,
+    }
+}
+
+fn wants(relics: &[Relic]) -> Wants {
+    let needs = vec![
+        NeededItem {
+            path: "/Lotus/Weapons/Tenno/Melee/KronenPrime".to_owned(),
+            kind: "Melee".to_owned(),
+            started: true,
+            missing: vec![part("KronenPrimeBlade")],
+        },
+        NeededItem {
+            path: "/Lotus/Weapons/Tenno/Pistols/AkstilettoPrime".to_owned(),
+            kind: "Secondary".to_owned(),
+            started: false,
+            missing: vec![part("AkstilettoPrimeBarrel"), part("AkstilettoPrimeLink")],
+        },
+    ];
+    Wants::new(
+        &needs,
+        &Goal::Completion,
+        Scoring::Chance,
+        &HashMap::new(),
+        relics,
+    )
+}
+
+fn prices() -> HashMap<String, f64> {
+    HashMap::from([
+        (format!("{PARTS}/KronenPrimeBlade"), 12.0),
+        (format!("{PARTS}/LexPrimeBarrel"), 30.0),
+    ])
+}
+
+fn plan() -> overlay_contexts::cards::Plan {
+    let relics = relics();
+    let wants = wants(&relics);
+    let held = HashMap::from([(relics[0].path.clone(), [2, 0, 0, 1])]);
+    let relic_plan = relic_planner::plan(&relics, &wants, &held, Some(150), &prices());
+    plan_from(&PlannerInput {
+        relics: &relics,
+        plan: &relic_plan,
+        wants: &wants,
+        prices: &prices(),
+        synced: Some(500.0),
+    })
+}
+
+#[test]
+fn held_relics_rank_with_their_needed_chance_in_percent() {
+    let plan = plan();
+    assert_eq!(plan.synced, Some(500.0));
+    assert_eq!(
+        plan.relics.len(),
+        1,
+        "only held relics that drop a needed part"
+    );
+    let axi = &plan.relics[0];
+    assert_eq!(axi.base, "Axi K1");
+    assert_eq!(axi.era, "Axi");
+    assert_eq!(axi.n, 3);
+    assert_eq!(axi.refs.get("Intact"), Some(&2));
+    assert_eq!(axi.refs.get("Radiant"), Some(&1));
+    assert_eq!(axi.refs.get("Exceptional"), None);
+    // Radiant is held and runs best: 10 % for the blade.
+    assert_eq!(axi.use_refinement.as_deref(), Some("Radiant"));
+    assert!((axi.p - 10.0).abs() < 1e-9, "{}", axi.p);
+    assert!((axi.p_rad - 10.0).abs() < 1e-9);
+    assert!(axi.last);
+    let blade = axi
+        .rewards
+        .iter()
+        .find(|r| r.0 == "Kronen Prime Blade")
+        .unwrap();
+    assert_eq!(blade.1, "Rare");
+    assert!((blade.2 - 2.0).abs() < 1e-9 && (blade.5 - 10.0).abs() < 1e-9);
+    assert_eq!(plan.void_traces, Some(150));
+    assert_eq!(plan.traces_to_radiant, Some(100));
+}
+
+#[test]
+fn needs_names_and_parts_come_from_paths() {
+    let plan = plan();
+    // Catalog relics count too: Neo N2 isn't held.
+    assert_eq!(
+        plan.need_relics.get("Neo N2"),
+        Some(&vec!["Akstiletto Prime Barrel".to_owned()])
+    );
+    assert_eq!(
+        plan.need_relics.get("Axi K1"),
+        Some(&vec!["Kronen Prime Blade".to_owned()])
+    );
+    assert_eq!(
+        plan.relic_names
+            .get("T4VoidProjectionKronenPrimeA")
+            .map(String::as_str),
+        Some("Axi K1")
+    );
+    let blade = &plan.parts["Kronen Prime Blade"];
+    assert!(blade.need && blade.last);
+    assert_eq!(blade.plat, Some(12.0));
+    assert_eq!(blade.ids, vec![format!("{PARTS}/KronenPrimeBlade")]);
+    // Holdings aren't part of F5's output: unknown, not zero.
+    assert_eq!(blade.have, None);
+    let barrel = &plan.parts["Akstiletto Prime Barrel"];
+    assert!(barrel.need && !barrel.last);
+    let lex = &plan.parts["Lex Prime Barrel"];
+    assert!(!lex.need);
+    assert_eq!(lex.plat, Some(30.0));
+    // A reward without a path joins nothing.
+    assert!(!plan.parts.contains_key("Forma Blueprint"));
+}
+
+fn picker_state(tier: Era) -> State {
+    let mut mission = Mission::blank(MissionKind::Mission);
+    mission.tier = Some(tier);
+    mission.fissure = true;
+    State {
+        location: Location::Mission,
+        picker: Some(Picker {
+            since: 0.0,
+            at: Location::Mission,
+            timer: None,
+            chosen: None,
+        }),
+        mission: Some(mission),
+        ..State::default()
+    }
+}
+
+#[test]
+fn the_cards_read_the_adapted_plan() {
+    let mut d = Director::new(plan(), None);
+    let st = picker_state(Era::Axi);
+    let picker = d.card(&st, 1.0).unwrap();
+    assert_eq!(picker.kind, CardKind::Picker);
+    let crack = picker.row("CRACK").unwrap().text();
+    assert!(crack.starts_with("Axi K1 Rad ×3"), "{crack}");
+    assert!(crack.contains("★ Kronen Prime Blade"), "{crack}");
+    // O2 joins on the paths F5 resolved: the last part beats 30p.
+    d.set_reward_cards(
+        vec![
+            RewardCard::resolved("Lex Prime Barrel", vec![format!("{PARTS}/LexPrimeBarrel")]),
+            RewardCard::resolved(
+                "Kronen Prime Blade",
+                vec![format!("{PARTS}/KronenPrimeBlade")],
+            ),
+        ],
+        2.0,
+    );
+    let mut screen = st.clone();
+    screen.picker = None;
+    screen.reward_screen = Some(RewardScreen {
+        since: 1.5,
+        phase: RewardPhase::Cards,
+        cards: 2,
+        pick_s: None,
+        role: None,
+    });
+    let reward = d.card(&screen, 2.0).unwrap();
+    assert_eq!(reward.title, "REWARD · CARD 2 OF 2");
+    // Unknown holdings print no "have 0".
+    d.on_event(
+        &overlay_contexts::eelog::Event {
+            kind: EventKind::RelicEquipped {
+                name: "Axi K1".to_owned(),
+                era: Some(Era::Axi),
+                refinement: Some(Refinement::Radiant),
+                refined_now: false,
+                cost: None,
+                at: Location::Mission,
+            },
+            t: 3.0,
+            wall: None,
+            verified: true,
+        },
+        &st,
+        3.0,
+    );
+    let equipped = d.card(&st, 3.5).unwrap();
+    assert_eq!(equipped.kind, CardKind::Equipped);
+    assert!(!equipped.text().contains("have"), "{}", equipped.text());
+}

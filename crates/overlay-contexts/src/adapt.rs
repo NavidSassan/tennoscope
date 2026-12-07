@@ -1,0 +1,119 @@
+//! The planner's real outputs as the overlay's [`Plan`]: F5's relic plan and wants, as F7's
+//! `AppCore::plan_inputs` computes them. Paths join; names are only for the cards.
+
+use std::collections::{BTreeMap, HashMap};
+
+use relic_planner::{Rarity, Refinement, Relic, RelicPlan, Wants};
+
+use crate::cards::{PartInfo, Plan, PlanRelic, RewardRow};
+use crate::eelog::ProjectedRelic;
+
+/// What [`plan_from`] reads, borrowed from F7's `PlanInputs`.
+pub struct PlannerInput<'a> {
+    /// F1's relic table in F5's shape (every relic, held or not).
+    pub relics: &'a [Relic],
+    pub plan: &'a RelicPlan,
+    pub wants: &'a Wants,
+    /// Plat by part path.
+    pub prices: &'a HashMap<String, f64>,
+    /// Unix seconds of the sync the plan was computed from.
+    pub synced: Option<f64>,
+}
+
+fn refinement_name(r: Refinement) -> &'static str {
+    match r {
+        Refinement::Intact => "Intact",
+        Refinement::Exceptional => "Exceptional",
+        Refinement::Flawless => "Flawless",
+        Refinement::Radiant => "Radiant",
+    }
+}
+
+fn rarity_name(r: Rarity) -> &'static str {
+    match r {
+        Rarity::Common => "Common",
+        Rarity::Uncommon => "Uncommon",
+        Rarity::Rare => "Rare",
+    }
+}
+
+/// The overlay's plan from F5's. Holdings of parts are unknown here (`have: None`); the NOW line
+/// (`now`) is the caller's to set.
+pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
+    let mut plan = Plan {
+        synced: input.synced,
+        void_traces: input.plan.refining.traces_held,
+        traces_to_radiant: Some(Refinement::Radiant.traces_from_intact()),
+        ..Plan::default()
+    };
+    plan.relics = input
+        .plan
+        .ranked
+        .iter()
+        .map(|r| {
+            let refs: BTreeMap<String, u32> = Refinement::ALL
+                .iter()
+                .zip(r.held)
+                .filter(|(_, n)| *n > 0)
+                .map(|(rf, n)| (refinement_name(*rf).to_owned(), n))
+                .collect();
+            PlanRelic {
+                base: r.name.clone(),
+                era: r
+                    .name
+                    .split_whitespace()
+                    .next()
+                    .unwrap_or_default()
+                    .to_owned(),
+                n: r.held.iter().sum(),
+                refs,
+                use_refinement: Some(refinement_name(r.use_refinement).to_owned()),
+                // Percent, as summary.json has it.
+                p: r.chance[r.use_refinement.index()] * 100.0,
+                p_rad: r.chance[Refinement::Radiant.index()] * 100.0,
+                last: r.last_part,
+                rewards: r
+                    .rewards
+                    .iter()
+                    .map(|v| {
+                        let [a, b, c, d] = v.chances.map(|x| x * 100.0);
+                        RewardRow(v.name.clone(), rarity_name(v.rarity).to_owned(), a, b, c, d)
+                    })
+                    .collect(),
+            }
+        })
+        .collect();
+    for relic in input.relics {
+        if let Some(projected) = ProjectedRelic::from_path(&relic.path) {
+            plan.relic_names
+                .insert(projected.stem(), relic.name.clone());
+        }
+        for reward in &relic.rewards {
+            // A reward without a path joins nothing (F5 never matches it to a need either).
+            let Some(path) = &reward.path else { continue };
+            let need = input.wants.weight(path).is_some();
+            if need {
+                let names = plan.need_relics.entry(relic.name.clone()).or_default();
+                if !names.contains(&reward.name) {
+                    names.push(reward.name.clone());
+                }
+            }
+            let part = plan
+                .parts
+                .entry(reward.name.clone())
+                .or_insert_with(|| PartInfo {
+                    have: None,
+                    ..PartInfo::default()
+                });
+            part.need |= need;
+            part.last |= input.wants.is_last(path);
+            if part.plat.is_none() {
+                part.plat = input.prices.get(path).copied();
+            }
+            if !part.ids.contains(path) {
+                part.ids.push(path.clone());
+            }
+        }
+    }
+    plan
+}

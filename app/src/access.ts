@@ -62,10 +62,14 @@ export interface NetworkHost {
 export const NETWORK_HOSTS: readonly NetworkHost[] = [
   { host: 'mobile.warframe.com', purpose: 'Your inventory, with the account ID and nonce read from the game (Full only)', feature: 'Inventory sync' },
   { host: 'api.warframestat.us', purpose: 'WFCD item catalog', feature: 'Collection' },
+  { host: 'api.warframestat.us', purpose: 'Live worldstate (fissures, Baro, Varzia, invasions, weekly rotations), every 5 min at most', feature: 'Now feed' },
   { host: 'raw.githubusercontent.com', purpose: 'WFCD relic table and item images', feature: 'Collection, reward overlay' },
   { host: 'relics.run', purpose: 'Daily warframe.market price summary', feature: 'Prices' },
-  { host: 'api.warframe.market', purpose: 'Live orders, and your listings once you link an account', feature: 'warframe.market' },
+  { host: 'api.warframe.market', purpose: 'Live orders, and your listings once you link an account; for Economy, order books, the riven tables and riven auctions (v1 /auctions/search, deprecated)', feature: 'warframe.market, Economy' },
   { host: 'github.com', purpose: 'Update checks', feature: 'Updates' },
   { host: 'content.warframe.com', purpose: "DE's public recipe export: credits and build times, at most daily", feature: 'Item graph' },
   { host: 'drops.warframestat.us', purpose: 'Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily', feature: 'Item graph' },
+  { host: 'wiki.warframe.com', purpose: "An item's acquisition text where no structured source exists; cached on your device and refreshed after about two weeks", feature: 'Planner routes' },
+  { host: 'cdn.jsdelivr.net', purpose: 'Syndicate offerings, rank ladders and vendor stock from warframe-public-export-plus (MIT), one pinned version, at most weekly', feature: 'Resets' },
+  { host: 'wiki.warframe.com', purpose: "The Circuit's reward rotations and Ergo Glast's reroll timer (CC BY-NC-SA 3.0), fetched on your machine and credited, never bundled; at most daily", feature: 'Resets' },
 ] as const

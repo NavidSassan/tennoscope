@@ -9,6 +9,7 @@ const backend = vi.hoisted(() => ({
   setMarketPresence: vi.fn(), createOrder: vi.fn(), updateOrder: vi.fn(),
   getVersionInfo: vi.fn(), updateCheck: vi.fn(), updateDownloadAndInstall: vi.fn(),
   getPreferences: vi.fn(), setMasteryMarks: vi.fn(),
+  getMasteryReport: vi.fn(async () => ({ state: 'needs_full' })),
 }))
 const overlay = vi.hoisted(() => ({
   showRewardOverlay: vi.fn(),
@@ -23,6 +24,12 @@ const windowApi = vi.hoisted(() => ({
   watchWindowResized: vi.fn(),
 }))
 vi.mock('./backend', () => backend)
+const planner = vi.hoisted(() => ({ getPlannerView: vi.fn() }))
+vi.mock('./planner', async importOriginal => ({ ...await importOriginal<typeof import('./planner')>(), ...planner }))
+vi.mock('./economy', async importOriginal => ({
+  ...await importOriginal<typeof import('./economy')>(),
+  getEconomyView: vi.fn(() => new Promise(() => {})),
+}))
 vi.mock('./overlay', () => overlay)
 vi.mock('./window', () => windowApi)
 const events = vi.hoisted(() => ({
@@ -859,11 +866,21 @@ describe('MVP desktop interface', () => {
     await screen.findByRole('heading', { name: 'Your collection' })
 
     const navigation = screen.getByRole('navigation', { name: 'Primary' })
-    expect(within(navigation).getAllByRole('button')).toHaveLength(7)
+    expect(within(navigation).getAllByRole('button')).toHaveLength(8)
     expect(within(navigation).queryByRole('button', { name: 'Refresh inventory' })).not.toBeInTheDocument()
     const operations = screen.getByRole('region', { name: 'Runtime operations' })
     expect(within(operations).getByRole('button', { name: 'Refresh inventory' })).toBeInTheDocument()
     expect(within(operations).getAllByRole('status').find(node => node.textContent)).toBeInTheDocument()
+  })
+
+  it('opens the planner on the saved snapshot', async () => {
+    const plan = (await import('./planner.fixture.json')).default
+    planner.getPlannerView.mockResolvedValue(plan)
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Your collection' })
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('button', { name: 'Planner' }))
+    expect(await screen.findByRole('heading', { name: 'Planner' })).toBeInTheDocument()
+    expect(await screen.findByText('Axi C5')).toBeInTheDocument()
   })
 
   it('keeps live view polling while desktop authorization is pending', async () => {

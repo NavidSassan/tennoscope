@@ -12,7 +12,9 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-use app_core::{AcquisitionPort, AppCore, AppView, InventoryRefreshOutcome, PricingProgress};
+use app_core::{
+    AcquisitionPort, AppCore, AppView, InventoryRefreshOutcome, PlannerView, PricingProgress,
+};
 use atomicwrites::{AtomicFile, OverwriteBehavior};
 use local_store::{SnapshotInstant, SnapshotMeta, StoreError};
 use serde::{Deserialize, Serialize};
@@ -40,7 +42,11 @@ mod kiosk_view;
 #[cfg(target_os = "linux")]
 pub mod linux_renderer;
 pub mod market_account;
+mod mastery_report;
 pub mod monitor;
+mod now_feed;
+mod overlay_feed;
+mod overlay_plan;
 mod overlay_window;
 mod preferences;
 pub mod report;
@@ -527,6 +533,9 @@ struct Runtime {
     game_running: bool,
     /// Last-known EE.log path, cached so reports can include it even after the game exits.
     last_ee_log_path: Option<PathBuf>,
+    /// Trades read from this session's EE.log (F13). Item paths, quantities, plat and time only:
+    /// the parser drops the other player's name as it reads the line.
+    session_trades: Vec<economy::Trade>,
     // Survives across missions on purpose: the same relic pools recur all evening, so a price
     // fetched two runs ago is one this run does not have to make. Shared with the collection, so
     // a pool warmed mid-mission also prices those items in the browser.
@@ -590,6 +599,188 @@ async fn get_view(state: State<'_, SharedRuntime>) -> Result<AppView, String> {
     })
     .await
     .map_err(|_| "application view task failed".to_owned())?
+}
+
+/// The Planner tab's whole view. It reads the saved snapshot and cached data only, never the game,
+/// so it answers in every access mode.
+#[tauri::command]
+async fn get_planner_view(state: State<'_, SharedRuntime>) -> Result<PlannerView, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        runtime
+            .core
+            .planner_view()
+            .map_err(|_| "the plan could not be computed".to_owned())
+    })
+    .await
+    .map_err(|_| "planner view task failed".to_owned())?
+}
+
+/// The Orders page's Economy section (F13). Reads the plan, the planner file, cached prices, the
+/// quote cache and this session's trades; never the game and never the network, so it answers in
+/// every access mode.
+#[tauri::command]
+async fn get_economy_view(
+    state: State<'_, SharedRuntime>,
+) -> Result<app_core::EconomyView, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        let quotes = economy::MarketQuoteCache::load(&runtime.app_data);
+        let now_unix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|since| since.as_secs())
+            .unwrap_or_default();
+        runtime
+            .core
+            .planner_economy_view(&runtime.session_trades, &quotes, now_unix)
+            .map_err(|_| "the economy view could not be built".to_owned())
+    })
+    .await
+    .map_err(|_| "economy view task failed".to_owned())?
+}
+
+/// The player's plat for one farm run (F13), stored in the planner file. `None` clears it.
+#[tauri::command]
+async fn set_buy_plat_per_run(
+    state: State<'_, SharedRuntime>,
+    plat: Option<f64>,
+) -> Result<(), String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        runtime
+            .core
+            .set_buy_plat_per_run(plat)
+            .map_err(planner_error)
+    })
+    .await
+    .map_err(|_| "planner task failed".to_owned())?
+}
+
+/// F3's own errors ("the goal list needs at least one goal") are written for the player; any other
+/// failure gets a generic line so no path or SQL text reaches the page.
+fn planner_error(error: app_core::AppError) -> String {
+    match error {
+        app_core::AppError::Planner(error) => error.to_string(),
+        app_core::AppError::PlannerUnavailable => "the planner file is not open".to_owned(),
+        _ => "the plan could not be saved".to_owned(),
+    }
+}
+
+/// Runs one planner write under the runtime lock and returns the fresh view.
+async fn change_planner(
+    state: State<'_, SharedRuntime>,
+    change: impl FnOnce(&mut AppCore) -> Result<PlannerView, app_core::AppError> + Send + 'static,
+) -> Result<PlannerView, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        change(&mut runtime.core).map_err(planner_error)
+    })
+    .await
+    .map_err(|_| "planner task failed".to_owned())?
+}
+
+/// Runs one F16 call under the runtime lock. Its errors never repeat the imported file's text.
+async fn duo<T: Send + 'static>(
+    state: State<'_, SharedRuntime>,
+    call: impl FnOnce(&mut AppCore) -> Result<T, app_core::DuoError> + Send + 'static,
+) -> Result<T, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        call(&mut runtime.core).map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|_| "duo task failed".to_owned())?
+}
+
+#[tauri::command]
+async fn get_duo_view(state: State<'_, SharedRuntime>) -> Result<app_core::DuoView, String> {
+    duo(state, |core| core.duo_view()).await
+}
+
+/// My needed parts as the text the player hands their partner: item paths only.
+#[tauri::command]
+async fn export_duo_needs(state: State<'_, SharedRuntime>) -> Result<String, String> {
+    duo(state, |core| core.duo_export()).await
+}
+
+#[tauri::command]
+async fn import_duo_needs(
+    state: State<'_, SharedRuntime>,
+    text: String,
+) -> Result<app_core::DuoView, String> {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs() as i64);
+    duo(state, move |core| core.duo_import(&text, now)).await
+}
+
+#[tauri::command]
+async fn clear_duo_partner(state: State<'_, SharedRuntime>) -> Result<app_core::DuoView, String> {
+    duo(state, |core| core.duo_clear()).await
+}
+
+#[tauri::command]
+async fn add_planner_goal(
+    state: State<'_, SharedRuntime>,
+    goal: app_core::planner_state::Goal,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.add_planner_goal(goal)).await
+}
+
+#[tauri::command]
+async fn remove_planner_goal(
+    state: State<'_, SharedRuntime>,
+    id: app_core::planner_state::GoalId,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.remove_planner_goal(id)).await
+}
+
+#[tauri::command]
+async fn move_planner_goal(
+    state: State<'_, SharedRuntime>,
+    id: app_core::planner_state::GoalId,
+    index: usize,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.move_planner_goal(id, index)).await
+}
+
+#[tauri::command]
+async fn set_planner_sources(
+    state: State<'_, SharedRuntime>,
+    sources: app_core::planner_state::Sources,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.set_planner_sources(sources)).await
+}
+
+#[tauri::command]
+async fn set_planner_scoring(
+    state: State<'_, SharedRuntime>,
+    scoring: app_core::planner_state::Scoring,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.set_planner_scoring(scoring)).await
+}
+
+#[tauri::command]
+async fn set_planner_economy(
+    state: State<'_, SharedRuntime>,
+    economy: app_core::planner_state::Economy,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.set_planner_economy(economy)).await
 }
 
 /// Assemble the GitHub-safe report text only (used by "Copy diagnostics").
@@ -976,13 +1167,17 @@ async fn set_access_mode(
     let shared = Arc::clone(state.inner());
     let worker_shared = Arc::clone(&shared);
     let item_graph = Arc::clone(item_graph.inner());
+    let handle = app.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
         transition_monitor(&worker_shared, app, access_mode)
     })
     .await
     .map_err(|_| "setup task failed".to_owned())?;
     if result.is_ok() {
-        start_item_graph(&item_graph, &shared);
+        start_item_graph(&handle, &item_graph, &shared);
+        if let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) {
+            now_feed::start(&handle, app_data);
+        }
         start_collection_prices(shared);
     }
     result
@@ -1827,6 +2022,11 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
     let paths = resolve_local_paths(&app_data);
     let setup = read_setup_status(&paths.setup).map_err(std::io::Error::other)?;
     let mut core = AppCore::open(&paths.database)?;
+    // The planner's own file (F3). A failure leaves the planner off and shows on its
+    // freshness row; TennoScope starts either way.
+    if let Err(error) = core.open_planner(&app_data) {
+        log::warn!("planner file not opened: {error}");
+    }
     let live_prices = MarketPriceCache::new();
     core.set_live_prices(live_prices.clone());
     Ok(Arc::new(Mutex::new(Runtime {
@@ -1841,6 +2041,7 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
         monitor: MonitorLifecycle::default(),
         game_running: false,
         last_ee_log_path: None,
+        session_trades: Vec::new(),
         live_prices,
         market: market_account::MarketSession::new(warframe_market::open_credential_store(
             paths.database.clone(),
@@ -1877,9 +2078,21 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
 /// requests for), and erase them from disk as well as memory. Do not reorder these.
 /// Builds the item graph once, in the background, after setup: the network hosts it reads are
 /// listed on the access screen the player confirms first.
-fn start_item_graph(state: &Arc<item_graph::ItemGraphState>, shared: &SharedRuntime) {
+fn start_item_graph(
+    app: &AppHandle,
+    state: &Arc<item_graph::ItemGraphState>,
+    shared: &SharedRuntime,
+) {
     if let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) {
-        item_graph::start(Arc::clone(state), app_data);
+        let shared = Arc::clone(shared);
+        let app = app.clone();
+        item_graph::start(Arc::clone(state), app_data, move |graph| {
+            if let Ok(mut runtime) = shared.lock() {
+                runtime.core.set_item_graph(graph);
+            }
+            // The open Planner tab reads the plan again: its sections were waiting on the graph.
+            let _ = app.emit("planner-inputs-changed", ());
+        });
     }
 }
 
@@ -2126,6 +2339,70 @@ fn get_kiosk_view(kiosk: State<'_, KioskState>) -> Option<KioskView> {
     kiosk.get()
 }
 
+/// F14's Resets report. Reference data comes from the planner's own cache directory next to the
+/// planner file, refreshed from the network only when stale, on a blocking worker so the UI thread
+/// never waits on it. The account and what is needed come from the shared planner pipeline
+/// (`AppCore::plan_inputs`) only; with no plan yet the report shows what reference data alone can
+/// say.
+#[tauri::command]
+async fn get_resets_report(
+    state: State<'_, SharedRuntime>,
+) -> Result<planner_resets::report::ResetsReport, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let (app_data, account, needs) = {
+            let runtime = shared
+                .lock()
+                .map_err(|_| "application state is unavailable".to_owned())?;
+            let (account, needs) = match runtime.core.plan_inputs() {
+                Ok(plan) => {
+                    let needed = plan.needs.iter().flat_map(|item| {
+                        std::iter::once(item.path.clone())
+                            .chain(item.missing.iter().map(|part| part.path.clone()))
+                    });
+                    (
+                        Some(planner_resets::state::account(&plan.sync)),
+                        planner_resets::state::needs(&plan.goals, &plan.settings.hidden, needed),
+                    )
+                }
+                Err(_) => (None, planner_resets::Needs::default()),
+            };
+            (runtime.app_data.clone(), account, needs)
+        };
+        let now = planner_resets::sources::now_unix();
+        let cache = planner_resets::sources::SourceCache::new(app_data.join("planner-cache"));
+        let refs = planner_resets::report::RefData::load(&cache, now);
+        let empty = std::collections::BTreeSet::new();
+        let input = planner_resets::report::Inputs {
+            account_synced_at: account.as_ref().and_then(|a| a.synced_at),
+            account: account.as_ref(),
+            world: None,
+            world_freshness: Default::default(),
+            needs: &needs,
+            refs: &refs,
+            ticks: &empty,
+            now,
+        };
+        // Names come from the WFCD catalogue the inventory refresh already keeps; until one has
+        // run, the report falls back to names derived from the internal paths.
+        let names = CatalogCache::new(app_data.join("catalog"))
+            .load_cached()
+            .map(|catalog| {
+                refs.paths()
+                    .into_iter()
+                    .filter_map(|path| {
+                        let name = catalog.index().resolve(&path)?.name().to_owned();
+                        Some((path, name))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        Ok(planner_resets::report::build_report(&input, &names))
+    })
+    .await
+    .map_err(|_| "resets report task failed".to_owned())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Thread panics otherwise die in whatever terminal spawned the dev server; the log is
@@ -2244,9 +2521,17 @@ pub fn run() {
             app.manage(kiosk_view::KioskState::default());
             let item_graph_state = Arc::new(item_graph::ItemGraphState::default());
             app.manage(Arc::clone(&item_graph_state));
+            app.manage(now_feed::NowFeedState::default());
             if let Some(access_mode) = startup.access_mode {
-                start_item_graph(&item_graph_state, app.state::<SharedRuntime>().inner());
+                start_item_graph(
+                    app.handle(),
+                    &item_graph_state,
+                    app.state::<SharedRuntime>().inner(),
+                );
                 start_collection_prices(Arc::clone(app.state::<SharedRuntime>().inner()));
+                if let Ok(app_data) = app.path().app_data_dir() {
+                    now_feed::start(app.handle(), app_data);
+                }
                 // The stored mode is installed here without a transition, so the switch a
                 // transition would throw is thrown here.
                 {
@@ -2281,6 +2566,20 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_view,
+            mastery_report::get_mastery_report,
+            set_buy_plat_per_run,
+            get_planner_view,
+            get_economy_view,
+            add_planner_goal,
+            remove_planner_goal,
+            move_planner_goal,
+            set_planner_sources,
+            set_planner_scoring,
+            set_planner_economy,
+            get_duo_view,
+            export_duo_needs,
+            import_duo_needs,
+            clear_duo_partner,
             get_setup_status,
             get_preferences,
             set_mastery_marks,
@@ -2293,6 +2592,8 @@ pub fn run() {
             hide_reward_overlay,
             get_reward_overlay_visibility,
             get_kiosk_view,
+            now_feed::get_now_feed,
+            get_resets_report,
             market_status,
             market_sign_in,
             market_link_token,
@@ -2570,6 +2871,7 @@ mod tests {
             monitor: MonitorLifecycle::default(),
             game_running: false,
             last_ee_log_path: None,
+            session_trades: Vec::new(),
             live_prices: MarketPriceCache::new(),
             market: market_account::MarketSession::new(Box::new(MemoryStore::default())),
             presence: PresenceHold::default(),

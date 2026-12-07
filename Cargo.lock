@@ -113,17 +113,29 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 name = "app-core"
 version = "0.14.0"
 dependencies = [
+ "completion",
+ "duo-planner",
+ "economy",
+ "foundry",
+ "item-graph",
  "local-store",
  "log",
+ "mods-planner",
+ "now-feed",
  "planner-state",
+ "progression",
+ "relic-planner",
+ "rusqlite",
  "serde",
  "serde_json",
+ "source-planner",
  "tempfile",
  "thiserror 2.0.19",
  "warframe-acquisition",
  "warframe-domain",
  "warframe-market",
  "warframe-status",
+ "wishlist",
 ]
 
 [[package]]
@@ -1361,10 +1373,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
+name = "duo-planner"
+version = "0.14.0"
+dependencies = [
+ "relic-planner",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.19",
+]
+
+[[package]]
 name = "dyn-clone"
 version = "1.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
+
+[[package]]
+name = "economy"
+version = "0.14.0"
+dependencies = [
+ "atomicwrites",
+ "planner-state",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "warframe-acquisition",
+ "warframe-market",
+]
 
 [[package]]
 name = "either"
@@ -1655,6 +1691,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "foundry"
+version = "0.14.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -3108,6 +3152,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mods-planner"
+version = "0.14.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "warframe-domain",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3213,6 +3266,18 @@ name = "noop_proc_macro"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0676bb32a98c1a483ce53e500a81ad9c3d5b3f7c920c28c24e9cb0980d0b5bc8"
+
+[[package]]
+name = "now-feed"
+version = "0.14.0"
+dependencies = [
+ "atomicwrites",
+ "log",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
 
 [[package]]
 name = "ntapi"
@@ -3759,6 +3824,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "overlay-contexts"
+version = "0.14.0"
+dependencies = [
+ "memchr",
+ "regex",
+ "relic-planner",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "pango"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3941,6 +4018,20 @@ name = "pkg-config"
 version = "0.3.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
+
+[[package]]
+name = "planner-resets"
+version = "0.14.0"
+dependencies = [
+ "log",
+ "planner-state",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.19",
+ "warframe-domain",
+]
 
 [[package]]
 name = "planner-state"
@@ -4141,6 +4232,17 @@ checksum = "4488a4a36b9a4ba6b9334a32a39971f77c1436ec82c38707bce707699cc3bbcb"
 dependencies = [
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "progression"
+version = "0.14.0"
+dependencies = [
+ "planner-state",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "warframe-domain",
 ]
 
 [[package]]
@@ -4508,6 +4610,16 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+
+[[package]]
+name = "relic-planner"
+version = "0.14.0"
+dependencies = [
+ "completion",
+ "item-graph",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "reqwest"
@@ -5223,6 +5335,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "source-planner"
+version = "0.14.0"
+dependencies = [
+ "atomicwrites",
+ "crc32fast",
+ "item-graph",
+ "regex",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5843,6 +5969,8 @@ dependencies = [
  "app-core",
  "ashpd",
  "atomicwrites",
+ "completion",
+ "economy",
  "gtk",
  "image",
  "item-graph",
@@ -5850,7 +5978,11 @@ dependencies = [
  "libwayshot-xcap",
  "local-store",
  "log",
+ "now-feed",
+ "overlay-contexts",
  "pipewire",
+ "planner-resets",
+ "progression",
  "regex",
  "rustix 1.1.4",
  "semver",
@@ -7422,6 +7554,19 @@ checksum = "cb5a765337c50e9ec252c2069be9bf91c7df47afb103b642ba3a53bf8101be97"
 dependencies = [
  "cfg-if",
  "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "wishlist"
+version = "0.14.0"
+dependencies = [
+ "completion",
+ "economy",
+ "planner-state",
+ "relic-planner",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

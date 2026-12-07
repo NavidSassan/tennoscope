@@ -3,8 +3,41 @@
 //! Fork-only. The account fields go to the planner's own file and never to
 //! `tennoscope.sqlite3`, whose schema stays upstream's.
 
-use planner_state::AccountRecord;
-use warframe_domain::{AccountProgress, NodeProgress};
+use local_store::SnapshotMeta;
+use planner_state::{AccountRecord, PlannerError, PlannerState, Recorded, SyncId, SyncRecord};
+use warframe_acquisition::AcquisitionResult;
+use warframe_domain::{AccountProgress, InventorySnapshot, NodeProgress};
+
+/// Everything one planner write needs, owned, so a failed write can be retried under its id.
+pub(crate) struct PendingSync {
+    sync_id: SyncId,
+    audit_rowid: i64,
+    meta: SnapshotMeta,
+    inventory: InventorySnapshot,
+    account: AccountRecord,
+}
+
+impl PendingSync {
+    pub(crate) fn new(result: &AcquisitionResult, meta: &SnapshotMeta, audit_rowid: i64) -> Self {
+        Self {
+            sync_id: SyncId::fresh(),
+            audit_rowid,
+            meta: meta.clone(),
+            inventory: result.snapshot().clone(),
+            account: account_record(result.account()),
+        }
+    }
+
+    pub(crate) fn record(&self, planner: &mut PlannerState) -> Result<Recorded, PlannerError> {
+        planner.record_sync(&SyncRecord {
+            sync_id: self.sync_id.clone(),
+            audit_rowid: Some(self.audit_rowid),
+            meta: &self.meta,
+            inventory: &self.inventory,
+            account: &self.account,
+        })
+    }
+}
 
 /// The decoded account as the planner stores it, field for field. `None` stays unknown and
 /// `Some` of nothing stays known-empty.

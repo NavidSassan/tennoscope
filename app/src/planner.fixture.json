@@ -1,0 +1,1894 @@
+{
+ "goals_available": true,
+ "goals": [
+  {
+   "id": 1,
+   "goal": {
+    "kind": "completion"
+   },
+   "target_name": null
+  },
+  {
+   "id": 2,
+   "goal": {
+    "kind": "target",
+    "item": "/Lotus/Weapons/Tenno/Pistols/PrimeAkbolto/PrimeAkBoltoWeapon"
+   },
+   "target_name": "Akbolto Prime"
+  },
+  {
+   "id": 3,
+   "goal": {
+    "kind": "next_of_type",
+    "gear": "primary"
+   },
+   "target_name": null
+  }
+ ],
+ "settings": {
+  "sources": "everything",
+  "scoring": "chance",
+  "economy": "both"
+ },
+ "freshness": [
+  {
+   "source": "inventory",
+   "state": "ready",
+   "message": "Synced from the game",
+   "last_success": "1796583274"
+  },
+  {
+   "source": "planner",
+   "state": "ready",
+   "message": "Goals and settings are saved",
+   "last_success": null
+  },
+  {
+   "source": "catalog",
+   "state": "ready",
+   "message": "WFCD catalog",
+   "last_success": "1796572474"
+  },
+  {
+   "source": "public_export",
+   "state": "idle",
+   "message": "Not loaded yet",
+   "last_success": null
+  },
+  {
+   "source": "drop_tables",
+   "state": "idle",
+   "message": "Not loaded yet",
+   "last_success": null
+  },
+  {
+   "source": "prices",
+   "state": "ready",
+   "message": "relics.run daily prices",
+   "last_success": "1796511274"
+  },
+  {
+   "source": "market",
+   "state": "idle",
+   "message": "Live order prices for routes are not read yet",
+   "last_success": null
+  },
+  {
+   "source": "worldstate",
+   "state": "degraded",
+   "message": "Offline; showing the cached feed",
+   "last_success": "1796410474"
+  },
+  {
+   "source": "wiki",
+   "state": "idle",
+   "message": "Fetched on demand, cached 14 days",
+   "last_success": null
+  }
+ ],
+ "sets": {
+  "available": true,
+  "sets": [
+   {
+    "path": "/Lotus/Weapons/Tenno/Melee/Staff/GrnStaff",
+    "name": "Amphis",
+    "gear": "melee",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 5,
+    "state": "mastered",
+    "parts_held": 1,
+    "parts_needed": 1,
+    "missing_parts": [],
+    "missing_resources": [],
+    "credits_needed": 30000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Infested/Pistols/InfBeamPistol/InfBeamPistol",
+    "name": "Catabolyst",
+    "gear": "secondary",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 11,
+    "state": "all_parts",
+    "parts_held": 1,
+    "parts_needed": 1,
+    "missing_parts": [],
+    "missing_resources": [
+     {
+      "path": "/Lotus/Types/Items/Research/BioComponent",
+      "name": "Mutagen Mass",
+      "held": 3,
+      "needed": 7
+     },
+     {
+      "path": "/Lotus/Types/Items/Fish/Deimos/FishParts/DeimosInfestedFishFPartItem",
+      "name": "Ocular Stem-Root",
+      "held": 3,
+      "needed": 4
+     },
+     {
+      "path": "/Lotus/Types/Gameplay/InfestedMicroplanet/Resources/EntratiWispItem",
+      "name": "Scintillant",
+      "held": 4,
+      "needed": 5
+     },
+     {
+      "path": "/Lotus/Types/Items/Gems/Deimos/DeimosRareGemACutItem",
+      "name": "Stellated Necrathene",
+      "held": 0,
+      "needed": 10
+     }
+    ],
+    "credits_needed": 30000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Infested/Melee/InfEmbolistScythe/InfestedScythe",
+    "name": "Caustacyst",
+    "gear": "melee",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 7,
+    "state": "all_parts",
+    "parts_held": 1,
+    "parts_needed": 1,
+    "missing_parts": [],
+    "missing_resources": [
+     {
+      "path": "/Lotus/Types/Items/Research/BioComponent",
+      "name": "Mutagen Mass",
+      "held": 3,
+      "needed": 10
+     }
+    ],
+    "credits_needed": 30000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Tenno/Pistols/PrimeAkbolto/PrimeAkBoltoWeapon",
+    "name": "Akbolto Prime",
+    "gear": "secondary",
+    "prime": true,
+    "vaulted": true,
+    "relic_status": "vaulted",
+    "mastery_rank": 13,
+    "state": "some_parts",
+    "parts_held": 5,
+    "parts_needed": 6,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeReceiver",
+      "name": "Akbolto Prime Receiver",
+      "held": 1,
+      "needed": 2,
+      "masterable": false
+     }
+    ],
+    "missing_resources": [],
+    "credits_needed": 15000,
+    "credits_short": 0,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Tenno/Pistols/PrimeAkjagara/AkJagaraPrime",
+    "name": "Akjagara Prime",
+    "gear": "secondary",
+    "prime": true,
+    "vaulted": true,
+    "relic_status": "vaulted",
+    "mastery_rank": 12,
+    "state": "some_parts",
+    "parts_held": 5,
+    "parts_needed": 6,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeBarrel",
+      "name": "Akjagara Prime Barrel",
+      "held": 1,
+      "needed": 2,
+      "masterable": false
+     }
+    ],
+    "missing_resources": [],
+    "credits_needed": 15000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Tenno/Melee/Tonfa/TonfaContestWinnerPrime/TonfaContestWinnerPrimeWeapon",
+    "name": "Kronen Prime",
+    "gear": "melee",
+    "prime": true,
+    "vaulted": true,
+    "relic_status": "vaulted",
+    "mastery_rank": 13,
+    "state": "some_parts",
+    "parts_held": 4,
+    "parts_needed": 5,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade",
+      "name": "Kronen Prime Blade",
+      "held": 1,
+      "needed": 2,
+      "masterable": false
+     }
+    ],
+    "missing_resources": [],
+    "credits_needed": 15000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Corpus/Melee/Gunblade/CrpGunBlade/CrpGunbladeWeapon",
+    "name": "Stropha",
+    "gear": "melee",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 10,
+    "state": "some_parts",
+    "parts_held": 4,
+    "parts_needed": 5,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CrpGunbladeStock",
+      "name": "Stropha Stock Blueprint",
+      "held": 0,
+      "needed": 1,
+      "masterable": false
+     }
+    ],
+    "missing_resources": [],
+    "credits_needed": 30000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Grineer/Pistols/GrnDWUniques/GrnTwinKohmaks",
+    "name": "Twin Kohmak",
+    "gear": "secondary",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 10,
+    "state": "some_parts",
+    "parts_held": 2,
+    "parts_needed": 3,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Weapons/Grineer/Pistols/GrnKohmPistol/GrnKohmPistol",
+      "name": "Kohmak",
+      "held": 1,
+      "needed": 2,
+      "masterable": true
+     }
+    ],
+    "missing_resources": [],
+    "credits_needed": 20000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Tenno/Archwing/Melee/Archswordandshield/ArchSwordShield",
+    "name": "Centaur",
+    "gear": "archmelee",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 8,
+    "state": "built",
+    "parts_held": 1,
+    "parts_needed": 4,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ArchSwordShieldBlade",
+      "name": "Centaur Blade Blueprint",
+      "held": 0,
+      "needed": 1,
+      "masterable": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/ArchSwordShieldBlueprint",
+      "name": "Centaur Blueprint",
+      "held": 0,
+      "needed": 1,
+      "masterable": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ArchSwordShieldHandle",
+      "name": "Centaur Handle Blueprint",
+      "held": 0,
+      "needed": 1,
+      "masterable": false
+     }
+    ],
+    "missing_resources": [],
+    "credits_needed": 25000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Grineer/ThrowingWeapons/GrnVorStickyBomb/GrnVorStickyBomb",
+    "name": "Aegrit",
+    "gear": "secondary",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 11,
+    "state": "not_started",
+    "parts_held": 0,
+    "parts_needed": 1,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/GrnVorStickyBombBlueprint",
+      "name": "Aegrit Blueprint",
+      "held": 0,
+      "needed": 1,
+      "masterable": false
+     }
+    ],
+    "missing_resources": [],
+    "credits_needed": 20000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Tenno/LongGuns/TnHopliteSpear/TnHopliteSpearGunWeaponBuilding",
+    "name": "Garuda Prime",
+    "gear": "primary",
+    "prime": true,
+    "vaulted": false,
+    "relic_status": "vaulted",
+    "mastery_rank": 8,
+    "state": "building",
+    "parts_held": 4,
+    "parts_needed": 4,
+    "missing_parts": [],
+    "missing_resources": [],
+    "credits_needed": 20000,
+    "credits_short": null,
+    "awaiting": []
+   },
+   {
+    "path": "/Lotus/Weapons/Tenno/LongGuns/TnHopliteSpear/TnHopliteSpearGunWeapon",
+    "name": "Afentis",
+    "gear": "primary",
+    "prime": false,
+    "vaulted": false,
+    "relic_status": null,
+    "mastery_rank": 8,
+    "state": "not_started",
+    "parts_held": 0,
+    "parts_needed": 1,
+    "missing_parts": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/TnHopliteSpearGunWeaponBlueprint",
+      "name": "Afentis Blueprint",
+      "held": 0,
+      "needed": 1,
+      "masterable": false
+     }
+    ],
+    "missing_resources": [
+     {
+      "path": "/Lotus/Types/Items/MiscItems/ArgonCrystal",
+      "name": "Argon Crystal",
+      "held": 0,
+      "needed": 2
+     }
+    ],
+    "credits_needed": 20000,
+    "credits_short": null,
+    "awaiting": []
+   }
+  ]
+ },
+ "relics": {
+  "available": true,
+  "relics": [
+   {
+    "path": "/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBBronze",
+    "name": "Axi C5",
+    "vaulted": true,
+    "held": [
+     4,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "chance": [
+     0.6366,
+     0.6366,
+     0.63,
+     0.6334
+    ],
+    "score": 8.8,
+    "last_part": true,
+    "radshare": 0.9819,
+    "rewards": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel",
+      "name": "Braton Prime Barrel",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/PantheraPrimeBlueprint",
+      "name": "Panthera Prime Blueprint",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/TekkoPrimeGauntlet",
+      "name": "Tekko Prime Gauntlet",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/TipedoPrimeOrnament",
+      "name": "Tipedo Prime Ornament",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkbroncoPrimeLink",
+      "name": "Akbronco Prime Link",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeBarrel",
+      "name": "Corinth Prime Barrel",
+      "rarity": "rare",
+      "chances": [
+       0.02,
+       0.04,
+       0.06,
+       0.1
+      ],
+      "needed": true,
+      "last_part": true,
+      "vaulted_only": true
+     }
+    ],
+    "run_refinement": "intact"
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze",
+    "name": "Meso G5",
+    "vaulted": true,
+    "held": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "chance": [
+     0.7466,
+     0.7666,
+     0.8,
+     0.8334
+    ],
+    "score": 6.1,
+    "last_part": false,
+    "radshare": 0.9992,
+    "rewards": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorvasPrimeStock",
+      "name": "Corvas Prime Stock",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeSystemsComponent",
+      "name": "Khora Prime Systems Blueprint",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint",
+      "name": "Paris Prime Blueprint",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/NagantakaPrimeStock",
+      "name": "Nagantaka Prime Stock",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/PhantasmaPrimeBlueprint",
+      "name": "Phantasma Prime Blueprint",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GunsenPrimeBlade",
+      "name": "Gunsen Prime Blade",
+      "rarity": "rare",
+      "chances": [
+       0.02,
+       0.04,
+       0.06,
+       0.1
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     }
+    ],
+    "run_refinement": "intact"
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T3VoidProjectionDBronze",
+    "name": "Neo N2",
+    "vaulted": true,
+    "held": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "chance": [
+     0.2733,
+     0.2733,
+     0.26,
+     0.2667
+    ],
+    "score": 6.0,
+    "last_part": true,
+    "radshare": 0.7108,
+    "rewards": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint",
+      "name": "Lex Prime Blueprint",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/FangPrimeBlueprint",
+      "name": "Fang Prime Blueprint",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel",
+      "name": "Vasto Prime Barrel",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": null,
+      "name": "2X Forma Blueprint",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/NovaPrimeBlueprint",
+      "name": "Nova Prime Blueprint",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeSystemsComponent",
+      "name": "Vauban Prime Systems Blueprint",
+      "rarity": "rare",
+      "chances": [
+       0.02,
+       0.04,
+       0.06,
+       0.1
+      ],
+      "needed": true,
+      "last_part": true,
+      "vaulted_only": true
+     }
+    ],
+    "run_refinement": "intact"
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T2VoidProjectionGrendelPrimeCBronze",
+    "name": "Meso P14",
+    "vaulted": true,
+    "held": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "chance": [
+     0.6366,
+     0.6366,
+     0.63,
+     0.6334
+    ],
+    "score": 5.4,
+    "last_part": false,
+    "radshare": 0.9819,
+    "rewards": [
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeBarrel",
+      "name": "Lex Prime Barrel",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeBlueprint",
+      "name": "Garuda Prime Blueprint",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/BaruukPrimeSystemsComponent",
+      "name": "Baruuk Prime Systems Blueprint",
+      "rarity": "common",
+      "chances": [
+       0.2533,
+       0.2333,
+       0.2,
+       0.1667
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeHelmetComponent",
+      "name": "Hildryn Prime Neuroptics Blueprint",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeSystems",
+      "name": "Shade Prime Systems",
+      "rarity": "uncommon",
+      "chances": [
+       0.11,
+       0.13,
+       0.17,
+       0.2
+      ],
+      "needed": false,
+      "last_part": false,
+      "vaulted_only": false
+     },
+     {
+      "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PhantasmaPrimeStock",
+      "name": "Phantasma Prime Stock",
+      "rarity": "rare",
+      "chances": [
+       0.02,
+       0.04,
+       0.06,
+       0.1
+      ],
+      "needed": true,
+      "last_part": false,
+      "vaulted_only": true
+     }
+    ],
+    "run_refinement": "intact"
+   }
+  ],
+  "farm": [
+   {
+    "path": "/Lotus/Types/Game/Projections/T4VoidProjectionStyanaxPrimeCBronze",
+    "name": "Axi A22",
+    "chance": 0.6366,
+    "score": 4.7,
+    "held": 3,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeEBronze",
+    "name": "Lith S18",
+    "chance": 0.6166,
+    "score": 4.6,
+    "held": 0,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  ]
+ },
+ "refining": {
+  "available": true,
+  "traces_held": 489,
+  "traces_planned": 450,
+  "relics": [
+   {
+    "relic_path": "/Lotus/Types/Game/Projections/NeoC10",
+    "relic_name": "Neo C10",
+    "verdict": "refine",
+    "from": "intact",
+    "to": "flawless",
+    "copies": 3,
+    "traces": 150,
+    "chance_before": 0.24,
+    "chance_after": 0.4,
+    "score_before": 2.0,
+    "score_after": 3.3
+   },
+   {
+    "relic_path": "/Lotus/Types/Game/Projections/MesoD9",
+    "relic_name": "Meso D9",
+    "verdict": "refine",
+    "from": "intact",
+    "to": "flawless",
+    "copies": 1,
+    "traces": 50,
+    "chance_before": 0.24,
+    "chance_after": 0.4,
+    "score_before": 1.6,
+    "score_after": 2.7
+   },
+   {
+    "relic_path": "/Lotus/Types/Game/Projections/T4VoidProjectionEBronze",
+    "relic_name": "Axi A1",
+    "verdict": "later",
+    "from": "intact",
+    "to": "flawless",
+    "copies": 0,
+    "traces": 50,
+    "chance_before": 0.13,
+    "chance_after": 0.23,
+    "score_before": 2.5,
+    "score_after": 4.4
+   },
+   {
+    "relic_path": "/Lotus/Types/Game/Projections/T1VoidProjectionGrendelPrimeBBronze",
+    "relic_name": "Lith R4",
+    "verdict": "no",
+    "from": "intact",
+    "to": null,
+    "copies": 0,
+    "traces": 0,
+    "chance_before": 0.3833,
+    "chance_after": 0.3833,
+    "score_before": 3.5,
+    "score_after": 3.5
+   }
+  ]
+ },
+ "routes": {
+  "available": true,
+  "items": [
+   {
+    "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeReceiver",
+    "name": "Akbolto Prime Receiver",
+    "count": 1,
+    "for_items": [
+     {
+      "path": "/Lotus/Weapons/Tenno/Pistols/PrimeAkbolto/PrimeAkBoltoWeapon",
+      "name": "Akbolto Prime"
+     }
+    ],
+    "vaulted": true,
+    "summary": "27p or Axi A3 ×6 held",
+    "routes": [
+     {
+      "kind": "relic",
+      "relic_path": "/Lotus/Types/Game/Projections/T4VoidProjectionMiragePrimeBBronze",
+      "relic_name": "Axi A3",
+      "refinement": "intact",
+      "chance": 0.02,
+      "runs": 50.0,
+      "held": 6,
+      "vaulted": true
+     },
+     {
+      "kind": "relic",
+      "relic_path": "/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeDBronze",
+      "relic_name": "Axi A4",
+      "refinement": "intact",
+      "chance": 0.02,
+      "runs": 50.0,
+      "held": 5,
+      "vaulted": true
+     },
+     {
+      "kind": "buy",
+      "total_live": null,
+      "unit_daily": 27,
+      "total_daily": 27
+     }
+    ],
+    "build": null
+   },
+   {
+    "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeBarrel",
+    "name": "Akjagara Prime Barrel",
+    "count": 1,
+    "for_items": [
+     {
+      "path": "/Lotus/Weapons/Tenno/Pistols/PrimeAkjagara/AkJagaraPrime",
+      "name": "Akjagara Prime"
+     }
+    ],
+    "vaulted": true,
+    "summary": "30p",
+    "routes": [
+     {
+      "kind": "buy",
+      "total_live": null,
+      "unit_daily": 30,
+      "total_daily": 30
+     }
+    ],
+    "build": null
+   },
+   {
+    "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade",
+    "name": "Kronen Prime Blade",
+    "count": 1,
+    "for_items": [
+     {
+      "path": "/Lotus/Weapons/Tenno/Melee/Tonfa/TonfaContestWinnerPrime/TonfaContestWinnerPrimeWeapon",
+      "name": "Kronen Prime"
+     }
+    ],
+    "vaulted": true,
+    "summary": "38p or Axi K3 ×8 held",
+    "routes": [
+     {
+      "kind": "relic",
+      "relic_path": "/Lotus/Types/Game/Projections/T4VoidProjectionLimboPrimeABronze",
+      "relic_name": "Axi K3",
+      "refinement": "intact",
+      "chance": 0.02,
+      "runs": 50.0,
+      "held": 8,
+      "vaulted": true
+     },
+     {
+      "kind": "buy",
+      "total_live": null,
+      "unit_daily": 38,
+      "total_daily": 38
+     }
+    ],
+    "build": null
+   },
+   {
+    "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CrpGunbladeStock",
+    "name": "Stropha Stock Blueprint",
+    "count": 1,
+    "for_items": [
+     {
+      "path": "/Lotus/Weapons/Corpus/Melee/Gunblade/CrpGunBlade/CrpGunbladeWeapon",
+      "name": "Stropha"
+     }
+    ],
+    "vaulted": false,
+    "summary": "2p or ~3 runs",
+    "routes": [
+     {
+      "kind": "farm",
+      "source": "mission",
+      "place": "Nightmare Granum Void",
+      "activity": null,
+      "stage": null,
+      "rotation": "C",
+      "chance": 0.2963,
+      "quantity": 1,
+      "runs": 3.4
+     },
+     {
+      "kind": "buy",
+      "total_live": null,
+      "unit_daily": 2,
+      "total_daily": 2
+     }
+    ],
+    "build": null
+   },
+   {
+    "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/DeraVandalReceiver",
+    "name": "Dera Vandal Receiver",
+    "count": 1,
+    "for_items": [
+     {
+      "path": "/Lotus/Weapons/Corpus/LongGuns/CrpBriefcaseLauncher/DeraVandal",
+      "name": "Dera Vandal"
+     }
+    ],
+    "vaulted": false,
+    "summary": "10p or invasions",
+    "routes": [
+     {
+      "kind": "buy",
+      "total_live": 9,
+      "unit_daily": 10.0,
+      "total_daily": 10.0
+     },
+     {
+      "kind": "text",
+      "text": "Blueprints and components are a potential Invasion reward.",
+      "credit": "wiki",
+      "url": "https://wiki.warframe.com/w/Dera_Vandal"
+     }
+    ],
+    "build": null
+   },
+   {
+    "path": "/Lotus/Types/Recipes/Weapons/Paracesis",
+    "name": "Paracesis",
+    "count": 1,
+    "for_items": [],
+    "vaulted": false,
+    "summary": "Ostron rank 5 or 1,000 ducats short",
+    "routes": [
+     {
+      "kind": "standing",
+      "syndicate": "Ostron",
+      "vendor": "Hok",
+      "rank": "Kin",
+      "standing": null,
+      "held_standing": 12000,
+      "rank_held": 5
+     },
+     {
+      "kind": "vendor",
+      "vendor": "Baro Ki'Teer",
+      "currency": "/Lotus/Types/Items/MiscItems/PrimeBucks",
+      "currency_name": "Orokin Ducats",
+      "cost": 1000,
+      "credits": 250000,
+      "units": 1,
+      "held": 210,
+      "until": 1796969274,
+      "relic": null
+     },
+     {
+      "kind": "vendor",
+      "vendor": "Varzia",
+      "currency": "/Lotus/Types/Items/MiscItems/SchismKey",
+      "currency_name": "Aya",
+      "cost": 1,
+      "credits": null,
+      "units": 3.9,
+      "held": 26,
+      "until": 1796969274,
+      "relic": {
+       "relic_path": "/Lotus/Types/Game/Projections/T2VoidProjectionE8Bronze",
+       "relic_name": "Meso E8",
+       "chance": 0.2533
+      }
+     },
+     {
+      "kind": "event",
+      "event": "nightwave",
+      "name": null,
+      "cost": 50
+     },
+     {
+      "kind": "location",
+      "places": "Cetus, Plains of Eidolon"
+     },
+     {
+      "kind": "craft",
+      "blueprint_held": false,
+      "ready": false,
+      "build": {
+       "builds": 1,
+       "blueprint": {
+        "path": "/Lotus/Types/Recipes/Weapons/ParacesisBlueprint",
+        "name": "Paracesis Blueprint",
+        "held": 0,
+        "needed": 1
+       },
+       "credits": 25000,
+       "build_secs": 86400,
+       "resources": [
+        {
+         "path": "/Lotus/Types/Items/MiscItems/EidolonShard",
+         "name": "Eidolon Shard",
+         "held": 4,
+         "needed": 5
+        },
+        {
+         "path": "/Lotus/Types/Items/MiscItems/PrimeBucks",
+         "name": "Orokin Ducats",
+         "held": null,
+         "needed": 1000
+        }
+       ]
+      }
+     },
+     {
+      "kind": "market",
+      "credits": 50000,
+      "platinum": null,
+      "units": 1
+     },
+     {
+      "kind": "market",
+      "credits": null,
+      "platinum": 75,
+      "units": 1
+     },
+     {
+      "kind": "research",
+      "lab": "Tenno Lab",
+      "hours": 72
+     }
+    ],
+    "build": {
+     "builds": 1,
+     "blueprint": {
+      "path": "/Lotus/Types/Recipes/Weapons/ParacesisBlueprint",
+      "name": "Paracesis Blueprint",
+      "held": 0,
+      "needed": 1
+     },
+     "credits": 25000,
+     "build_secs": 86400,
+     "resources": [
+      {
+       "path": "/Lotus/Types/Items/MiscItems/EidolonShard",
+       "name": "Eidolon Shard",
+       "held": 4,
+       "needed": 5
+      },
+      {
+       "path": "/Lotus/Types/Items/MiscItems/PrimeBucks",
+       "name": "Orokin Ducats",
+       "held": null,
+       "needed": 1000
+      }
+     ]
+    }
+   }
+  ],
+  "no_source": [
+   {
+    "path": "/Lotus/Weapons/ClanTech/Chemical/GrnEgyptSwdBlueprint",
+    "name": "Krohkur Blueprint"
+   }
+  ],
+  "hidden_by_sources": 0
+ },
+ "plan_unavailable": null,
+ "foundry": {
+  "available": true,
+  "builds_known": true,
+  "builds": [
+   {
+    "recipe": "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsBlueprint",
+    "result": "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsComponent",
+    "name": "Garuda Systems",
+    "completes_at_ms": 1765000000000,
+    "ready": true
+   }
+  ],
+  "ready": [
+   {
+    "path": "/Lotus/Powersuits/Garuda/Garuda",
+    "name": "Garuda",
+    "start": [
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/GarudaChassisBlueprint",
+      "name": "Garuda Chassis"
+     }
+    ],
+    "awaiting": [
+     {
+      "recipe": "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsBlueprint",
+      "name": "Garuda Systems",
+      "completes_at_ms": 1765000000000
+     }
+    ],
+    "credits_needed": 40000,
+    "credits_short": 0,
+    "short": [
+     {
+      "path": "/Lotus/Types/Items/MiscItems/Plastids",
+      "name": "Plastids",
+      "needed": 100,
+      "held": 40,
+      "short": 60
+     }
+    ]
+   }
+  ],
+  "ready_together": true,
+  "blocked": [],
+  "waiting": [],
+  "shortfall": [
+   {
+    "path": "/Lotus/Types/Items/MiscItems/Plastids",
+    "name": "Plastids",
+    "needed": 100,
+    "held": 40,
+    "short": 60,
+    "for_items": [
+     {
+      "path": "/Lotus/Powersuits/Garuda/Garuda",
+      "name": "Garuda"
+     }
+    ],
+    "farm": "60× ~3 runs of Saturn/Titan rot C"
+   }
+  ],
+  "credits": {
+   "needed": 40000,
+   "held": 100000,
+   "short": 0,
+   "for_items": [
+    {
+     "path": "/Lotus/Powersuits/Garuda/Garuda",
+     "name": "Garuda"
+    }
+   ]
+  },
+  "missions": {
+   "runs": [
+    {
+     "place": "Saturn/Titan (Survival) rot C",
+     "label": "Saturn/Titan (Survival) rot C",
+     "count": 3,
+     "resources": [
+      {
+       "path": "/Lotus/Types/Items/MiscItems/Plastids",
+       "name": "Plastids"
+      }
+     ]
+    }
+   ],
+   "covers": [
+    {
+     "path": "/Lotus/Types/Items/MiscItems/Plastids",
+     "name": "Plastids"
+    }
+   ],
+   "unblocks": [
+    {
+     "path": "/Lotus/Powersuits/Garuda/Garuda",
+     "name": "Garuda"
+    }
+   ]
+  }
+ },
+ "mods": {
+  "available": true,
+  "missing": [
+   {
+    "path": "/Lotus/Powersuits/AntiMatter/AntiMatterDropPvPAugmentCard",
+    "name": "Antimatter Mine",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Nova",
+     "Nova Prime"
+    ],
+    "tradable": true,
+    "platinum": 400,
+    "summary": "Conclave, Tempest: 100% · 400p"
+   },
+   {
+    "path": "/Lotus/Powersuits/Ninja/SmokeScreenPvPAugmentCard",
+    "name": "Tear Gas",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Ash",
+     "Ash Prime"
+    ],
+    "tradable": true,
+    "platinum": 275,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/Mag/PullPvPAugmentCard",
+    "name": "Sapping Reach",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Mag",
+     "Mag Prime"
+    ],
+    "tradable": true,
+    "platinum": 260,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/Paladin/ReckoningPvPAugmentCard",
+    "name": "Defiled Reckoning",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Oberon",
+     "Oberon Prime"
+    ],
+    "tradable": true,
+    "platinum": 100,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/Necro/SoulPunchPvPAugmentCard",
+    "name": "Discharge Strike",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Nekros",
+     "Nekros Prime"
+    ],
+    "tradable": true,
+    "platinum": 100,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/YinYang/YinYangSwitchPvPAugmentCard",
+    "name": "Push & Pull",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Equinox",
+     "Equinox Prime"
+    ],
+    "tradable": true,
+    "platinum": 100,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/Mag/ShieldRegenPvPAugmentCard",
+    "name": "Shield Overload",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Mag",
+     "Mag Prime"
+    ],
+    "tradable": true,
+    "platinum": 100,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/Excalibur/RadialBlindPvPAugmentCard",
+    "name": "Signal Flare",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Excalibur",
+     "Excalibur Umbra"
+    ],
+    "tradable": true,
+    "platinum": 100,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/Nezha/NezhaSashPvPAugmentCard",
+    "name": "Ward Recovery",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Nezha"
+    ],
+    "tradable": true,
+    "platinum": 100,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Powersuits/Sandman/SandmanBlastAugmentCard",
+    "name": "Desiccation's Curse",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [
+     "Inaros"
+    ],
+    "tradable": true,
+    "platinum": 15,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/ElectricityParkourPvPMod",
+    "name": "Voltaic Lance",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [],
+    "tradable": true,
+    "platinum": 325,
+    "summary": "~11 runs of Earth/Cervantes (Spy), Rotation C or 325p"
+   },
+   {
+    "path": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/MarkTargetShotgunMod",
+    "name": "Bounty Hunter",
+    "kind": "mod",
+    "group": "primary",
+    "augment_for": [],
+    "tradable": true,
+    "platinum": 300,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreHealthLessBulletJumpMod",
+    "name": "Calculated Spring",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [],
+    "tradable": true,
+    "platinum": 300,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Upgrades/Mods/Rifle/EventSniperReloadDamageMod",
+    "name": "Primed Chamber",
+    "kind": "mod",
+    "group": "primary",
+    "augment_for": [],
+    "tradable": true,
+    "platinum": 280,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EffectOnFullEnergyMod",
+    "name": "Overcharge Detectors",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [],
+    "tradable": true,
+    "platinum": 250,
+    "summary": null
+   },
+   {
+    "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyOnKill",
+    "name": "Follow Through",
+    "kind": "mod",
+    "group": "warframe",
+    "augment_for": [],
+    "tradable": true,
+    "platinum": 225,
+    "summary": null
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "/Lotus/Upgrades/Mods/Pistol/WeaponNoiseReductionMod#1",
+    "path": "/Lotus/Upgrades/Mods/Pistol/WeaponNoiseReductionMod",
+    "name": "Suppress",
+    "rank": 1,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 60,
+     "credits": 2898
+    }
+   },
+   {
+    "id": "/Lotus/Upgrades/Mods/Rifle/WeaponNoiseReductionMod",
+    "path": "/Lotus/Upgrades/Mods/Rifle/WeaponNoiseReductionMod",
+    "name": "Hush",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 70,
+     "credits": 3381
+    }
+   },
+   {
+    "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanMaxOrdnanceMunitions",
+    "path": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanMaxOrdnanceMunitions",
+    "name": "Overloader",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 70,
+     "credits": 3381
+    }
+   },
+   {
+    "id": "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
+    "path": "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
+    "name": "Reach",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 70,
+     "credits": 3381
+    }
+   },
+   {
+    "id": "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
+    "path": "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
+    "name": "Eagle Eye",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 140,
+     "credits": 6762
+    }
+   },
+   {
+    "id": "/Lotus/Upgrades/Mods/Pistol/WeaponPistolZoomFovMod",
+    "path": "/Lotus/Upgrades/Mods/Pistol/WeaponPistolZoomFovMod",
+    "name": "Hawk Eye",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 140,
+     "credits": 6762
+    }
+   },
+   {
+    "id": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbOneMeleeTree",
+    "path": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbOneMeleeTree",
+    "name": "Rending Crane",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 140,
+     "credits": 6762
+    }
+   },
+   {
+    "id": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
+    "path": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
+    "name": "Sinister Reach",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 140,
+     "credits": 6762
+    }
+   },
+   {
+    "id": "/Lotus/Upgrades/Mods/Rifle/WeaponProjectileSpeedMod",
+    "path": "/Lotus/Upgrades/Mods/Rifle/WeaponProjectileSpeedMod",
+    "name": "Terminal Velocity",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 140,
+     "credits": 6762
+    }
+   },
+   {
+    "id": "/Lotus/Powersuits/Archwing/StealthJetPack/GravInstabilityAugmentCard",
+    "path": "/Lotus/Powersuits/Archwing/StealthJetPack/GravInstabilityAugmentCard",
+    "name": "Cold Snap",
+    "rank": 0,
+    "max_rank": 3,
+    "copies": 1,
+    "cost": {
+     "endo": 210,
+     "credits": 10143
+    }
+   }
+  ],
+  "upgrade_total": {
+   "endo": 1180,
+   "credits": 56994
+  },
+  "upgrades_unpriced": 0,
+  "upgrades_unknown": 3,
+  "endo": 12000,
+  "credits": 3500000,
+  "arcanes": [
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
+    "name": "Primary Merciless",
+    "copies": 11,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 3,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill",
+    "name": "Primary Dexterity",
+    "copies": 10,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 3,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnNoMelee",
+    "name": "Primary Deadhead",
+    "copies": 9,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 2,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityPowerOnFreeze",
+    "name": "Arcane Ice Storm",
+    "copies": 6,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 2,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee",
+    "name": "Secondary Deadhead",
+    "copies": 6,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 2,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnKill",
+    "name": "Secondary Merciless",
+    "copies": 6,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 1,
+    "reachable_rank": 2,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnMeleeKill",
+    "name": "Secondary Dexterity",
+    "copies": 4,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 1,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CompanionDamageOnResidualContact",
+    "name": "Theorem Infection",
+    "copies": 3,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 1,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HealCompanionOnSixMeleeKills",
+    "name": "Arcane Bodyguard",
+    "copies": 2,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 0,
+    "state": "short"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PowerStrengthOnKill",
+    "name": "Molt Augmented",
+    "copies": 22,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 5,
+    "reachable_rank": 5,
+    "state": "spare"
+   },
+   {
+    "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/FixtureLoose",
+    "name": "Arcane Loose (fixture)",
+    "copies": 21,
+    "needed": 21,
+    "max_rank": 5,
+    "rank": 0,
+    "reachable_rank": 5,
+    "state": "ready"
+   }
+  ],
+  "equipped_unknown": 0,
+  "observed_at": 1796583274
+ },
+ "wishlist": {
+  "available": false,
+  "active": false,
+  "finished": [],
+  "fallback": false,
+  "goals": [
+   {
+    "kind": "target",
+    "item": "/Lotus/Weapons/Tenno/Pistols/PrimeAkbolto/PrimeAkBoltoWeapon"
+   },
+   {
+    "kind": "next_of_type",
+    "gear": "primary"
+   },
+   {
+    "kind": "completion"
+   }
+  ],
+  "relics": [
+   {
+    "path": "/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze",
+    "name": "Meso G5",
+    "vaulted": true,
+    "held": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "serves": 0,
+    "scores": [
+     0.7466,
+     0,
+     0
+    ],
+    "plat": [
+     4.2,
+     4.6,
+     5.1,
+     5.9
+    ],
+    "ducats": [
+     31.5,
+     33.2,
+     35.0,
+     37.4
+    ],
+    "value": [
+     4.2,
+     4.6,
+     5.1,
+     5.9
+    ]
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T3VoidProjectionDBronze",
+    "name": "Neo N2",
+    "vaulted": true,
+    "held": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "serves": 1,
+    "scores": [
+     0,
+     0.2,
+     0
+    ],
+    "plat": [
+     6.85,
+     6.9,
+     7.0,
+     7.2
+    ],
+    "ducats": [
+     22.0,
+     22.5,
+     23.0,
+     24.0
+    ],
+    "value": [
+     6.85,
+     6.9,
+     7.0,
+     7.2
+    ]
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBBronze",
+    "name": "Axi C5",
+    "vaulted": true,
+    "held": [
+     4,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "serves": 2,
+    "scores": [
+     0,
+     0,
+     0.6366
+    ],
+    "plat": [
+     2.1,
+     2.3,
+     2.6,
+     3.0
+    ],
+    "ducats": [
+     40.0,
+     41.5,
+     43.0,
+     45.0
+    ],
+    "value": [
+     4.0,
+     4.15,
+     4.3,
+     4.5
+    ]
+   }
+  ]
+ }
+}

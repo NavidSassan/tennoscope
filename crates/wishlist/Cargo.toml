@@ -1,0 +1,21 @@
+[package]
+name = "wishlist"
+version.workspace = true
+description = "Wishlist mode (G5) and max value per run (G4) for the completion planner"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+# Internal workspace crate: the shipped artifact is the TennoScope bundle, not a crates.io release.
+publish = false
+
+[dependencies]
+completion = { path = "../completion" }
+economy = { path = "../economy" }
+planner-state = { path = "../planner-state" }
+relic-planner = { path = "../relic-planner" }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3"

@@ -37,6 +37,8 @@ import { closeWindow, minimizeWindow, readWindowMaximized, toggleMaximizeWindow,
 import { RewardCards } from './RewardCards'
 import { MetalMark } from './MetalMark'
 import { OrdersView } from './OrdersView'
+import { EconomySection } from './EconomySection'
+import { getEconomyView, setBuyPlatPerRun, setEconomyMode } from './economy'
 import { isListable, listedLabel, listedOrderFor } from './orders'
 import { SellForm, type SellHandler, type UpdateHandler } from './SellForm'
 import { atMaxRank, clampPage, collectionTotals, COLLECTION_PAGE_SIZE, hasEquipData, hasUnequippedCopy, isUnrankedUpgrade, masteryOrder, meetsMinPrice, MIN_PRICE_STEPS, pageCount, pageItems, pageNumbers, rankLabel, stackValue } from './collection'
@@ -48,8 +50,12 @@ import { UpdateMark, UpdatesSetting } from './UpdateSettings'
 import { reportBlockVisible } from './reportable'
 import { AccessSelector } from './AccessSelector'
 import { accessMode } from './access'
+import { EmptyState } from './EmptyState'
+import { MasteryReportPanel } from './MasteryReport'
+import { PlannerPage } from './PlannerPage'
+import { sourcesRevision } from './planner'
 
-type Page = 'collection' | 'mastery' | 'rewards' | 'orders' | 'diagnostics' | 'settings' | 'about'
+type Page = 'collection' | 'planner' | 'mastery' | 'rewards' | 'orders' | 'diagnostics' | 'settings' | 'about'
 type Ownership = 'all' | 'owned' | 'mastered' | 'missing' | 'tradeable'
 type Sort = 'name-asc' | 'quantity-desc' | 'category-asc' | 'mastery-asc' | 'platinum-desc' | 'ducats-desc'
 
@@ -92,6 +98,7 @@ function shortDumpDate(isoDate: string): string {
 
 const pageLabel: Record<Page, string> = {
   collection: 'Collection',
+  planner: 'Planner',
   mastery: 'Mastery',
   rewards: 'Rewards',
   orders: 'Orders',
@@ -107,6 +114,8 @@ const pageLabel: Record<Page, string> = {
 function Mark({ name, className = 'punch-glyph' }: { name: Page | 'refresh' | 'search'; className?: string }) {
   const paths = {
     collection: <><path d="M3 4h18M3 10h13M3 16h18M3 22h9"/></>,
+    // A route struck between two marks: where you stand, and the goal the plan leads to.
+    planner: <><path d="M2 20h5v-5h5v-5h5V5h5"/><path d="M18 2l4 3-4 3"/></>,
     // A ledger with its ticks: three rules, each struck off where the account has mastered it.
     mastery: <><path d="M3 5.5l2.5 2.5L10 3.5M13 6h8"/><path d="M3 13l2.5 2.5L10 11M13 13.5h8"/><path d="M3 20.5l2.5 2.5L10 18.5M13 21h8"/></>,
     rewards: <><circle cx="12" cy="14.5" r="7.5"/><path d="M12 7V1.5M9 4h6"/></>,
@@ -464,7 +473,7 @@ function App() {
       </div>
       <div className="masthead-work">
         <nav className="hallmark-row" aria-label="Primary">
-          {(['collection', 'mastery', 'rewards', 'orders', 'diagnostics', 'settings', 'about'] as const).map(item => <button
+          {(['collection', 'planner', 'mastery', 'rewards', 'orders', 'diagnostics', 'settings', 'about'] as const).map(item => <button
             key={item}
             type="button"
             aria-label={pageLabel[item]}
@@ -513,7 +522,8 @@ function App() {
             return !current
           })
         }} onSell={ordersSell} onUpdate={ordersUpdate} ordersBusy={ordersBusy}/>}
-        {page === 'mastery' && <MasteryPage view={view} onSell={ordersSell} onUpdate={ordersUpdate} ordersBusy={ordersBusy}/>}
+        {page === 'planner' && <PlannerPage snapshotAt={view.collection.snapshot?.observed_at ?? null} sourcesRevision={sourcesRevision([view.health.catalog, view.health.collection_prices])} snapshotOnly={effectiveMode !== 'full'}/>}
+        {page === 'mastery' && <MasteryPage view={view} accessMode={effectiveMode} onSell={ordersSell} onUpdate={ordersUpdate} ordersBusy={ordersBusy}/>}
         {page === 'rewards' && <RewardPage view={view} effectiveMode={effectiveMode}/>}
         {page === 'orders' && <OrdersView
           account={view.market_account}
@@ -530,6 +540,9 @@ function App() {
           busy={ordersBusy}
           error={ordersError}
         />}
+        {/* F13 lives on the Orders page and stays visible while unlinked: the sell list, the
+            ledger and the rivens read only local data and the quote cache. */}
+        {page === 'orders' && <EconomySection load={getEconomyView} onMode={setEconomyMode} onRate={setBuyPlatPerRun}/>}
         {page === 'diagnostics' && <DiagnosticsPage view={view} effectiveMode={effectiveMode}/>}
         {page === 'settings' && <SettingsPage view={view} priceFloor={priceFloor} effectiveMode={effectiveMode} selectedMode={selectedMode} modeBusy={modeBusy} modeError={modeError} onSelectMode={mode => {
           setSelectedMode(mode)
@@ -824,7 +837,7 @@ const masterySortOptions: Array<{ value: MasterySort; label: string }> = [
   { value: 'category-asc', label: 'Category' },
 ]
 
-function MasteryPage({ view, onSell, onUpdate, ordersBusy }: { view: AppView; onSell: SellHandler; onUpdate: UpdateHandler; ordersBusy: boolean }) {
+function MasteryPage({ view, accessMode, onSell, onUpdate, ordersBusy }: { view: AppView; accessMode: AccessMode | null; onSell: SellHandler; onUpdate: UpdateHandler; ordersBusy: boolean }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ItemCategory | 'all'>('all')
   const [sort, setSort] = useState<MasterySort>('arsenal-first')
@@ -857,6 +870,8 @@ function MasteryPage({ view, onSell, onUpdate, ordersBusy }: { view: AppView; on
       <h1 id="mastery-title" className="mark">Mastery</h1>
       <p className="prose">Every piece of masterable equipment this account has yet to master: rank what it holds, find what it has never held.</p>
     </div>
+
+    <MasteryReportPanel accessMode={accessMode} syncedAt={view.collection.snapshot?.observed_at}/>
 
     {!available
       ? <EmptyState title="Mastery needs an inventory read under Full access" detail="Refresh the inventory once under Full access. Companion and Overlay show the saved snapshot only."/>
@@ -1427,14 +1442,6 @@ function OverlayPreviewToggle({ prohibited, busy }: { prohibited: boolean; busy:
     ><span>{shown ? 'Hide reward overlay' : 'Preview reward overlay'}</span></button>
     {prohibited && <p id="overlay-prohibited" className="prohibition-note">Overlay or Full access is required because Companion does not create overlays.</p>}
     {!prohibited && blocked && <p id="overlay-blocked" className="band-note" role="status">The overlay is unavailable while access is changing. Try again once the new mode is effective.</p>}
-  </div>
-}
-
-function EmptyState({ title, detail }: { title: string; detail: string }) {
-  return <div className="empty-state">
-    <span className="void-mark" aria-hidden="true"/>
-    <h2>{title}</h2>
-    <p>{detail}</p>
   </div>
 }
 

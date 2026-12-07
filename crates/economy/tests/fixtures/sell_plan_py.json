@@ -1,0 +1,2852 @@
+{
+ "ducats": {
+  "/Lotus/Types/Recipes/ArchwingRecipes/PrimeArchwing/PrimeArchwingChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/ArchwingRecipes/PrimeArchwing/PrimeArchwingWingsBlueprint": 65,
+  "/Lotus/Types/Recipes/Kubrow/Collars/PrimeKubrowCollarABandComponent": 45,
+  "/Lotus/Types/Recipes/Kubrow/Collars/PrimeKubrowCollarABlueprint": 45,
+  "/Lotus/Types/Recipes/SentinelRecipes/PrimeHeliosSentinelBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeHelmetBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeSystemsBlueprint": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeSystemsBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/BansheePrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/BansheePrimeHelmetBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/CalibanPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/CalibanPrimeSystemsBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/ChromaPrimeSystemsBlueprint": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/CitrinePrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/CitrinePrimeChassisComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/EmberPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/EmberPrimeHelmetBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/EmberPrimeSystemsBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeHelmetBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/FrostPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/GaraPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/GrendelPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/GyrePrimeSystemsBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/HarrowPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeSystemsComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/HydroidPrimeHelmetBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/InarosPrimeHelmetBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeHelmetBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeHelmetBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeSystemsBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeHelmetBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeSystemsBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeSystemsBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeHelmetBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeSystemsBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/NekrosPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/NekrosPrimeSystemsBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeChassisBlueprint": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeHelmetBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeSystemsBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/ProteaPrimeSystemsComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/RevenantPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/RevenantPrimeHelmetBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/RhinoPrimeSystemsBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/SarynPrimeChassisBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/SarynPrimeSystemsBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/StyanaxPrimeHelmetBlueprint": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeChassisBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeChassisComponent": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeHelmetComponent": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeHelmetBlueprint": 25,
+  "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeBlueprint": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeChassisBlueprint": 25,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeHelmetComponent": 100,
+  "/Lotus/Types/Recipes/WarframeRecipes/VoltPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/VoltPrimeHelmetBlueprint": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/VoltPrimeSystemsBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/VorunaPrimeChassisBlueprint": 45,
+  "/Lotus/Types/Recipes/WarframeRecipes/WukongPrimeHelmetBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/XakuPrimeHelmetBlueprint": 15,
+  "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeBlueprint": 65,
+  "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeChassisComponent": 25,
+  "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeHelmetComponent": 15,
+  "/Lotus/Types/Recipes/Weapons/AcceltraPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/AfurisPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/AkboltoPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/AkbroncoPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/AkjagaraPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/AnkyrosPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/BratonPrimeBlueprint": 25,
+  "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/CorinthPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/CorvasPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/DualZorenPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/FangPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/FulminPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/GunsenPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/KarystPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/KestrelPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/KogakePrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/KronenPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/LatronPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint": 25,
+  "/Lotus/Types/Recipes/Weapons/PolearmPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/Prime1HShotgunBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PrimeBallisticaBlueprint": 100,
+  "/Lotus/Types/Recipes/Weapons/PrimeCernosBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/PrimeCronusLongSwordBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/PrimeDaikyuBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PrimeDualKamasBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PrimeHikouBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PrimeLiDaggerBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PrimeNamiSkylaBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/PrimeScytheBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/SarofangPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/SomaPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/SybarisPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/TekkoPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/TipedoPrimeBlueprint": 15,
+  "/Lotus/Types/Recipes/Weapons/VastoPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/VectisPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/VentoPrimeBlueprint": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AfentisPrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AfurisPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeLink": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeReceiver": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkbroncoPrimeLink": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeBarrel": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeLink": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeBarrel": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AnkyrosPrimeGauntlet": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeStock": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BoltorPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeStock": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeBarrel": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeBlade": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeStock": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorufellPrimeHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorvasPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DestrezaPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DualZorenPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHandle": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeStock": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GlaivePrimeBlade": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GramPrimeBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KnellPrimeBarrel": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KogakePrimeBoot": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KogakePrimeGauntlet": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeBarrel": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeStock": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/MasseterPrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/NinkondiPrimeChain": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PangolinPrimeBlade": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PhantasmaPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/Prime1HShotgunBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaString": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaUpperLimb": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBoOrnament": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowGrip": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowLowerLimb": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowString": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowUpperLimb": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCernosString": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCernosUpperLimb": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordBlade": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDaikyuGrip": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDethcubeCarapace": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDethcubeSystems": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDualKamasHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangHandle": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHeliosCarapace": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHikouHolster": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHikouStars": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeLightningGunReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNamiSkylaBlade": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNamiSkylaHandle": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNikanaBlade": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimePolearmBlade": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimePolearmHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeScindoHandle": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisStock": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeVenkaClawsBlade": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PyranaPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PyranaPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/RedeemerPrimeHandle": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeBarrel": 25,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeStock": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SarofangPrimeBlade": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SarofangPrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeCarapace": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeSystems": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SicarusPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SicarusPrimeReceiver": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SilvaAegisPrimeBlade": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SilvaAegisPrimeHandle": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeReceiver": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeStock": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SteflosPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/StradavarPrimeBarrel": 45,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TekkoPrimeGauntlet": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TiberonPrimeBarrel": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TiberonPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeReceiver": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeBarrel": 15,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeStock": 65,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VolnusPrimeHandle": 100,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ZhugePrimeStock": 15,
+  "/Lotus/Types/Recipes/Weapons/ZhugePrimeBlueprint": 45
+ },
+ "expected": [
+  {
+   "ducats": 100,
+   "name": "Redeemer Prime Handle",
+   "plat": 36,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Destreza Prime Blade",
+   "plat": 60,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Loki Prime Systems Blueprint",
+   "plat": 28,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Nyx Prime Neuroptics Blueprint",
+   "plat": 26,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Sicarus Prime Receiver",
+   "plat": 38,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Mag Prime Blueprint",
+   "plat": 28,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Mag Prime Systems Blueprint",
+   "plat": 14,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Nekros Prime Systems Blueprint",
+   "plat": 28,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Frost Prime Chassis Blueprint",
+   "plat": 13,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Chroma Prime Systems Blueprint",
+   "plat": 25,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Mag Prime Chassis Blueprint",
+   "plat": 8,
+   "spare": 3,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Soma Prime Stock",
+   "plat": 23,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Vectis Prime Barrel",
+   "plat": 23,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Fragor Prime Handle",
+   "plat": 11,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Ballistica Prime Blueprint",
+   "plat": 21,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Loki Prime Chassis Blueprint",
+   "plat": 20,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Saryn Prime Chassis Blueprint",
+   "plat": 20,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Bo Prime Ornament",
+   "plat": 20,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Soma Prime Barrel",
+   "plat": 10,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Vectis Prime Stock",
+   "plat": 20,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Volt Prime Neuroptics Blueprint",
+   "plat": 19,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Latron Prime Blueprint",
+   "plat": 19,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Odonata Prime Wings Blueprint",
+   "plat": 18,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Kavasa Prime Kubrow Collar Blueprint",
+   "plat": 9,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Mag Prime Neuroptics Blueprint",
+   "plat": 9,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Saryn Prime Systems Blueprint",
+   "plat": 9,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Vectis Prime Blueprint",
+   "plat": 9,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Sicarus Prime Barrel",
+   "plat": 9,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Glaive Prime Blade",
+   "plat": 17,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Ember Prime Chassis Blueprint",
+   "plat": 8,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Ember Prime Systems Blueprint",
+   "plat": 8,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Dakra Prime Blade",
+   "plat": 16,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Pyrana Prime Receiver",
+   "plat": 8,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Boar Prime Receiver",
+   "plat": 15,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Ash Prime Systems Blueprint",
+   "plat": 14,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Trinity Prime Blueprint",
+   "plat": 14,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Wukong Prime Neuroptics Blueprint",
+   "plat": 7,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Ankyros Prime Gauntlet",
+   "plat": 13,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Equinox Prime Blueprint",
+   "plat": 12,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Hydroid Prime Neuroptics Blueprint",
+   "plat": 12,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Oberon Prime Chassis Blueprint",
+   "plat": 12,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Ballistica Prime Upper Limb",
+   "plat": 6,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Mesa Prime Systems Blueprint",
+   "plat": 11,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Banshee Prime Neuroptics Blueprint",
+   "plat": 5,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Loki Prime Blueprint",
+   "plat": 10,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Mirage Prime Systems Blueprint",
+   "plat": 10,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 100,
+   "name": "Styanax Prime Neuroptics Blueprint",
+   "plat": 10,
+   "spare": 1,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Reaper Prime Blueprint",
+   "plat": 10,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Sybaris Prime Blueprint",
+   "plat": 5,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Galatine Prime Handle",
+   "plat": 5,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Hikou Prime Pouch",
+   "plat": 10,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Odonata Prime Harness Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Ash Prime Chassis Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Ember Prime Neuroptics Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Nekros Prime Chassis Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Nyx Prime Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Titania Prime Chassis Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 25,
+   "name": "Trinity Prime Neuroptics Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Trinity Prime Systems Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Paris Prime Blueprint",
+   "plat": 3,
+   "spare": 3,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Bronco Prime Blueprint",
+   "plat": 3,
+   "spare": 3,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Dakra Prime Blueprint",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Dakra Prime Handle",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Hikou Prime Stars",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Soma Prime Receiver",
+   "plat": 9,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Ash Prime Neuroptics Blueprint",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Nyx Prime Systems Blueprint",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Volt Prime Chassis Blueprint",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Ankyros Prime Blueprint",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Euphona Prime Blueprint",
+   "plat": 4,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Braton Prime Receiver",
+   "plat": 4,
+   "spare": 2,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Bronco Prime Receiver",
+   "plat": 2,
+   "spare": 4,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Corvas Prime Receiver",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Larkspur Prime Receiver",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Ninkondi Prime Chain",
+   "plat": 4,
+   "spare": 2,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 45,
+   "name": "Ballistica Prime Receiver",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 25,
+   "name": "Cernos Prime String",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Cernos Prime Upper Limb",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Orthos Prime Blade",
+   "plat": 4,
+   "spare": 2,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 25,
+   "name": "Scindo Prime Handle",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Silva & Aegis Prime Blade",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Tiberon Prime Receiver",
+   "plat": 8,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Banshee Prime Blueprint",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Equinox Prime Neuroptics Blueprint",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 65,
+   "name": "Nyx Prime Chassis Blueprint",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Rhino Prime Systems Blueprint",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Volt Prime Systems Blueprint",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Vasto Prime Blueprint",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Akjagara Prime Link",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Baza Prime Barrel",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Boltor Prime Receiver",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Pangolin Prime Blade",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Ballistica Prime String",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Dethcube Prime Systems",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Tigris Prime Barrel",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Tigris Prime Stock",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Venka Prime Blades",
+   "plat": 7,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Atlas Prime Chassis Blueprint",
+   "plat": 6,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Akbronco Prime Blueprint",
+   "plat": 3,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Orthos Prime Blueprint",
+   "plat": 2,
+   "spare": 3,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Dual Kamas Prime Blueprint",
+   "plat": 6,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Soma Prime Blueprint",
+   "plat": 6,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Akbronco Prime Link",
+   "plat": 3,
+   "spare": 2,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 45,
+   "name": "Burston Prime Barrel",
+   "plat": 3,
+   "spare": 2,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Lex Prime Receiver",
+   "plat": 3,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 25,
+   "name": "Paris Prime Upper Limb",
+   "plat": 3,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Pyrana Prime Barrel",
+   "plat": 6,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Kavasa Prime Band",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Helios Prime Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Atlas Prime Systems Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Garuda Prime Chassis Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Ivara Prime Neuroptics Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Mirage Prime Neuroptics Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Cernos Prime Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Hikou Prime Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Akbolto Prime Barrel",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Akbolto Prime Link",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Euphona Prime Barrel",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Dethcube Prime Carapace",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Helios Prime Carapace",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Silva & Aegis Prime Hilt",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Stradavar Prime Barrel",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Zhuge Prime Grip",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Zhuge Prime Blueprint",
+   "plat": 5,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Atlas Prime Blueprint",
+   "plat": 4,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Equinox Prime Chassis Blueprint",
+   "plat": 4,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Lavos Prime Neuroptics Blueprint",
+   "plat": 4,
+   "spare": 1,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 25,
+   "name": "Braton Prime Blueprint",
+   "plat": 2,
+   "spare": 2,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Afentis Prime Handle",
+   "plat": 4,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Lex Prime Barrel",
+   "plat": 4,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Paris Prime Lower Limb",
+   "plat": 2,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Fang Prime Blade",
+   "plat": 2,
+   "spare": 2,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 25,
+   "name": "Fang Prime Handle",
+   "plat": 2,
+   "spare": 2,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Galatine Prime Blade",
+   "plat": 4,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Afuris Prime Blueprint",
+   "plat": 3,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 45,
+   "name": "Paris Prime Grip",
+   "plat": 3,
+   "spare": 1,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Orthos Prime Handle",
+   "plat": 1,
+   "spare": 3,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Fang Prime Blueprint",
+   "plat": 2,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 25,
+   "name": "Lex Prime Blueprint",
+   "plat": 2,
+   "spare": 1,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Braton Prime Barrel",
+   "plat": 2,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 25,
+   "name": "Braton Prime Stock",
+   "plat": 2,
+   "spare": 1,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 25,
+   "name": "Bronco Prime Barrel",
+   "plat": 2,
+   "spare": 1,
+   "verdict": "ducats"
+  },
+  {
+   "ducats": 15,
+   "name": "Burston Prime Receiver",
+   "plat": 2,
+   "spare": 1,
+   "verdict": "sell"
+  },
+  {
+   "ducats": 15,
+   "name": "Paris Prime String",
+   "plat": 2,
+   "spare": 1,
+   "verdict": "sell"
+  }
+ ],
+ "holdings": [
+  {
+   "name": "Odonata Prime Harness Blueprint",
+   "path": "/Lotus/Types/Recipes/ArchwingRecipes/PrimeArchwing/PrimeArchwingChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Odonata Prime Wings Blueprint",
+   "path": "/Lotus/Types/Recipes/ArchwingRecipes/PrimeArchwing/PrimeArchwingWingsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Kavasa Prime Band",
+   "path": "/Lotus/Types/Recipes/Kubrow/Collars/PrimeKubrowCollarABandComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Kavasa Prime Kubrow Collar Blueprint",
+   "path": "/Lotus/Types/Recipes/Kubrow/Collars/PrimeKubrowCollarABlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Helios Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/SentinelRecipes/PrimeHeliosSentinelBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Ash Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Ash Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Ash Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/AshPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Atlas Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Atlas Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Atlas Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/AtlasPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Banshee Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/BansheePrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Banshee Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/BansheePrimeHelmetBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Caliban Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/CalibanPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Caliban Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/CalibanPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Chroma Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/ChromaPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Citrine Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/CitrinePrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Citrine Prime Chassis",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/CitrinePrimeChassisComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Ember Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/EmberPrimeChassisBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Ember Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/EmberPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Ember Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/EmberPrimeSystemsBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Equinox Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Equinox Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Equinox Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/EquinoxPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Frost Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/FrostPrimeChassisBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Gara Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/GaraPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Garuda Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Grendel Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/GrendelPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Gyre Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/GyrePrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Harrow Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/HarrowPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Hildryn Prime Systems",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeSystemsComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Hydroid Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/HydroidPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Inaros Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/InarosPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Ivara Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/IvaraPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Khora Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Lavos Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Lavos Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Lavos Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeHelmetBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Loki Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Loki Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Loki Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeSystemsBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Mag Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Mag Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeChassisBlueprint",
+   "quantity": 3
+  },
+  {
+   "name": "Mag Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeHelmetBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Mag Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/MagPrimeSystemsBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Mesa Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/MesaPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Mirage Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Mirage Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Nekros Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/NekrosPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Nekros Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/NekrosPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Nyx Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Nyx Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Nyx Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeHelmetBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Nyx Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/NyxPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Oberon Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/OberonPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Protea Prime Systems",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/ProteaPrimeSystemsComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Revenant Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/RevenantPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Revenant Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/RevenantPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Rhino Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/RhinoPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Saryn Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/SarynPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Saryn Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/SarynPrimeSystemsBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Styanax Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/StyanaxPrimeHelmetBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Titania Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Titania Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Titania Prime Chassis",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeChassisComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Titania Prime Neuroptics",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeHelmetComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Trinity Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Trinity Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Trinity Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/TrinityPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Vauban Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Vauban Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Vauban Prime Neuroptics",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeHelmetComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Volt Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/VoltPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Volt Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/VoltPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Volt Prime Systems Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/VoltPrimeSystemsBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Voruna Prime Chassis Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/VorunaPrimeChassisBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Wukong Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/WukongPrimeHelmetBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Xaku Prime Neuroptics Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/XakuPrimeHelmetBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Zephyr Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Zephyr Prime Chassis",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeChassisComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Zephyr Prime Neuroptics",
+   "path": "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeHelmetComponent",
+   "quantity": 1
+  },
+  {
+   "name": "Acceltra Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/AcceltraPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Afuris Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/AfurisPrimeBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Akbolto Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/AkboltoPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Akbronco Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/AkbroncoPrimeBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Akjagara Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/AkjagaraPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Ankyros Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/AnkyrosPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Paris Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/BowPrimeBlueprint",
+   "quantity": 3
+  },
+  {
+   "name": "Braton Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/BratonPrimeBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Bronco Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprint",
+   "quantity": 3
+  },
+  {
+   "name": "Corinth Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/CorinthPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Corvas Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/CorvasPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Dual Zoren Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/DualZorenPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Fang Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/FangPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Fulmin Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/FulminPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Gunsen Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/GunsenPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Karyst Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/KarystPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Kestrel Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/KestrelPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Kogake Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/KogakePrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Kronen Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/KronenPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Latron Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/LatronPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Lex Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/LexPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Orthos Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PolearmPrimeBlueprint",
+   "quantity": 3
+  },
+  {
+   "name": "Euphona Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/Prime1HShotgunBlueprint",
+   "quantity": 3
+  },
+  {
+   "name": "Ballistica Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeBallisticaBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Cernos Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeCernosBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Dakra Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeCronusLongSwordBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Daikyu Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeDaikyuBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Dual Kamas Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeDualKamasBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Hikou Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeHikouBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Spira Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeLiDaggerBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Nami Skyla Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeNamiSkylaBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Reaper Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/PrimeScytheBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Sarofang Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/SarofangPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Soma Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/SomaPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Sybaris Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/SybarisPrimeBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Tekko Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/TekkoPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Tipedo Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/TipedoPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Vasto Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/VastoPrimeBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Vectis Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/VectisPrimeBlueprint",
+   "quantity": 2
+  },
+  {
+   "name": "Venato Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/VentoPrimeBlueprint",
+   "quantity": 1
+  },
+  {
+   "name": "Afentis Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AfentisPrimeHandle",
+   "quantity": 2
+  },
+  {
+   "name": "Afuris Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AfurisPrimeBarrel",
+   "quantity": 2
+  },
+  {
+   "name": "Akbolto Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeBarrel",
+   "quantity": 3
+  },
+  {
+   "name": "Akbolto Prime Link",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeLink",
+   "quantity": 2
+  },
+  {
+   "name": "Akbolto Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Akbronco Prime Link",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkbroncoPrimeLink",
+   "quantity": 2
+  },
+  {
+   "name": "Akjagara Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Akjagara Prime Link",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeLink",
+   "quantity": 2
+  },
+  {
+   "name": "Akjagara Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Akstiletto Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Akstiletto Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Ankyros Prime Gauntlet",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/AnkyrosPrimeGauntlet",
+   "quantity": 1
+  },
+  {
+   "name": "Baza Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeBarrel",
+   "quantity": 2
+  },
+  {
+   "name": "Baza Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Baza Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Boar Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BoarPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Boltor Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BoltorPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Braton Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Braton Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Braton Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Bronco Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Bronco Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeReceiver",
+   "quantity": 4
+  },
+  {
+   "name": "Burston Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeBarrel",
+   "quantity": 2
+  },
+  {
+   "name": "Burston Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Cobra & Crane Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Cobra & Crane Prime Hilt",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Corinth Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Corinth Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Corufell Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorufellPrimeHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Corvas Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/CorvasPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Destreza Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/DestrezaPrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Dual Zoren Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/DualZorenPrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Fragor Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/FragorPrimeHandle",
+   "quantity": 2
+  },
+  {
+   "name": "Fulmin Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Glaive Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GlaivePrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Gram Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/GramPrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Karyst Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Knell Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KnellPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Kogake Prime Boot",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KogakePrimeBoot",
+   "quantity": 1
+  },
+  {
+   "name": "Kogake Prime Gauntlet",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KogakePrimeGauntlet",
+   "quantity": 1
+  },
+  {
+   "name": "Kronen Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Kronen Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeHandle",
+   "quantity": 2
+  },
+  {
+   "name": "Larkspur Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Larkspur Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Larkspur Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Lex Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Lex Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/LexPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Masseter Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/MasseterPrimeHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Ninkondi Prime Chain",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/NinkondiPrimeChain",
+   "quantity": 2
+  },
+  {
+   "name": "Pangolin Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PangolinPrimeBlade",
+   "quantity": 2
+  },
+  {
+   "name": "Phantasma Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PhantasmaPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Euphona Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/Prime1HShotgunBarrel",
+   "quantity": 2
+  },
+  {
+   "name": "Ballistica Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Ballistica Prime String",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaString",
+   "quantity": 1
+  },
+  {
+   "name": "Ballistica Prime Upper Limb",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaUpperLimb",
+   "quantity": 2
+  },
+  {
+   "name": "Bo Prime Ornament",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBoOrnament",
+   "quantity": 1
+  },
+  {
+   "name": "Paris Prime Grip",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowGrip",
+   "quantity": 1
+  },
+  {
+   "name": "Paris Prime Lower Limb",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowLowerLimb",
+   "quantity": 2
+  },
+  {
+   "name": "Paris Prime String",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowString",
+   "quantity": 1
+  },
+  {
+   "name": "Paris Prime Upper Limb",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBowUpperLimb",
+   "quantity": 2
+  },
+  {
+   "name": "Cernos Prime String",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCernosString",
+   "quantity": 1
+  },
+  {
+   "name": "Cernos Prime Upper Limb",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCernosUpperLimb",
+   "quantity": 1
+  },
+  {
+   "name": "Dakra Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Dakra Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeCronusLongSwordHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Daikyu Prime Grip",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDaikyuGrip",
+   "quantity": 1
+  },
+  {
+   "name": "Dethcube Prime Carapace",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDethcubeCarapace",
+   "quantity": 1
+  },
+  {
+   "name": "Dethcube Prime Systems",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDethcubeSystems",
+   "quantity": 1
+  },
+  {
+   "name": "Dual Kamas Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDualKamasHandle",
+   "quantity": 2
+  },
+  {
+   "name": "Fang Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangBlade",
+   "quantity": 2
+  },
+  {
+   "name": "Fang Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeFangHandle",
+   "quantity": 2
+  },
+  {
+   "name": "Galatine Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Galatine Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineHandle",
+   "quantity": 2
+  },
+  {
+   "name": "Helios Prime Carapace",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHeliosCarapace",
+   "quantity": 1
+  },
+  {
+   "name": "Hikou Prime Pouch",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHikouHolster",
+   "quantity": 1
+  },
+  {
+   "name": "Hikou Prime Stars",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeHikouStars",
+   "quantity": 1
+  },
+  {
+   "name": "Vadarya Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeLightningGunReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Nami Skyla Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNamiSkylaBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Nami Skyla Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNamiSkylaHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Nikana Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNikanaBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Orthos Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimePolearmBlade",
+   "quantity": 2
+  },
+  {
+   "name": "Orthos Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimePolearmHandle",
+   "quantity": 3
+  },
+  {
+   "name": "Scindo Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeScindoHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Tigris Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisBarrel",
+   "quantity": 2
+  },
+  {
+   "name": "Tigris Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Tigris Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisStock",
+   "quantity": 2
+  },
+  {
+   "name": "Venka Prime Blades",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeVenkaClawsBlade",
+   "quantity": 3
+  },
+  {
+   "name": "Pyrana Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PyranaPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Pyrana Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/PyranaPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Redeemer Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/RedeemerPrimeHandle",
+   "quantity": 2
+  },
+  {
+   "name": "Rubico Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Rubico Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Rubico Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Sarofang Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SarofangPrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Sarofang Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SarofangPrimeHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Shade Prime Carapace",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeCarapace",
+   "quantity": 1
+  },
+  {
+   "name": "Shade Prime Systems",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeSystems",
+   "quantity": 1
+  },
+  {
+   "name": "Sicarus Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SicarusPrimeBarrel",
+   "quantity": 2
+  },
+  {
+   "name": "Sicarus Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SicarusPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Silva & Aegis Prime Blade",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SilvaAegisPrimeBlade",
+   "quantity": 1
+  },
+  {
+   "name": "Silva & Aegis Prime Hilt",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SilvaAegisPrimeHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Soma Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeBarrel",
+   "quantity": 2
+  },
+  {
+   "name": "Soma Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Soma Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SomaPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Steflos Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/SteflosPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Stradavar Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/StradavarPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Tekko Prime Gauntlet",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/TekkoPrimeGauntlet",
+   "quantity": 1
+  },
+  {
+   "name": "Tiberon Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/TiberonPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Tiberon Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/TiberonPrimeReceiver",
+   "quantity": 2
+  },
+  {
+   "name": "Vasto Prime Receiver",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeReceiver",
+   "quantity": 1
+  },
+  {
+   "name": "Vectis Prime Barrel",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeBarrel",
+   "quantity": 1
+  },
+  {
+   "name": "Vectis Prime Stock",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VectisPrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Volnus Prime Handle",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/VolnusPrimeHandle",
+   "quantity": 1
+  },
+  {
+   "name": "Zhuge Prime Grip",
+   "path": "/Lotus/Types/Recipes/Weapons/WeaponParts/ZhugePrimeStock",
+   "quantity": 1
+  },
+  {
+   "name": "Zhuge Prime Blueprint",
+   "path": "/Lotus/Types/Recipes/Weapons/ZhugePrimeBlueprint",
+   "quantity": 1
+  }
+ ],
+ "prices": {
+  "Acceltra Prime Blueprint": 3,
+  "Afentis Prime Handle": 4,
+  "Afuris Prime Barrel": 5,
+  "Afuris Prime Blueprint": 3,
+  "Akbolto Prime Barrel": 5,
+  "Akbolto Prime Blueprint": 4,
+  "Akbolto Prime Link": 5,
+  "Akbolto Prime Receiver": 27,
+  "Akbronco Prime Blueprint": 3,
+  "Akbronco Prime Link": 3,
+  "Akjagara Prime Barrel": 30,
+  "Akjagara Prime Blueprint": 5,
+  "Akjagara Prime Link": 7,
+  "Akjagara Prime Receiver": 13,
+  "Akstiletto Prime Barrel": 14,
+  "Akstiletto Prime Receiver": 18,
+  "Ankyros Prime Blueprint": 8,
+  "Ankyros Prime Gauntlet": 13,
+  "Ash Prime Chassis Blueprint": 9,
+  "Ash Prime Neuroptics Blueprint": 8,
+  "Ash Prime Systems Blueprint": 14,
+  "Atlas Prime Blueprint": 4,
+  "Atlas Prime Chassis Blueprint": 6,
+  "Atlas Prime Systems Blueprint": 5,
+  "Ballistica Prime Blueprint": 21,
+  "Ballistica Prime Receiver": 8,
+  "Ballistica Prime String": 7,
+  "Ballistica Prime Upper Limb": 6,
+  "Banshee Prime Blueprint": 7,
+  "Banshee Prime Neuroptics Blueprint": 5,
+  "Baza Prime Barrel": 7,
+  "Baza Prime Receiver": 5,
+  "Baza Prime Stock": 25,
+  "Bo Prime Ornament": 20,
+  "Boar Prime Receiver": 15,
+  "Boltor Prime Receiver": 7,
+  "Braton Prime Barrel": 2,
+  "Braton Prime Blueprint": 2,
+  "Braton Prime Receiver": 4,
+  "Braton Prime Stock": 2,
+  "Bronco Prime Barrel": 2,
+  "Bronco Prime Blueprint": 3,
+  "Bronco Prime Receiver": 2,
+  "Burston Prime Barrel": 3,
+  "Burston Prime Receiver": 2,
+  "Caliban Prime Chassis Blueprint": 2,
+  "Caliban Prime Systems Blueprint": 12,
+  "Cernos Prime Blueprint": 5,
+  "Cernos Prime String": 8,
+  "Cernos Prime Upper Limb": 8,
+  "Chroma Prime Systems Blueprint": 25,
+  "Citrine Prime Blueprint": 10,
+  "Cobra & Crane Prime Blade": 5,
+  "Cobra & Crane Prime Hilt": 5,
+  "Corinth Prime Blueprint": 5,
+  "Corinth Prime Receiver": 5,
+  "Corinth Prime Stock": 15,
+  "Corufell Prime Handle": 6,
+  "Corvas Prime Blueprint": 6,
+  "Corvas Prime Receiver": 8,
+  "Daikyu Prime Blueprint": 2,
+  "Daikyu Prime Grip": 8,
+  "Dakra Prime Blade": 16,
+  "Dakra Prime Blueprint": 9,
+  "Dakra Prime Handle": 9,
+  "Destreza Prime Blade": 60,
+  "Dethcube Prime Carapace": 5,
+  "Dethcube Prime Systems": 7,
+  "Dual Kamas Prime Blueprint": 6,
+  "Dual Kamas Prime Handle": 7,
+  "Dual Zoren Prime Blade": 9,
+  "Dual Zoren Prime Blueprint": 2,
+  "Ember Prime Chassis Blueprint": 8,
+  "Ember Prime Neuroptics Blueprint": 9,
+  "Ember Prime Systems Blueprint": 8,
+  "Equinox Prime Blueprint": 12,
+  "Equinox Prime Chassis Blueprint": 4,
+  "Equinox Prime Neuroptics Blueprint": 7,
+  "Euphona Prime Barrel": 5,
+  "Euphona Prime Blueprint": 4,
+  "Fang Prime Blade": 2,
+  "Fang Prime Blueprint": 2,
+  "Fang Prime Handle": 2,
+  "Fragor Prime Handle": 11,
+  "Frost Prime Chassis Blueprint": 13,
+  "Fulmin Prime Blueprint": 4,
+  "Fulmin Prime Stock": 5,
+  "Galatine Prime Blade": 4,
+  "Galatine Prime Handle": 5,
+  "Gara Prime Chassis Blueprint": 13,
+  "Garuda Prime Chassis Blueprint": 5,
+  "Glaive Prime Blade": 17,
+  "Gram Prime Blade": 4,
+  "Grendel Prime Chassis Blueprint": 4,
+  "Gunsen Prime Blueprint": 5,
+  "Gyre Prime Systems Blueprint": 2,
+  "Harrow Prime Blueprint": 5,
+  "Helios Prime Blueprint": 5,
+  "Helios Prime Carapace": 5,
+  "Hikou Prime Blueprint": 5,
+  "Hikou Prime Pouch": 10,
+  "Hikou Prime Stars": 9,
+  "Hydroid Prime Neuroptics Blueprint": 12,
+  "Inaros Prime Neuroptics Blueprint": 40,
+  "Ivara Prime Neuroptics Blueprint": 5,
+  "Karyst Prime Blade": 25,
+  "Karyst Prime Blueprint": 5,
+  "Kavasa Prime Band": 5,
+  "Kavasa Prime Kubrow Collar Blueprint": 9,
+  "Kestrel Prime Blueprint": 3,
+  "Khora Prime Chassis Blueprint": 7,
+  "Knell Prime Barrel": 30,
+  "Kogake Prime Blueprint": 5,
+  "Kogake Prime Boot": 5,
+  "Kogake Prime Gauntlet": 15,
+  "Kronen Prime Blade": 38,
+  "Kronen Prime Blueprint": 4,
+  "Kronen Prime Handle": 9,
+  "Larkspur Prime Barrel": 37,
+  "Larkspur Prime Receiver": 8,
+  "Larkspur Prime Stock": 7,
+  "Latron Prime Blueprint": 19,
+  "Lavos Prime Blueprint": 3,
+  "Lavos Prime Chassis Blueprint": 2,
+  "Lavos Prime Neuroptics Blueprint": 4,
+  "Lex Prime Barrel": 4,
+  "Lex Prime Blueprint": 2,
+  "Lex Prime Receiver": 3,
+  "Loki Prime Blueprint": 10,
+  "Loki Prime Chassis Blueprint": 20,
+  "Loki Prime Systems Blueprint": 28,
+  "Mag Prime Blueprint": 28,
+  "Mag Prime Chassis Blueprint": 8,
+  "Mag Prime Neuroptics Blueprint": 9,
+  "Mag Prime Systems Blueprint": 14,
+  "Masseter Prime Handle": 4,
+  "Mesa Prime Systems Blueprint": 11,
+  "Mirage Prime Neuroptics Blueprint": 5,
+  "Mirage Prime Systems Blueprint": 10,
+  "Nami Skyla Prime Blade": 14,
+  "Nami Skyla Prime Blueprint": 8,
+  "Nami Skyla Prime Handle": 9,
+  "Nekros Prime Chassis Blueprint": 9,
+  "Nekros Prime Systems Blueprint": 28,
+  "Nikana Prime Blade": 8,
+  "Ninkondi Prime Chain": 4,
+  "Nyx Prime Blueprint": 9,
+  "Nyx Prime Chassis Blueprint": 7,
+  "Nyx Prime Neuroptics Blueprint": 26,
+  "Nyx Prime Systems Blueprint": 8,
+  "Oberon Prime Chassis Blueprint": 12,
+  "Odonata Prime Harness Blueprint": 9,
+  "Odonata Prime Wings Blueprint": 18,
+  "Orthos Prime Blade": 4,
+  "Orthos Prime Blueprint": 2,
+  "Orthos Prime Handle": 1,
+  "Pangolin Prime Blade": 7,
+  "Paris Prime Blueprint": 3,
+  "Paris Prime Grip": 3,
+  "Paris Prime Lower Limb": 2,
+  "Paris Prime String": 2,
+  "Paris Prime Upper Limb": 3,
+  "Phantasma Prime Receiver": 5,
+  "Pyrana Prime Barrel": 6,
+  "Pyrana Prime Receiver": 8,
+  "Reaper Prime Blueprint": 10,
+  "Redeemer Prime Handle": 36,
+  "Revenant Prime Chassis Blueprint": 5,
+  "Revenant Prime Neuroptics Blueprint": 6,
+  "Rhino Prime Systems Blueprint": 7,
+  "Rubico Prime Barrel": 7,
+  "Rubico Prime Receiver": 5,
+  "Rubico Prime Stock": 8,
+  "Sarofang Prime Blade": 8,
+  "Sarofang Prime Blueprint": 3,
+  "Sarofang Prime Handle": 3,
+  "Saryn Prime Chassis Blueprint": 20,
+  "Saryn Prime Systems Blueprint": 9,
+  "Scindo Prime Handle": 8,
+  "Shade Prime Carapace": 29,
+  "Shade Prime Systems": 5,
+  "Sicarus Prime Barrel": 9,
+  "Sicarus Prime Receiver": 38,
+  "Silva & Aegis Prime Blade": 8,
+  "Silva & Aegis Prime Hilt": 5,
+  "Soma Prime Barrel": 10,
+  "Soma Prime Blueprint": 6,
+  "Soma Prime Receiver": 9,
+  "Soma Prime Stock": 23,
+  "Spira Prime Blueprint": 4,
+  "Steflos Prime Receiver": 4,
+  "Stradavar Prime Barrel": 5,
+  "Styanax Prime Neuroptics Blueprint": 10,
+  "Sybaris Prime Blueprint": 5,
+  "Tekko Prime Blueprint": 5,
+  "Tekko Prime Gauntlet": 9,
+  "Tiberon Prime Barrel": 13,
+  "Tiberon Prime Receiver": 8,
+  "Tigris Prime Barrel": 7,
+  "Tigris Prime Receiver": 9,
+  "Tigris Prime Stock": 7,
+  "Tipedo Prime Blueprint": 5,
+  "Titania Prime Blueprint": 8,
+  "Titania Prime Chassis Blueprint": 9,
+  "Trinity Prime Blueprint": 14,
+  "Trinity Prime Neuroptics Blueprint": 9,
+  "Trinity Prime Systems Blueprint": 9,
+  "Vadarya Prime Receiver": 2,
+  "Vasto Prime Blueprint": 7,
+  "Vasto Prime Receiver": 9,
+  "Vauban Prime Blueprint": 14,
+  "Vauban Prime Chassis Blueprint": 19,
+  "Vectis Prime Barrel": 23,
+  "Vectis Prime Blueprint": 9,
+  "Vectis Prime Stock": 20,
+  "Venato Prime Blueprint": 3,
+  "Venka Prime Blades": 7,
+  "Volnus Prime Handle": 24,
+  "Volt Prime Chassis Blueprint": 8,
+  "Volt Prime Neuroptics Blueprint": 19,
+  "Volt Prime Systems Blueprint": 7,
+  "Voruna Prime Chassis Blueprint": 5,
+  "Wukong Prime Neuroptics Blueprint": 7,
+  "Xaku Prime Neuroptics Blueprint": 3,
+  "Zephyr Prime Blueprint": 15,
+  "Zhuge Prime Blueprint": 5,
+  "Zhuge Prime Grip": 5
+ },
+ "reserved": {
+  "/Lotus/Types/Recipes/ArchwingRecipes/DemolitionArchwing/DemolitionArchwingSystemsComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/BrokenFrameBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/BrokenFrameChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/CalibanPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/CalibanPrimeSystemsBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/ChoirBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/CitrinePrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/CitrinePrimeChassisComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/ConcreteFrameBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/Cyte09Blueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GaraPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaHelmetBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GaussBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GaussChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GaussSystemsBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GrendelBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GrendelPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GyreHelmetBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/GyrePrimeSystemsBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/HarrowPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/HildrynPrimeSystemsComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/InarosPrimeHelmetBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/KhoraPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/LavosPrimeHelmetBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/NarinBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/PagemasterBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/PagemasterHelmetComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/ProteaPrimeSystemsComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/RevenantPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/RevenantPrimeHelmetBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/StyanaxPrimeHelmetBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeChassisComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/TitaniaPrimeHelmetComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeHelmetComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/VorunaPrimeChassisBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/WolfFrameBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/WraithBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/XakuPrimeHelmetBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeChassisComponent": 1,
+  "/Lotus/Types/Recipes/WarframeRecipes/ZephyrPrimeHelmetComponent": 1,
+  "/Lotus/Types/Recipes/Weapons/AcceltraPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/AfurisPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/AkboltoPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/AkjagaraPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchAxeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchBurstGunBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchHeavyPistolsBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchHookSwordBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchLongRifleBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchRailgunBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchRocketCrossbowBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ArchScytheBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/BallasSwordBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/CorinthPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/CorvasPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/CrpBlastorWeaponBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/CrpGunBladeWeaponBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/CrpShapeBlastShotgunBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/CrpShockGripWhipBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/DarkSwordDaggerHybridBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/DeraVandalBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/DualZorenPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/DuviriDualSwordsBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/DuviriRifleBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/EntratiWristGunBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/Evolving/ZarimanDaggerWeaponBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/Evolving/ZarimanSemiAutoRifleBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/FulminPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/GunScytheBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/GunsenPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/IceHammerBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ImperatorVandalBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/InfBeamPistolBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/InfUziBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/KarystPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/KestrelPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/KogakePrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/KronenPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/Prime1HShotgunBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/PrimeDaikyuBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/PrimeDualKamasBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/PrimeLiDaggerBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/PrimeNamiSkylaBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/SarofangPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/SheduHeavyWeaponBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/SnipetronVandalBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/TekkoPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/ThanotechRifleBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/TipedoPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/TnBrokenWarfanBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/TnQuadSniperRifleBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/TnTwoHandedKatanaBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/TwinKohmakBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/VastoPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/VentoPrimeBlueprint": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AfentisPrimeHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AfurisPrimeBarrel": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeBarrel": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeLink": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkboltoPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeLink": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkjagaraPrimeReceiver": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/AkstilettoPrimeReceiver": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ArchAxeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ArchAxeHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ArchRocketCrossbowBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BazaPrimeStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonVandalReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CobraCranePrimeHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorinthPrimeStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorufellPrimeHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CorvasPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CrpGunbladeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CrpGunbladeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/CrpGunbladeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DeraVandalBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DeraVandalStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DualZorenPrimeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/DuviriRifleStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FulminPrimeStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FuraxWraithLeftGauntlet": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/FuraxWraithRightGauntlet": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/GramPrimeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ImperatorVandalReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KarystPrimeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KnellPrimeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KogakePrimeBoot": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KogakePrimeGauntlet": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeHandle": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/LarkspurPrimeStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/MasseterPrimeHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PangolinPrimeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PhantasmaPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/Prime1HShotgunBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDaikyuGrip": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeDualKamasHandle": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeLightningGunReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNamiSkylaBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNamiSkylaHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeNikanaBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeTigrisStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeVenkaClawsBlade": 2,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/RubicoPrimeStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SarofangPrimeBlade": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SarofangPrimeHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeCarapace": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ShadePrimeSystems": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SheduHeavyWeaponHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SnipetronVandalStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/SteflosPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TekkoPrimeGauntlet": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/ThrowingHammerHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TiberonPrimeBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TiberonPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TnConcreteArchgunBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TnConcreteArchgunReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TnConcreteArchgunStock": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/TnQuadSniperRifleReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeReceiver": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/VolnusPrimeHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/WolfFrameAxeWeaponHandle": 1,
+  "/Lotus/Types/Recipes/Weapons/WeaponParts/WraithSidearmBarrel": 1,
+  "/Lotus/Types/Recipes/Weapons/WraithSidearmBlueprint": 1,
+  "/Lotus/Weapons/ClanTech/Bio/EmbolistScytheBlueprint": 1,
+  "/Lotus/Weapons/ClanTech/Bio/MiosBlueprint": 1,
+  "/Lotus/Weapons/ClanTech/Chemical/DualGrnEgyptSwdBlueprint": 1,
+  "/Lotus/Weapons/ClanTech/Chemical/GrnHalberdBlueprint": 1,
+  "/Lotus/Weapons/Tenno/Melee/DualShortSword/DualShortSword": 1,
+  "/Lotus/Weapons/Tenno/Melee/Fist/Fist": 1,
+  "/Lotus/Weapons/Tenno/Melee/Maces/PaladinMace/PaladinMaceWeapon": 1,
+  "/Lotus/Weapons/Tenno/Melee/Swords/GreatSword/TennoGreatSword": 1
+ },
+ "source": "plan.py sell list (plan.py:753-783) on the eyes DB copy taken 2026-12-06 20:20, prices dump 2026-12-05; captured by wrapping allocate_needs/write_html"
+}

@@ -1,9 +1,32 @@
 #![forbid(unsafe_code)]
 
+mod duo;
+mod economy_view;
 mod fake_session;
 mod planner_sync;
 
 pub use planner_sync::account_record;
+mod mastery_report;
+pub mod now_inputs;
+mod plan_inputs;
+mod plan_sections;
+pub mod planner_foundry;
+mod planner_view;
+mod routes;
+
+pub use duo::{DuoError, DuoPartner, DuoRelicView, DuoReward, DuoView};
+pub use mastery_report::{MasteryInputs, mastery_report};
+pub use plan_inputs::{PlanInputs, PlanUnavailable};
+pub use planner_state;
+pub use planner_view::PlannerView;
+mod mods_view;
+
+pub use mods_view::{catalog_from_graph, mods_view};
+
+pub use economy_view::{
+    EconomyFreshness, EconomyInputs, EconomyView, LedgerRow, LedgerSection, NamedLine,
+    RivenSection, RowLiquidity, SellBasis, SellSection, SellState,
+};
 
 use std::path::Path;
 use std::sync::Arc;
@@ -31,6 +54,11 @@ pub enum AppError {
     Domain(#[from] DomainError),
     #[error("backend health message must not be blank")]
     BlankHealthMessage,
+    /// F3's own messages ("the goal list needs at least one goal") are safe to show as they are.
+    #[error(transparent)]
+    Planner(#[from] planner_state::PlannerError),
+    #[error("the planner file is not open")]
+    PlannerUnavailable,
 }
 
 pub struct AppCore {
@@ -50,6 +78,16 @@ pub struct AppCore {
     /// which is a claim about the account as it stands, is only made under a mode that can
     /// stand behind it.
     reads_inventory: bool,
+    /// F3's own file of goals and settings; `None` until `open_planner` succeeds.
+    planner: Option<planner_state::PlannerState>,
+    /// Why the planner file failed to open, for its freshness row.
+    planner_open_error: Option<String>,
+    /// F1's item graph, set by the shell once its loader has built it.
+    item_graph: Option<Arc<item_graph::ItemGraph>>,
+    /// A sync TennoScope committed whose planner write failed, kept for a retry under its id.
+    pending_planner_sync: Option<planner_sync::PendingSync>,
+    /// F6's wiki acquisition pages, as the shell loaded them from the device's cache.
+    wiki: source_planner::wiki::WikiCache,
 }
 
 /// A snapshot of what mastery marks may say, taken once per overlay publish.
@@ -143,6 +181,11 @@ impl AppCore {
             market_account: MarketAccountView::unlinked(),
             presence: PresenceView::default(),
             mastery_catalog: None,
+            planner: None,
+            planner_open_error: None,
+            item_graph: None,
+            pending_planner_sync: None,
+            wiki: source_planner::wiki::WikiCache::default(),
             mastery_facts: None,
             reads_inventory: false,
         })
@@ -566,7 +609,12 @@ impl AppCore {
     ) -> Result<AppView, AppError> {
         match attempt {
             Ok((result, meta)) => {
-                self.store.replace_collection(result.snapshot(), &meta)?;
+                let audit_rowid = self.store.replace_collection(result.snapshot(), &meta)?;
+                // The planner keeps its own copy of every sync (F3). Its failure never fails the
+                // sync TennoScope just committed; the write waits for a retry under its sync id.
+                if let Err(error) = self.record_planner_sync(&result, &meta, audit_rowid) {
+                    log::warn!("planner sync not recorded: {error}");
+                }
                 // The inventory did not change when the request failed, so a failed refresh
                 // leaves the previous facts untouched.
                 self.mastery_facts = Some(result.mastery_facts().clone());

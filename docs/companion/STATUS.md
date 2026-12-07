@@ -206,13 +206,14 @@ after the decoder, are read from the same parse, and are stored only in the F3 f
 - `app_core::account_record(&AccountProgress)` maps the decoded account to F3's `AccountRecord`
   field for field: `None` stays unknown, `Some` of nothing stays known-empty. It is a function
   rather than a `From`, because both types are foreign to app-core.
-- F7 owns the planner handle on `AppCore` and the call after the main commit. This branch does
-  not open the planner file. The wiring that passes `account_record` and the audit rowid to F7's
-  `record_planner_sync`, and retries a failed write under the same `SyncId`, lives on top of
-  `planner-integration` (branch `feat/planner-f2-on-integration`), because `feat/planner` has no
-  F7 spine yet.
+- F7 owns the planner handle on `AppCore` and the call after the main commit. On
+  `planner-integration`, `finish_inventory_refresh` passes the decoded result and the audit rowid
+  to F7's `record_planner_sync`, which writes `account_record(result.account())` under a fresh
+  `SyncId` with the rowid as provenance (`feat/planner-f2-on-integration`). `feat/planner` has no
+  F7 spine yet, so that wiring is not on the F2 branch.
 - If the main commit fails, F3 gets nothing. If the F3 write fails, the main sync stands and the
-  record waits in memory for a retry under its sync id, a no-op once stored.
+  record waits in memory under its sync id: `retry_planner_sync` and the next sync's write retry
+  it first, a no-op once stored. F7's open-failure path turns the planner off.
 - `tennoscope.sqlite3` gains no table or column. Affinity and the other account fields exist only
   in `<app_data>/tennoscope-planner.sqlite3`.
 
@@ -650,3 +651,1145 @@ F7 (`SetProgress`), F10 (`build_resources`, `credits_needed`, `to_build`, `bluep
 
 **Checks:** fmt, clippy `-D warnings`, `cargo test --workspace` and `pnpm check` all pass (see
 the commit). **Open:** none for F4 itself; credits shortfall waits on F2's wallet.
+
+## F16: duo planner
+
+Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet.
+
+- **Needs file, version 1.** `{"format":"tennoscope-duo-needs","version":1,"parts":[...]}`, parts
+  sorted and unique. Only item paths: no names, account IDs, weights or timestamps. A path is
+  `/Lotus/` plus non-empty `[A-Za-z0-9_]` segments, at most 256 bytes (every `/Lotus/` path in the
+  eyes catalog, 20,361 of them, has that shape).
+- **Import treats the file as untrusted.** Checked in this order: at most 4 MiB before parsing,
+  JSON (serde_json's depth limit), the `format` marker, no repeated top-level field (decoded as an
+  ordered field list, since `serde_json::Value` keeps only the last of two equal keys), the version
+  (a newer version is reported as such even with fields this build doesn't know), then exactly the
+  three fields, at most 8192 paths, each a valid path and an item the caller's catalog knows, no
+  duplicates. The catalog check runs on export too, so a well-formed path that is no item (a
+  handle written as `/Lotus/TestTenno`) never enters a list. The app passes F1's lookup. Unknown fields (`name`, `accountId`, ...) are refused,
+  not ignored. Error messages give positions only and never repeat file content (a newer version's number
+  stays in the error value for the UI, not in the message). The file is decoded once.
+- **Ranking** (`rank`): my held relics, valued as my score plus my partner's at each refinement.
+  Both players see both rolls and each takes a copy of the card they pick, so the values add.
+  F5's rule on that sum: the held refinement with the best combined score (cheaper on a tie),
+  relics neither player needs dropped, sorted by score, chance, name (F5 dropped copies held as a
+  tie-break). With no partner it's F5's order with no trace plan (`void_traces: None`). Squad relics never enter it (review note 3).
+- **Card proposal** (`propose_picks`): each player takes the card worth most to them; both may
+  take the same card. Who rolled which card isn't used, since that needs other players' names.
+- **Agreed with F5:** `Wants::iter()` gives the export paths (every `held_as` path of each missing
+  part); `Wants::from_paths(paths, scoring, prices, relics)` builds the partner's wants (Weighted:
+  price rule without x1.5/x2, since flags aren't exported); `relic_value` gives the per-refinement
+  values `rank` takes. Since the rebase, duo-planner uses F5's `RelicValue`. Scores and chances
+  compare on a fixed 1e-9 grid (a pairwise tolerance isn't transitive and made the order depend
+  on input order; F5 asked to adopt the same key), and `rank_held(relics, mine, partner, held)` values each held relic with F5's
+  `relic_value`. Parity test: with an empty partner it equals `plan(.., None, ..).ranked`
+  (order, refinement, score, chance) under Chance and Weighted on F5's DB-copy fixtures.
+- **Planner file v3** (agreed with F3): `schema_v3.sql` adds `duo_partner` (one row, `imported_at`)
+  and `duo_partner_part` (item paths). `PlannerState::partner_needs`, `set_partner_needs` (replaces
+  the whole list in one transaction) and `clear_partner_needs`. No row means no partner; a row with
+  no parts means a partner who needs nothing. `partner_needs` reads both tables in one LEFT JOIN
+  statement, so a second handle's write can't pair one import's time with another's parts
+  (reproduced with a two-handle stress run, kept in `.amp/in/orb-backup/scratch_torn.rs`). Migration test from a v2 file. If F13's migration
+  merges first, this one renumbers (a version is only its position in `MIGRATIONS`).
+- **Checks:** fmt, clippy, `cargo test --workspace` and `pnpm check` pass on the whole workspace.
+- **Branch state:** rebased onto feat/planner 6e73362 (F3 merged) and merged F5's head 481cafa,
+  the one dependency the crate compiles against; F5's own branch stays the source for its review.
+- **App wiring** (branch `feat/planner-f16-wiring`, cut from integration 0c1671a; F1 stays off
+  `feat/planner-f16-duo` while F1 has changes requested): `app-core::duo` reads F7's
+  `plan_inputs()`, so the duo ranking uses the planner tab's wants, relics, held and prices.
+  `duo_export` (my top goal's `Wants` paths, checked against F1's `name_of`), `duo_import`
+  (F1's `name_of` as the catalog check, stored with `set_partner_needs`; a refused file keeps
+  the earlier partner), `duo_clear`, `duo_view` (partner count and time, my held relics ranked
+  by `rank_held`, each with the cards either player needs marked You / Partner / Both). Tauri:
+  `get_duo_view`, `export_duo_needs`, `import_duo_needs`, `clear_duo_partner`. UI: a Duo view in
+  the Planner tab: copy my needs to the clipboard, paste the partner's, forget the partner. No
+  new network host. Tests: app-core `tests/duo.rs` on F1's fixture catalog (export holds only
+  wants paths, import reranks and survives a restart, a handle path is refused without
+  echo, clear, no graph), `DuoPanel.test.tsx` (copy, import, refused file, forget, no sync).
+  Rendered both states in a browser preview with a mocked invoke.
+- **Open:** `order_key` from F5's new head once the integration build has it (F16's private key
+  is identical meanwhile); a duo card on the reward-screen overlay (F9) is not part of F16's
+  spec and is not built.
+
+## F5: relic and refinement planner
+
+2026-12-06, branch `feat/planner-f5-relics`. Crate `crates/relic-planner`: pure functions, no I/O,
+everything matched by path. Built on local relic types until F1 (`item-graph`) merges. F1 has
+confirmed its API (`relics()`, `Relic::path(Refinement)`, `decode_relic`, reward paths as the
+part's own path, chances in percent), and the rebase swaps the local types for it. Needs come from
+F4: `SetProgress.missing_leaves` feeds `NeededItem.missing`.
+
+**Done**
+- `Wants::new(needs, goal, scoring, prices, relics)`: a weight per needed part path, keyed by every
+  `held_as` path of F4's missing parts (built component and blueprint). G1 completion, G2 target
+  (by item path), G3 next of a kind (lead's decision): the item with the fewest expected relic
+  runs, `expected_runs` = Σ missing copies ÷ best Intact chance of an unvaulted relic, per part;
+  F4's order on ties. Items with a part no unvaulted relic drops have `None` (unknown, never 0 or
+  infinity in the UI) and rank last. `Wants::from_paths` for F16's partner list.
+- `plan(relics, wants, held, void_traces, prices)`: held relics that drop a needed part (`ranked`),
+  unvaulted relics that drop one (`farm`), and the Void Trace plan (`refining`). The default score
+  is the summed chance of the needed parts at each refinement. Dominik's weighting (plat, 10 if
+  unknown, floor 5; ×1.5 started, ×2 last part) is the optional `Scoring::Weighted`. `ranked` is
+  sorted by the score at `run_refinement`, the best-scoring refinement among the copies held once
+  the planned refinements are done, then by name.
+- Trace plan: costs 25/50/100 from Intact, and an already refined relic pays the difference. Every
+  held stack (relic and refinement) gets its best step by **chance** gained per trace, in both
+  scoring modes (the weighted score only ranks); on a tie, the higher target. Stacks of relics that
+  drop a (V) part go first, then gain per trace, then name. Each copy is refined once while its
+  step fits the traces left. Advice per held stack: refine to X (copies, traces), later (worth it
+  but no traces left), or no; each row carries chance and score before and after. Unknown traces
+  refine nothing.
+- (V) per part: `RewardView.vaulted_only` marks a needed part that no unvaulted relic drops under
+  any of its held-as paths (a relic dropping the built component makes the blueprint farmable).
+- `squad(relics, wants, equipped)`: what squadmates' relics drop for you, for the picker card. It
+  never feeds `plan` (review note 3). `RankedRelic.radshare` is the chance that one of four Radiant
+  copies drops a needed part.
+- Public helpers for F8/F9/F16/F17: `relic_value`, `expected_plat`, `Wants::iter`/`weight`/`is_last`,
+  `RewardView.last_part`.
+
+**Parity** (`tests/parity.rs`, fixtures in `tests/fixtures/`, all on the scrubbed DB copy with 489
+Void Traces):
+- **Navid's relics.py, default ranking and trace plan.** Fed relics.py's own needed parts, so the
+  test covers F5 alone: the full order of all 89 useful relics, copies, chance before and after
+  refining, every needed part by path with its chance and (V) mark (155 parts, 115 marked), and
+  every advice row per stack (verdict, from, to, copies, traces). 450 of 489 traces are planned
+  (Neo Z11, Lith H1 and Neo K7 one Flawless each, Axi A1 5 of 7 Flawless), as relics.py plans
+  them. Vaulted flags follow the lead's rule (below). The data has no relic whose parts mix (V)
+  and farmable, and none held at two refinements; `tests/plan.rs` covers both by hand.
+- **Dominik's plan.py, with `Scoring::Weighted`.** It matches every part weight (156 relic rewards),
+  the full crack list (91 relics: chance, score, Radiant chance, copies), the top three of
+  `summary.json` `crack` and the full farm list (46 relics with best location). plan.py ignores
+  traces, so this runs with traces unknown. Order is compared between groups of equal score:
+  inside a tie plan.py follows DB row order.
+- Fixtures are cut from read-only runs of both tools on copies (`dump_reference.py` and
+  `cut_fixtures.py` for plan.py; `navid_dump.py` and `cut_navid.py` for relics.py). They hold no
+  wiki prose and no names of other players.
+
+**Deliberate deviations**
+- From plan.py: the refinement to run is the held one with the best score; plan.py runs Radiant
+  whenever one is held, which lowers a needed common's chance. No relic on the copy is affected.
+  Default ranking is by chance, with Dominik's weighting optional (spec).
+- From relics.py: `ranked` has one row per relic, ranked at its best runnable copy after
+  refining; relics.py ranks each stack. Advice stays per stack, as in relics.py.
+- **Vaulted status (lead's decision, implemented in F1).** A relic is unvaulted if and only if the
+  official drop tables list a current mission or bounty drop location for it. WFCD's flag is only
+  the fallback when the drop tables are unavailable, and then the newer file by generation time.
+  Varzia/Prime Resurgence is not "unvaulted" (F8). Audit on the copy with the drop tables as
+  published on 2026-12-06 (`all.json`, modified 2026-10-22), in the relics.py parity test:
+  - The 15 relics where relic-generation.json (unvaulted, still with locations) and the newer
+    catalog (vaulted) disagree have no current drop location: all vaulted, as relics.py says. The
+    test asserts Axi S20, Lith A12, Meso L5, Neo T11 and Neo Y1 vaulted.
+  - The 11 needed parts only those relics drop all stay (V), the same as relics.py: Quassus Prime
+    Blueprint (Lith T14; shown (V) in relics.py's Meso G8 row, the one of the 11 a held relic
+    drops), Quassus Prime Blade (Lith Q3), Quassus Prime Handle (Axi T13, Neo C8), Trumna Prime
+    Blueprint (Lith K12, Meso V15, Neo Y1), Trumna Prime Barrel (Axi T13, Lith T14), Trumna Prime
+    Receiver (Neo T11), Trumna Prime Stock (Meso L5), Xaku Prime Blueprint (Meso X1), Xaku Prime
+    Chassis (Neo C9, Neo V11), Xaku Prime Systems (Axi S20, Lith A12), Epitaph Prime Barrel
+    (Neo V11). relics.py doesn't print the other 10 (no held relic drops them).
+  - One deviation from relics.py: Axi C13 (held) has current drop locations (Tyana Pass,
+    Ganymede, Miranda, Ophelia) although both WFCD files call it vaulted, so it is unvaulted here
+    and "vaulted" in relics.py's column. Its needed part was farmable either way; no (V) mark,
+    ranking or trace plan changes.
+  - Dominik's plan.py parity keeps relic-generation.json's flags, which is what plan.py reads.
+- G3 is not in either tool. It picks by expected runs rather than F4's order, because the first
+  set in F4's order can be the slowest to finish (one part at 2% vs two at 25%, or two copies of
+  a common vs one).
+- Which parts are needed is F4's answer. With F4's needs, relic chances follow its expansion of
+  nested masterables (plan.py's rule, spec F1). relics.py doesn't expand them: Neo N2 is 2% there,
+  27% with expanded Akvasto needs. The relics.py parity therefore feeds relics.py's needs.
+
+**Sort order** (from F16's review): every comparison uses `order_key`, the value rounded to a 1e-9
+grid. The old "|a − b| < 1e-12 is a tie" rule wasn't transitive and ordered three near-equal
+weighted scores by input order. duo-planner uses the same key.
+
+**Integration** (on `feat/planner` 056f934, F1 and F4 merged):
+- `relic_planner::adapt`:
+  - `relics(graph)`: F1's table, `drop_path()` as key, F1's vaulted flag, and Requiem Eterna's single
+    chance at all four refinements, so it is never refined.
+  - `needs(report)`: F4's NotStarted/SomeParts/AllParts sets, `missing_leaves`, copies = needed − held.
+  - `held(graph, rows)`: inventory rows decoded with `decode_relic`.
+  - `prices(graph, by_name)`, and `plan_from(graph, report, rows, goal, scoring, prices_by_name)`,
+    the one call F7 and F9 make.
+- `started` for the weighted ×1.5 follows plan.py's `have_n > 0`: a held ingredient weapon or
+  sub-part starts the set. F4's `started` is sets.py's rule and ignores an ingredient weapon.
+  Without this, Akvasto Prime's relics (Neo N2, Axi S7, Neo D1) scored below plan.py.
+- Real-input audit, `tests/real_data.rs` (ignored; `RELIC_PLANNER_REAL_DATA` with the eyes catalog,
+  relic-generation, prices, inventory rows and the official `all.json`). It runs F1 graph → F4 report
+  → adapter → plan, against relics.py (chance scoring, 489 traces) and plan.py (weighted). Every
+  difference is pinned in `tests/fixtures/real-data-deltas.json` with its cause, and the order
+  outside the deltas must match. Result:
+  - relics.py: same order, chances, (V) marks by part path and advice, 450 of 489 traces planned,
+    except 3 rows. Axi S7 and Neo D1 are new (25%) and Neo N2 goes 2% → 27% ("no" instead of
+    "later"): F4 expands Akvasto Prime's missing second Vasto Prime, so the Vasto Prime Barrel is
+    needed. relics.py doesn't expand nested masterables; plan.py and the spec do.
+  - plan.py: the crack list is identical (91 relics, chance and score). The farm list differs only by
+    the vault rule: the 15 conflicting relics leave it (plan.py reads relic-generation.json), and
+    Axi C13 joins it (current mission locations; no location shown, since relic-generation lists
+    none for it).
+- (V) audit (`vaulted_parts_match_relics_py`): relics.py marks 86 distinct parts (V) among the 119 it
+  shows (the coordinator's `relics-py-v-parts.txt`, the same 86 by path). F1's `vault_status` and
+  F5's per-reward mark agree on all 119: 0 mismatches.
+
+**Open**
+- F7 and F9 wire `adapt::plan_from` into the Planner tab and the overlay (their crates).
+**Open**
+- Rebase onto F1 and wire `item-graph` and F4 (`completion::sets`), then run both parities through
+  the real adapters and audit the deltas. The review's final approval waits on this.
+- After the rebase: take vaulted flags from F1 (the rule above) and rerun this audit through it;
+  key the integrated parity by part path.
+
+**Checks**: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+`cargo test --workspace` and `pnpm check`, run on the whole workspace including the app crate
+(CI's apt dependencies installed in the orb).
+
+## F6: source planner (route model, wiki fallback)
+
+2026-12-06, branch `feat/planner-f6-sources` (off `feat/planner` at 54bdcc0). F1 (item graph) and
+F2/F4 (account, needs) have not merged, so F6 is the route model and the wiki fallback, built
+tests-first against values cut from the eyes bundle; the wiring to the real graph comes with the
+rebase.
+
+- **Crate `crates/source-planner`.** `plan(&PlanInput) -> RoutesView` is pure: needs (F4's
+  `Need { path, count, for_items, last }`), facts per path (`ItemFacts { name, sources, build,
+  location, wiki }`, from F1's graph), holdings (counts, credits, Regal Aya, standing; `None` =
+  unknown), prices (live lowest sell, relics.run daily), in-stock vendor offers (F8's now-feed)
+  and F3's sources toggle. `Source` and `Need` mirror F1's and F4's types field for field and
+  become re-exports on the rebase.
+- **Routes**, serialised for F7 (tag `kind`, chances 0–1, refinement lowercase). Every cost is
+  per unit and each route says how many units the missing count takes, so totals are explicit:
+  - relic: the refinement you hold with the best chance for that reward (a common reward cracks
+    Intact even if a Radiant is held), with the stock at that refinement (`None` = unknown); a
+    vaulted relic only while you may hold one;
+  - farm (mission, bounty with its stage, activity, enemy): runs = ⌈missing ÷ stack⌉ ÷ chance;
+  - buy: the live total for the whole count (F13's `executable_cost`, lots kept whole) and the
+    relics.run daily price per unit and in total, marked `~` as an estimate; offered whenever any
+    price exists (WFCD marks Stropha's Stock untradeable though relics.run prices it);
+  - vendor: live stock (Baro with ducats and credits, Varzia) and permanent offers
+    (`Source::Vendor`, F14); a Varzia relic is joined to the reward you need, with its odds and
+    the relics it takes;
+  - standing, in-game Market (blueprint credits or platinum), Dojo research, events (with
+    Nightwave cred), the catalog's resource "Location:" line, craft (a known recipe alone), and
+    the credited wiki text.
+  Order: runs first, then in-game currencies and standing, then plat, then wiki text. (V) is the
+  reference's `vault_status`: relics drop it and all are vaulted, whatever you hold. Summary:
+  "2× ~33 runs of Axi A3 Flawless or ~24p · build 30,000cr". The build carries its blueprint,
+  credits, time and resources per missing copy. A path the graph lacks still gets its price or
+  stock before it counts as `no_source`; relics-only keeps relic and Varzia-relic routes
+  (`hidden_by_sources`).
+- **Wiki fallback** (`source_planner::wiki`), ported from `wiki_acq.py`: `clean` (Acquisition
+  wrappers, data templates, one-level Transclude, PAGENAME), `hint`, `stale` (14 days minus a
+  per-name jitter, empty answers after a day, polluted text right away), `fetch` (sections, search
+  fallback, intro fallback), `refresh` (budget, missing first, stops at a 429 or three failures in
+  a row), an atomic JSON cache `wiki-acquisition.json` in the cache dir, and `freshness()` for
+  F7's strip. `WikiHttp` talks only to `wiki.warframe.com` (400 ms gap, 8 s timeout, 4 MiB cap).
+  Only `missingtitle`/`invalidtitle` count as "no page"; any other API error or an answer
+  without wikitext is transient and keeps the last good entry. After one failed transclusion no
+  further request is sent for that page. HTTP redirects are refused (one host).
+  Differences from Python: a 429 ends the run at once (no 30 s back-off), and a section that
+  comes from a template falls back to the intro instead of scraping rendered HTML. Test wikitext
+  is synthetic; no wiki content is committed.
+- **Wiki-typed sources.** F1 leaves Dojo research and quest rewards to F6 (coordinator
+  decision): `wiki::typed_sources` reads them from the cached acquisition text (the Dojo's labs by
+  name, research only when the Dojo or a lab is named; quests from "completing ... quest").
+  F1's own source of the same kind wins; the wiki text stays next to the typed route as its
+  credited source; the text is shown next to every route read out of it.
+- **New host named:** `wiki.warframe.com` in the README. The access screen's single "Network
+  hosts" list is F1's; F6 adds the host to it on the rebase (no second list).
+- **Agreed APIs:** F7 (RoutesView shape, `for_items` as a list), F4 (`completion::Need`,
+  `resource_shortfall`; route from `report.needs()`, never from `SetProgress.missing_parts`,
+  which lists top-level components for sets.py parity), F8 (`now_feed::offers` → `StockOffer`; F8 owns worldstate freshness),
+  F10 (farm runs and place grouping), F12 (mods and arcanes go through `plan`), F13
+  (`economy::live_lowest_sells` feeds `Prices.live`; `buy_verdict` to be used on the rebase).
+  Asked F1 for a drop stack `quantity` on every drop variant and for typing vendor-less syndicate
+  offerings ("New Loka, Bountiful", 12 syndicates, ~1,240 drops) as `Syndicate`.
+- **Checks:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -D warnings`,
+  `cargo test --workspace` and `pnpm check` pass on the whole workspace (CI's apt dependencies
+  installed in the orb).
+- **Vendors (F14):** F14 fills `Source::Vendor` (Teshin, Arbitration Honors, Ergo Glast; all
+  permanent stock, so no `StockOffer`s) from `planner_resets::buy::vendor_offers`; currency names
+  come from `planner_resets::buy::currency_display` on the rebase.
+- **Rebase notes:** F8's `now_feed::offers` gives `Offer { item, vendor: Vendor, currency:
+  Currency { Ducats | Aya | RegalAya }, cost: u64, credits: Option<u64>, until }`: `StockOffer`'s
+  currency becomes that enum (Regal Aya has no path; its held count is F2's
+  `currencies.regal_aya`), and `live_sources` adds invasions and the Circuit. F13's
+  `economy::live_offers` + `executable_cost` fill `Prices.live_total`, and `buy_verdict` (daily
+  price only decides when no farm route exists) marks where buying wins.
+- **Review round 1** (GPT-6.2 Astra, on 9b7583a): findings 1–6 fixed with a regression test each
+  (stack rounding and bounty stage; refinement by reward odds and stock at that refinement, (V)
+  as vault_status; totals with every currency; Varzia relic joins and permanent vendors; sources
+  evaluated before `no_source`, craft routes, blank wiki entries; wiki credit, transclusion
+  short-circuit, transient errors, no redirects). Finding 7 (app wiring, access-screen host,
+  account-level coverage check on the eyes data) is the rebase gate.
+- **Review round 2** (on ff267b5): offers in the same currency now rank by their total for the
+  missing count (extra credits break ties), independent of input order, and are never converted
+  between currencies; the in-game Market is two routes (blueprint for credits, finished item for
+  platinum), crafting stays a route wherever a recipe exists, and the summary adds the build cost
+  only to a route that needs the build. A malformed OpenSearch hit is transient.
+- **Review round 3** (on 277d555): relic and direct vendor offers in one currency share one
+  ranking by total (the certain direct offer wins a tie). A Market blueprint route buys only the
+  blueprints still missing (`units`), and none when they are all held.
+- **Review round 4** (on f8aa2cf): `Craft { blueprint_held, ready }` ranks first only when
+  `ready`: the blueprint, the ingredients and the credits for every missing copy are all known to
+  be held. A shortfall or an unknown balance keeps it an ordinary alternative. Unknown blueprint stock buys one per missing copy.
+- **Integration (2026-12-07):** rebased onto `feat/planner` 6e73362 (F3). F1's `item-graph`
+  is a snapshot of planner-integration 81d9103 (8dfbc14) plus the `Recipe.consume_on_use` F1
+  is adding (c9e9a2f); F1's merge replaces both. `Source` is F1's own type: a relic that can't
+  be refined cracks at its one chance and is held under its bare path; a syndicate rank may be
+  absent; a `Vendor` is a standing route only when `Always` on sale with a currency and a cost
+  (rotating and live stock only through the worldstate list); `Refine` is no route.
+  `facts_from_graph(&ItemGraph, paths, Option<&WikiCache>)` builds the facts.
+- **Integration review round 1** (on c1aed33): `ItemFacts.recipes` keeps every recipe; each is
+  its own `Craft { blueprint_held, ready, build }` route, ready ones first, then held
+  blueprints, then the graph's order, and `ItemRoutes.build` is the first one's. A build counts
+  batches (⌈missing ÷ quantity⌉, `Build.builds`) and needs one blueprint per build, or one in
+  all where DE says the build keeps it (`consumeOnUse` false); unknown plans as consumed. Wiki
+  text attaches only where the display name is the path's alone (the two Grimoires get none).
+  Wire changes for F7: `Craft.build`, `Build.builds`, a nullable `Standing.rank`.
+- **Integration review round 2** (on 2d72bc9): the wiki check now asks F1's whole name index
+  (`canonical_paths_named`, components included; mirrored in the snapshot at d757147 until F1
+  exposes it), so the two "Boot Trophy Blueprint"s and "Pride Blade"s get no text even asked
+  for alone. With blueprint stock unknown, a Market blueprint route buys what the preferred
+  recipe's builds take (one for a kept blueprint), not one per missing copy.
+- **Open:** `Need` is still a mirror of F4's; `Location` waits on F1's `Item.location`;
+  wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
+  parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate
+  tag table *(verify)* against a real `Affiliations` array (tags from SpaceNinjaServer); standing
+  costs, which WFCD doesn't carry.
+
+## F7: Planner tab
+
+2026-12-06, branch `feat/planner-f7-tab`. Built ahead of F3–F6 against a typed view model agreed
+with each thread; every section says `available: false` until its engine merges.
+
+- **Done.** A Planner page (`app/src/PlannerPage.tsx`, types and helpers in `app/src/planner.ts`)
+  between Collection and Mastery; the nav is now two rows of four. It reads one combined
+  `get_planner_view` command, assembled by `AppCore::planner_view()`
+  (`crates/app-core/src/planner_view.rs`), and reads it again when a new sync lands. It reads only
+  the saved snapshot and caches, so it works in every access mode.
+  - Goal line ("Planning for Game completion, then …") with an editor: add completion, a target
+    item picked by name and sent by path, or the next new item of a type; move up; remove (never
+    the last goal, as F3 enforces).
+  - Answer band: crack next, closest set, refine, farm next. Each view opens with its answer in
+    one sentence and shows 8 rows before "Show all", so the first screen of every view is read in
+    one look at the shipped 1180×760 window.
+  - Sets and Relics use Navid's `sets.py`/`relics.py` columns (Parts/Set/Type/Vaulted/Status/
+    Missing parts/Missing ingredients; Relic/Owned/Vaulted/Chance/Refine?/Needed parts). Refining
+    shows F5's verdicts, copies, traces and the chance gained. Routes shows F6's summary line and
+    every route; wiki text always carries its CC BY-NC-SA credit and opens in the system browser.
+  - Data sources strip: inventory, catalog and prices reuse the Diagnostics health rows; Public
+    Export and drop tables (F1), market and wiki (F6) and worldstate (F8) are idle rows until their
+    owners wire them.
+- **Contract.** `app/src/planner.fixture.json` is cut from `plan.py` run on the eyes DB copy
+  (Akbolto Prime 5/6, Axi C5 64%, Axi A22, 489 traces), plus one hand-made route of each kind the
+  Python tool can't produce. The tab's tests render it, and
+  `crates/app-core/tests/planner_view.rs` checks the backend's JSON keeps its shape.
+- **Agreed with:** F3 (goal/settings serde shapes, the list is never empty), F4 (sets.py shape:
+  integer parts, top-level missing parts with `masterable`, `vaulted`, misc hidden by default),
+  F5 (`copies`, `radshare`, `run_refinement`, `last_part`/`vaulted_only`, one advice row per held
+  stack with its score before and after), F6 after f8aa2cf (`for_items`, per-unit costs with
+  `units`/`runs`, nullable build cost with its blueprint, event/location/craft routes (craft says
+  `blueprint_held` and `ready`; only a ready build reads "Ready to build"), market split
+  into blueprint-for-credits and finished-for-platinum, the build cost shown on the craft route
+  only, `hidden_by_sources`), F10/F12/F17 (they add `foundry`, `mods`, `wishlist`
+  sections to the same view), F13 (economy views stay out of this tab).
+- **Goals.** `goals_available` is false until F3's file is part of the build: the goal editor,
+  scoring and sources controls are disabled with a note instead of failing on click.
+- **Open.** Wire F3–F6 once they merge, and set `goals_available` from F3. Freshness: take F1's Public Export and drop-tables rows from
+  its `item_graph_freshness` command (`{state, message, sources}`; it reads "loading" until the
+  graph is built) (coordinator decision B: F1 owns the start-up refresh and names content.warframe.com and
+- **Spine (branch `feat/planner-f7-spine`, on planner-integration).** AppCore opens F3's file at
+  startup (a failure shows on the Planner file row), records every successful sync into it, and
+  serves goal and setting commands. `AppCore::plan_inputs` is the one pipeline F7, F8, F9, F13 and
+  F17 read: the stored sync with F3 corrections applied as replacements, F2's wallet, F1's graph,
+  F4's sets and F5's plan for the top goal; it names what is missing (no file, no sync, no graph,
+  unreadable file). Sets, Relics and Refining are filled from it; Ready to build also excludes
+  whole-build resource shortages and parts still in the Foundry ("Short or waiting"). The
+  inventory row dates the stored sync the plan used, and the tab re-reads the plan on
+  `planner-inputs-changed` (the graph finishing its load). On the eyes DB the chance values match
+  plan.py (Neo A16 78%, Axi C5 64%); plan.py ranks by its weighted score, the documented exception.
+- **Open.** Routes (F6's inputs); F1's own freshness rows; switch to F5's `adapt::plan_from` once
+  it reaches integration; F2's account record at the sync call. Freshness: take F1's rows from its `item_graph_freshness`
+  command (coordinator decision B: F1 owns the start-up refresh and names content.warframe.com and
+  drops.warframestat.us), F8's worldstate row and F6's wiki row. Build an item lookup on F1's
+  `item_graph_lookup(path)` (recipe tree and every source per item; F1 adds no tab of its own).
+  Mount F10's `FoundryPanel` as a Foundry view and add F12's and F17's sections when they merge.
+  Navid's scripts retire after a week of use (the spec's done criterion).
+- **Checks:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+  `cargo test --workspace`, `cd app && pnpm check`; results in the commit's review message.
+## F8: "Now" feed from the worldstate
+
+2026-12-06, branch `feat/planner-f8-now-feed`. Crate `crates/now-feed`, Tauri module
+`app/src-tauri/src/now_feed.rs`, frontend contract `app/src/nowFeed.ts`.
+
+**Done**
+- `WorldState`: a lenient typed parse of `api.warframestat.us/pc`. Every section is optional and
+  bad elements drop alone. Sections: fissures (Void Storms and Steel Path included), invasions,
+  Baro, Varzia, Darvo, the Circuit, Teshin (rotation and evergreens), Archon Hunt, sortie,
+  arbitration, Nightwave, bounties, Archimedea and Descendia. Times are unix seconds.
+  Fixture: a real 2026-12-06 capture, cut to these sections and two syndicates.
+- `WorldStateCache`: `worldstate.json` in the app data dir (a data-source cache, not planner
+  state; F3 agreed). It stores the typed `WorldState`, never the HTTP body: warframestat's
+  `darkSectors` carry player names (`deployerName`, `battlePaySetBy`, `taxChangedBy`), so only
+  the allowlisted model reaches disk (test with a `SquadmateB` sentinel). At most one fetch every 300 s, written atomically, served offline. A non-
+  worldstate response keeps the cache. `Freshness` gives `live`/`lagging`/`offline`/`unavailable`
+  and tells warframestat's own lag apart from our network failing (Python's three causes).
+- `build_feed`: entries that serve the goal only, each with an absolute `expires_at`, so views
+  count down locally (`Feed::orbiter_line`, `nowFeed.ts` `timeLeft`/`liveEntries`). Improvements
+  over `worldstate.py`, each covered by a test that fails on Python's behaviour:
+  - Fissures ranked by relic value for the goal ÷ minutes per run, not by crack-list position
+    then speed. Omnia wins ties, then normal over Steel Path, then ground over a storm. Void
+    Storms and Steel Path are included. Requiem fissures take only Requiem relics, and Omnia
+    takes Lith to Axi but not Requiem (DE, Dante Unbound dev workshop:
+    https://forums.warframe.com/topic/1387467-dante-unbound-dev-workshop-general-quality-of-life/).
+    Fissures not yet open are skipped.
+  - Varzia relics ranked by value for the goal, not by the count of needed parts.
+  - Weekly entries (sortie, Archon Hunt, arbitration, Teshin) shown only when they give
+    something the goal needs. Python always listed Teshin's offer and the Archon Hunt.
+    Nightwave matches only Nora's permanent offerings (`NIGHTWAVE_EVERGREENS`: Nitain, Kuva,
+    Orokin Catalyst and Reactor, Vauban's parts; paths checked in the WFCD catalog) while a
+    season runs, expiring with the season. The rotating offerings are not in the worldstate.
+  - Invasions are matched by path whatever their reward type (Python's gear-type gate hid a
+    needed Fieldron), and say "N% done, end unknown": the feed gives no end time.
+  - Names from name-only feeds (bounties, the Circuit, Teshin) are used only when they resolve to
+    exactly one catalog path; Intensify (normal, Beginner, Expert) is left out.
+  - Bounties (new): per syndicate, the live job with the best chance at a needed part.
+  - Circuit Incarnon choices (new): unspaced names (`DualToxocyst`) resolved to the Genesis path.
+    The Circuit holds until the weekly reset after the data was read, not the Duviri mood cycle.
+  - Stale data hides invasions only; everything with an expiry is checked against the local clock.
+- `offers(world, now)` for F6 (vendors present now, Varzia relics by base path) and
+  `live_sources` / `nightwave_source` filling F1's Baro, Varzia, invasion, Circuit and Nightwave
+  source variants (coordinator decision A).
+- Tauri: a `worldstate` thread starts once an access mode is confirmed (every mode: it never
+  observes the game), publishes the cache at once, then refreshes every 300 s and emits
+  `now-feed-updated`; command `get_now_feed`. No desktop notifications (amendment 2).
+- Host: `api.warframestat.us` has its own Now feed row in F1's `NETWORK_HOSTS` (access screen)
+  and the README hosts table. The thread starts only after an access mode is confirmed, so the
+  host is disclosed before the first fetch.
+
+**Wiring (branch `feat/planner-f8-wiring`, on F7's `plan_inputs` eff76a9)**
+- `app_core::now_inputs` turns F7's `PlanInputs` into the feed's inputs. Needs come from F5's
+  wants plus whole items with no parts. Relic values come from the relic plan's ranked relics at
+  the held refinement. Holdings are Aya, ducats and relic counts from the sync rows (a missing
+  row is zero, per F3) and Regal Aya from the account fields. `GraphCatalog` is F1's graph.
+- Before DE's recipes are fetched, F1's graph has no name for a component blueprint. Such a
+  blueprint is named after its component through `part_ids`, so no raw path reaches the text.
+- `get_now_feed` runs the plan on a blocking task. Without a plan it returns an empty feed with
+  `unavailable` (`no_planner_file`, `no_sync`, `no_graph`).
+- The Planner tab's Now panel lists the live entries with local countdowns (30 s tick). Ended
+  entries drop out offline too, and a note gives the cache's age. The panel re-reads on
+  `now-feed-updated`, a new sync, or a source change such as item data loading. Each empty state
+  says why.
+- Checks: `app-core/tests/now_inputs.rs` on F1's cut graph, and an ignored end-to-end test
+  (`NOW_FEED_EYES`) on the eyes DB, full catalogs and the 2026-12-06 worldstate. It gives 8
+  entries: 3 Steel Path fissures, Varzia relics and items, 2 bounties and the sortie. Each serves
+  a need, and the same worldstate with nothing needed gives none. Two hours later, offline, the
+  fissures and bounties are gone and the rest stay in order.
+
+**Open**
+- Nora's rotating offerings are not in the worldstate; only the permanent ones are matched.
+- Map `LiveSource` onto F1's `Source` variants after the rebase.
+- `live_sources` is not yet fed into F1's graph (`add_offer` needs a mutable graph behind
+  F7's `Arc`). The Planner's "Worldstate" freshness row is still F7's placeholder, not this
+  cache's `Freshness`.
+
+## F9. Overlay contexts (surface-independent part)
+
+Branch `feat/planner-f9-overlay-contexts`. On Hyprland the drawing surface stays Dominik's Python
+layer-shell overlay: an override-redirect `Utility` X11 window is not drawn over a fullscreen
+XWayland window (live result on Hyprland 0.49.0; review-notes amendment 6).
+
+- **New crate `crates/overlay-contexts`** (pure, no Tauri):
+  - `eelog`: port of `eelog.py`'s `LogContext`. Contexts: menu, loading, orbiter, dojo, relay,
+    mission, relic picker, reward screen, end of mission, and **Foundry** (new: open from
+    `DiegeticFoundry.lua: InitializeGrid()`, survives its own popups, ends when another screen
+    takes focus or the level changes; the close is inferred, so it is marked unverified). Host and
+    client: `Host loading` Lua blocks and `Client loaded` JSON blocks, host migration, client exit
+    without `SS_ENDING`.
+  - Privacy is stricter than the Python: the player's own name, squadmates' names, the host name,
+    the IP and every 24-hex account/clan id are never captured (the regexes have no group for
+    them). Mission blocks are parsed field by field as their lines arrive, never stored raw; any
+    value holding a 24-hex id (or over 256 characters) is dropped, fallbacks included (the dojo's
+    clan-id location becomes "dojo"). Level paths are cut before their first id-named segment
+    and classified by the kept prefix, so a dojo level named by its hash is still the dojo.
+    Nested block tables keep only "is this the root's missionReward", never their keys. No raw log line is kept. Pick detection (own reward, vote
+    ids: F15) is not ported.
+  - `follower`: port of `EELogFollower` (silent bootstrap, head+bridge+tail for big logs,
+    rotation by file identity or a shrink below the largest size seen, in every phase, partial
+    lines). Every poll reads at most 4 MiB and parses for about 5 ms (64 KiB slices, at least
+    one per poll), bootstrap and backlog included: the bootstrap is staged over polls (head, one backward scan of the
+    middle for all marker kinds, the markers' lines in small slices, then the tail). Measured on a
+    64 MiB log: 17 polls, 64 MiB + 282 bytes read in total. On 56 concatenated client fixtures
+    (6.8 MB, markers all through; release, thread CPU at 4 ms clock ticks): 16–18 polls, at most
+    8–12 ms CPU per poll, about 90 ms in total, 0 ms per idle poll.
+  - `cards`: port of `Director` (picker with Omnia = any era and Requiem only, equipped relic's
+    rewards, loading, in-mission panel with the reactant line, Orbiter, Foundry, used-relic
+    counter until the plan reflects the sync), plus **O2** (`best_reward`: needed > last part of a
+    set > platinum > ducats, joined on catalog paths and their `…Component`/`…Blueprint` sibling,
+    never on display names; a name the catalog knows as two parts stays unknown; one
+    publication per screen, kept through the bootstrap, dropped at the close, on reset or
+    20 s after publishing without its screen) and **O3**
+    (next relic for the fissure's era after a reward screen, 12 s, until a picker or a load takes over). With no plan loaded the cards say the needs are
+    unknown instead of "nothing you need". The Foundry card ends when the Foundry closes. The
+    Orbiter NOW line counts F8 entries down locally in F8's `orbiter_line` format (F8's `Entry`
+    JSON loads as is); the planner's `today` lines show only when the plan has no `now` field
+    at all, so expired or explicitly empty F8 entries show nothing.
+  - `feed`: `overlay-feed.json` v1 (context, anonymous squad count and role, mission facts, the
+    card as text and Pango markup). Written atomically, on change plus a 5 s heartbeat.
+- **App wiring** (`app/src-tauri/src/overlay_feed.rs`): one worker thread per monitor generation,
+  only when the access mode observes EE.log (Overlay and Full). 1 poll/s; never on the UI thread.
+  The feed exists only while live: with the game not running, EE.log missing, or the state still
+  rebuilding, the file is removed; a new process or log path starts the session's state over.
+  The monitor hands the worker the confirmed process's pid with that process's own resolved log
+  path each poll, never the last path another process left.
+  It reads the plan from `overlay-plan.json` in the app data directory (summary.json shape, so the
+  Python planner's output works as is) and gets the reward card names from the existing reward
+  publication for O2, resolved to catalog paths on the worker's thread with the monitor's
+  `CatalogIndex`. TennoScope's own reward and kiosk overlays are unchanged.
+- **Parity tests** on the four Python fixtures: `eelog_parity` (30), `follower` (7, including a
+  per-poll byte budget), `cards_parity` (29, including `test_triggers`' one-poll-per-second
+  picker windows, O2 aliases and ambiguous names), `feed` (4, including an id-carrying dojo block
+  left incomplete and a scan of every feed a whole run produces for names, ids, IPs and log
+  lines). App: 3 worker tests (liveness, the plan's states, reward names to paths).
+  Deliberate differences from the Python, asserted as such: the Foundry context in the context
+  sequence, and no own-reward or name data.
+- **Open:** adapters from F5 (`RankedRelic`/`Wants`), F8 (`now_feed::Feed`) and F10
+  (`foundry::card`) to `Plan` once they are merged (APIs agreed in their threads). The Python
+  overlay still has to read `overlay-feed.json` (a change in Dominik's repo, not made here). Live
+  check of the Foundry close on a real log. The host forms are still synthetic.
+
+## F10: Foundry manager
+
+2026-12-06, branch `feat/planner-f10-foundry`. New crate `crates/foundry` plus
+`app/src/foundry.ts` and `app/src/FoundryPanel.tsx`. Not wired into app-core yet: F1–F4 and F6 are
+unmerged, so the crate takes mirror input types (`input.rs`) that match their agreed shapes field
+for field. Wiring is a conversion done on rebase.
+
+- **Done.** `foundry::view(&FoundryInput) -> FoundryView` lists:
+  - builds in the Foundry (F2/F3 `FoundryBuild`), named by recipe result, ready ones first;
+  - next builds split into `ready` and `blocked`, each with what to start (unbuilt components,
+    then the main blueprint);
+  - the total resource shortfall (plan.py `resource_shortfall`, same scope: all parts held, plus
+    one part away with progress), each with F6's farm line;
+  - a credit shortfall against the wallet;
+  - "the next three missions cover X", a greedy plan over F6 farm routes weighted by the share of
+    each shortage a run covers, with the blocked sets it unblocks.
+  `foundry::card` (READY / BUILD NOW / NEED RES. / FARM, at most 4 rows of 60 characters) and
+  `foundry::orbiter_line` feed F9. `FoundryPanel` is F7's fifth Planner view, and it opens with a
+  one-line answer.
+- **Spec over reference.** Readiness counts credits and the resources of component sub-builds; plan.py
+  leaves out both. So the eyes DB's `ready_now` (Garuda, Sarofang Prime) can differ once F4 feeds
+  real data.
+- **Amendment 2.** No desktop notification. A ready build shows in the tab and on the overlay
+  cards. Readiness is recomputed from `completes_at_ms` on the caller's clock, so it never needs an
+  inventory refresh.
+- **Unknown vs empty.** `builds_known = false` when the sync didn't carry `PendingRecipes`, and an
+  unknown wallet never blocks a build (`credits_short: null`).
+- **Review round 1 fixes.**
+  - A set whose part is still in the Foundry goes to `waiting` with `awaiting` parts (claim or
+    time left), never to "start". This needs F4's new `SetProgress.awaiting` (requested).
+  - Every surface names the component to start ("Garuda Systems"), not the set.
+  - Mission `unblocks` shares stock, expected yield and wallet between blocked sets.
+    `ready_together = false` marks ready sets that compete for stock as a choice.
+  - The tab shows "credits needed, balance unknown" when the wallet is unknown.
+- **Review round 2 fixes.**
+  - A waiting set still offers its components held as blueprints (never the main blueprint)
+    when its resources and credits cover it.
+  - When the startable sets compete for stock (`ready_together = false`), the card, the Orbiter
+    line and the headline show one set's starts plus "(or N more)".
+- **Review round 3 fixes.**
+  - The Foundry runs one build per recipe at a time, claimed or not
+    (wiki.warframe.com/w/Foundry#Forging). A recipe in the timer list or in F4's `awaiting` is
+    never an immediate start; a later copy (Akbronco's second Bronco Prime) becomes an awaited
+    part. Repeated recipes are suggested once.
+  - The tab's waiting row uses the same affordability check as the card and shows the shortage
+    instead of "start".
+- **Wiring (2026-12-07, branch `feat/planner-f10-wiring` on `planner-integration` 0c1671a).**
+  F10 reads only through `AppCore::plan_inputs()`: F4's sets in the inputs (masterable goals only,
+  as plan.py; `awaiting`, `to_build`, `build_resources`, `credits_needed`), the stored sync's account
+  fields (F3) for Foundry builds and credits, and F6's `source_planner::plan` over F1's drops for
+  farm lines and the mission plan (`app_core::planner_foundry`). `PlannerView` gains `foundry`,
+  `available: false` until plan inputs exist. The Planner tab mounts `FoundryPanel` as its fifth
+  view, its button counting builds ready to claim on a 60 s clock.
+- **Eyes DB parity** (`FOUNDRY_EYES_DIR=… cargo test -p app-core --test planner_foundry_real --
+  --ignored`): the sets with every part held are exactly plan.py's 18 `ready`; ready = Garuda,
+  Sarofang Prime (= `ready_now`); blocked = plan.py's 16 `ready_blocked`. Card: BUILD NOW Garuda
+  Chassis, Garuda Neuroptics +2 / NEED RES. … +13 / FARM 3× Orb Vallis. The copy has no account
+  fields, so builds and wallet are unknown there.
+- **Open.** F9's director still reads `overlay-plan.json`; it can call `foundry::card` and
+  `foundry::orbiter_line` on `AppCore::foundry_view()`. Common resources with only a catalog
+  location line (Orokin Cell) get no farm line or mission plan.
+
+## F11: mastery and progression
+
+2026-12-06, branch `feat/planner-f11-mastery`. New fork-only crate `crates/progression`.
+`progression::progression(&Catalog, &[HeldRow], &Account) -> Progression` builds the whole picture
+for one sync. Its inputs are what the planner's F3 file holds: held rows (path, quantity,
+mastered) and F2's account sections. Every account section is an `Option`; a missing one shows
+as "unknown" and is never read as zero.
+
+**What it shows**
+
+- **MR progress:** the rank, the exact total mastery XP, XP to the next rank (2,500 × rank² up to
+  30, then +147,500 per Legendary rank), and the inputs still missing. The total is the sum of:
+  - affinity per item, ranked as isqrt(affinity ÷ (5 × XP per rank)) and capped at the max rank;
+  - nodes and junctions, normal and Steel Path;
+  - intrinsic ranks × 1,500.
+
+  Gear XP comes from the same list the tab shows, so each item counts once: duplicate catalog
+  paths (two Grimoires) share their largest reading. It is exact only when affinity, nodes,
+  junctions, intrinsics and every Steel Path state are known, no positive affinity row is
+  unpriceable (`unpriced`), and no item is flagged mastered past rank 30 without a reading
+  (`item_rank`). Otherwise `earned` and `to_next` are unknown and `earned_at_least` counts what
+  the known inputs prove.
+- **Affinity over the mastered flag.** A reading, zero included, decides the rank. The decoder
+  sets the flag against its own cap (warframe-acquisition `catalog_max_rank`, by name), which
+  can be lower than the catalog's: Dual Coda Torxica gets 30 there, 40 in WFCD. A flag without
+  a reading proves only that cap, mirrored in `decoder_flag_cap`: Kuva Kohm's flag proves 40 and
+  mastery, while Torxica's makes its state `unknown`, with rank 30's XP kept as `xp_proven`.
+- **XP left per category:** Warframes, Primary, Secondary, Melee, Companions, Archwing, Zaw,
+  Kitgun, Amp, K-Drive, MOA, Hound, Star chart, Steel Path, Railjack intrinsics and Drifter
+  intrinsics. Each has done, unknown and total counts, XP total, `xp_left` (only when exact) and
+  `xp_left_at_most`. Without affinity, XP left is never exact: a copy sold part-way could already
+  have paid some of it.
+- **Gear list for the mastery tab:** "level these" (held, not mastered) first, then missing,
+  unmastered, unknown and mastered. A modular part is never "level these", because no row proves
+  it is held; with a reading it is `unmastered` and shows its partial rank.
+- **Catalog exceptions, keyed by path.** WFCD marks Venari and Venari Prime unmasterable and has
+  no Plexus (`/Lotus/Types/Game/CrewShip/RailJack/DefaultHarness`); each pays 6,000. Sirocco is
+  in WFCD's Primary but is counted with the Amps. Source: the wiki's "Mastery Rank" total table
+  (Kavats include Venari, Companions include Plexus, Amps 9 = 8 prisms + Sirocco), and OpenWF
+  `maxPlexusController.ts` (900,000 affinity = frame rate, rank 30). The decoder can only flag an item
+  mastered when the catalog calls it masterable (`warframe-acquisition` inventory.rs), so for
+  these exceptions a missing flag proves nothing: without affinity they are `unknown`.
+- **Star chart and Steel Path nodes not done,** each with its mastery XP.
+- **Intrinsics:** rank per school and unspent points.
+- **Helminth:** what is subsumed, what to feed next (held, mastered, not subsumed) and which frames
+  not to sell yet (held, not subsumed).
+- **Incarnon:** Genesis adapters held, installed and evolved, plus built-in Incarnon weapons.
+- **Lich/Sister weapons:** owned and mastered, with the element and bonus % of the best held copy.
+  The progenitor element per Warframe is listed too.
+- **Archon shards:** held and installed, per colour and Tauforged.
+- **Quests:** not done.
+
+**Settled *(verify)* items**
+
+- **Modular items, counted by the part that gives mastery.** A modular item's XPInfo row sits on
+  its first part whose type is in `xpEarningParts`: `LWPT_BLADE` (Zaw strike), `LWPT_GUN_BARREL`
+  (Kitgun chamber), `LWPT_AMP_OCULUS` (Amp prism), `LWPT_MOA_HEAD`, `LWPT_ZANUKA_HEAD` (Hound
+  model) and `LWPT_HB_DECK` (K-Drive deck). Evidence: OpenWF SpaceNinjaServer `49bb777`,
+  `src/services/inventoryService.ts:2549-2560` (`applyClientEquipmentUpdates`) and
+  `src/helpers/modularWeaponHelper.ts`.
+  - Parts under `/Lotus/Weapons/` earn at weapon rate (100 per rank, 3,000); the others at frame
+    rate (200, 6,000) (`itemDataService.ts:5153-5158`). Conclave `PvPVariant` copies earn nothing.
+  - warframe-public-export-plus 0.6.13 lists 37 such parts: 11 Zaw strikes, 6 Kitgun chambers,
+    8 Amp prisms, 5 K-Drive decks, 4 MOA heads and 3 Hound heads.
+  - WFCD marks Amp prisms `masterable: false`, and plan.py drops MOA and Hound heads, so neither
+    WFCD's flags nor plan.py's skip list are used for modular items.
+  - The inventory row of a built modular item is the generic weapon (`LotusModularWeapon`), so
+    it says nothing about the strike. Without affinity a part is "unknown"; with affinity it is
+    mastered, leveling or not levelled.
+- **Incarnon data.** An installed Genesis is bit 512 (`INCARNON_GENESIS`) of the weapon row's
+  `Features` (OpenWF `src/types/equipmentTypes.ts:23-31`). Evolution is
+  `EvolutionProgress[{ItemType, Progress, Rank}]` (`missionInventoryUpdateService.ts:403-417`,
+  `inventoryModel.ts:2078-2080`). Matching is by path only, from the bundled table: a Genesis
+  fits its base weapon and the weapons whose `parentName` is that base, and `EvolutionProgress`
+  is keyed by the base (`evolveWeaponController.ts` stores `EvoType`;
+  `equipmentFeaturesController.ts:31-38` looks up the item, then its `parentName`). The
+  generator resolves each adapter's base once, by exact English name, and fails if a name
+  doesn't resolve to exactly one weapon. All 45 bases equal OpenWF's `evolutionWeapons` list
+  (`src/constants/evolutionWeapons.ts`). So Braton covers Braton Prime, Braton Vandal and
+  MK1-Braton, while Dual Cestra and Dex Furis are not variants of Cestra and Furis.
+- **Node mastery XP.** DE's ExportRegions (fetched 2026-12-06, 269 nodes) has no `masteryExp`.
+  warframe-public-export-plus 0.6.13 (MIT) has it per node. Nodes paying XP sum to 14,569; with
+  13 junctions at 1,000 the total is 27,569, which matches the wiki's "Mastery Rank" total table
+  (a cross-check only). Steel Path pays the same again. The generated table is
+  `crates/progression/data/mastery-sources.json` (`scripts/gen_mastery_sources.py`, credited in
+  THIRD_PARTY_NOTICES). It shares the pin 0.6.13 with F14's runtime fetch, and a test fails if
+  the recorded version moves.
+- **Intrinsics:** keys `LPS_TACTICAL`, `LPS_PILOTING`, `LPS_GUNNERY`, `LPS_ENGINEERING`,
+  `LPS_COMMAND`, `LPS_DRIFT_COMBAT`, `LPS_DRIFT_RIDING`, `LPS_DRIFT_OPPORTUNITY` and
+  `LPS_DRIFT_ENDURANCE`, each max 10; unspent points are `LPP_SPACE` and `LPP_DRIFTER` (OpenWF
+  `inventoryModel.ts:644-656`, PEP ExportIntrinsics). Each rank pays 1,500 (wiki cross-check).
+- **Lich/Sister bonus:** 25% + Value ÷ 0x3FFFFFFF × 35% (OpenWF `nemesisController.ts:58`). The
+  progenitor element per Warframe comes from PEP ExportWarframes `nemesisUpgradeTag`.
+- **Archon shard colours:** `ACC_RED/YELLOW/BLUE/GREEN/ORANGE/PURPLE[_MYTHIC]` map to
+  `ArchonCrystal{Amar,Nira,Boreal,Green,Orange,Violet}[Mythic]` (OpenWF `src/helpers/shardHelper.ts`).
+- **MR thresholds:** OpenWF `inventoryController.ts:1337-1342`.
+
+**Account inputs are nullable per field.** Quest completion, Incarnon evolution rank, nemesis
+element and roll, and shard colour are each `Option` inside their records, so partial records
+survive. A partial nemesis record still names the element. A shard without a colour is counted
+in `archon_shards_unknown_colour`, so per-colour counts are lower bounds. `Evolution` is `unknown`, `none` (section known, no row), or `evolved` with a
+rank that may be unknown. `incarnon_installed` maps each held weapon to `Some(bool)`, or `None`
+when its `Features` were unreadable, so an unreadable row is never read as "not installed". A
+nemesis weapon's element and bonus always come from the same copy: the highest known roll, then
+the more complete record.
+
+**Where it differs from plan.py on purpose**
+
+- Modular parts are counted, as their own categories (the spec asks for it), and Venari and the
+  Plexus are added. The parity test is scoped to plan.py's subset: core gear plus Sirocco,
+  without Venari and the Plexus.
+- Founders gear (Excalibur/Lato/Skana Prime) is listed when there's evidence the player has it
+  (mastered, held, or a positive affinity reading) and is otherwise left out; plan.py always
+  leaves it out.
+- An item whose main blueprint is building is not in "level these": you can't level it yet.
+  plan.py counts it as owned. F4's `Building` state covers it.
+
+**Checks (review round 4):** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
+-- -D warnings`, `cargo test --workspace` (1,049 passed, 0 failed, 8 ignored) and `pnpm check`
+pass on the whole workspace, Tauri crate included. The ignored parity test on the eyes bundle
+(`PROGRESSION_EYES_DIR=… cargo test -p progression -- --ignored`) passes: plan.py's 422 of 777
+mastered, 1,334,000 XP left and its six-item `level` list, on plan.py's subset. The reviewer's
+case on the eyes catalog (Venari at max, both Grimoire paths at rank 30, Dual Coda Torxica at
+rank 30 with the mastered flag set) now gives exactly 12,000.
+
+**Open**
+
+- Wiring (branch `feat/planner-f11-wiring` on integration 0c1671a): `progression::from_sync`
+  reads F3's `SyncView`. `AppCore::mastery_inputs` takes the latest sync F7's
+  `record_planner_sync` stored and F1's graph under the app lock; `app_core::mastery_report`
+  builds the catalog from the graph's items and computes after the lock. The Tauri command
+  `get_mastery_report` returns `needs_full`, `no_planner_file`, `no_sync`, `no_graph` or
+  `ready{observed_at, report}`.
+  - Access: F11's lowest mode is Full (requirements.md:30 and :46). Below Full it returns
+    `needs_full` without reading anything, and it checks the mode again after building, so a
+    downgrade mid-read hides the report too. The UI drops a load still in flight when the mode
+    changes.
+  - Freshness: F11 never syncs or polls. The tab says "From the inventory read <age>. This tab
+    doesn't sync" and reloads on a new sync or a mode change. While F1's graph loads it offers
+    "Try again".
+  - Mastery tab: the rank band, the per-source table, "level these", the star chart, Kuva/Tenet/Coda
+    with progenitors, Archon shards, Incarnon, Helminth, intrinsics and quests. XP that is only
+    bounded shows as "≤"/"≥"; unknown shows as a dash. Proven XP past the next threshold reads
+    "MR n test unlocked". Checked rendered on the eyes report through a Vite harness.
+- `PlannerState::open_read_only` (reviewer-approved, 852acfc on local branch
+  `wip/f11-wiring-pre-0c1671a`) is not on the wiring branch: the report reads through AppCore's
+  handle and never opens the file itself, so nothing would call it.
+- F2 decodes the four approved sections (quests, nemesis roll, Incarnon, installed shards) in its
+  own commit. Until then those show as unknown.
+- Junctions: F2 should keep Steel Path state per junction (`NodeProgress`). A plain tag list
+  leaves the Steel Path total unknown.
+## F12: mods and arcanes
+
+2026-12-07, branch `feat/planner-f12-mods` on `feat/planner` 6e73362.
+
+### Done
+
+- `crates/mods-planner`: pure `plan(&ModsInput) -> ModsView`.
+  - Missing cards: augments for held frames first, matched by the frame's
+    `/Lotus/Powersuits/<Frame>/` folder so Primes and Umbras count. Then sorted by daily price.
+  - Equipped mods below max rank, with Endo and credits for every installed copy:
+    base × (2^to − 2^from). Bases per rarity are 10/20/30/40 Endo and 483/966/1,449/1,932
+    credits, checked against the wiki's Fusion tables.
+  - Arcane copies held toward max rank, counting a rank-r arcane as (r+1)(r+2)/2 copies. Each is
+    short, spare, maxed or unknown.
+- Catalog identity is the exact path; a display name never joins two paths.
+  - A Flawed (`/Beginner/`) copy never holds the real card.
+  - Maglev and Quick Thinking exist in WFCD only at their Beginner path and nowhere else by name;
+    they are listed at the plain path the inventory uses, with name and type only. The Flawed
+    ceiling (3) and rarity are not the real card's, so its rank and cost stay unknown unless the
+    inventory row carries them. Reflex Coil, Rifle Aptitude and Sure Shot have Beginner paths too,
+    but are published (and held) at another path, so their Beginner path is just Flawed.
+  - `/Intermediate/XIntermediate` and `/Expert/XExpert` hold the card at `/X` when that path is
+    published with the same name and type. Every other same-named path is its own card.
+- Equipped counts the read did not establish are counted (`equipped_unknown`), never read as 0;
+  the view never says every equipped mod is maxed while any row is unjudged.
+- Arcanes: `ready` (enough copies, not yet fused to max) is kept apart from `maxed`.
+  - Rivens, Focus Ways and codex-hidden entries are not listed.
+- `app-core::mods_view`: reads holdings and `currencies.{endo, credits}` from F3's newest
+  `SyncView`, never from `tennoscope.sqlite3`. It says `available: false` without a catalog or a
+  sync.
+- `app/src/ModsView.tsx` and `mods.ts`: one-sentence lead, Missing / To rank up / Arcanes, and the
+  tab's row cut. Rendered and inspected with F7's styles in planner-integration.
+- Copies worth selling stay TennoScope's Collection filters (spec: already done).
+
+### Checks
+
+fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm check`
+(270 tests): all pass.
+
+### Parity with plan.py on the eyes DB copy
+
+- Missing: 949 cards against plan.py's 940. plan.py dedupes by display name; the 9 extra are
+  same-named cards at unrelated paths (Health Conversion's Tau path, Adaptation, Pressure Point's
+  heavy-kill path, and Intermediate/Expert paths of Reflex Coil, Rifle Aptitude and Sure Shot
+  whose file names don't match the plain path).
+- Augments: 139 against plan.py's 140. Ambush is a sentinel precept that plan.py tags only
+  through a name match; the spec asks for Warframe augments.
+- Price order and arcane copy counts are identical.
+- Upgrades: 128 rows, 787,140 Endo, 5 rows with an unknown max rank (the plain R5 Maglev and
+  Quick Thinking rows store none). plan.py has no equivalent.
+
+### Open
+
+- Mounting the view as `PlannerView.mods` in F7's tab, once F7 is on `feat/planner`, with the
+  Full-mode gate the reviewer asked for.
+- F6's per-card summaries through `source_planner::facts_from_graph`, which is on F6's branch at
+  c1aed33 and not yet in planner-integration. Until then `summary` is `None` and shows "–".
+- Building `ModCatalog` from F1's `ItemGraph` instead of reading WFCD JSON directly.
+## F13 Economy
+
+Branch `feat/planner-f13-economy`, crate `crates/economy`, view `app_core::economy_view` and the
+Orders page's Economy section. In progress: wired into the app with the reserved map and the
+planner file as explicit inputs, which this branch does not have yet (see the wiring branch below).
+
+- **Sell list** (`economy::sell_list`): port of plan.py:753-783 and the verdict at :1303. Spare =
+  held − F4's `SetsReport::reserved()` (agreed with F4), by path only. Parity: plan.py's 144 rows and
+  1,637p on the eyes DB copy, captured by wrapping `allocate_needs`/`write_html` read-only
+  (`tests/fixtures/sell_plan_py.json`).
+- **Scope guard, from F4's review:** `reserved()` covers part reservations only. A held weapon that
+  a pending set uses as an ingredient (Vasto Prime for Akvasto Prime) is counted as held but is not
+  in the map. The sell list only lists `prime_part` rows, so it is unaffected. If F13 ever
+  recommends selling weapons, it must exclude ingredients itself, using
+  `SetProgress.missing_parts[].held` for that path.
+- **G4 selectable** (`economy::EconomyMode` re-exports F3's stored `planner_state::Economy`; `DUCATS_PER_PLAT = 10.0`): Both is plan.py's rule,
+  Platinum sells anything priced, Ducats trades in anything with ducats. Stored by F3 as
+  `Settings.economy`; F17's G4 scoring reuses the enum.
+- **Buy list**: per F7, not a second list. `economy::buy_verdict` decides buy against farm
+  (runs × the player's plat-per-run) and F6's Routes view calls it. Only an executable price can
+  win against farming: `executable_cost` takes the least the live lots charge for the count in
+  whole lots (6 for 18p never sells one for 3p), bounded by the stock each order declares. An order with no
+  quantity, zero, or less than one lot offers nothing. The daily price is marked `estimate` and only
+  stands in where trading is the only route. Live lots come from `economy::live_offers`
+  (v2 `/orders/itemId/{id}/top`, path → id via `MarketItems` gameRef)
+  through the existing `MarketTransport`, which paces on the shared 3 req/s `RequestPacer`. A 429
+  becomes `MarketError::RateLimited` and stops the batch.
+- **Liquidity**: open orders and in-game owners from v2 `/orders/itemId/{id}`, read on request,
+  plus monthly trades from the daily dump's `trade_rate`.
+- **Rivens**: owned rivens from F2/F3 (`Riven{path, compat, level, rerolls, buffs, curses}`,
+  approved by the coordinator, fork-only), priced against v1 `/auctions/search?type=riven`
+  (deprecated; direct sales only, 4 s apart for the contract-search limit, claimed and sent under one
+  process-wide lock so concurrent searches cannot slip under it). Owner names and ids
+  have no field in the parse structs. Veiled rivens keep the daily-dump price.
+
+- **Offline cache** (`economy::MarketQuoteCache`): live lots, riven auctions and the riven catalog
+  in `economy-quotes.json` next to the collection-price cache, not the F3 file, so a planner reset
+  keeps it (F3's rule). Each answer carries its age; past an hour it is still shown, marked stale,
+  and asked again when online. A missing, corrupt or other-schema file reads as empty. Only parsed
+  fields are written; a test checks no seller name or id reaches the file.
+
+### Trade ledger *(verify)*: settled, source is EE.log
+
+- warframe.market v2 has no history of the player's trades: `/orders/my` lists open orders, and
+  `POST /order/{id}/close` returns one Transaction with no list endpoint
+  (docs.warframe.market/docs/api/orders, checked 2026-12-06). v1's `/profile/{user}/statistics` is
+  deprecated, is per user name, and only covers orders closed on the site.
+- An inventory diff sees counts move but not which trade moved them, or for how much plat.
+- EE.log writes the trade confirmation with both sides' items and platinum quantities, followed by
+  "The trade was successful!", "The trade failed" or "The trade was cancelled by …". Seen in plan.py's
+  sanitized fixture `eelog_host_orbiter_dojo.log:206-224` and documented at wiki.warframe.com/w/Chat.
+  `economy::TradeLog` parses it and fails closed. Each dialog line is resolved as it is read to a
+  catalog path or to platinum; the first line that does not resolve ends the dialog, so no raw
+  dialog text is held past the call that read it. It needs exactly one exact separator line (the
+  partner's line, matched and dropped), the game's own result dialog (not any line quoting it) and
+  the session header read first. The key is
+  the session's UTC start plus the dialog's log offset. A read that starts mid-file yields nothing,
+  and a full replay yields the same keys, so restarts dedupe.
+- Coordinator rule (accepted 2026-12-06): only item names, quantities, plat and the time are
+  parsed. The counterpart's name and any id are discarded as the line is read and never stored,
+  logged or used in a test; fixtures use `SquadmateB`. `a_stored_trade_has_no_counterpart_field`
+  pins the stored shape to `key, observed_unix, offered, platinum_delta, received`.
+
+### F13 checks and open items
+
+- Checks on 256b84a and after: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
+  -- -D warnings`, `cargo test --workspace` and `cd app && pnpm check` all pass. 31 tests in
+  `crates/economy`.
+- Review: the library (rounds 1-3) is accepted by the reviewer at 05683b7. Feature approval waits
+  on the integrated F3/F4/F6 wiring, the Orders-page UI with selectable G4, the stored-row privacy
+  test, offline freshness shown in the UI, and F13's hosts on F1's access-screen list.
+- **Planner state v4** (F13's migration, after F16's v3 duo tables): `settings.buy_plat_per_run` (REAL,
+  nullable, with `buy_plat_per_run`/`set_buy_plat_per_run`) and the ledger tables `trade`
+  (UNIQUE `trade_key`, `INSERT OR IGNORE` via `record_trade`) and `trade_line` (path and quantity
+  per side). No column exists for a counterpart. Tests: `a_version_3_file_migrates_to_version_4…`,
+  and `economy/tests/ledger_store.rs`, which runs the dojo fixture through `TradeLog` into the
+  file twice and asserts the stored columns, one row, and no `SquadmateB` in any value or in the
+  file's bytes. Deleting the planner file (the reset) clears the ledger too, by F3's design.
+- **App wiring on this branch**: the monitor builds an `economy::TradeLog` when it resolves
+  EE.log (session start read from the log head, catalog names via `economy::NameIndex`, which
+  refuses ambiguous names) and feeds it the bytes it already reads when `observe_ee_log` is on, so
+  there is no extra file read. Session trades are deduped by key into the runtime. The Tauri
+  command `get_economy_view` reads the collection, the daily prices, the quote cache and those
+  trades. It never touches the network or the game, so it answers in every access mode.
+  The G4 setting, the plat-per-run rate, the stored ledger and the rivens are passed as `None`
+  here, so the view labels the mode "default, not saved" and marks the session's trades "not saved
+  yet". `reserved` is wired (below).
+- **Orders-page UI** (`EconomySection`, under the order list and shown while unlinked): the G4
+  mode with whether it is saved, the daily-dump age and the quote-cache age (stale past an hour,
+  said in words), the sell list with verdict, spare, plat, ducats and time to sell, the trade
+  ledger newest first with its plat delta, and rivens with all-sales and same-roll medians. Six
+  vitest cases in `EconomySection.test.tsx`. Checked rendered in both states with a throwaway Vite
+  entry.
+- Open: the wiring branch `feat/planner-f13-wiring` (from `planner-integration`, then F7's spine)
+  passes the real `reserved()`, reads and writes the G4 setting, the rate, the ledger
+  (`record_trade` for session trades) and the rivens through the planner file, and makes the G4
+  selector editable.
+- Network hosts: done. F1's shared list (`app/src/access.ts` `NETWORK_HOSTS`, rendered on the
+  access screen and mirrored in the README table) already had `api.warframe.market`; its row now
+  names F13's reads too (v2 order books and riven tables, deprecated v1 `/auctions/search`).
+- **Reserved map on feat/planner (056f934)**: `get_economy_view` takes F1's graph from
+  `ItemGraphState` and calls `completion::sets(graph, Holdings::from_collection(saved)).reserved()`
+  over the same saved collection the view counts, so spare = held − reserved compares one
+  inventory. While the graph loads or failed, `reserved` is `None` and the sell list says it waits.
+  The planner file (mode, rate, ledger, rivens) stays `None` here until F7's spine is on
+  feat/planner; `feat/planner-f13-wiring` carries that wiring on the integration head.
+## F14. Resets, standing and vendors
+- **Wiring (branch `feat/planner-f13-wiring`, on integration 0c1671a)**:
+  `AppCore::planner_economy_view` reads F7's `plan_inputs()`: the sell list counts holdings from
+  `plan.sync` (the stored sync F4 allocated over) minus `plan.sets.reserved()`; without a plan the
+  section names why (`no_planner_file`, `no_sync`, `no_graph`). The G4 setting, `buy_plat_per_run`,
+  the stored ledger and the account's rivens come from the planner file (`planner()`). The monitor
+  stores each new EE.log trade with `AppCore::record_trade` (INSERT OR IGNORE on the key; a failed
+  write leaves it marked unsaved and logs only the key). The G4 selector writes through F7's
+  `set_planner_economy`, the plat-per-run field through `set_buy_plat_per_run`; both are disabled
+  without the file, and each write is followed by a fresh read. Conversions live in `economy`
+  (`Trade::to_record`, `From<&TradeRecord>`, `From<&planner_state::Riven>`). Tests: 8 in
+  `app-core/tests/economy_view.rs` (two through a real planner file: mode, rate, ledger dedupe
+  against session trades, rivens), 10 vitest cases in `EconomySection.test.tsx`.
+- Network hosts: F1's `NETWORK_HOSTS` row for `api.warframe.market` names F13's reads (v2 order
+  books and riven tables, deprecated v1 `/auctions/search`), mirrored in the README.
+- Network hosts: F1 owns the access screen's single shared host list (coordinator decision).
+  F13's reads (`api.warframe.market` v2 orders/riven tables, deprecated v1 `/auctions/search`) are
+  named in the README now and get appended to F1's list on the rebase.
+
+## F14: resets, standing and vendors
+
+2026-12-06, branch `feat/planner-f14-resets`. Crate `crates/planner-resets` (fork only), plus
+`warframe_domain::{WeeklyProgress, PEPLUS_VERSION}`. Its logic is a pure function of the
+account (from the planner's F3 file), the worldstate (from F8) and reference data fetched at
+runtime.
+
+### Done
+- **Void Trace cap:** `traces::trace_status`, with three levels: ok, near (100 or fewer traces of
+  room, which is one Radiant refinement) and at cap. It shows no status until the MR is known.
+- **Standing:** `standing::standing_report` gives, per syndicate, the room left below the rank's
+  cap, the standing that can be spent (only what is above the rank's floor, since standing is
+  cumulative), the standing left today on its `DailyAffiliation*` bin (unknown if the snapshot is
+  from before today's reset), and the standing a full day would waste. An unreadable rank stays
+  unknown, and nothing is computed from it. When an offering costs credits and the credit balance
+  is unknown, its affordability is unknown. When standing is capped or would go to waste, it lists what to spend it on: items the
+  planner needs, then mods not yet held, then relic packs. All are matched by path. Opposed
+  syndicates and Kahl (which counts missions, not standing) are left out.
+- **Weekly checklist:** `checklist::checklist` covers the sortie, Archon Hunt, Teshin, Nightwave
+  weeklies, Circuit (normal and Steel Path), search pulses (shared by Netracells and Archimedea: OpenWF
+  counts one per Netracell and two per Archimedea unlock, so the count is pulses spent, not
+  Netracells run), Deep and Temporal Archimedea, Descendia
+  and Kahl. A task is marked done from `WeeklyProgress` where the inventory has it. Otherwise it
+  is `Unknown` and the player can tick it by hand; it is never shown as not done. Each task has
+  its own period: the live window when the feed has a current entry (the sortie runs 17:00 to
+  17:00 UTC), otherwise one computed from the reset times. Ticks are keyed by
+  `(period_start, task)`. Expired feed entries are never used. Inventory progress from an earlier
+  period reads as "not done" only when the snapshot was taken inside the current period;
+  otherwise it is `Unknown`. F3 agreed to the `reset_mark(period_start, task, set_at)` table,
+  which is added on rebase.
+- **Rotating vendors with a 9-week forecast:** `vendors`. Teshin's forecast continues the feed's
+  own rotation. The Circuit uses the wiki's 11-week and 9-week tables, pinned by the observed
+  choices. A feed entry or choices observed in an earlier week are never live; they still pin the
+  cycle, shifted by the weeks elapsed since. A Circuit choice counts as wanted only when it
+  resolves to exactly one catalog path that the planner needs: the "<name> Incarnon Genesis"
+  adapter for Steel Path, the Warframe itself for normal. Its part blueprints join through F1 on
+  rebase. Ergo Glast's stock comes from ExportVendors, with the next reroll from the wiki's
+  countdown. Every week is tagged `live`, `derived` or `unknown`. Glast is always `derived`
+  (coordinator: never shown as live).
+- **Buy now with what you hold:** `buy::buy_now` covers Baro (ducats) and Varzia (Aya for relics,
+  Regal Aya otherwise; warframestat puts Varzia's relic price in `credits` and the rest in
+  `ducats`) while they are in stock, plus the permanent stock of Teshin (Steel
+  Essence), Arbitration Honors (Vitus Essence) and Ergo Glast (Corrupted Holokeys). Only items the
+  planner wants are listed, affordable ones first. Baro's credit cost counts too. When either
+  balance is unknown, so is the affordability.
+- **F1 vendor sources (scope added by the coordinator):** `buy::vendor_offers` produces the
+  records for F1's `item_graph::Source::Vendor { vendor, currency: Option, cost: Option,
+  availability }` (F1 at 1a99728), for Teshin and Arbitration Honors (`Always`) and Ergo Glast
+  (`Rotating`). An unknown currency or price is None, never 0. On rebase each record goes in
+  through `graph.add_offer(item, source)`.
+  `buy::currency_display` names the vendor currencies for F6.
+- **Sources:** `sources::SourceCache` keeps a rebuildable directory next to the planner file. It
+  serves a fresh copy, falls back offline to the stale copy, and records when each copy was
+  fetched. A download replaces the cached copy only after it parses. warframe-public-export-plus is pinned to npm 0.6.13 (`PEPLUS_VERSION`, the one place
+  F11 also reads), on cdn.jsdelivr.net. The wiki (`The_Circuit`, `Tenet_Weapons` wikitext) is
+  fetched at runtime only, credited in the report (`credits`), and never committed. Unit-test fixtures
+  use invented rows, names and dates in the wiki's syntax; real page content is only read by the
+  ignored live tests.
+- **Hosts:** cdn.jsdelivr.net and wiki.warframe.com are named in the README and in
+  THIRD_PARTY_NOTICES. The access-screen list belongs to F1 (coordinator decision), and F14
+  appends its two hosts to F1's shared source on rebase.
+
+### Verify items settled
+- **Void Trace cap = 100 + 50 × MR, from the raw PlayerLevel, so Legendary ranks raise it.**
+  Sources: the wiki's Void Traces page ("(Mastery Rank × 50) + 100", e.g. MR 13 → 750 and
+  MR 30 → 1600, plus the changelog line "Void Traces cap is now Mastery Rank based (100 + 50 *
+  MR)"), and OpenWF SpaceNinjaServer 49bb777 `src/services/inventoryService.ts:2684-2690`
+  (`maxVoidTraces = 100 + masteryRank * 50`, where `getMasteryRank` returns `PlayerLevel`,
+  `src/helpers/inventoryHelpers.ts:85-91`). Test: `traces::tests::the_cap_follows_raw_mastery_rank_including_legendary`
+  (MR 0, 13, 30 and Legendary 2 = 32).
+- **Which rotating vendors the live feed lacks:** checked against api.warframestat.us/pc at
+  2026-12-06T22:29:09Z.
+  - Teshin: present. `steelPath.currentReward`, the full 8-entry `rotation` and the `evergreens`.
+  - The Circuit: this week only. `duviriCycle.choices` (normal and hard), with no forecast. The
+    wiki tables reproduce this week from their anchors alone (ignored live test
+    `the_wiki_tables_agree_with_the_live_feed`, passing).
+  - Ergo Glast: absent. No key in the feed mentions him. His stock (5 Tenet weapons, 40
+    Corrupted Holokeys each) comes from ExportVendors `PerrinSequenceWeaponVendorManifest`, and
+    the 4-day reroll anchor (2015-12-03 00:00 UTC) from the wiki. The progenitor bonuses are
+    unknown.
+  - DE's raw feed: `content.warframe.com/dynamic/worldState.php` returns 404 from the orb, and
+    `api.warframe.com/cdn/worldState.php` returns 403.
+- **Daily standing cap:** 16,000 + 500 × MR, from OpenWF `inventoryController.ts:95`. Rank caps
+  come from ExportSyndicates `titles[].maxStanding`; rank 0 = rank 1's `minStanding`, and Simaris
+  is 125,000 (OpenWF `syndicateStandingHelper.ts:3-12`). The bin-to-key map is from OpenWF
+  `inventoryService.ts:1997-2015`.
+
+### Decisions recorded
+- **Weekly-progress inventory keys (coordinator: approved, fork only, in their own F2-style
+  commit after F2 and F3 merge):** LastSortieReward and LastLiteSortieReward SortieId,
+  EntratiVaultCountLastPeriod with its ResetDate, EntratiLabConquestUnlocked and
+  EchoesHexConquestUnlocked, EndlessXP, and DescentRewards. Every field is Option; None means
+  unknown and falls back to a manual tick. They are stored only in the planner's F3 file, with no
+  ids beyond the SortieId comparison and no names or free text. The model is
+  `warframe_domain::WeeklyProgress`. The decoder follows F2's round-2 pattern (explicit
+  `Option<Value>` fields with a `present` deserializer; a malformed row makes its section None).
+  Kahl's WeeklyMissions stays a manual tick for now.
+- **warframe-public-export-plus (coordinator: approved):** MIT, pinned to 0.6.13 and credited in
+  THIRD_PARTY_NOTICES.
+
+### Open
+- **Wiring (branch `feat/planner-f14-wiring`, from integration 0c1671a):** `get_resets_report`
+  reads planner data only through `AppCore::plan_inputs()`: `state::account(&plan.sync)` and
+  `state::needs` over the G2 targets plus every item and part in `plan.needs`, minus hidden items.
+  With no plan (no planner file, no sync, or no graph yet) the report has no account and marks
+  nothing wanted. `cdn.jsdelivr.net` and `wiki.warframe.com` are in F1's `NETWORK_HOSTS` and the
+  README table.
+- `ResetsView` is a panel and adds no row to the primary navigation (the coordinator ruled out
+  new nav rows; F7's Planner tab is the eighth). It is the fifth button, "Resets", in the
+  Planner tab's view strip.
+- Still open: the switch from `report::world_from_warframestat` to F8's `now-feed` snapshot, the
+  weekly decoder and its F3 migration, the `reset_mark` migration for manual ticks, and feeding
+  `buy::vendor_offers` into F1's graph with `add_offer`.
+
+## F17: wishlist mode (G5) and max value per run (G4)
+
+2026-12-06, branch `feat/planner-f17-wishlist`. New pure crate `crates/wishlist`; no I/O, no
+network host, nothing touches the game or TennoScope's database.
+
+- **Decisions** (review-notes' recommended answers): G4 is selectable, plat-weighted scoring stays
+  F5's `Scoring::Weighted` option within G1, and the default list stays `[Completion]`; the
+  wishlist is the same F3 list with more entries.
+- **G4 currency:** one setting shared with F13, `Economy { Both (default), Platinum, Ducats }`,
+  stored by F3 as `Settings.economy`. Both values a part at max(plat, ducats ÷ 10), plan.py:1303's
+  ≥10 ducats/plat verdict. F3 stores G4 as `Goal::MaxValue` (`{"kind":"max_value"}`) in schema v1.
+- **G5:** `resolve` walks the list in order, drops targets that are built or mastered (a Foundry
+  build stays), always puts G1 last as the fallback (F3's default list has it first, so a pin
+  appended after it would otherwise never win a part) and returns the finished goal ids; the app
+  removes those with F3's `remove_goal`, adding Completion first when the removal would hit
+  `LastGoal`.
+- **Ranking:** `rank` orders held relics by per-goal score vectors, the first goal deciding and
+  later goals breaking ties. A part counts only for the highest goal that wants it, and G4 does
+  not value selling a part a higher goal keeps. Each relic uses its best held refinement, the
+  cheaper one on a tie. Scores compare as integer keys at 1e-7, so float noise from summing the
+  same drops in another order cannot outrank a real difference on a later goal.
+- **Parity:** expected plat per run matches plan.py's `ev` (plan.py:720) at Intact and Radiant on
+  34 real relics from the eyes bundle (fixture cut by `tests/fixtures/cut_fixture.py`).
+- **Persistence:** `sync_goals` resolves F3's stored list and removes finished targets from the
+  planner file, adding G1 first when the finished target is the last goal (F3 refuses an empty
+  list). Tests on a real file show the removal survives a reopen, a second sync is a no-op and a
+  fresh file keeps the `[Completion]` default. `Goal`, `GoalEntry`, `GoalId` and `Economy` are F3's
+  own types now.
+- **Open:** F4 and F5 types are still mirrored until those branches merge. The app wiring
+  (`PlannerView.wishlist`, the "Most value" goal kind in F7's GoalPanel, the economy selector,
+  calling `sync_goals` after a sync) needs a `PlannerState` handle on AppCore and the goal and
+  settings Tauri commands, which nobody has wired yet on planner-integration 81d9103; asked the
+  coordinator who owns it.
+- **Open:** F3, F4, F5 and F13 types are mirrored locally until those branches merge; on the
+  rebase they become re-exports, and the app wiring (`PlannerView.wishlist`, the "Most value" goal
+  kind in F7's GoalPanel, the fixture sample) follows F7's merge.
+
+## F12: mods and arcanes
+
+2026-12-07, branch `feat/planner-f12-mods` on `feat/planner` 6e73362.
+
+### Done
+
+- `crates/mods-planner`: pure `plan(&ModsInput) -> ModsView`.
+  - Missing cards: augments for held frames first, matched by the frame's
+    `/Lotus/Powersuits/<Frame>/` folder so Primes and Umbras count. Then sorted by daily price.
+  - Equipped mods below max rank, with Endo and credits for every installed copy:
+    base × (2^to − 2^from). Bases per rarity are 10/20/30/40 Endo and 483/966/1,449/1,932
+    credits, checked against the wiki's Fusion tables.
+  - Arcane copies held toward max rank, counting a rank-r arcane as (r+1)(r+2)/2 copies. Each is
+    short, spare, maxed or unknown.
+- Catalog identity is the exact path; a display name never joins two paths.
+  - A Flawed (`/Beginner/`) copy never holds the real card.
+  - Maglev and Quick Thinking exist in WFCD only at their Beginner path and nowhere else by name;
+    they are listed at the plain path the inventory uses, with name and type only. The Flawed
+    ceiling (3) and rarity are not the real card's, so its rank and cost stay unknown unless the
+    inventory row carries them. Reflex Coil, Rifle Aptitude and Sure Shot have Beginner paths too,
+    but are published (and held) at another path, so their Beginner path is just Flawed.
+  - `/Intermediate/XIntermediate` and `/Expert/XExpert` hold the card at `/X` when that path is
+    published with the same name and type. Every other same-named path is its own card.
+- Equipped counts the read did not establish are counted (`equipped_unknown`), never read as 0;
+  the view never says every equipped mod is maxed while any row is unjudged.
+- Arcanes: `ready` (enough copies, not yet fused to max) is kept apart from `maxed`.
+  - Rivens, Focus Ways and codex-hidden entries are not listed.
+- `app-core::mods_view`: reads holdings and `currencies.{endo, credits}` from F3's newest
+  `SyncView`, never from `tennoscope.sqlite3`. It says `available: false` without a catalog or a
+  sync.
+- `app/src/ModsView.tsx` and `mods.ts`: one-sentence lead, Missing / To rank up / Arcanes, and the
+  tab's row cut. Rendered and inspected with F7's styles in planner-integration.
+- Copies worth selling stay TennoScope's Collection filters (spec: already done).
+
+### Checks
+
+fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm check`
+(270 tests): all pass.
+
+### Parity with plan.py on the eyes DB copy
+
+- Missing: 949 cards against plan.py's 940. plan.py dedupes by display name; the 9 extra are
+  same-named cards at unrelated paths (Health Conversion's Tau path, Adaptation, Pressure Point's
+  heavy-kill path, and Intermediate/Expert paths of Reflex Coil, Rifle Aptitude and Sure Shot
+  whose file names don't match the plain path).
+- Augments: 139 against plan.py's 140. Ambush is a sentinel precept that plan.py tags only
+  through a name match; the spec asks for Warframe augments.
+- Price order and arcane copy counts are identical.
+- Upgrades: 128 rows, 787,140 Endo, 5 rows with an unknown max rank (the plain R5 Maglev and
+  Quick Thinking rows store none). plan.py has no equivalent.
+
+### Wiring (branch `feat/planner-f12-wiring`, on integration 0c1671a)
+
+- `PlannerView.mods` is computed from `AppCore::plan_inputs()` only: the stored sync and F1's
+  `ItemGraph` (`catalog_from_graph`, one `ModFacts::from_catalog` rule shared with the WFCD
+  reader). Prices for missing cards come from TennoScope's daily table, which `plan_inputs()`
+  carries only for relic rewards.
+- The Planner tab has a Mods view; its button counts the augments missing for held Warframes.
+- Access modes: like the rest of the tab, the view shows in every mode and plans from the stored
+  sync. Below Full no new sync is written and nothing reads the game; every figure is dated to its
+  sync (`observed_at`), and the tab says it plans from the saved snapshot. The reviewer agreed no
+  hard Full-only gate is needed. Tested with and without a stored sync, and after a downgrade
+  (`crates/app-core/tests/mods_section.rs`).
+
+### Open
+
+- F6's per-card summaries through `source_planner::facts_from_graph`, which is on F6's branch at
+  c1aed33 and not in integration 0c1671a. Until it lands `summary` is `None` and shows "–";
+  with it, a card with no route will say so from F6's `no_source`.
+- **App wiring** (stacked branch `feat/planner-f17-wiring` on planner-integration 5c5a9c3, which
+  has F7's spine): the crate now uses F4's `State`, F5's relic table and `Wants`, and F13's
+  `DUCATS_PER_PLAT`; no mirrors are left. `wants` maps the planned goals to one F5 `Wants` each
+  under the scoring setting, so weighted scoring stays an option within every goal, G1 included.
+  `wishlist::view` gives `PlannerView.wishlist` (`available`, `active`, `finished`, `fallback`,
+  `goals`, `relics`). `AppCore::prune_finished_goals` removes finished targets from the planner
+  file; `planner_view` is `&self`, so pruning cannot happen inside it, and a target only finishes
+  through a sync, so its call site is the sync path. The tab: a "Most value" goal kind,
+  `max_value` in `goalLabel`/`sameGoal`, a "Value in" toggle (plat or ducats, plat, ducats) next to
+  scoring that calls `set_planner_economy`, and while `wishlist.active` the Relics view, its count
+  and the Crack next cell all read `wishlist.relics`, with the planned order in the goal line.
+  Checked in the browser against the fixture (band, Relics view, ducats toggle).
+- **On F7's `plan_inputs`** (eff76a9): `planner_view` fills the section with
+  `wishlist::view` over the shared inputs, using F4's `sets[].state` per item path.
+  `record_planner_sync` prunes finished targets right after storing the sync, so the production
+  sync path (`finish_inventory_refresh`) and the tests go through the same call. Tested on F1's
+  fixture graph: a sync holding a built Bronco Prime removes its target, the pruning survives a
+  reopen, and the wishlist ranks for [G4, G1] with one score per goal; G1 alone keeps F5's view.
+- **Open:** none for F17 beyond review. F7 fills sets, relics and refining in the same
+  `planner_view`; F17's part is the single `wishlist: self.wishlist_section()` line.

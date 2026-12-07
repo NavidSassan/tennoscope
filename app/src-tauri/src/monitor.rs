@@ -3,7 +3,8 @@ use super::{
     kiosk_ocr::{self, BasketRow, GridCell},
     kiosk_scroll,
     kiosk_view::{self, KioskState, KioskView, MasteryStatus},
-    overlay_window, publish_reward_overlay_visibility, refresh_blocking, reward_capture,
+    overlay_feed, overlay_window, publish_reward_overlay_visibility, refresh_blocking,
+    reward_capture,
     reward_log::{RewardLogEvent, RewardLogMachine},
     reward_observer::{RewardObservation, RewardObserverState},
     reward_ocr::{self, ScreenRewardSource},
@@ -907,10 +908,13 @@ struct RewardSession {
     app_data: Option<PathBuf>,
     /// When the table in use was fetched. A baseline after this moment refreshes the table.
     relic_table_fetched_unix: u64,
+    /// F9: the published card names, handed to the overlay feed for its best-card pick (O2).
+    feed_cards: overlay_feed::RewardCardSlot,
 }
 
 impl RewardSession {
     fn new(
+        feed_cards: overlay_feed::RewardCardSlot,
         catalog: Option<CatalogIndex>,
         relics: Option<RelicRewardIndex>,
         rewards: Vec<RewardCatalogEntry>,
@@ -938,6 +942,7 @@ impl RewardSession {
             degraded_streak: 0,
             app_data,
             relic_table_fetched_unix,
+            feed_cards,
         }
     }
 
@@ -1093,7 +1098,9 @@ impl RewardSession {
         let elapsed = recognized.elapsed;
         // Only the first publication for this epoch runs; late duplicates and stale
         // delayed effects are declined by the same gate.
+        let feed_cards = &self.feed_cards;
         let ran = publication.publish(|| {
+            feed_cards.set(cards.iter().map(|card| card.name.clone()).collect());
             apply_reward_observations(shared, self.recognition.rewards(), &cards, &BTreeMap::new());
             let _ = app.emit_to("reward-overlay", "reward-updated", ());
             spawn_market_price_fetch(
@@ -1338,6 +1345,21 @@ pub(crate) fn run(
         let app = app.clone();
         move || emit_kiosk_update(&app, None)
     };
+    // F9: the overlay feed follows EE.log on its own thread, so this loop's timing is unchanged.
+    let reward_cards = overlay_feed::RewardCardSlot::default();
+    // The confirmed process and its own resolved log, set together each poll below.
+    let feed_game = overlay_feed::GameLogSlot::default();
+    let feed_worker = policy.observe_ee_log.then(|| {
+        let shared = Arc::clone(&shared);
+        let generation = generation.clone();
+        let reward_cards = reward_cards.clone();
+        let feed_game = feed_game.clone();
+        let app = app.clone();
+        std::thread::Builder::new()
+            .name("overlay-feed".to_owned())
+            .spawn(move || overlay_feed::run(app, shared, generation, feed_game, reward_cards))
+            .ok()
+    });
     let mut announced_process = None;
     let mut tracked_resolution: Option<(u32, Option<PathBuf>)> = None;
     // Survives across missions on purpose: the same relic pools recur all evening, so a price
@@ -1357,9 +1379,20 @@ pub(crate) fn run(
             .set_collection_ducats(Arc::new(catalog.ducat_table()));
         // A clone of the index reward recognition keeps, so a mark and a price never answer
         // from two parses of the catalogue.
-        runtime.core.set_mastery_catalog(Arc::new(catalog.clone()));
+        let shared_catalog = Arc::new(catalog.clone());
+        runtime
+            .core
+            .set_mastery_catalog(Arc::clone(&shared_catalog));
+        // The same index resolves O2's reward card names to paths, on the overlay feed's thread.
+        reward_cards.set_catalog(Some(shared_catalog));
         let _ = runtime.core.enrich_collection_from_catalog(catalog);
     }
+    // F13's trade ledger. Without a catalogue no item can be resolved to a path, and the ledger
+    // records nothing it cannot resolve, so there is no reader at all.
+    let trade_names = catalog
+        .as_ref()
+        .map(|catalog| economy::NameIndex::new(catalog.names()));
+    let mut trade_log: Option<economy::TradeLog> = None;
     let reward_catalog = catalog
         .as_ref()
         .map(CatalogIndex::reward_entries)
@@ -1440,6 +1473,7 @@ pub(crate) fn run(
     let app_data = shared.lock().ok().map(|runtime| runtime.app_data.clone());
     let relic_catalog = app_data.as_deref().and_then(load_relic_catalog);
     let mut reward_session = RewardSession::new(
+        reward_cards,
         catalog,
         relic_catalog.as_ref().map(|(relics, _)| relics.clone()),
         reward_catalog,
@@ -1496,13 +1530,18 @@ pub(crate) fn run(
             kiosk_session.close(kiosk_view_cell.inner(), &kiosk_hide, &kiosk_retire);
         }
         let (input, log_bytes) = match discovered {
-            Ok(None) => (
-                MonitorInput::absent(now, procfs.launcher_present()),
-                Vec::new(),
-            ),
+            Ok(None) => {
+                feed_game.set(None);
+                (
+                    MonitorInput::absent(now, procfs.launcher_present()),
+                    Vec::new(),
+                )
+            }
             Err(error) => (MonitorInput::error(now, error), Vec::new()),
             Ok(Some(process)) => {
                 let path = inventory_log_path(process.pid());
+                // This process's own resolution, never the last one another process left.
+                feed_game.set(Some((process.pid(), path.clone())));
                 if monitor_path_changed(tracked_resolution.as_ref(), process.pid(), path.as_deref())
                 {
                     log::debug!(
@@ -1511,6 +1550,12 @@ pub(crate) fn run(
                         path.is_some()
                     );
                     tracked_resolution = Some((process.pid(), path.clone()));
+                    // A new log is a new session: its trades key off that session's start, read
+                    // from the log's head because the live tail never sees the header.
+                    trade_log = path
+                        .as_deref()
+                        .zip(trade_names.as_ref())
+                        .map(|(ee_path, names)| new_trade_log(names.clone(), ee_path));
                     if let Some(ref ee_path) = path {
                         if let Ok(mut runtime) = shared.lock() {
                             runtime.last_ee_log_path = Some(ee_path.clone());
@@ -1564,6 +1609,31 @@ pub(crate) fn run(
                         .core
                         .record_log_monitor_failure("EE.log could not be read"),
                 };
+            }
+        }
+        if policy.observe_ee_log
+            && let Some(ledger) = trade_log.as_mut()
+        {
+            let trades = ledger.observe_bytes(&log_bytes);
+            if !trades.is_empty()
+                && let Ok(mut runtime) = shared.lock()
+            {
+                for trade in trades {
+                    if runtime
+                        .session_trades
+                        .iter()
+                        .any(|seen| seen.key == trade.key)
+                    {
+                        continue;
+                    }
+                    // Into the planner file's ledger as it is seen; a failed write leaves the
+                    // trade in the session list, marked unsaved. Only the key is logged: the
+                    // trade holds no other player, but the line need not say what was traded.
+                    if let Err(error) = runtime.core.record_trade(&trade) {
+                        log::warn!("trade ledger: could not store {}: {error}", trade.key);
+                    }
+                    runtime.session_trades.push(trade);
+                }
             }
         }
         for event in reward_log.observe_bytes(&log_bytes) {
@@ -1632,6 +1702,10 @@ pub(crate) fn run(
         std::thread::park_timeout(poll_interval);
     }
     reward_session.close(&shared, &app);
+    if let Some(Some(worker)) = feed_worker {
+        worker.thread().unpark();
+        let _ = worker.join();
+    }
     if let Some(kiosk_view_cell) = app.try_state::<KioskState>() {
         kiosk_session.close(kiosk_view_cell.inner(), &kiosk_hide, &kiosk_retire);
     }
@@ -2655,6 +2729,34 @@ const KIOSK_TAIL_SCAN: u64 = 1024 * 1024;
 
 /// The last stretch of a file, for one-shot state recovery. Any failure reads as "no tail":
 /// the caller simply learns nothing, which is where it started.
+/// How much of EE.log's head to read for the session header, which the game writes in its first
+/// lines.
+const SESSION_HEADER_SCAN: u64 = 64 * 1024;
+
+/// A trade reader for the log at `path`, keyed by that log's session start. A log whose header is
+/// unreadable gets a reader with no session, which records nothing rather than unstable keys.
+fn new_trade_log(index: economy::NameIndex, path: &Path) -> economy::TradeLog {
+    let mut ledger = economy::TradeLog::new(move |name| index.resolve(name));
+    if let Some(start) = log_head(path, SESSION_HEADER_SCAN)
+        .as_deref()
+        .and_then(ee_log_session_start_utc)
+        .and_then(|start| i64::try_from(start).ok())
+    {
+        ledger.set_session_start(start);
+    }
+    ledger
+}
+
+fn log_head(path: &Path, limit: u64) -> Option<Vec<u8>> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)
+        .ok()?
+        .take(limit)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    Some(bytes)
+}
+
 fn log_tail(path: &Path, limit: u64) -> Vec<u8> {
     let Ok(metadata) = fs::metadata(path) else {
         return Vec::new();
@@ -5103,6 +5205,7 @@ mod tests {
         let fetched_at = loaded.fetched_unix();
 
         let mut session = RewardSession::new(
+            overlay_feed::RewardCardSlot::default(),
             None,
             Some(stale_index),
             Vec::new(),
