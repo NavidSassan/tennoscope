@@ -437,6 +437,41 @@ pub(crate) fn inventory_log_path(pid: u32) -> Option<PathBuf> {
 /// not something the player can see; the log tail itself is still read every poll.
 const DISCOVERY_INTERVAL: Duration = Duration::from_secs(2);
 
+/// How often an unchanged log-monitor state is written to the health record again.
+///
+/// A write answers with the whole app view, which loads the collection from the database, and
+/// the monitor discards it. Once per 100 ms poll that was the monitor thread's remaining 3 % of
+/// a core after the `/proc` scans were paced (measured 2026-12-07). Five seconds keeps the
+/// record's "last success" time current.
+const LOG_HEALTH_INTERVAL: Duration = Duration::from_secs(5);
+
+/// Decides when the log-monitor state is worth writing: when it changes, and once per interval
+/// while it stays the same.
+struct LogHealthPacer {
+    interval: Duration,
+    written: Option<(LogMonitorDiagnostic, Instant)>,
+}
+
+impl LogHealthPacer {
+    const fn new(interval: Duration) -> Self {
+        Self {
+            interval,
+            written: None,
+        }
+    }
+
+    fn due(&mut self, health: LogMonitorDiagnostic, now: Instant) -> bool {
+        if let Some((last, at)) = self.written
+            && last == health
+            && now.saturating_duration_since(at) < self.interval
+        {
+            return false;
+        }
+        self.written = Some((health, now));
+        true
+    }
+}
+
 /// A value computed at most once per interval and reused in between.
 struct Paced<T> {
     interval: Duration,
@@ -1554,6 +1589,7 @@ pub(crate) fn run(
 
     let mut discovery = Paced::new(DISCOVERY_INTERVAL);
     let mut log_paths = LogPathCache::new(DISCOVERY_INTERVAL);
+    let mut log_health_writes = LogHealthPacer::new(LOG_HEALTH_INTERVAL);
     while generation.is_current() {
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -1666,7 +1702,9 @@ pub(crate) fn run(
                 ),
             );
         }
-        if let Some(log_health) = result.log_health {
+        if let Some(log_health) = result.log_health
+            && log_health_writes.due(log_health, polled_at)
+        {
             if let Ok(mut runtime) = shared.lock() {
                 let _ = match log_health {
                     LogMonitorDiagnostic::Ready => runtime.core.record_log_monitor_ready(),
@@ -3016,6 +3054,26 @@ pub fn spawn_generation_worker(
 
 #[cfg(test)]
 mod tests {
+    /// Each log-health write rebuilds the whole app view, collection included, and the monitor
+    /// made one on every 100 ms poll. An unchanged state is now written once per interval; a
+    /// change is written at once.
+    #[test]
+    fn an_unchanged_log_health_is_written_once_per_interval() {
+        let start = Instant::now();
+        let later = |ms: u64| start + Duration::from_millis(ms);
+        let mut pacer = super::LogHealthPacer::new(Duration::from_secs(5));
+        assert!(pacer.due(LogMonitorDiagnostic::Ready, later(0)));
+        assert!(!pacer.due(LogMonitorDiagnostic::Ready, later(100)));
+        assert!(!pacer.due(LogMonitorDiagnostic::Ready, later(4_900)));
+        // Still ready after the interval: written again, so "last success" stays current.
+        assert!(pacer.due(LogMonitorDiagnostic::Ready, later(5_000)));
+        assert!(!pacer.due(LogMonitorDiagnostic::Ready, later(5_100)));
+        // A change is never held back, in either direction.
+        assert!(pacer.due(LogMonitorDiagnostic::ReadFailed, later(5_200)));
+        assert!(pacer.due(LogMonitorDiagnostic::Ready, later(5_300)));
+        assert!(!pacer.due(LogMonitorDiagnostic::Ready, later(5_400)));
+    }
+
     /// The monitor asked `/proc` about every process ten times a second (about 10,700 reads and
     /// 3.8 MB a second on the player's machine, 5 to 6 % of a core while the game ran). A
     /// discovery is now reused for its interval.
