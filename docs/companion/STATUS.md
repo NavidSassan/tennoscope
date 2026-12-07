@@ -1982,3 +1982,44 @@ planner file. The worldstate, Public Export, drop tables and daily prices were f
   - The loading card's "bring one" row, the mastery row and the session rows of the Orbiter
     card are not filled by the planner's plan (`mastery`, `delta_session`, `delta_last`).
   - No Full-mode Refresh yet, so the planner still works on the inventory of 2026-12-06.
+
+## Audit against the requirements checklist (2026-12-07, head `4741d4a`)
+
+A second model read every unticked box of `requirements.md` against the code (read-only, no
+build, no game). Its counts: ground rules 6 done, 6 partial; F1 to F17 51 done, 4 built but not
+wired, 33 partial, 4 missing (all F15, gated), 3 not decidable from code. "Done" means in the
+code and reachable from the app, not tested live. The findings below marked ✔ were re-read in
+the code afterwards; the others are the audit's and still to verify.
+
+- **Built, not wired**
+  - ✔ F3 manual corrections and hidden items: stored and read by `plan_inputs`, no command or
+    control writes them.
+  - ✔ F6 wiki fallback: `AppCore::set_wiki_cache` and `source_planner::wiki::fetch` have no
+    caller in the shell (F14's wiki fetch is separate).
+  - F10 ready-to-claim on the overlay: `foundry::card` and `orbiter_line` have no overlay caller.
+  - F13 buy list: `buy_verdict` is called only by tests.
+- **Partial, the ones that change what the player is told**
+  - ✔ F6/F13 live market: `MarketQuoteCache` is only loaded; nothing fetches orders or riven
+    auctions. `routes` passes `live_total: BTreeMap::new()` and `stock: &[]`, so no live
+    order and no Baro or Varzia stock reaches a route.
+  - F9/F8: the overlay's picker, best reward and next relic, and the fissure ranking, use F5's
+    single-goal plan even when a G4 or G5 wishlist is active.
+  - F9: the reactant row is the fixed text "10 reactant", not a count.
+  - ✔ F14: a vendor offer whose affordability is unknown is listed under "Buy now"
+    (`ResetsView.tsx`, `affordable !== false`); the checklist is passed no manual ticks; the
+    standing report skips opposed factions; Ergo Glast shows the next reroll, not nine weeks.
+  - F2: standing earned today against the cap is stored, not shown; Helminth resources stored,
+    not shown; an absent pending-builds field reads as zero, not unknown.
+  - F1: `item-graph/src/relics.rs` falls back to a display name; the recipe tree has no
+    frontend caller of `item_graph_lookup`; `add_offer` has no production caller.
+  - F11: subsumed frames as a count only; quests from the catalog, not `ExportKeys`.
+  - F5: the parity tests accept 3 recorded differences from relics.py and 35 from plan.py.
+- **Ground rules**
+  - ✔ Fixed here: the Hyprland drawer read the feed and asked the compositor on the GTK
+    thread. `poll` now runs on a worker thread and the GTK thread only draws (3 tests).
+  - ✔ Inherited from upstream, unchanged: in Full mode the monitor refreshes the inventory
+    when the game process appears and whenever the game logs "Inventory sync done", at most
+    once per 15 s. It is not a timer, but nothing holds it back during a mission.
+  - ✔ Every host the code contacts is on the access screen and in the README.
+  - No drafts exist in `docs/companion/upstream/`; no CI has run on this branch, so Windows
+    compatibility of upstream-bound pieces is unchecked.

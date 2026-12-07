@@ -17,6 +17,7 @@ import json
 import os
 import socket
 import sys
+import threading
 import time
 
 FEED_VERSION = 1
@@ -143,6 +144,21 @@ def game_monitor_origin():
     return (monitor["x"], monitor["y"]) if monitor else None
 
 
+def poll(feed, always, now):
+    """What to draw now: (card, the game monitor's origin or None), or None for nothing.
+
+    Every read of the disk and every question to the compositor is in here, so the caller can
+    run it off the GTK thread. The compositor is asked only while there is a card."""
+    card = read_card(feed, now)
+    if card is None:
+        return None
+    if always:
+        return card, None
+    if not game_focused():
+        return None
+    return card, game_monitor_origin()
+
+
 INK, GOLD, FG = "rgba(9,11,16,0.86)", "#d9b45a", "#eef1f6"
 
 
@@ -199,9 +215,8 @@ def run(feed, always):
     )
     state = {"shown": None, "height": None}
 
-    def monitor():
+    def monitor(origin):
         display = Gdk.Display.get_default()
-        origin = None if always else game_monitor_origin()
         for index in range(display.get_n_monitors()):
             candidate = display.get_monitor(index)
             geometry = candidate.get_geometry()
@@ -216,8 +231,8 @@ def run(feed, always):
         widget.get_style_context().add_class(css_class)
         return widget
 
-    def draw(card):
-        target = monitor()
+    def draw(card, origin):
+        target = monitor(origin)
         geometry = target.get_geometry()
         slot = placement(card["kind"], card["surface"], geometry.width, geometry.height)
         key = (card["kind"], card["surface"], card["title"], tuple(card["rows"]), geometry.width,
@@ -272,16 +287,22 @@ def run(feed, always):
         window.hide()
         window.show_all()
 
-    def tick():
-        card = read_card(feed, time.time())
-        if card and (always or game_focused()):
-            draw(card)
+    def show(found):
+        if found:
+            draw(*found)
         elif state["shown"] is not None:
             state["shown"] = None
             window.hide()  # unmapped: a hidden card costs the compositor nothing
-        return True
+        return False
 
-    GLib.timeout_add(POLL_MS, tick)
+    def watch():
+        # The GTK thread only draws: the file and the compositor's socket are read here, so a
+        # slow disk or a compositor that does not answer never stalls a frame.
+        while True:
+            GLib.idle_add(show, poll(feed, always, time.time()))
+            time.sleep(POLL_MS / 1000)
+
+    threading.Thread(target=watch, daemon=True).start()
     Gtk.main()
 
 
