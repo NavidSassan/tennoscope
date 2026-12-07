@@ -7,7 +7,15 @@
 //! its section says `available: false` and holds no rows, so the tab can say so rather than show
 //! an empty plan as if it were a finished one.
 
+use std::path::Path;
+
+use local_store::SnapshotMeta;
+use planner_state::{
+    AccountRecord, Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sources, SyncId,
+    SyncRecord,
+};
 use serde::Serialize;
+use warframe_domain::InventorySnapshot;
 
 use crate::{AppCore, AppError, BackendHealth};
 
@@ -16,42 +24,37 @@ use crate::{AppCore, AppError, BackendHealth};
 #[derive(Clone, Copy, Debug, Serialize)]
 pub enum Pending {}
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum Goal {
-    Completion,
+/// A stored goal's id, or the stand-in for the completion goal shown while F3's file isn't open.
+/// Nothing can send the stand-in back: every control that would is disabled without the file.
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(untagged)]
+enum EntryId {
+    Stored(GoalId),
+    Placeholder(i64),
 }
 
 #[derive(Clone, Debug, Serialize)]
 pub struct GoalEntry {
-    id: i64,
+    id: EntryId,
     goal: Goal,
-    /// The target item's display name; only a target goal has one.
+    /// The target item's display name; only a target goal has one, and only once the catalog
+    /// knows the path.
     target_name: Option<String>,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Sources {
-    Everything,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Scoring {
-    Chance,
 }
 
 #[derive(Clone, Debug, Serialize)]
 pub struct PlannerSettings {
     sources: Sources,
     scoring: Scoring,
+    economy: Economy,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SourceId {
     Inventory,
+    /// F3's own file of goals, settings and per-sync snapshots.
+    Planner,
     Catalog,
     PublicExport,
     DropTables,
@@ -114,17 +117,34 @@ pub struct PlannerView {
 
 impl AppCore {
     pub fn planner_view(&self) -> Result<PlannerView, AppError> {
-        Ok(PlannerView {
-            goals_available: false,
-            // A planner file that has never been written plans for game completion (F3).
-            goals: vec![GoalEntry {
-                id: 1,
+        let (goals, settings) = match &self.planner {
+            Some(planner) => (planner.goals()?, planner.settings()?),
+            // Without the file the tab shows what a fresh one holds: game completion (F3).
+            None => (Vec::new(), planner_state::Settings::default()),
+        };
+        let goals = if goals.is_empty() {
+            vec![GoalEntry {
+                id: EntryId::Placeholder(1),
                 goal: Goal::Completion,
                 target_name: None,
-            }],
+            }]
+        } else {
+            goals
+                .into_iter()
+                .map(|entry| GoalEntry {
+                    target_name: self.target_name(&entry.goal),
+                    id: EntryId::Stored(entry.id),
+                    goal: entry.goal,
+                })
+                .collect()
+        };
+        Ok(PlannerView {
+            goals_available: self.planner.is_some(),
+            goals,
             settings: PlannerSettings {
-                sources: Sources::Everything,
-                scoring: Scoring::Chance,
+                sources: settings.sources,
+                scoring: settings.scoring,
+                economy: settings.economy,
             },
             freshness: self.planner_freshness()?,
             sets: SetsView {
@@ -151,6 +171,105 @@ impl AppCore {
         })
     }
 
+    /// Opens (or creates) F3's planner file in TennoScope's data directory. Until this succeeds,
+    /// the tab shows the defaults and offers no control that writes them.
+    /// A file that fails to open leaves the planner off (`None`) and says why in the Planner
+    /// freshness row; TennoScope itself keeps working. Nothing else opens this file.
+    pub fn open_planner(&mut self, app_data: &Path) -> Result<(), AppError> {
+        match PlannerState::open(&planner_state::path_in(app_data)) {
+            Ok(planner) => {
+                self.planner = Some(planner);
+                self.planner_open_error = None;
+                Ok(())
+            }
+            Err(error) => {
+                self.planner = None;
+                self.planner_open_error = Some(error.to_string());
+                Err(error.into())
+            }
+        }
+    }
+
+    pub fn planner(&self) -> Option<&PlannerState> {
+        self.planner.as_ref()
+    }
+
+    pub fn planner_mut(&mut self) -> Option<&mut PlannerState> {
+        self.planner.as_mut()
+    }
+
+    /// Stores one successful inventory sync in the planner file, after TennoScope's own commit.
+    /// `account` is all-unknown until F2 maps its account fields. Without the file this is a
+    /// no-op that says so.
+    pub fn record_planner_sync(
+        &mut self,
+        meta: &SnapshotMeta,
+        inventory: &InventorySnapshot,
+        account: &AccountRecord,
+    ) -> Result<Option<Recorded>, AppError> {
+        let Some(planner) = self.planner.as_mut() else {
+            return Ok(None);
+        };
+        let record = SyncRecord {
+            sync_id: SyncId::fresh(),
+            audit_rowid: None,
+            meta,
+            inventory,
+            account,
+        };
+        Ok(Some(planner.record_sync(&record)?))
+    }
+
+    pub fn add_planner_goal(&mut self, goal: Goal) -> Result<PlannerView, AppError> {
+        self.planner_writable()?.add_goal(goal)?;
+        self.planner_view()
+    }
+
+    pub fn remove_planner_goal(&mut self, id: GoalId) -> Result<PlannerView, AppError> {
+        self.planner_writable()?.remove_goal(id)?;
+        self.planner_view()
+    }
+
+    pub fn move_planner_goal(&mut self, id: GoalId, index: usize) -> Result<PlannerView, AppError> {
+        self.planner_writable()?.move_goal(id, index)?;
+        self.planner_view()
+    }
+
+    pub fn set_planner_sources(&mut self, sources: Sources) -> Result<PlannerView, AppError> {
+        self.planner_writable()?.set_sources(sources)?;
+        self.planner_view()
+    }
+
+    pub fn set_planner_scoring(&mut self, scoring: Scoring) -> Result<PlannerView, AppError> {
+        self.planner_writable()?.set_scoring(scoring)?;
+        self.planner_view()
+    }
+
+    pub fn set_planner_economy(&mut self, economy: Economy) -> Result<PlannerView, AppError> {
+        self.planner_writable()?.set_economy(economy)?;
+        self.planner_view()
+    }
+
+    fn planner_writable(&mut self) -> Result<&mut PlannerState, AppError> {
+        self.planner.as_mut().ok_or(AppError::PlannerUnavailable)
+    }
+
+    fn target_name(&self, goal: &Goal) -> Option<String> {
+        let Goal::Target { item } = goal else {
+            return None;
+        };
+        let catalog = self.mastery_catalog.as_ref()?;
+        Some(catalog.resolve(item.as_str())?.name().to_owned())
+    }
+
+    fn planner_health(&self) -> Result<BackendHealth, AppError> {
+        match (&self.planner, &self.planner_open_error) {
+            (Some(_), _) => BackendHealth::ready("Goals and settings are saved", None),
+            (None, Some(error)) => BackendHealth::failed(format!("Planner file: {error}")),
+            (None, None) => BackendHealth::idle("The planner file is not open", None),
+        }
+    }
+
     /// One row per source the plan reads, in a fixed order. Rows that already exist on the
     /// Diagnostics page are reused as they are, so the two pages can't disagree about a source.
     fn planner_freshness(&self) -> Result<Vec<SourceFreshness>, AppError> {
@@ -161,6 +280,7 @@ impl AppCore {
         let row = |source, health| SourceFreshness { source, health };
         Ok(vec![
             row(SourceId::Inventory, inventory),
+            row(SourceId::Planner, self.planner_health()?),
             row(SourceId::Catalog, self.health.catalog.clone()),
             row(
                 SourceId::PublicExport,

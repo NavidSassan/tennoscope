@@ -366,12 +366,12 @@ describe('freshness', () => {
     await open()
     const sources = screen.getByRole('region', { name: 'Data sources' })
     const rows = within(sources).getAllByRole('listitem')
-    expect(rows.map(row => row.querySelector('.plan-source-name')?.textContent)).toEqual(['Inventory', 'Item catalog', 'Public Export', 'Drop tables', 'Daily prices', 'warframe.market', 'Worldstate', 'Warframe wiki'])
+    expect(rows.map(row => row.querySelector('.plan-source-name')?.textContent)).toEqual(['Inventory', 'Planner file', 'Item catalog', 'Public Export', 'Drop tables', 'Daily prices', 'warframe.market', 'Worldstate', 'Warframe wiki'])
     expect(rows[0]).toHaveClass('ready')
     expect(rows[0].querySelector('.plan-source-age')?.textContent).toMatch(/ago$/)
-    expect(rows[2]).toHaveClass('idle')
-    expect(rows[2].querySelector('.plan-source-age')?.textContent).toBe('not loaded')
-    expect(rows[6]).toHaveClass('degraded')
+    expect(rows[3]).toHaveClass('idle')
+    expect(rows[3].querySelector('.plan-source-age')?.textContent).toBe('not loaded')
+    expect(rows[7]).toHaveClass('degraded')
   })
 
   it('reads the plan again when a new sync lands', async () => {

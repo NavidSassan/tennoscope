@@ -7,6 +7,7 @@ mod planner_sync;
 pub use planner_sync::account_record;
 mod planner_view;
 
+pub use planner_state;
 pub use planner_view::PlannerView;
 mod mods_view;
 
@@ -43,6 +44,11 @@ pub enum AppError {
     Domain(#[from] DomainError),
     #[error("backend health message must not be blank")]
     BlankHealthMessage,
+    /// F3's own messages ("the goal list needs at least one goal") are safe to show as they are.
+    #[error(transparent)]
+    Planner(#[from] planner_state::PlannerError),
+    #[error("the planner file is not open")]
+    PlannerUnavailable,
 }
 
 pub struct AppCore {
@@ -62,6 +68,10 @@ pub struct AppCore {
     /// which is a claim about the account as it stands, is only made under a mode that can
     /// stand behind it.
     reads_inventory: bool,
+    /// F3's own file of goals and settings; `None` until `open_planner` succeeds.
+    planner: Option<planner_state::PlannerState>,
+    /// Why the planner file failed to open, for its freshness row.
+    planner_open_error: Option<String>,
 }
 
 /// A snapshot of what mastery marks may say, taken once per overlay publish.
@@ -155,6 +165,8 @@ impl AppCore {
             market_account: MarketAccountView::unlinked(),
             presence: PresenceView::default(),
             mastery_catalog: None,
+            planner: None,
+            planner_open_error: None,
             mastery_facts: None,
             reads_inventory: false,
         })
@@ -579,6 +591,15 @@ impl AppCore {
         match attempt {
             Ok((result, meta)) => {
                 self.store.replace_collection(result.snapshot(), &meta)?;
+                // The planner keeps its own copy of every sync (F3). Its failure never fails the
+                // sync TennoScope just committed; the planner's history only misses this one.
+                if let Err(error) = self.record_planner_sync(
+                    &meta,
+                    result.snapshot(),
+                    &planner_state::AccountRecord::default(),
+                ) {
+                    log::warn!("planner sync not recorded: {error}");
+                }
                 // The inventory did not change when the request failed, so a failed refresh
                 // leaves the previous facts untouched.
                 self.mastery_facts = Some(result.mastery_facts().clone());

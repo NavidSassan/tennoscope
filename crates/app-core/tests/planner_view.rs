@@ -31,7 +31,7 @@ fn a_fresh_core_plans_for_completion_and_marks_every_engine_unavailable() {
     );
     assert_eq!(
         view["settings"],
-        serde_json::json!({ "sources": "everything", "scoring": "chance" })
+        serde_json::json!({ "sources": "everything", "scoring": "chance", "economy": "both" })
     );
     for (section, list) in [
         ("sets", "sets"),
@@ -68,6 +68,7 @@ fn freshness_lists_every_source_once_in_a_fixed_order() {
         ids,
         [
             "inventory",
+            "planner",
             "catalog",
             "public_export",
             "drop_tables",
@@ -155,4 +156,73 @@ fn the_backend_payload_has_the_fixture_shape_the_tab_is_tested_against() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture parses");
     let core = AppCore::in_memory().expect("in-memory core");
     assert_same_shape(&view_json(&core), &fixture, "view");
+}
+
+fn open_planner(dir: &std::path::Path) -> AppCore {
+    let mut core = AppCore::in_memory().expect("in-memory core");
+    core.open_planner(dir).expect("planner file opens");
+    core
+}
+
+#[test]
+fn a_goal_added_through_the_tab_survives_reopening_the_planner_file() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    {
+        let mut core = open_planner(dir.path());
+        assert_eq!(view_json(&core)["goals_available"], true);
+        let goal = serde_json::from_value(
+            serde_json::json!({ "kind": "next_of_type", "gear": "primary" }),
+        )
+        .expect("tab's goal shape");
+        core.add_planner_goal(goal).expect("goal added");
+        let target = serde_json::from_value(
+            serde_json::json!({ "kind": "target", "item": "/Lotus/Weapons/Tenno/Bows/Paracesis" }),
+        )
+        .expect("tab's goal shape");
+        let view = serde_json::to_value(core.add_planner_goal(target).expect("goal added"))
+            .expect("serialises");
+        let new_id = view["goals"][2]["id"].clone();
+        // The tab moves a goal by id to a list index; first means it plans for it first.
+        core.move_planner_goal(serde_json::from_value(new_id).expect("id"), 0)
+            .expect("goal moved");
+        core.set_planner_sources(
+            serde_json::from_value(serde_json::json!("relics_only")).expect("sources"),
+        )
+        .expect("sources saved");
+    }
+    let view = view_json(&open_planner(dir.path()));
+    let kinds: Vec<&str> = view["goals"]
+        .as_array()
+        .expect("goals")
+        .iter()
+        .map(|entry| entry["goal"]["kind"].as_str().expect("kind"))
+        .collect();
+    assert_eq!(kinds, ["target", "completion", "next_of_type"]);
+    assert_eq!(
+        view["goals"][0]["goal"]["item"],
+        "/Lotus/Weapons/Tenno/Bows/Paracesis"
+    );
+    assert_eq!(view["settings"]["sources"], "relics_only");
+}
+
+#[test]
+fn the_last_goal_is_refused_with_a_message_the_tab_can_show() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut core = open_planner(dir.path());
+    let id = serde_json::from_value(view_json(&core)["goals"][0]["id"].clone()).expect("id");
+    let error = core
+        .remove_planner_goal(id)
+        .expect_err("the plan always has a goal");
+    assert_eq!(error.to_string(), "the goal list needs at least one goal");
+    assert_eq!(
+        view_json(&core)["goals"].as_array().expect("goals").len(),
+        1
+    );
+}
+
+#[test]
+fn without_the_planner_file_a_goal_change_fails_instead_of_pretending() {
+    let mut core = AppCore::in_memory().expect("in-memory core");
+    let goal = serde_json::from_value(serde_json::json!({ "kind": "completion" })).expect("goal");
+    assert!(core.add_planner_goal(goal).is_err());
 }

@@ -27,7 +27,8 @@
  ],
  "settings": {
   "sources": "everything",
-  "scoring": "chance"
+  "scoring": "chance",
+  "economy": "both"
  },
  "freshness": [
   {
@@ -35,6 +36,12 @@
    "state": "ready",
    "message": "Synced from the game",
    "last_success": "1796583274"
+  },
+  {
+   "source": "planner",
+   "state": "ready",
+   "message": "Goals and settings are saved",
+   "last_success": null
   },
   {
    "source": "catalog",

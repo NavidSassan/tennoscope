@@ -20,9 +20,10 @@ export interface GoalEntry { id: number; goal: Goal; target_name: string | null 
 
 export type Sources = 'relics_only' | 'everything'
 export type Scoring = 'chance' | 'weighted'
-export interface PlannerSettings { sources: Sources; scoring: Scoring }
+export type Economy = 'both' | 'platinum' | 'ducats'
+export interface PlannerSettings { sources: Sources; scoring: Scoring; economy: Economy }
 
-export type SourceId = 'inventory' | 'catalog' | 'public_export' | 'drop_tables' | 'prices' | 'market' | 'worldstate' | 'wiki'
+export type SourceId = 'inventory' | 'planner' | 'catalog' | 'public_export' | 'drop_tables' | 'prices' | 'market' | 'worldstate' | 'wiki'
 /** When each source was last read. `last_success` is Unix seconds as a string, like every health row. */
 export interface SourceFreshness extends BackendHealth { source: SourceId }
 

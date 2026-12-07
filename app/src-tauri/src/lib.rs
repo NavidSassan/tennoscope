@@ -668,6 +668,79 @@ async fn get_economy_view(
     })
     .await
     .map_err(|_| "economy view task failed".to_owned())?
+/// F3's own errors ("the goal list needs at least one goal") are written for the player; any other
+/// failure gets a generic line so no path or SQL text reaches the page.
+fn planner_error(error: app_core::AppError) -> String {
+    match error {
+        app_core::AppError::Planner(error) => error.to_string(),
+        app_core::AppError::PlannerUnavailable => "the planner file is not open".to_owned(),
+        _ => "the plan could not be saved".to_owned(),
+    }
+}
+
+/// Runs one planner write under the runtime lock and returns the fresh view.
+async fn change_planner(
+    state: State<'_, SharedRuntime>,
+    change: impl FnOnce(&mut AppCore) -> Result<PlannerView, app_core::AppError> + Send + 'static,
+) -> Result<PlannerView, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        change(&mut runtime.core).map_err(planner_error)
+    })
+    .await
+    .map_err(|_| "planner task failed".to_owned())?
+}
+
+#[tauri::command]
+async fn add_planner_goal(
+    state: State<'_, SharedRuntime>,
+    goal: app_core::planner_state::Goal,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.add_planner_goal(goal)).await
+}
+
+#[tauri::command]
+async fn remove_planner_goal(
+    state: State<'_, SharedRuntime>,
+    id: app_core::planner_state::GoalId,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.remove_planner_goal(id)).await
+}
+
+#[tauri::command]
+async fn move_planner_goal(
+    state: State<'_, SharedRuntime>,
+    id: app_core::planner_state::GoalId,
+    index: usize,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.move_planner_goal(id, index)).await
+}
+
+#[tauri::command]
+async fn set_planner_sources(
+    state: State<'_, SharedRuntime>,
+    sources: app_core::planner_state::Sources,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.set_planner_sources(sources)).await
+}
+
+#[tauri::command]
+async fn set_planner_scoring(
+    state: State<'_, SharedRuntime>,
+    scoring: app_core::planner_state::Scoring,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.set_planner_scoring(scoring)).await
+}
+
+#[tauri::command]
+async fn set_planner_economy(
+    state: State<'_, SharedRuntime>,
+    economy: app_core::planner_state::Economy,
+) -> Result<PlannerView, String> {
+    change_planner(state, move |core| core.set_planner_economy(economy)).await
 }
 
 /// Assemble the GitHub-safe report text only (used by "Copy diagnostics").
@@ -1909,6 +1982,11 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
     let paths = resolve_local_paths(&app_data);
     let setup = read_setup_status(&paths.setup).map_err(std::io::Error::other)?;
     let mut core = AppCore::open(&paths.database)?;
+    // The planner's own file (F3). A failure leaves the planner off and shows on its
+    // freshness row; TennoScope starts either way.
+    if let Err(error) = core.open_planner(&app_data) {
+        log::warn!("planner file not opened: {error}");
+    }
     let live_prices = MarketPriceCache::new();
     core.set_live_prices(live_prices.clone());
     Ok(Arc::new(Mutex::new(Runtime {
@@ -2418,6 +2496,12 @@ pub fn run() {
             get_view,
             get_planner_view,
             get_economy_view,
+            add_planner_goal,
+            remove_planner_goal,
+            move_planner_goal,
+            set_planner_sources,
+            set_planner_scoring,
+            set_planner_economy,
             get_setup_status,
             get_preferences,
             set_mastery_marks,

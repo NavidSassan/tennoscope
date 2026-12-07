@@ -49,6 +49,7 @@ const viewLabel: Record<PlanView, string> = { sets: 'Sets', relics: 'Relics', re
 
 const sourceLabel: Record<SourceId, string> = {
   inventory: 'Inventory',
+  planner: 'Planner file',
   catalog: 'Item catalog',
   public_export: 'Public Export',
   drop_tables: 'Drop tables',
