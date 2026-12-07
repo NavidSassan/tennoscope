@@ -390,6 +390,48 @@ fn a_correction_only_row_is_known_not_a_legacy_foundry_guess() {
     assert_eq!(inputs.holdings.building(VASTO_BARREL), 0);
 }
 
+/// "Farm these" is for relics you hold none of; a held one is on the crack list above it. On
+/// the real account the tab said to crack Neo A16 next and, beside it, to farm Neo A16 next.
+#[test]
+fn a_relic_you_hold_is_cracked_not_farmed() {
+    // Axi C13 drops the Bronco Prime Barrel and has current missions in the drop tables.
+    const AXI_C13: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze";
+    let read = |name: &str| std::fs::read(fixture(name)).expect(name);
+    let graph = Arc::new(
+        ItemGraph::from_exports(Exports {
+            catalog: &read("fixture-catalog.json"),
+            relics: &read("fixture-relics.json"),
+            recipes: None,
+            drop_tables: Some(&read("fixture-drop-tables.json")),
+        })
+        .expect("graph"),
+    );
+    let farm_names = |held: Vec<InventoryEntry>| {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut core = AppCore::in_memory().expect("core");
+        core.open_planner(dir.path()).expect("planner");
+        let rows = InventorySnapshot::coherent(held).expect("coherent");
+        let meta = SnapshotMeta::fake("synced").expect("meta");
+        record(&mut core, &meta, &rows, &AccountRecord::default()).expect("recorded");
+        core.set_item_graph(Arc::clone(&graph));
+        let view = serde_json::to_value(core.planner_view().expect("view")).expect("json");
+        let farm = view["relics"]["farm"].as_array().expect("farm").clone();
+        assert!(farm.iter().all(|relic| relic["held"] == 0), "{farm:?}");
+        farm.iter()
+            .map(|relic| relic["name"].as_str().expect("name").to_owned())
+            .collect::<Vec<_>>()
+    };
+    let traces = || entry(TRACES, "Void Traces", Category::Resource, 1);
+    let without = farm_names(vec![traces()]);
+    assert!(without.contains(&"Axi C13".to_owned()), "{without:?}");
+    let with = farm_names(vec![
+        traces(),
+        entry(AXI_C13, "Axi C13 Intact", Category::Relic, 1),
+    ]);
+    assert!(!with.contains(&"Axi C13".to_owned()), "{with:?}");
+    assert_eq!(with.len() + 1, without.len());
+}
+
 #[test]
 fn the_tab_gets_computed_sections_in_the_shape_it_is_tested_against() {
     let dir = tempfile::tempdir().expect("dir");
