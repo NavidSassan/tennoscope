@@ -68,4 +68,5 @@ export const NETWORK_HOSTS: readonly NetworkHost[] = [
   { host: 'github.com', purpose: 'Update checks', feature: 'Updates' },
   { host: 'content.warframe.com', purpose: "DE's public recipe export: credits and build times, at most daily", feature: 'Item graph' },
   { host: 'drops.warframestat.us', purpose: 'Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily', feature: 'Item graph' },
+  { host: 'wiki.warframe.com', purpose: "An item's acquisition text where no structured source exists; cached on your device and refreshed after about two weeks", feature: 'Planner routes' },
 ] as const
