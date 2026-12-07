@@ -9,6 +9,7 @@ const backend = vi.hoisted(() => ({
   setMarketPresence: vi.fn(), createOrder: vi.fn(), updateOrder: vi.fn(),
   getVersionInfo: vi.fn(), updateCheck: vi.fn(), updateDownloadAndInstall: vi.fn(),
   getPreferences: vi.fn(), setMasteryMarks: vi.fn(),
+  getMasteryReport: vi.fn(async () => ({ state: 'needs_full' })),
 }))
 const overlay = vi.hoisted(() => ({
   showRewardOverlay: vi.fn(),

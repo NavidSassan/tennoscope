@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import type { MasteryReport } from './progression'
 
 export type HealthState = 'ready' | 'idle' | 'degraded' | 'failed'
 export interface BackendHealth { state: HealthState; message: string; last_success: string | null }
@@ -87,6 +88,7 @@ export interface KioskView {
 }
 
 export const getView = () => invoke<AppView>('get_view')
+export const getMasteryReport = () => invoke<MasteryReport>('get_mastery_report')
 export const getKioskView = () => invoke<KioskView | null>('get_kiosk_view')
 export const refreshInventory = () => invoke<AppView>('refresh_inventory')
 export const refreshPrices = (ids: string[]) => invoke<AppView>('refresh_prices', { itemIds: ids })

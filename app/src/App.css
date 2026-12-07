@@ -238,6 +238,28 @@
 .band-label { display: block; margin-top: var(--step); font-family: var(--face-register); font-size: .62rem; letter-spacing: .15em; text-transform: uppercase; color: var(--platinum-dim); }
 .band-note { margin: var(--hair) 0 0; color: var(--platinum-deep); font-size: .72rem; }
 
+/* F11 mastery progress: the same certificate band and ruled register, in three readings. A
+   figure the evidence only bounds is struck with its bound ("≤", "≥"), never rounded to a guess. */
+.progress-report { display: grid; gap: var(--course); }
+.assay-band.progress-band { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.band-figure.progress-figure { font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1; }
+.progress-note { margin: 0; color: var(--platinum-deep); font-size: .76rem; }
+.progress-note time { color: var(--platinum-dim); cursor: help; }
+.progress-report details { border-bottom: 1px solid var(--rule); padding-bottom: var(--step); }
+.progress-report summary {
+  padding: var(--step) 0; cursor: pointer;
+  font-family: var(--face-register); font-size: .64rem; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--platinum);
+}
+.progress-table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.progress-table th, .progress-table td { padding: .32rem var(--step) .32rem 0; border-top: 1px solid var(--rule); text-align: left; }
+.progress-table thead th { font-family: var(--face-register); font-size: .58rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--platinum-deep); }
+.progress-table tbody th { font-weight: 400; color: var(--platinum); }
+.progress-table td { color: var(--platinum-dim); }
+.progress-table small { color: var(--platinum-deep); }
+.progress-list { margin: var(--step) 0 0; padding-left: 1.1rem; color: var(--platinum-dim); font-size: .8rem; line-height: 1.6; }
+.progress-list b { color: var(--platinum); font-weight: 600; }
+
 /* register */
 
 .register { display: grid; gap: var(--course); }

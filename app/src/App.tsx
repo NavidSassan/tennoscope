@@ -51,6 +51,7 @@ import { reportBlockVisible } from './reportable'
 import { AccessSelector } from './AccessSelector'
 import { accessMode } from './access'
 import { EmptyState } from './EmptyState'
+import { MasteryReportPanel } from './MasteryReport'
 import { PlannerPage } from './PlannerPage'
 import { sourcesRevision } from './planner'
 
@@ -522,7 +523,7 @@ function App() {
           })
         }} onSell={ordersSell} onUpdate={ordersUpdate} ordersBusy={ordersBusy}/>}
         {page === 'planner' && <PlannerPage snapshotAt={view.collection.snapshot?.observed_at ?? null} sourcesRevision={sourcesRevision([view.health.catalog, view.health.collection_prices])} snapshotOnly={effectiveMode !== 'full'}/>}
-        {page === 'mastery' && <MasteryPage view={view} onSell={ordersSell} onUpdate={ordersUpdate} ordersBusy={ordersBusy}/>}
+        {page === 'mastery' && <MasteryPage view={view} accessMode={effectiveMode} onSell={ordersSell} onUpdate={ordersUpdate} ordersBusy={ordersBusy}/>}
         {page === 'rewards' && <RewardPage view={view} effectiveMode={effectiveMode}/>}
         {page === 'orders' && <OrdersView
           account={view.market_account}
@@ -836,7 +837,7 @@ const masterySortOptions: Array<{ value: MasterySort; label: string }> = [
   { value: 'category-asc', label: 'Category' },
 ]
 
-function MasteryPage({ view, onSell, onUpdate, ordersBusy }: { view: AppView; onSell: SellHandler; onUpdate: UpdateHandler; ordersBusy: boolean }) {
+function MasteryPage({ view, accessMode, onSell, onUpdate, ordersBusy }: { view: AppView; accessMode: AccessMode | null; onSell: SellHandler; onUpdate: UpdateHandler; ordersBusy: boolean }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ItemCategory | 'all'>('all')
   const [sort, setSort] = useState<MasterySort>('arsenal-first')
@@ -869,6 +870,8 @@ function MasteryPage({ view, onSell, onUpdate, ordersBusy }: { view: AppView; on
       <h1 id="mastery-title" className="mark">Mastery</h1>
       <p className="prose">Every piece of masterable equipment this account has yet to master: rank what it holds, find what it has never held.</p>
     </div>
+
+    <MasteryReportPanel accessMode={accessMode} syncedAt={view.collection.snapshot?.observed_at}/>
 
     {!available
       ? <EmptyState title="Mastery needs an inventory read under Full access" detail="Refresh the inventory once under Full access. Companion and Overlay show the saved snapshot only."/>

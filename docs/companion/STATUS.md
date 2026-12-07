@@ -1331,9 +1331,26 @@ rank 30 with the mastered flag set) now gives exactly 12,000.
 
 **Open**
 
-- Release acceptance: the crate has no production caller yet. Wiring: a Tauri command reading `PlannerState::latest_sync()` (F3) and the catalog (F1), and the
-  mastery tab UI. This waits for F1, F2 and F3 to reach feat/planner. Until then the crate reads
-  WFCD JSON itself and takes a plain `Account`.
+- Wiring (branch `feat/planner-f11-wiring` on integration 0c1671a): `progression::from_sync`
+  reads F3's `SyncView`. `AppCore::mastery_inputs` takes the latest sync F7's
+  `record_planner_sync` stored and F1's graph under the app lock; `app_core::mastery_report`
+  builds the catalog from the graph's items and computes after the lock. The Tauri command
+  `get_mastery_report` returns `needs_full`, `no_planner_file`, `no_sync`, `no_graph` or
+  `ready{observed_at, report}`.
+  - Access: F11's lowest mode is Full (requirements.md:30 and :46). Below Full it returns
+    `needs_full` without reading anything, and it checks the mode again after building, so a
+    downgrade mid-read hides the report too. The UI drops a load still in flight when the mode
+    changes.
+  - Freshness: F11 never syncs or polls. The tab says "From the inventory read <age>. This tab
+    doesn't sync" and reloads on a new sync or a mode change. While F1's graph loads it offers
+    "Try again".
+  - Mastery tab: the rank band, the per-source table, "level these", the star chart, Kuva/Tenet/Coda
+    with progenitors, Archon shards, Incarnon, Helminth, intrinsics and quests. XP that is only
+    bounded shows as "≤"/"≥"; unknown shows as a dash. Proven XP past the next threshold reads
+    "MR n test unlocked". Checked rendered on the eyes report through a Vite harness.
+- `PlannerState::open_read_only` (reviewer-approved, 852acfc on local branch
+  `wip/f11-wiring-pre-0c1671a`) is not on the wiring branch: the report reads through AppCore's
+  handle and never opens the file itself, so nothing would call it.
 - F2 decodes the four approved sections (quests, nemesis roll, Incarnon, installed shards) in its
   own commit. Until then those show as unknown.
 - Junctions: F2 should keep Steel Path state per junction (`NodeProgress`). A plain tag list
