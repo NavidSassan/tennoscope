@@ -62,8 +62,8 @@ export function ResetsContent({ report }: { report: ResetsReport }) {
       </li>)}</ul>
     </section>}
 
-    {/* An unknown balance stays under Buy now; a known shortfall does not. */}
-    {([['buy-title', 'Buy now with what you hold', buyNow.filter(b => b.affordable !== false)], ['short-title', 'On sale, not enough held', buyNow.filter(b => b.affordable === false)]] as const).map(([id, title, rows]) => rows.length > 0 && <section key={id} aria-labelledby={id}>
+    {/* "With what you hold" is a claim about a known balance: an unknown one and a known shortfall each get their own list. */}
+    {([['buy-title', 'Buy now with what you hold', buyNow.filter(b => b.affordable === true)], ['unknown-title', 'On sale, balance not known', buyNow.filter(b => b.affordable === null)], ['short-title', 'On sale, not enough held', buyNow.filter(b => b.affordable === false)]] as const).map(([id, title, rows]) => rows.length > 0 && <section key={id} aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
       <ul className="reset-list">{rows.map(b => <li key={`${b.vendor}${b.path}`} className="buy-row">
         <span className="reset-title">{b.name} <small>{b.vendor}</small></span>
