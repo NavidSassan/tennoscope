@@ -19,6 +19,8 @@ members = [
   "crates/planner-state",
   "crates/source-planner",
   "crates/progression",
+  "crates/planner-state",
+  "crates/relic-planner",
   "crates/warframe-acquisition",
   "crates/warframe-domain",
   "crates/warframe-market",
