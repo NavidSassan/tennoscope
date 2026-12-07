@@ -1,5 +1,4 @@
 {
- "plan_unavailable": null,
  "goals_available": true,
  "goals": [
   {
@@ -1225,6 +1224,7 @@
   ],
   "hidden_by_sources": 0
  },
+ "plan_unavailable": null,
  "foundry": {
   "available": true,
   "builds_known": true,
@@ -1324,6 +1324,7 @@
     }
    ]
   }
+ },
  "mods": {
   "available": true,
   "missing": [
@@ -1760,6 +1761,7 @@
   ],
   "equipped_unknown": 0,
   "observed_at": 1796583274
+ },
  "wishlist": {
   "available": false,
   "active": false,

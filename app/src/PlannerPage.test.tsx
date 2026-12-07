@@ -18,7 +18,6 @@ vi.mock('./nowFeed', async importOriginal => ({
   ...await importOriginal<typeof import('./nowFeed')>(),
   getNowFeed: vi.fn(() => Promise.resolve({ entries: [], freshness: { fetchedAt: null, dataAt: null, offline: true }, state: 'unavailable', unavailable: 'no_sync' })),
 }))
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
 
 import fixture from './planner.fixture.json'
 import { PLAN_ROWS, PlannerPage } from './PlannerPage'
@@ -112,6 +111,8 @@ describe('views', () => {
     expect(button).toHaveTextContent('–Foundry')
     await userEvent.click(button)
     expect(within(screen.getByRole('region', { name: 'Foundry' })).getByRole('heading', { level: 2 })).toHaveTextContent('Foundry plan not computed yet')
+  })
+
   it('opens the mods view on the augments for your Warframes, counted on its button', async () => {
     await open()
     const button = screen.getByRole('button', { name: 'Mods' })
