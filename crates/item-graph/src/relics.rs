@@ -66,7 +66,11 @@ pub struct Relic {
     pub source: RelicSource,
     /// In the order the Intact table lists them.
     pub rewards: Vec<RelicReward>,
-    /// Where the relic itself drops, best chance first (from the Intact entry).
+    /// WFCD's raw drop locations for the relic, best chance first (from the Intact entry). They
+    /// can be stale: they are not current farm routes, and a vaulted relic may still list some.
+    /// For current routes use [`crate::ItemGraph::sources`] on [`Self::drop_path`]: with the
+    /// official drop tables it returns only their mission and bounty records, and these
+    /// locations stand in only when the tables are absent.
     pub locations: Vec<Location>,
 }
 
