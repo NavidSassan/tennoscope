@@ -4,6 +4,7 @@ members = [
   "crates/app-core",
   "crates/completion",
   "crates/item-graph",
+  "crates/foundry",
   "crates/local-store",
   "crates/now-feed",
   "crates/planner-state",

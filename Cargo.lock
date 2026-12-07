@@ -1658,6 +1658,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "foundry"
+version = "0.14.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "futures-channel"
 version = "0.3.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"

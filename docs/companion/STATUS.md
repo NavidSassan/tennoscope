@@ -1058,3 +1058,52 @@ XWayland window (live result on Hyprland 0.49.0; review-notes amendment 6).
   (`foundry::card`) to `Plan` once they are merged (APIs agreed in their threads). The Python
   overlay still has to read `overlay-feed.json` (a change in Dominik's repo, not made here). Live
   check of the Foundry close on a real log. The host forms are still synthetic.
+
+## F10: Foundry manager
+
+2026-12-06, branch `feat/planner-f10-foundry`. New crate `crates/foundry` plus
+`app/src/foundry.ts` and `app/src/FoundryPanel.tsx`. Not wired into app-core yet: F1–F4 and F6 are
+unmerged, so the crate takes mirror input types (`input.rs`) that match their agreed shapes field
+for field. Wiring is a conversion done on rebase.
+
+- **Done.** `foundry::view(&FoundryInput) -> FoundryView` lists:
+  - builds in the Foundry (F2/F3 `FoundryBuild`), named by recipe result, ready ones first;
+  - next builds split into `ready` and `blocked`, each with what to start (unbuilt components,
+    then the main blueprint);
+  - the total resource shortfall (plan.py `resource_shortfall`, same scope: all parts held, plus
+    one part away with progress), each with F6's farm line;
+  - a credit shortfall against the wallet;
+  - "the next three missions cover X", a greedy plan over F6 farm routes weighted by the share of
+    each shortage a run covers, with the blocked sets it unblocks.
+  `foundry::card` (READY / BUILD NOW / NEED RES. / FARM, at most 4 rows of 60 characters) and
+  `foundry::orbiter_line` feed F9. `FoundryPanel` is F7's fifth Planner view, and it opens with a
+  one-line answer.
+- **Spec over reference.** Readiness counts credits and the resources of component sub-builds; plan.py
+  leaves out both. So the eyes DB's `ready_now` (Garuda, Sarofang Prime) can differ once F4 feeds
+  real data.
+- **Amendment 2.** No desktop notification. A ready build shows in the tab and on the overlay
+  cards. Readiness is recomputed from `completes_at_ms` on the caller's clock, so it never needs an
+  inventory refresh.
+- **Unknown vs empty.** `builds_known = false` when the sync didn't carry `PendingRecipes`, and an
+  unknown wallet never blocks a build (`credits_short: null`).
+- **Review round 1 fixes.**
+  - A set whose part is still in the Foundry goes to `waiting` with `awaiting` parts (claim or
+    time left), never to "start". This needs F4's new `SetProgress.awaiting` (requested).
+  - Every surface names the component to start ("Garuda Systems"), not the set.
+  - Mission `unblocks` shares stock, expected yield and wallet between blocked sets.
+    `ready_together = false` marks ready sets that compete for stock as a choice.
+  - The tab shows "credits needed, balance unknown" when the wallet is unknown.
+- **Review round 2 fixes.**
+  - A waiting set still offers its components held as blueprints (never the main blueprint)
+    when its resources and credits cover it.
+  - When the startable sets compete for stock (`ready_together = false`), the card, the Orbiter
+    line and the headline show one set's starts plus "(or N more)".
+- **Review round 3 fixes.**
+  - The Foundry runs one build per recipe at a time, claimed or not
+    (wiki.warframe.com/w/Foundry#Forging). A recipe in the timer list or in F4's `awaiting` is
+    never an immediate start; a later copy (Akbronco's second Bronco Prime) becomes an awaited
+    part. Repeated recipes are suggested once.
+  - The tab's waiting row uses the same affordability check as the card and shows the shortage
+    instead of "start".
+- **Open.** Wire `PlannerView.foundry` in app-core (F7), F9's card hook, and a parity run on the
+  eyes DB once F4 lands.
