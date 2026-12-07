@@ -153,6 +153,8 @@ pub struct Recipe {
     pub build_secs: Option<u32>,
     /// How many one build yields.
     pub quantity: Option<u32>,
+    /// DE's `consumeOnUse`: whether a build uses the blueprint up. None for a WFCD-only recipe.
+    pub consume_on_use: Option<bool>,
     /// Every ingredient once, with its total count, in the export's order.
     pub ingredients: Vec<Ingredient>,
     pub origin: Origin,
@@ -448,6 +450,7 @@ impl ItemGraph {
                         credits: recipe.build_price,
                         build_secs: recipe.build_time,
                         quantity: recipe.num,
+                        consume_on_use: recipe.consume_on_use,
                         ingredients,
                         origin: Origin::De,
                     },
@@ -626,6 +629,7 @@ impl ItemGraph {
                 credits: item.build_price,
                 build_secs: item.build_time,
                 quantity: item.build_quantity,
+                consume_on_use: None,
                 ingredients,
                 origin: Origin::Wfcd,
             },

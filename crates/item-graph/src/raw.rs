@@ -115,6 +115,8 @@ pub(crate) struct DeRecipe {
     #[serde(default)]
     pub num: Option<u32>,
     #[serde(default)]
+    pub consume_on_use: Option<bool>,
+    #[serde(default)]
     pub ingredients: Vec<DeIngredient>,
 }
 
