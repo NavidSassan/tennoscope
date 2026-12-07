@@ -138,6 +138,8 @@ pub struct Wants {
     vaulted_only: HashSet<String>,
     /// Every needed part as the paths it is held as (one logical part per entry).
     groups: Vec<Vec<String>>,
+    /// The items the goal selected, parts missing or not.
+    items: Vec<String>,
 }
 
 /// Relics held, by Intact relic path: copies at Intact, Exceptional, Flawless, Radiant.
@@ -284,6 +286,7 @@ impl Wants {
         };
         let mut wants = Wants::default();
         for item in selected {
+            wants.items.push(item.path.clone());
             let last = item.missing.len() == 1;
             for part in &item.missing {
                 wants.groups.push(part.held_as.clone());
@@ -367,6 +370,12 @@ impl Wants {
     /// The path is a needed part that only vaulted relics drop: a (V) part.
     pub fn is_vaulted_only(&self, path: &str) -> bool {
         self.vaulted_only.contains(path)
+    }
+
+    /// The unfinished items the goal covers, in F4's order: also those with every part held,
+    /// which want no part and still have a build to pay for.
+    pub fn items(&self) -> impl Iterator<Item = &str> {
+        self.items.iter().map(String::as_str)
     }
 
     /// The weight of a reward path, `None` when the goal doesn't need it.

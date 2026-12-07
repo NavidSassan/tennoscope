@@ -364,6 +364,15 @@ impl SetsReport {
             .collect()
     }
 
+    /// Pending masterable items the catalog gives no parts for: a syndicate's Vaykor or Baro's
+    /// Prisma weapon, bought whole. They are no set, so [`Self::sets`] leaves them out.
+    pub fn whole_items(&self) -> impl Iterator<Item = &str> {
+        self.goals
+            .iter()
+            .filter(|goal| goal.groups.is_empty())
+            .map(|goal| goal.path.as_str())
+    }
+
     /// plan.py's resource shortfall: goals with every part held, or one part kind missing
     /// and some progress. All needs per resource summed, stock subtracted once.
     pub fn resource_shortfall(&self) -> Vec<ResourceShortfall> {

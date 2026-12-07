@@ -4,15 +4,16 @@
 //! Everything comes from F3's planner file through the shared pipeline, never from
 //! `tennoscope.sqlite3`.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use completion::State;
 use item_graph::{ItemGraph, Source, part_name};
 use now_feed::{
     AYA_PATH, Activity, ActivityDrop, DUCATS_PATH, Holdings, ItemRef, Need, Needs, RelicDrop,
     RelicInfo, RelicValue, relic_base_path,
 };
+
+use planner_state::Goal;
 
 use crate::PlanInputs;
 
@@ -43,16 +44,56 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
             }
         })
         .collect();
-    // Items with no parts at all (a Prisma weapon, a mod-like masterable) are wanted whole.
+    // A resource or a whole item weighs what the goal's least wanted part does: an offer of
+    // it is worth showing, and never outranks a part.
+    let floor = needs
+        .iter()
+        .map(|need| need.weight)
+        .filter(|weight| *weight > 0.0)
+        .fold(f64::INFINITY, f64::min);
+    let floor = if floor.is_finite() { floor } else { 1.0 };
+    let whole = |path: &str, name: String| Need {
+        path: path.to_owned(),
+        name,
+        item: None,
+        weight: floor,
+        activities: activities(graph, path),
+    };
+
+    // What the goal's builds still lack, summed over its items with the stock subtracted once:
+    // an invasion paying Fieldron is only news when Fieldron is short.
+    let in_goal: BTreeSet<&str> = inputs.wants.items().collect();
+    let mut resources: BTreeMap<&str, (&str, u64)> = BTreeMap::new();
     for set in &inputs.sets.sets {
-        if matches!(set.state, State::NotStarted) && set.parts_needed == 0 {
-            needs.push(Need {
-                path: set.path.clone(),
-                name: set.name.clone(),
-                item: None,
-                weight: 1.0,
-                activities: activities(graph, &set.path),
-            });
+        if !in_goal.contains(set.path.as_str()) {
+            continue;
+        }
+        for resource in &set.build_resources {
+            resources
+                .entry(&resource.path)
+                .or_insert((&resource.name, 0))
+                .1 += resource.needed;
+        }
+    }
+    for (path, (name, needed)) in resources {
+        if needed > u64::from(inputs.holdings.quantity(path)) {
+            needs.push(whole(
+                path,
+                graph.name_of(path).unwrap_or_else(|| name.to_owned()),
+            ));
+        }
+    }
+
+    // Items bought or dropped whole (a syndicate's Vaykor, Baro's Prisma weapon) have no parts,
+    // so the item is the need. They belong to completion, or to a goal that names one.
+    for path in inputs.sets.whole_items() {
+        let wanted = match inputs.goals.first().map(|entry| &entry.goal) {
+            None | Some(Goal::Completion | Goal::MaxValue) => true,
+            Some(Goal::Target { item }) => item.as_str() == path,
+            Some(Goal::NextOfType { .. }) => false,
+        };
+        if wanted && let Some(name) = graph.name_of(path) {
+            needs.push(whole(path, name));
         }
     }
 
