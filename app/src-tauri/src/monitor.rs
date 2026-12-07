@@ -428,6 +428,71 @@ pub(crate) fn inventory_log_path(pid: u32) -> Option<PathBuf> {
     inventory_log_path_at(Path::new("/proc"), pid)
 }
 
+/// How long the monitor reuses a process discovery, and how often it looks again for a log it
+/// has not found.
+///
+/// Discovery reads every process's `comm` and the game's whole memory map. At the loop's 100 ms
+/// that was about 10,700 reads and 3.8 MB a second, 5 to 6 % of a core for as long as the game
+/// ran (measured 2026-12-07). The game appearing or exiting two seconds later than it did is
+/// not something the player can see; the log tail itself is still read every poll.
+const DISCOVERY_INTERVAL: Duration = Duration::from_secs(2);
+
+/// A value computed at most once per interval and reused in between.
+struct Paced<T> {
+    interval: Duration,
+    held: Option<(Instant, T)>,
+}
+
+impl<T: Clone> Paced<T> {
+    const fn new(interval: Duration) -> Self {
+        Self {
+            interval,
+            held: None,
+        }
+    }
+
+    fn get(&mut self, now: Instant, compute: impl FnOnce() -> T) -> T {
+        if let Some((at, value)) = &self.held
+            && now.saturating_duration_since(*at) < self.interval
+        {
+            return value.clone();
+        }
+        let value = compute();
+        self.held = Some((now, value.clone()));
+        value
+    }
+}
+
+/// The EE.log path of the process being watched. A found path is kept for that process, since
+/// a running game does not move its log; a missing one is looked for once per interval.
+struct LogPathCache {
+    retry: Duration,
+    held: Option<(u32, Instant, Option<PathBuf>)>,
+}
+
+impl LogPathCache {
+    const fn new(retry: Duration) -> Self {
+        Self { retry, held: None }
+    }
+
+    fn get(
+        &mut self,
+        pid: u32,
+        now: Instant,
+        resolve: impl FnOnce(u32) -> Option<PathBuf>,
+    ) -> Option<PathBuf> {
+        if let Some((held_pid, at, path)) = &self.held
+            && *held_pid == pid
+            && (path.is_some() || now.saturating_duration_since(*at) < self.retry)
+        {
+            return path.clone();
+        }
+        let path = resolve(pid);
+        self.held = Some((pid, now, path.clone()));
+        path
+    }
+}
+
 /// On Windows the game writes to its own `%LOCALAPPDATA%`, so there is no prefix to discover and
 /// the PID is not needed, but the signature is shared with the Wine path, which does need it.
 #[cfg(windows)]
@@ -1487,12 +1552,15 @@ pub(crate) fn run(
     // directly. The closed-set match is its own detector: only the reward screen yields four names
     // from this squad's relic pool.
 
+    let mut discovery = Paced::new(DISCOVERY_INTERVAL);
+    let mut log_paths = LogPathCache::new(DISCOVERY_INTERVAL);
     while generation.is_current() {
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs();
-        let discovered = procfs.discover();
+        let polled_at = Instant::now();
+        let discovered = discovery.get(polled_at, || procfs.discover());
         let confirmed_process = confirmed_process_observation(&discovered);
         let process_replaced = confirmed_process.is_some_and(|current| {
             process_was_replaced(
@@ -1539,7 +1607,7 @@ pub(crate) fn run(
             }
             Err(error) => (MonitorInput::error(now, error), Vec::new()),
             Ok(Some(process)) => {
-                let path = inventory_log_path(process.pid());
+                let path = log_paths.get(process.pid(), polled_at, inventory_log_path);
                 // This process's own resolution, never the last one another process left.
                 feed_game.set(Some((process.pid(), path.clone())));
                 if monitor_path_changed(tracked_resolution.as_ref(), process.pid(), path.as_deref())
@@ -2948,6 +3016,59 @@ pub fn spawn_generation_worker(
 
 #[cfg(test)]
 mod tests {
+    /// The monitor asked `/proc` about every process ten times a second (about 10,700 reads and
+    /// 3.8 MB a second on the player's machine, 5 to 6 % of a core while the game ran). A
+    /// discovery is now reused for its interval.
+    #[test]
+    fn a_process_discovery_is_reused_within_its_interval() {
+        let start = Instant::now();
+        let mut scans = 0;
+        let mut paced = super::Paced::new(Duration::from_secs(2));
+        let mut scan = |now: Instant| {
+            paced.get(now, || {
+                scans += 1;
+                scans
+            })
+        };
+        assert_eq!(scan(start), 1);
+        assert_eq!(scan(start + Duration::from_millis(100)), 1);
+        assert_eq!(scan(start + Duration::from_millis(1_999)), 1);
+        // The interval is over: scan again, and hold that answer in turn.
+        assert_eq!(scan(start + Duration::from_secs(2)), 2);
+        assert_eq!(scan(start + Duration::from_millis(3_900)), 2);
+        assert_eq!(scan(start + Duration::from_secs(4)), 3);
+    }
+
+    /// A process's EE.log does not move: once found it is not looked for again. A log not
+    /// found yet is looked for once per interval, and another process starts over.
+    #[test]
+    fn a_found_log_path_is_kept_for_its_process() {
+        let start = Instant::now();
+        let later = |ms: u64| start + Duration::from_millis(ms);
+        let mut looks: Vec<u32> = Vec::new();
+        let mut cache = super::LogPathCache::new(Duration::from_secs(2));
+        let mut answer: Option<PathBuf> = None;
+        let mut path = |pid: u32, now: Instant, answer: &Option<PathBuf>| {
+            cache.get(pid, now, |pid| {
+                looks.push(pid);
+                answer.clone()
+            })
+        };
+        // Not found: asked again only after the interval.
+        assert_eq!(path(7, later(0), &answer), None);
+        assert_eq!(path(7, later(100), &answer), None);
+        answer = Some(PathBuf::from("/prefix/EE.log"));
+        assert_eq!(path(7, later(1_900), &answer), None);
+        assert_eq!(path(7, later(2_000), &answer), answer);
+        // Found: never asked again for this process, however long it runs.
+        assert_eq!(path(7, later(60_000), &answer), answer);
+        // Another process is another prefix: asked at once.
+        let other = Some(PathBuf::from("/other/EE.log"));
+        assert_eq!(path(9, later(60_100), &other), other);
+        assert_eq!(path(9, later(60_200), &other), other);
+        assert_eq!(looks, [7, 7, 9]);
+    }
+
     use super::*;
     use local_store::SnapshotMeta;
     use std::sync::Mutex as StdMutex;

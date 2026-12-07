@@ -2121,3 +2121,22 @@ the code afterwards; the others are the audit's and still to verify.
 - **Open, the player's call:** F5 refines by the best chance per trace, as relics.py does, which
   is often Flawless. It never takes a vaulted relic straight to Radiant because traces are
   plentiful. The fissure ranking in the now feed still values a relic as held.
+
+## Ground rule (under 1 % CPU): the monitor no longer rescans /proc every poll (2026-12-07, local)
+
+- Measured on the player's machine while he played: the `game-monitor` thread made about 10,700
+  read calls and read 3.8 MB a second, 5 to 6 % of a core. Every 100 ms poll ran
+  `LinuxProc::discover` (every process's `comm`, then the game's `maps`) and
+  `inventory_log_path` (the game's `environ`, `exe` and `maps` again). The loop is upstream's
+  (`dc98655`), so the installed 0.14.0 does the same.
+- `monitor.rs`: a discovery is reused for `DISCOVERY_INTERVAL` (2 s), and a found EE.log path is
+  kept for its process; a path not found yet is looked for once per interval. The log tail is
+  still read every poll, so reward timing is unchanged; the game appearing or exiting is seen up
+  to 2 s later.
+- Tests: 2 unit tests in `monitor.rs` (`Paced`, `LogPathCache`).
+- Development load: the four checks and the release build were niced but ran on all 16 threads
+  and pushed the load average to 14 while the player was in a mission. They now run at the
+  lowest priority on eight threads. In the idle scheduling class the suite starved:
+  upstream's `a_size_refused_read_is_not_a_closed_screen` (`tests/reward_recognition.rs`)
+  failed once there and passed three times of three at normal class, so it is timing-sensitive
+  under load, not broken by this change.
