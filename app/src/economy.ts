@@ -49,13 +49,15 @@ export type RivenPrice = {
 
 export type CacheAge = { fetched_unix: number; age_secs: number; stale: boolean }
 
+export type SellState = 'ready' | 'no_planner_file' | 'planner_unreadable' | 'no_sync' | 'no_graph'
+
 /** `app_core::EconomyView`, the Orders page's Economy section (F13). */
 export type EconomyView = {
   mode: EconomyMode
   settings_stored: boolean
   plat_per_run: number | null
   sell: {
-    state: 'ready' | 'waiting_for_completion'
+    state: SellState
     list: SellList | null
     liquidity: Record<string, RowLiquidity>
   }
@@ -65,6 +67,17 @@ export type EconomyView = {
 }
 
 export const getEconomyView = () => invoke<EconomyView>('get_economy_view')
+/** F7's planner command stores G4; the planner view it answers with is not needed here. */
+export const setEconomyMode = (economy: EconomyMode) => invoke<unknown>('set_planner_economy', { economy })
+export const setBuyPlatPerRun = (plat: number | null) => invoke<void>('set_buy_plat_per_run', { plat })
+
+/** Why there is no sell list yet, said as what the player can do about it. */
+export const SELL_WAITING: Record<Exclude<SellState, 'ready'>, string> = {
+  no_planner_file: 'The planner file is not open, so there are no goals to keep copies for. Until it is, no copy can honestly be called spare.',
+  planner_unreadable: 'The planner file could not be read, so no copy can honestly be called spare. Restart TennoScope; Diagnostics says why.',
+  no_sync: 'No inventory sync is stored in the planner yet. The sell list appears after the next sync.',
+  no_graph: 'Item data is still loading. The sell list appears once it knows which copies your unbuilt sets still need.',
+}
 
 export const MODE_LABELS: Record<EconomyMode, string> = {
   both: 'Plat and ducats',

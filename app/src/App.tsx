@@ -38,7 +38,7 @@ import { RewardCards } from './RewardCards'
 import { MetalMark } from './MetalMark'
 import { OrdersView } from './OrdersView'
 import { EconomySection } from './EconomySection'
-import { getEconomyView } from './economy'
+import { getEconomyView, setBuyPlatPerRun, setEconomyMode } from './economy'
 import { isListable, listedLabel, listedOrderFor } from './orders'
 import { SellForm, type SellHandler, type UpdateHandler } from './SellForm'
 import { atMaxRank, clampPage, collectionTotals, COLLECTION_PAGE_SIZE, hasEquipData, hasUnequippedCopy, isUnrankedUpgrade, masteryOrder, meetsMinPrice, MIN_PRICE_STEPS, pageCount, pageItems, pageNumbers, rankLabel, stackValue } from './collection'
@@ -542,7 +542,7 @@ function App() {
         />}
         {/* F13 lives on the Orders page and stays visible while unlinked: the sell list, the
             ledger and the rivens read only local data and the quote cache. */}
-        {page === 'orders' && <EconomySection load={getEconomyView}/>}
+        {page === 'orders' && <EconomySection load={getEconomyView} onMode={setEconomyMode} onRate={setBuyPlatPerRun}/>}
         {page === 'diagnostics' && <DiagnosticsPage view={view} effectiveMode={effectiveMode}/>}
         {page === 'settings' && <SettingsPage view={view} priceFloor={priceFloor} effectiveMode={effectiveMode} selectedMode={selectedMode} modeBusy={modeBusy} modeError={modeError} onSelectMode={mode => {
           setSelectedMode(mode)

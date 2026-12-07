@@ -356,3 +356,50 @@ fn parse_ctime(text: &str) -> Option<i64> {
     let days = era * 146_097 + doe - 719_468;
     Some(days * 86_400 + hour * 3_600 + minute * 60 + second)
 }
+
+/// The planner file's ledger row as the view reads it.
+impl From<&planner_state::TradeRecord> for Trade {
+    fn from(record: &planner_state::TradeRecord) -> Self {
+        let lines = |lines: &[planner_state::TradeLineRecord]| {
+            lines
+                .iter()
+                .map(|line| TradeLine {
+                    path: line.item.as_str().to_owned(),
+                    quantity: line.quantity,
+                })
+                .collect()
+        };
+        Self {
+            key: record.key.clone(),
+            observed_unix: record.observed_unix,
+            offered: lines(&record.offered),
+            received: lines(&record.received),
+            platinum_delta: record.platinum_delta,
+        }
+    }
+}
+
+impl Trade {
+    /// The row the planner file stores. Fails only on a path the file refuses, which a line
+    /// resolved through the catalog never is.
+    pub fn to_record(&self) -> Result<planner_state::TradeRecord, planner_state::PlannerError> {
+        let lines = |lines: &[TradeLine]| {
+            lines
+                .iter()
+                .map(|line| {
+                    Ok(planner_state::TradeLineRecord {
+                        item: planner_state::ItemPath::new(line.path.clone())?,
+                        quantity: line.quantity,
+                    })
+                })
+                .collect::<Result<Vec<_>, planner_state::PlannerError>>()
+        };
+        Ok(planner_state::TradeRecord {
+            key: self.key.clone(),
+            observed_unix: self.observed_unix,
+            offered: lines(&self.offered)?,
+            received: lines(&self.received)?,
+            platinum_delta: self.platinum_delta,
+        })
+    }
+}

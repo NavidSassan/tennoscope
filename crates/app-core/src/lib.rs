@@ -23,7 +23,7 @@ pub use mods_view::{catalog_from_graph, mods_view};
 
 pub use economy_view::{
     EconomyFreshness, EconomyInputs, EconomyView, LedgerRow, LedgerSection, NamedLine,
-    RivenSection, RowLiquidity, SellSection, SellState,
+    RivenSection, RowLiquidity, SellBasis, SellSection, SellState,
 };
 
 use std::path::Path;

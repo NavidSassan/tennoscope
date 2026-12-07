@@ -618,17 +618,14 @@ async fn get_planner_view(state: State<'_, SharedRuntime>) -> Result<PlannerView
     .map_err(|_| "planner view task failed".to_owned())?
 }
 
-/// The Orders page's Economy section (F13). Reads the saved collection, cached prices, the quote
-/// cache and this session's trades; never the game and never the network, so it answers in every
-/// access mode.
+/// The Orders page's Economy section (F13). Reads the plan, the planner file, cached prices, the
+/// quote cache and this session's trades; never the game and never the network, so it answers in
+/// every access mode.
 #[tauri::command]
 async fn get_economy_view(
     state: State<'_, SharedRuntime>,
-    item_graph: State<'_, Arc<item_graph::ItemGraphState>>,
 ) -> Result<app_core::EconomyView, String> {
     let shared = Arc::clone(state.inner());
-    // Still loading or failed: no allocation, so the sell list says it waits rather than guessing.
-    let graph = item_graph.graph().ok();
     tauri::async_runtime::spawn_blocking(move || {
         let runtime = shared
             .lock()
@@ -638,37 +635,33 @@ async fn get_economy_view(
             .duration_since(UNIX_EPOCH)
             .map(|since| since.as_secs())
             .unwrap_or_default();
-        // F4's allocation over the same saved collection the view counts holdings from, so
-        // spare = held - reserved compares one inventory.
-        let reserved = match graph {
-            Some(graph) => {
-                let collection = runtime
-                    .core
-                    .collection_for_reconciliation()
-                    .map_err(|_| "the economy view could not be built".to_owned())?;
-                let holdings = completion::Holdings::from_collection(&collection);
-                Some(completion::sets(&graph, &holdings).reserved())
-            }
-            None => None,
-        };
-        // The settings, ledger and rivens are F3's file, which F7's spine opens; until that is on
-        // this branch the view shows the defaults and marks the session's trades unsaved.
         runtime
             .core
-            .economy_view(&app_core::EconomyInputs {
-                reserved: reserved.as_ref(),
-                mode: None,
-                plat_per_run: None,
-                stored_trades: None,
-                session_trades: &runtime.session_trades,
-                rivens: None,
-                quotes: &quotes,
-                now_unix,
-            })
+            .planner_economy_view(&runtime.session_trades, &quotes, now_unix)
             .map_err(|_| "the economy view could not be built".to_owned())
     })
     .await
     .map_err(|_| "economy view task failed".to_owned())?
+}
+
+/// The player's plat for one farm run (F13), stored in the planner file. `None` clears it.
+#[tauri::command]
+async fn set_buy_plat_per_run(
+    state: State<'_, SharedRuntime>,
+    plat: Option<f64>,
+) -> Result<(), String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        runtime
+            .core
+            .set_buy_plat_per_run(plat)
+            .map_err(planner_error)
+    })
+    .await
+    .map_err(|_| "planner task failed".to_owned())?
 }
 
 /// F3's own errors ("the goal list needs at least one goal") are written for the player; any other
@@ -2514,6 +2507,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_view,
             mastery_report::get_mastery_report,
+            set_buy_plat_per_run,
             get_planner_view,
             get_economy_view,
             add_planner_goal,

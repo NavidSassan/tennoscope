@@ -1,12 +1,11 @@
 //! The Orders page's Economy section (F13): the sell list, liquidity, the trade ledger and rivens.
 //!
-//! Everything here is assembled from what the caller hands in plus what the core already holds
-//! (the saved collection, the daily prices, catalog ducats). Two inputs belong to other features
-//! and are explicit so this view never guesses them:
-//! - `reserved`, F4's allocation of held copies to pending items. Without it nothing can honestly
-//!   be called spare, so the sell section says it waits for the completion engine.
-//! - The planner file's settings, ledger and rivens (F3). `None` means the file is not open here;
-//!   the view then shows the defaults and says they are not saved.
+//! [`AppCore::planner_economy_view`] gathers the inputs: the sell list reads F7's `plan_inputs()`
+//! (F4's `reserved()` and the stored sync it was computed on, so spare = held − reserved counts
+//! one inventory), and the G4 setting, plat-per-run rate, ledger and rivens come from the planner
+//! file (F3). [`AppCore::economy_view`] takes them explicitly, so a missing input is shown as
+//! missing rather than guessed: without a plan nothing can honestly be called spare, and without
+//! the file the defaults are labelled unsaved.
 //!
 //! It never reaches the network: market answers come from the on-disk quote cache, with their age.
 
@@ -16,15 +15,23 @@ use economy::{
     CacheAge, EconomyMode, Holding, MarketQuoteCache, OwnedRiven, RivenPrice, SellList, Trade,
     TradeLine, price_riven, sell_list,
 };
+use planner_state::SyncView;
 use serde::Serialize;
 use warframe_domain::Category;
 
-use crate::{AppCore, AppError};
+use crate::{AppCore, AppError, PlanUnavailable};
+
+/// What the sell list is computed from: one stored sync and F4's allocation over it.
+pub struct SellBasis<'a> {
+    /// F4's `SetsReport::reserved()`: held copies per path that some pending item needs.
+    pub reserved: &'a BTreeMap<String, u32>,
+    pub sync: &'a SyncView,
+}
 
 /// What the Economy section needs from outside the core.
 pub struct EconomyInputs<'a> {
-    /// F4's `SetsReport::reserved()`: held copies per path that some pending item needs.
-    pub reserved: Option<&'a BTreeMap<String, u32>>,
+    /// The plan's sync and allocation, or why there is no plan yet.
+    pub sell: Result<SellBasis<'a>, PlanUnavailable>,
     /// The stored G4 setting; `None` when the planner file is not open.
     pub mode: Option<EconomyMode>,
     pub plat_per_run: Option<f64>,
@@ -42,8 +49,14 @@ pub struct EconomyInputs<'a> {
 #[serde(rename_all = "snake_case")]
 pub enum SellState {
     Ready,
-    /// F4's allocation was not provided.
-    WaitingForCompletion,
+    /// The planner file is not open, so there are no goals to reserve copies for.
+    NoPlannerFile,
+    /// The planner file is open but couldn't be read, so no copy can be called spare.
+    PlannerUnreadable,
+    /// No inventory sync has been stored in the planner file yet.
+    NoSync,
+    /// F1's item graph is still loading or failed, so F4 cannot allocate.
+    NoGraph,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -128,28 +141,40 @@ impl AppCore {
                 .and_then(|prices| prices.monthly_trades(name))
         };
 
-        let sell = match inputs.reserved {
-            None => SellSection {
-                state: SellState::WaitingForCompletion,
+        let sell = match &inputs.sell {
+            Err(why) => SellSection {
+                state: match why {
+                    PlanUnavailable::NoPlannerFile => SellState::NoPlannerFile,
+                    PlanUnavailable::PlannerUnreadable => SellState::PlannerUnreadable,
+                    PlanUnavailable::NoSync => SellState::NoSync,
+                    PlanUnavailable::NoGraph => SellState::NoGraph,
+                },
                 list: None,
                 liquidity: BTreeMap::new(),
             },
-            Some(reserved) => {
-                let holdings: Vec<Holding> = collection
-                    .entries()
-                    .filter(|entry| {
-                        entry.item.category == Category::PrimePart && entry.quantity > 0
-                    })
-                    .map(|entry| Holding {
-                        path: entry.item.id.catalog_path().to_owned(),
-                        name: entry.item.name.clone(),
-                        quantity: entry.quantity,
+            Ok(basis) => {
+                // Held copies from the same sync F4 allocated, summed per path (a ranked id is
+                // `<path>#<rank>`; Prime parts have none, but the sum keeps that honest).
+                let mut held: BTreeMap<&str, (String, u32)> = BTreeMap::new();
+                for (id, row) in &basis.sync.rows {
+                    if row.category != Category::PrimePart || row.quantity == 0 {
+                        continue;
+                    }
+                    let path = id.split('#').next().unwrap_or(id);
+                    held.entry(path).or_insert_with(|| (row.name.clone(), 0)).1 += row.quantity;
+                }
+                let holdings: Vec<Holding> = held
+                    .into_iter()
+                    .map(|(path, (name, quantity))| Holding {
+                        path: path.to_owned(),
+                        name,
+                        quantity,
                     })
                     .collect();
                 let ducats = |path: &str| self.ducats.as_ref().and_then(|table| table.get(path));
                 let list = sell_list(
                     &holdings,
-                    reserved,
+                    basis.reserved,
                     &ducats,
                     &|holding| price(&holding.name),
                     mode,
@@ -277,5 +302,81 @@ impl AppCore {
                 quotes: inputs.quotes.oldest(inputs.now_unix),
             },
         })
+    }
+}
+
+impl AppCore {
+    /// The Economy section with every input this core can reach: F7's plan for the sell list and
+    /// the planner file for the setting, the rate, the ledger and the rivens.
+    pub fn planner_economy_view(
+        &self,
+        session_trades: &[Trade],
+        quotes: &MarketQuoteCache,
+        now_unix: u64,
+    ) -> Result<EconomyView, AppError> {
+        let plan = self.plan_inputs();
+        let reserved = plan
+            .as_ref()
+            .map(|plan| plan.sets.reserved())
+            .unwrap_or_default();
+        let sell = match &plan {
+            Ok(plan) => Ok(SellBasis {
+                reserved: &reserved,
+                sync: &plan.sync,
+            }),
+            Err(why) => Err(*why),
+        };
+        let planner = self.planner();
+        let mode = planner
+            .map(|planner| planner.settings().map(|settings| settings.economy))
+            .transpose()?;
+        let plat_per_run = match planner {
+            Some(planner) => planner.buy_plat_per_run()?,
+            None => None,
+        };
+        let stored: Option<Vec<Trade>> = planner
+            .map(|planner| planner.trades())
+            .transpose()?
+            .map(|records| records.iter().map(Trade::from).collect());
+        // The plan already read the latest sync; read it again only when there is no plan.
+        let latest = match (&plan, planner) {
+            (Ok(_), _) | (_, None) => None,
+            (Err(_), Some(planner)) => planner.latest_sync()?,
+        };
+        let account = plan
+            .as_ref()
+            .ok()
+            .map(|plan| &plan.sync.account)
+            .or(latest.as_ref().map(|sync| &sync.account));
+        let rivens: Option<Vec<OwnedRiven>> = account
+            .and_then(|account| account.rivens.as_ref())
+            .map(|rivens| rivens.iter().map(OwnedRiven::from).collect());
+        self.economy_view(&EconomyInputs {
+            sell,
+            mode,
+            plat_per_run,
+            stored_trades: stored.as_deref(),
+            session_trades,
+            rivens: rivens.as_deref(),
+            quotes,
+            now_unix,
+        })
+    }
+
+    /// Stores one trade read from EE.log in the planner file's ledger. `Ok(false)` when the file
+    /// is not open or already holds the trade.
+    pub fn record_trade(&mut self, trade: &Trade) -> Result<bool, AppError> {
+        let Some(planner) = self.planner_mut() else {
+            return Ok(false);
+        };
+        Ok(planner.record_trade(&trade.to_record()?)?)
+    }
+
+    /// The player's plat for one farm run, which buy-against-farm weighs (F13, F6).
+    pub fn set_buy_plat_per_run(&mut self, plat: Option<f64>) -> Result<(), AppError> {
+        self.planner_mut()
+            .ok_or(AppError::PlannerUnavailable)?
+            .set_buy_plat_per_run(plat)?;
+        Ok(())
     }
 }

@@ -1,4 +1,5 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EconomyView } from './economy'
 import { EconomySection } from './EconomySection'
@@ -14,7 +15,7 @@ function view(overrides: Partial<EconomyView> = {}): EconomyView {
     mode: 'both',
     settings_stored: false,
     plat_per_run: null,
-    sell: { state: 'waiting_for_completion', list: null, liquidity: {} },
+    sell: { state: 'no_planner_file', list: null, liquidity: {} },
     ledger: { stored: false, trades: [] },
     rivens: { known: false, rows: [] },
     freshness: { prices_dump: '2026-12-06', quotes: null },
@@ -25,14 +26,55 @@ function view(overrides: Partial<EconomyView> = {}): EconomyView {
 const barrel = '/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel'
 const receiver = '/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver'
 
+const settings = { onMode: vi.fn().mockResolvedValue(undefined), onRate: vi.fn().mockResolvedValue(undefined) }
+
 describe('EconomySection', () => {
-  it('says the sell list waits for the completion engine instead of calling everything spare', async () => {
-    render(<EconomySection load={vi.fn().mockResolvedValue(view())}/>)
-    expect(await screen.findByText(/waits for the completion engine/i)).toBeTruthy()
+  it('says which input the sell list waits for instead of calling everything spare', async () => {
+    render(<EconomySection {...settings} load={vi.fn().mockResolvedValue(view())}/>)
+    expect(await screen.findByText(/planner file is not open, so there are no goals/i)).toBeTruthy()
     expect(screen.queryByRole('table', { name: 'Sell list' })).toBeNull()
-    // Unsaved settings are labelled as defaults, not presented as the player's choice.
-    expect(screen.getByText(/Plat and ducats/)).toBeTruthy()
-    expect(screen.getByText(/default, not saved/i)).toBeTruthy()
+    // Unsaved settings are labelled as defaults and cannot be changed without the file.
+    const mode = screen.getByRole('combobox', { name: 'Count value in' }) as HTMLSelectElement
+    expect(mode.value).toBe('both')
+    expect(mode.disabled).toBe(true)
+    expect(screen.getByText(/Default settings, not saved/i)).toBeTruthy()
+  })
+
+  it.each([
+    ['no_sync', /after the next sync/],
+    ['no_graph', /Item data is still loading/],
+  ] as const)('explains %s', async (state, text) => {
+    render(<EconomySection {...settings} load={vi.fn().mockResolvedValue(view({ settings_stored: true, sell: { state, list: null, liquidity: {} } }))}/>)
+    expect(await screen.findByText(text)).toBeTruthy()
+  })
+
+  it('stores a new mode and rate, then shows what the file holds', async () => {
+    const load = vi.fn()
+      .mockResolvedValueOnce(view({ settings_stored: true }))
+      .mockResolvedValueOnce(view({ settings_stored: true, mode: 'ducats' }))
+      .mockResolvedValueOnce(view({ settings_stored: true, mode: 'ducats', plat_per_run: 2.5 }))
+    render(<EconomySection {...settings} load={load}/>)
+    const mode = await screen.findByRole('combobox', { name: 'Count value in' })
+    await userEvent.selectOptions(mode, 'ducats')
+    expect(settings.onMode).toHaveBeenCalledWith('ducats')
+    await waitFor(() => expect((screen.getByRole('combobox', { name: 'Count value in' }) as HTMLSelectElement).value).toBe('ducats'))
+
+    const rate = screen.getByRole('textbox', { name: 'Plat per farm run' })
+    await userEvent.type(rate, '-1')
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true)
+    await userEvent.clear(rate)
+    await userEvent.type(rate, '2.5{Enter}')
+    expect(settings.onRate).toHaveBeenCalledWith(2.5)
+    await waitFor(() => expect((screen.getByRole('textbox', { name: 'Plat per farm run' }) as HTMLInputElement).value).toBe('2.5'))
+    expect(load).toHaveBeenCalledTimes(3)
+  })
+
+  it('reports a failed write and keeps the section', async () => {
+    const onMode = vi.fn().mockRejectedValue('the planner file is not open')
+    render(<EconomySection onMode={onMode} onRate={settings.onRate} load={vi.fn().mockResolvedValue(view({ settings_stored: true }))}/>)
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Count value in' }), 'platinum')
+    expect((await screen.findByRole('alert')).textContent).toContain('not open')
+    expect(screen.getByRole('heading', { name: 'Sell list' })).toBeTruthy()
   })
 
   it('lists spare copies with their verdict, liquidity and the yield of following it', async () => {
@@ -58,7 +100,7 @@ describe('EconomySection', () => {
         },
       },
     })
-    render(<EconomySection load={vi.fn().mockResolvedValue(ready)}/>)
+    render(<EconomySection {...settings} load={vi.fn().mockResolvedValue(ready)}/>)
     const table = await screen.findByRole('table', { name: 'Sell list' })
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows).toHaveLength(2)
@@ -68,7 +110,7 @@ describe('EconomySection', () => {
     expect(within(rows[1]).getByText('Ducats')).toBeTruthy()
     expect(within(rows[1]).getByText('No volume data')).toBeTruthy()
     expect(screen.getByText(/36p and 100 ducats/)).toBeTruthy()
-    expect(screen.queryByText(/default, not saved/i)).toBeNull()
+    expect(screen.queryByText(/Default settings, not saved/i)).toBeNull()
   })
 
   it('shows trades newest first with names, the plat delta and which are not yet saved', async () => {
@@ -81,7 +123,7 @@ describe('EconomySection', () => {
         ],
       },
     })
-    render(<EconomySection load={vi.fn().mockResolvedValue(trades)}/>)
+    render(<EconomySection {...settings} load={vi.fn().mockResolvedValue(trades)}/>)
     const ledger = await screen.findByRole('list', { name: 'Trade ledger' })
     const items = within(ledger).getAllByRole('listitem')
     expect(items[0].textContent).toContain('2 × Braton Prime Barrel')
@@ -102,7 +144,7 @@ describe('EconomySection', () => {
         ],
       },
     })
-    render(<EconomySection load={vi.fn().mockResolvedValue(rivens)}/>)
+    render(<EconomySection {...settings} load={vi.fn().mockResolvedValue(rivens)}/>)
     const table = await screen.findByRole('table', { name: 'Rivens' })
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows[0].textContent).toContain('Braton')
@@ -113,7 +155,7 @@ describe('EconomySection', () => {
   })
 
   it('reports a load failure where the section would be', async () => {
-    render(<EconomySection load={vi.fn().mockRejectedValue('the economy view could not be built')}/>)
+    render(<EconomySection {...settings} load={vi.fn().mockRejectedValue('the economy view could not be built')}/>)
     expect((await screen.findByRole('alert')).textContent).toContain('could not be built')
   })
 })

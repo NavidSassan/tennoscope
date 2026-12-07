@@ -26,6 +26,20 @@ pub struct OwnedRiven {
     pub curses: Vec<(String, i64)>,
 }
 
+/// F2's riven as the planner file stores it; the two shapes are field for field the same.
+impl From<&planner_state::Riven> for OwnedRiven {
+    fn from(riven: &planner_state::Riven) -> Self {
+        Self {
+            path: riven.path.clone(),
+            compat: riven.compat.clone(),
+            level: riven.level,
+            rerolls: riven.rerolls,
+            buffs: riven.buffs.clone(),
+            curses: riven.curses.clone(),
+        }
+    }
+}
+
 impl OwnedRiven {
     /// Veiled rivens are the `Raw…` placeholders; unveiling swaps the path.
     pub fn veiled(&self) -> bool {

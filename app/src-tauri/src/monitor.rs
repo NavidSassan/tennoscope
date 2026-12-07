@@ -1618,13 +1618,20 @@ pub(crate) fn run(
                 && let Ok(mut runtime) = shared.lock()
             {
                 for trade in trades {
-                    if !runtime
+                    if runtime
                         .session_trades
                         .iter()
                         .any(|seen| seen.key == trade.key)
                     {
-                        runtime.session_trades.push(trade);
+                        continue;
                     }
+                    // Into the planner file's ledger as it is seen; a failed write leaves the
+                    // trade in the session list, marked unsaved. Only the key is logged: the
+                    // trade holds no other player, but the line need not say what was traded.
+                    if let Err(error) = runtime.core.record_trade(&trade) {
+                        log::warn!("trade ledger: could not store {}: {error}", trade.key);
+                    }
+                    runtime.session_trades.push(trade);
                 }
             }
         }

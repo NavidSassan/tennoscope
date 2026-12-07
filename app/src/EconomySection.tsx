@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { lineLabel, MODE_LABELS, monthsLabel, quotesLabel, type EconomyView, type LedgerRow, type RivenPrice, type RivenQuote } from './economy'
+import { lineLabel, MODE_LABELS, monthsLabel, quotesLabel, SELL_WAITING, type EconomyMode, type EconomyView, type LedgerRow, type RivenPrice, type RivenQuote } from './economy'
 import { stampReading } from './freshness'
 
 /**
@@ -8,9 +8,16 @@ import { stampReading } from './freshness'
  * offline; every market figure carries its age, and anything waiting on another feature says so
  * instead of guessing.
  */
-export function EconomySection({ load }: { load: () => Promise<EconomyView> }) {
+type Settings = {
+  onMode: (mode: EconomyMode) => Promise<unknown>
+  onRate: (plat: number | null) => Promise<void>
+}
+
+export function EconomySection({ load, onMode, onRate }: { load: () => Promise<EconomyView> } & Settings) {
   const [view, setView] = useState<EconomyView | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -21,6 +28,13 @@ export function EconomySection({ load }: { load: () => Promise<EconomyView> }) {
     return () => { active = false }
   }, [load])
 
+  // A write is followed by a fresh read, so what the section shows is what the file holds.
+  const change = (write: () => Promise<unknown>) => {
+    setBusy(true)
+    setError(null)
+    write().then(load).then(setView, reason => setError(String(reason))).finally(() => setBusy(false))
+  }
+
   return <section className="page economy" aria-labelledby="economy-title">
     <div className="mark-head">
       <h2 id="economy-title" className="mark">Economy</h2>
@@ -29,10 +43,20 @@ export function EconomySection({ load }: { load: () => Promise<EconomyView> }) {
     {error && <p className="error-banner" role="alert">{error}</p>}
     {!view && !error && <p className="prose">Loading…</p>}
     {view && <>
+      <div className="economy-settings">
+        <label className="dial-slot">
+          <span>Count value in</span>
+          <select aria-label="Count value in" value={view.mode} disabled={busy || !view.settings_stored}
+            onChange={event => change(() => onMode(event.target.value as EconomyMode))}>
+            {(Object.keys(MODE_LABELS) as EconomyMode[]).map(mode => <option key={mode} value={mode}>{MODE_LABELS[mode]}</option>)}
+          </select>
+        </label>
+        <RateField key={view.plat_per_run ?? 'none'} value={view.plat_per_run} disabled={busy || !view.settings_stored}
+          onSave={plat => change(() => onRate(plat))}/>
+      </div>
       <p className="band-note" data-economy="mode">
-        Counting in: <b>{MODE_LABELS[view.mode]}</b>
-        {view.settings_stored ? '' : ' (default, not saved)'}
-        {' · '}{pricesLabel(view.freshness.prices_dump)}
+        {view.settings_stored ? '' : 'Default settings, not saved: the planner file is not open. · '}
+        {pricesLabel(view.freshness.prices_dump)}
         {' · '}{quotesLabel(view.freshness.quotes)}
       </p>
       <SellPart view={view}/>
@@ -40,6 +64,24 @@ export function EconomySection({ load }: { load: () => Promise<EconomyView> }) {
       <RivenPart rivens={view.rivens}/>
     </>}
   </section>
+}
+
+/** Plat one farm run is worth to you; buying wins only where a live price beats that many runs. */
+function RateField({ value, disabled, onSave }: { value: number | null; disabled: boolean; onSave: (plat: number | null) => void }) {
+  const [text, setText] = useState(value === null ? '' : String(value))
+  const parsed = text.trim() === '' ? null : Number(text)
+  const valid = parsed === null || (Number.isFinite(parsed) && parsed >= 0)
+  return <form className="economy-rate" onSubmit={event => {
+    event.preventDefault()
+    if (valid && parsed !== value) onSave(parsed)
+  }}>
+    <label className="dial-slot">
+      <span>Plat per farm run</span>
+      <input inputMode="decimal" aria-label="Plat per farm run" value={text} placeholder="not set"
+        disabled={disabled} aria-invalid={!valid} onChange={event => setText(event.target.value)}/>
+    </label>
+    <button type="submit" className="stamp" disabled={disabled || !valid || parsed === value}><span>Save</span></button>
+  </form>
 }
 
 function pricesLabel(dump: string | null): string {
@@ -50,10 +92,10 @@ function pricesLabel(dump: string | null): string {
 
 function SellPart({ view }: { view: EconomyView }) {
   const list = view.sell.list
-  if (view.sell.state === 'waiting_for_completion' || !list) {
+  if (view.sell.state !== 'ready' || !list) {
     return <div className="empty-state">
       <h3>Sell list</h3>
-      <p>The sell list waits for the completion engine: until it knows which copies your unbuilt sets still need, no copy can honestly be called spare.</p>
+      <p>{SELL_WAITING[view.sell.state === 'ready' ? 'no_graph' : view.sell.state]}</p>
     </div>
   }
   if (!list.rows.length) {

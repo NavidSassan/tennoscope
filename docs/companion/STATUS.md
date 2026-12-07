@@ -1520,6 +1520,25 @@ planner file as explicit inputs, which this branch does not have yet (see the wi
   The planner file (mode, rate, ledger, rivens) stays `None` here until F7's spine is on
   feat/planner; `feat/planner-f13-wiring` carries that wiring on the integration head.
 ## F14. Resets, standing and vendors
+- **Wiring (branch `feat/planner-f13-wiring`, on integration 0c1671a)**:
+  `AppCore::planner_economy_view` reads F7's `plan_inputs()`: the sell list counts holdings from
+  `plan.sync` (the stored sync F4 allocated over) minus `plan.sets.reserved()`; without a plan the
+  section names why (`no_planner_file`, `no_sync`, `no_graph`). The G4 setting, `buy_plat_per_run`,
+  the stored ledger and the account's rivens come from the planner file (`planner()`). The monitor
+  stores each new EE.log trade with `AppCore::record_trade` (INSERT OR IGNORE on the key; a failed
+  write leaves it marked unsaved and logs only the key). The G4 selector writes through F7's
+  `set_planner_economy`, the plat-per-run field through `set_buy_plat_per_run`; both are disabled
+  without the file, and each write is followed by a fresh read. Conversions live in `economy`
+  (`Trade::to_record`, `From<&TradeRecord>`, `From<&planner_state::Riven>`). Tests: 8 in
+  `app-core/tests/economy_view.rs` (two through a real planner file: mode, rate, ledger dedupe
+  against session trades, rivens), 10 vitest cases in `EconomySection.test.tsx`.
+- Network hosts: F1's `NETWORK_HOSTS` row for `api.warframe.market` names F13's reads (v2 order
+  books and riven tables, deprecated v1 `/auctions/search`), mirrored in the README.
+- Network hosts: F1 owns the access screen's single shared host list (coordinator decision).
+  F13's reads (`api.warframe.market` v2 orders/riven tables, deprecated v1 `/auctions/search`) are
+  named in the README now and get appended to F1's list on the rebase.
+
+## F14: resets, standing and vendors
 
 2026-12-06, branch `feat/planner-f14-resets`. Crate `crates/planner-resets` (fork only), plus
 `warframe_domain::{WeeklyProgress, PEPLUS_VERSION}`. Its logic is a pure function of the

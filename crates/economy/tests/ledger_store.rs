@@ -1,7 +1,7 @@
 //! The coordinator's rule, checked where it matters: on the rows the ledger actually stores.
 
 use economy::{Trade, TradeLog};
-use planner_state::{PlannerState, TradeLineRecord, TradeRecord, path_in};
+use planner_state::{PlannerState, path_in};
 use rusqlite::Connection;
 
 /// plan.py's sanitized dojo trade with its session header; the partner is `SquadmateB`.
@@ -34,25 +34,6 @@ fn resolve(name: &str) -> Option<String> {
     )
 }
 
-fn record(trade: &Trade) -> TradeRecord {
-    let lines = |lines: &[economy::TradeLine]| {
-        lines
-            .iter()
-            .map(|line| TradeLineRecord {
-                item: planner_state::ItemPath::new(line.path.clone()).unwrap(),
-                quantity: line.quantity,
-            })
-            .collect()
-    };
-    TradeRecord {
-        key: trade.key.clone(),
-        observed_unix: trade.observed_unix,
-        offered: lines(&trade.offered),
-        received: lines(&trade.received),
-        platinum_delta: trade.platinum_delta,
-    }
-}
-
 fn columns(connection: &Connection, table: &str) -> Vec<String> {
     let mut statement = connection
         .prepare(&format!(
@@ -80,7 +61,7 @@ fn the_stored_ledger_has_no_counterpart_column_or_value() {
     // Twice: the second read of the same log stores nothing new.
     for _ in 0..2 {
         for trade in &trades {
-            state.record_trade(&record(trade)).unwrap();
+            state.record_trade(&trade.to_record().unwrap()).unwrap();
         }
     }
     drop(state);
