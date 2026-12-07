@@ -172,7 +172,10 @@ describe('routeLabel', () => {
   it('reads a farm route as place, rotation, chance and runs', () => {
     expect(routeLabel({ kind: 'farm', source: 'mission', place: 'Sedna/Kappa', activity: 'Disruption', stage: null, rotation: 'C', chance: 0.0712, quantity: 1, runs: 14 })).toBe('Sedna/Kappa (Disruption), rot. C · 7% · ~14 runs')
     expect(routeLabel({ kind: 'farm', source: 'bounty', place: 'Cetus', activity: 'Level 40 - 60', stage: 'Stage 3', rotation: 'A', chance: 0.1, quantity: 1, runs: 10 })).toBe('Cetus (Level 40 - 60), Stage 3, rot. A · 10% · ~10 runs')
-    expect(routeLabel({ kind: 'farm', source: 'enemy', place: 'Kuva Guardian', activity: null, stage: null, rotation: null, chance: 0.02, quantity: 1, runs: 50 })).toBe('Kuva Guardian · 2% · ~50 runs')
+    // An enemy's chance is per kill: the estimate is in kills, never in missions.
+    expect(routeLabel({ kind: 'farm', source: 'enemy', place: 'Kuva Guardian', activity: null, stage: null, rotation: null, chance: 0.02, quantity: 1, runs: 50 })).toBe('Kuva Guardian · 2% per kill · ~50 kills')
+    // A drop location the graph could not type says its chance and guesses no count.
+    expect(routeLabel({ kind: 'farm', source: 'other', place: 'Somewhere odd', activity: null, stage: null, rotation: null, chance: 0.05, quantity: 1, runs: 20 })).toBe('Somewhere odd · 5%')
   })
 
   it('quotes the whole count, live first, the daily estimate with ~', () => {

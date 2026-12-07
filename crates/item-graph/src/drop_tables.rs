@@ -202,6 +202,13 @@ fn relic_routes(
                 .get("gameMode")
                 .and_then(Value::as_str)
                 .unwrap_or("");
+            // The tables file a node's caches as their own node, "Sabmir Cloud (Caches)" with
+            // the mode "Caches"; the node is Sabmir Cloud.
+            let node = node
+                .strip_suffix(')')
+                .and_then(|node| node.strip_suffix(mode))
+                .and_then(|node| node.strip_suffix(" ("))
+                .unwrap_or(node);
             for (rotation, name, chance) in rewards_of(mission.get("rewards")) {
                 add(
                     name,

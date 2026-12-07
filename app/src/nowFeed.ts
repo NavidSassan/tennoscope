@@ -31,17 +31,26 @@ export interface NowFeed {
 export const getNowFeed = () => invoke<NowFeed>('get_now_feed')
 export const NOW_FEED_UPDATED = 'now-feed-updated'
 
+/** `3d 4h`, `2h 5m` or `41m`. */
+function span(seconds: number): string {
+  const days = Math.floor(seconds / 86_400)
+  const hours = Math.floor((seconds % 86_400) / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  if (days > 0) return `${days}d ${hours}h`
+  if (hours > 0) return `${hours}h ${minutes}m`
+  return `${minutes}m`
+}
+
 /** `3d 4h`, `2h 5m`, `41m`, or `ending` under a minute: `now_feed::time_left`'s wording. */
 export function timeLeft(expiresAt: number | null, now: Date): string {
   if (expiresAt === null) return ''
   const left = expiresAt - Math.floor(now.getTime() / 1000)
-  if (left < 60) return 'ending'
-  const days = Math.floor(left / 86_400)
-  const hours = Math.floor((left % 86_400) / 3600)
-  const minutes = Math.floor((left % 3600) / 60)
-  if (days > 0) return `${days}d ${hours}h`
-  if (hours > 0) return `${hours}h ${minutes}m`
-  return `${minutes}m`
+  return left < 60 ? 'ending' : span(left)
+}
+
+/** How long ago `since` (unix seconds) was, in the same wording. */
+export function elapsed(since: number, now: Date): string {
+  return span(Math.max(0, Math.floor(now.getTime() / 1000) - since))
 }
 
 /** The entries still running at `now`, in the feed's order. */

@@ -1,13 +1,78 @@
 {
  "dominik": {
+  "farm Axi A21": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.6366,
+    "score": 4.5295,
+    "where": "Sedna/Berehynia (Interception), Rotation B"
+   },
+   "tool": {
+    "chance": 0.6366,
+    "score": 4.5295,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   }
+  },
+  "farm Axi A22": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.6366,
+    "score": 4.7395,
+    "where": "Sedna/Berehynia (Interception), Rotation B"
+   },
+   "tool": {
+    "chance": 0.6366,
+    "score": 4.7395,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   }
+  },
+  "farm Axi C12": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.5266,
+    "score": 3.91625,
+    "where": "Sedna/Berehynia (Interception), Rotation B"
+   },
+   "tool": {
+    "chance": 0.5266,
+    "score": 3.91625,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   }
+  },
   "farm Axi C13": {
-   "cause": "Vault rule (lead, F1): current mission drop locations (Tyana Pass, Ganymede, Miranda, Ophelia), so unvaulted and on the farm list although both WFCD files call it vaulted. Its best location is empty: relic-generation.json lists none for a relic it calls vaulted.",
+   "cause": "Vault rule (lead, F1): current mission drop locations (Tyana Pass, Ganymede, Miranda, Ophelia), so unvaulted and on the farm list although both WFCD files call it vaulted. Its best location comes from F1's sources (the official drop tables); relic-generation.json lists none for a relic it calls vaulted.",
    "ours": {
     "chance": 0.02,
     "score": 0.27,
-    "where": ""
+    "where": "Sedna/Berehynia (Interception), Rotation B"
    },
    "tool": null
+  },
+  "farm Axi D6": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.13,
+    "score": 0.82,
+    "where": "Sedna/Berehynia (Interception), Rotation B"
+   },
+   "tool": {
+    "chance": 0.13,
+    "score": 0.82,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   }
+  },
+  "farm Axi P10": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.13,
+    "score": 0.96,
+    "where": "Sedna/Berehynia (Interception), Rotation B"
+   },
+   "tool": {
+    "chance": 0.13,
+    "score": 0.96,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   }
   },
   "farm Axi S20": {
    "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
@@ -15,6 +80,19 @@
    "tool": {
     "chance": 0.3633,
     "score": 2.72475,
+    "where": "Venus/Orb Vallis (Level 50 - 60 PROFIT-TAKER - PHASE 4), Rotation C"
+   }
+  },
+  "farm Axi S21": {
+   "cause": "Farm routes are F1's sources for the Intact relic. The Profit-Taker bounty drops this relic Radiant; plan.py reads WFCD's list, which mixes the Radiant drops in, and names it.",
+   "ours": {
+    "chance": 0.6366,
+    "score": 4.47125,
+    "where": "Sedna/Berehynia (Interception), Rotation B"
+   },
+   "tool": {
+    "chance": 0.6366,
+    "score": 4.47125,
     "where": "Venus/Orb Vallis (Level 50 - 60 PROFIT-TAKER - PHASE 4), Rotation C"
    }
   },
@@ -27,12 +105,64 @@
     "where": "Sedna/Berehynia (Interception), Rotation C"
    }
   },
+  "farm Axi V14": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.3833,
+    "score": 2.4165,
+    "where": "Sedna/Berehynia (Interception), Rotation B"
+   },
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.4165,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   }
+  },
   "farm Lith A12": {
    "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
    "ours": null,
    "tool": {
     "chance": 0.24,
     "score": 1.79,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
+  "farm Lith A13": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.13,
+    "score": 0.965,
+    "where": "Mars/Olympus (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.13,
+    "score": 0.965,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
+  "farm Lith C15": {
+   "cause": "Farm routes are F1's sources for the Intact relic. The Profit-Taker bounty drops this relic Radiant; plan.py reads WFCD's list, which mixes the Radiant drops in, and names it.",
+   "ours": {
+    "chance": 0.6366,
+    "score": 4.4895,
+    "where": "Mars/Olympus (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.6366,
+    "score": 4.4895,
+    "where": "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 2), Rotation C"
+   }
+  },
+  "farm Lith G14": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.02,
+    "score": 0.24,
+    "where": "Mars/Olympus (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.02,
+    "score": 0.24,
     "where": "Venus/Vesper (Spy), Rotation B"
    }
   },
@@ -45,6 +175,19 @@
     "where": "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 2), Rotation C"
    }
   },
+  "farm Lith L8": {
+   "cause": "Farm routes are F1's sources for the Intact relic. The Profit-Taker bounty drops this relic Radiant; plan.py reads WFCD's list, which mixes the Radiant drops in, and names it.",
+   "ours": {
+    "chance": 0.6366,
+    "score": 4.31625,
+    "where": "Mars/Olympus (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.6366,
+    "score": 4.31625,
+    "where": "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 1), Rotation C"
+   }
+  },
   "farm Lith Q3": {
    "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
    "ours": null,
@@ -54,6 +197,32 @@
     "where": "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 1), Rotation C"
    }
   },
+  "farm Lith S18": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.6166,
+    "score": 4.6245,
+    "where": "Mars/Olympus (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.6166,
+    "score": 4.6245,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
+  "farm Lith S19": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.11,
+    "score": 0.825,
+    "where": "Mars/Olympus (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.11,
+    "score": 0.825,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
   "farm Lith T14": {
    "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
    "ours": null,
@@ -61,6 +230,32 @@
     "chance": 0.24,
     "score": 1.28,
     "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
+  "farm Lith V11": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.3833,
+    "score": 2.3015,
+    "where": "Mars/Olympus (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.3015,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
+  "farm Meso D8": {
+   "cause": "Farm routes are F1's sources for the Intact relic. The Profit-Taker bounty drops this relic Radiant; plan.py reads WFCD's list, which mixes the Radiant drops in, and names it.",
+   "ours": {
+    "chance": 0.4733,
+    "score": 3.27475,
+    "where": "Uranus/Ur (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.4733,
+    "score": 3.27475,
+    "where": "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 3), Rotation C"
    }
   },
   "farm Meso K8": {
@@ -99,6 +294,32 @@
     "where": "Uranus/Ur (Disruption), Rotation A"
    }
   },
+  "farm Neo C10": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.24,
+    "score": 1.98,
+    "where": "Lua/Apollo (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.24,
+    "score": 1.98,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  },
+  "farm Neo C11": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.11,
+    "score": 0.55,
+    "where": "Lua/Apollo (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.11,
+    "score": 0.55,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  },
   "farm Neo C8": {
    "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
    "ours": null,
@@ -135,12 +356,38 @@
     "where": "H\u00f6llvania/Legacyte Harvest (Legacyte Harvest), Rotation C"
    }
   },
+  "farm Neo V13": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.2733,
+    "score": 2.13975,
+    "where": "Lua/Apollo (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.2733,
+    "score": 2.13975,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  },
   "farm Neo Y1": {
    "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
    "ours": null,
    "tool": {
     "chance": 0.3833,
     "score": 2.2915,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  },
+  "farm Neo Y2": {
+   "cause": "Farm routes are F1's sources; at equal chance the earlier rotation leads. plan.py's tuple sort takes the last location by name, a later rotation at the same chance.",
+   "ours": {
+    "chance": 0.3833,
+    "score": 2.92475,
+    "where": "Lua/Apollo (Disruption), Rotation A"
+   },
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.92475,
     "where": "Uranus/Ur (Disruption), Rotation B"
    }
   }

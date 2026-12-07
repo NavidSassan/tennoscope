@@ -215,6 +215,32 @@ impl ItemGraphState {
     }
 }
 
+impl ItemGraphState {
+    /// The Planner tab's Public Export and drop-table rows, from the two caches' own records.
+    pub fn source_health(&self) -> Vec<(app_core::SourceId, app_core::BackendHealth)> {
+        use app_core::{BackendHealth, HealthState, SourceId};
+        self.freshness()
+            .sources
+            .into_iter()
+            .filter_map(|row| {
+                let source = match row.source {
+                    "public_export" => SourceId::PublicExport,
+                    "drop_tables" => SourceId::DropTables,
+                    _ => return None,
+                };
+                let state = match row.state {
+                    "ready" => HealthState::Ready,
+                    "idle" => HealthState::Idle,
+                    "degraded" => HealthState::Degraded,
+                    _ => HealthState::Failed,
+                };
+                let health = BackendHealth::new(state, row.message, row.last_success).ok()?;
+                Some((source, health))
+            })
+            .collect()
+    }
+}
+
 /// Everything the graph knows about one inventory, store, blueprint or relic path. None when it
 /// knows nothing about the path.
 pub fn lookup(graph: &ItemGraph, path: &str) -> Option<ItemLookup> {

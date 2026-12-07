@@ -292,6 +292,26 @@ fn nested_masterable_is_expanded_and_not_counted_twice() {
     assert_eq!(need.for_items, [AKMAGNUS]);
 }
 
+/// plan.py's `have_n`: a part held anywhere in the expansion is progress, also when the level
+/// above still shows nothing held. Two Magnus barrels cover both Magnus of Akmagnus, so they
+/// are no missing leaf and no top-level part, and `started` (sets.py's listing rule) stays off.
+#[test]
+fn progress_counts_parts_held_inside_an_expansion() {
+    let barrel = format!("{WP}MagnusPrimeBarrel");
+    let none = completion::sets(&graph(), &holdings(&[]));
+    let ak = none.sets.iter().find(|s| s.path == AKMAGNUS).unwrap();
+    assert_eq!(ak.progress, 0.0);
+
+    let h = holdings(&[(&barrel, row(Category::PrimePart, 2, None))]);
+    let report = completion::sets(&graph(), &h);
+    let ak = report.sets.iter().find(|s| s.path == AKMAGNUS).unwrap();
+    assert!(!ak.started);
+    assert_eq!(ak.parts_held, 0);
+    assert!(ak.missing_leaves.iter().all(|leaf| leaf.held == 0));
+    // Each Magnus is a barrel and a blueprint: half held, so half of the two Magnus count.
+    assert_eq!(ak.progress, 1.0);
+}
+
 /// An ingredient weapon's blueprint is not the weapon (Akvasto Prime on the DB copy): holding
 /// a Magnus Prime blueprint leaves both Magnus Prime missing for Akmagnus.
 #[test]

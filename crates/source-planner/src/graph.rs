@@ -59,9 +59,7 @@ pub fn facts_from_graph<'a>(
                 name,
                 sources: graph.sources(path),
                 recipes,
-                // F1's next commit adds `Item.location` (the catalog's "Location:" line for
-                // resources); the snapshot this builds on predates it.
-                location: None,
+                location: graph.item(path).and_then(|item| item.location.clone()),
                 wiki,
             };
             (path.to_owned(), facts)

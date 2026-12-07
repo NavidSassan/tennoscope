@@ -58,6 +58,26 @@ fn a_part_carries_its_graph_name_sources_and_build() {
     assert_eq!(chassis.wiki, None);
 }
 
+/// A resource has no drop list; the catalog's "Location:" line is all that says where it is.
+/// The cut fixture drops descriptions, so this is the real catalog's entry.
+#[test]
+fn a_resource_carries_the_catalogs_location_line() {
+    const OROKIN_CELL: &str = "/Lotus/Types/Items/MiscItems/OrokinCell";
+    let catalog = br#"[{"uniqueName":"/Lotus/Types/Items/MiscItems/OrokinCell","name":"Orokin Cell","category":"Misc","description":"Ancient energy cell from the Orokin era.\n\nLocation: Ceres, Saturn, and Deimos"}]"#;
+    let graph = ItemGraph::from_exports(Exports {
+        catalog,
+        relics: b"[]",
+        recipes: None,
+        drop_tables: None,
+    })
+    .unwrap();
+    let facts = facts_from_graph(&graph, [OROKIN_CELL], None);
+    assert_eq!(
+        facts[OROKIN_CELL].location.as_deref(),
+        Some("Ceres, Saturn, and Deimos")
+    );
+}
+
 #[test]
 fn a_path_the_graph_lacks_is_named_by_its_path_with_nothing_known() {
     let path = "/Lotus/Some/Unknown/Thing";

@@ -781,6 +781,44 @@ fn goal_next_of_type_takes_the_item_with_the_fewest_expected_runs() {
 }
 
 #[test]
+fn goal_next_of_type_keeps_f4_order_when_the_runs_are_equal_up_to_summation_noise() {
+    // Both guns need three parts at 11%, 11% and 25.33%, so they take the same number of runs.
+    // Summed in a different order the two floats differ in their last digit (the second comes
+    // out smaller); that noise must not move GunB ahead of GunA, which F4 lists first.
+    let relics = vec![relic(
+        "Neo T1",
+        false,
+        &[
+            ("A1", UNCOMMON),
+            ("A2", COMMON),
+            ("A3", UNCOMMON),
+            ("B1", UNCOMMON),
+            ("B2", UNCOMMON),
+            ("B3", COMMON),
+        ],
+    )];
+    let a = item("GunA", "Primary", false, &["A1", "A2", "A3"]);
+    let b = item("GunB", "Primary", false, &["B1", "B2", "B3"]);
+    let (runs_a, runs_b) = (
+        expected_runs(&a, &relics).unwrap(),
+        expected_runs(&b, &relics).unwrap(),
+    );
+    assert!(
+        runs_b < runs_a && runs_a - runs_b < 1e-9,
+        "{runs_a} {runs_b}"
+    );
+    let w = Wants::new(
+        &[a, b],
+        &Goal::NextOfType("Primary".into()),
+        Scoring::Chance,
+        &Prices::new(),
+        &relics,
+    );
+    assert_eq!(w.weight(&bp("A1")), Some(1.0));
+    assert_eq!(w.weight(&bp("B1")), None);
+}
+
+#[test]
 fn goal_next_of_type_counts_every_missing_copy() {
     // A needs two copies of a 25.33% common (~7.9 runs), B one copy of another (~3.9 runs). A
     // comes first in F4's order; with copies ignored they would tie and A would win.

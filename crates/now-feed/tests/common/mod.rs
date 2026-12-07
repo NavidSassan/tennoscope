@@ -48,6 +48,7 @@ pub fn part(path: &str, name: &str, item: (&str, &str), weight: f64) -> Need {
             name: item.1.to_owned(),
         }),
         weight,
+        resource: false,
         activities: Vec::new(),
     }
 }
@@ -58,7 +59,16 @@ pub fn whole(path: &str, name: &str, weight: f64) -> Need {
         name: name.to_owned(),
         item: None,
         weight,
+        resource: false,
         activities: Vec::new(),
+    }
+}
+
+/// A build resource the goal is short of.
+pub fn resource(path: &str, name: &str, weight: f64) -> Need {
+    Need {
+        resource: true,
+        ..whole(path, name, weight)
     }
 }
 

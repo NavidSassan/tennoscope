@@ -89,7 +89,7 @@ impl PlannerPlans {
             prices: &inputs.prices,
             synced: Some(synced),
         });
-        let side = Arc::new(PlannerSide::new(&inputs));
+        let side = Arc::new(app_core::now_inputs::now_inputs(&inputs));
         // F1 decodes EE.log's projection paths, Requiem's included.
         let graph = Arc::clone(&inputs.graph);
         let names: RelicNameFn =

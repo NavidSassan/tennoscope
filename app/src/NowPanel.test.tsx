@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({ getNowFeed: vi.fn() }))
@@ -81,8 +81,32 @@ describe('the Now panel', () => {
 
   it('says it is working from the cache when offline', async () => {
     await open(feed({ state: 'offline', freshness: { fetchedAt: NOW - 3 * 3600, dataAt: NOW - 3 * 3600, offline: true } }))
-    expect(screen.getByText(/Offline: counting down from the worldstate saved 3h 0m ago/)).toBeTruthy()
+    expect(screen.getByText(/Offline: counting down from the worldstate saved 3h 0m ago\. Invasions are hidden until it is live again/)).toBeTruthy()
     expect(shown()).toHaveLength(3)
+  })
+
+  it('shows the four best and the rest on request, so the plan below stays on the first screen', async () => {
+    const base = feed().entries[0]
+    const entries = Array.from({ length: 6 }, (_, index) => ({ ...base, text: `Offer ${index + 1}` }))
+    await open(feed({ entries }))
+    expect(shown()).toHaveLength(4)
+    expect(shown()[0]).toContain('Offer 1')
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 6' }))
+    expect(shown()).toHaveLength(6)
+    fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }))
+    expect(shown()).toHaveLength(4)
+  })
+
+  it('says when warframestat itself has fallen behind, and that invasions wait for it', async () => {
+    await open(feed({ state: 'lagging', freshness: { fetchedAt: NOW - 30, dataAt: NOW - 2 * 3600 - 300, offline: false } }))
+    expect(screen.getByText(/warframestat\.us has not updated for 2h 5m/)).toBeTruthy()
+    expect(screen.getByText(/Invasions are hidden until it does/)).toBeTruthy()
+    expect(shown()).toHaveLength(3)
+  })
+
+  it('says nothing about freshness while the worldstate is live', async () => {
+    await open(feed({}))
+    expect(screen.queryByText(/Offline|has not updated/)).toBeNull()
   })
 
   it('says why there is nothing to match against, and reads again once item data loads', async () => {
@@ -94,6 +118,19 @@ describe('the Now panel', () => {
     rerender(<NowPanel snapshotAt={1} sourcesRevision="catalog:ready"/>)
     await act(async () => {})
     expect(shown()).toHaveLength(3)
+  })
+
+  it('reads the feed again when the goals or the scoring change', async () => {
+    api.getNowFeed.mockResolvedValue(feed())
+    const { rerender } = render(<NowPanel snapshotAt={1} planRevision="goals:a"/>)
+    await act(async () => {})
+    expect(api.getNowFeed).toHaveBeenCalledTimes(1)
+    rerender(<NowPanel snapshotAt={1} planRevision="goals:a"/>)
+    await act(async () => {})
+    expect(api.getNowFeed).toHaveBeenCalledTimes(1)
+    rerender(<NowPanel snapshotAt={1} planRevision="goals:b"/>)
+    await act(async () => {})
+    expect(api.getNowFeed).toHaveBeenCalledTimes(2)
   })
 
   it('says when no worldstate has been fetched yet', async () => {

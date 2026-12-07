@@ -218,6 +218,15 @@ fn the_eyes_db_plans_the_akbolto_prime_and_489_traces() {
         .find(|set| set.name == "Akbolto Prime")
         .expect("Akbolto Prime");
     assert_eq!((akbolto.parts_held, akbolto.parts_needed), (5, 6));
+    // Every want is a path the duo file may carry: the export is my wants, checked.
+    let unnamed: Vec<&str> = inputs
+        .wants
+        .iter()
+        .map(|(path, _)| path)
+        .filter(|path| inputs.graph.name_of(path).is_none())
+        .collect();
+    assert!(unnamed.is_empty(), "{unnamed:?}");
+    core.duo_export().expect("duo export");
     if let Some(path) = std::env::var_os("PLANNER_VIEW_EYES_DUMP") {
         let view = serde_json::to_value(core.planner_view().expect("view")).expect("json");
         std::fs::write(path, view.to_string()).expect("dump");
@@ -242,6 +251,47 @@ fn vasto(inputs: &app_core::PlanInputs) -> &completion::SetProgress {
         .iter()
         .find(|set| set.path.ends_with("/PrimeVastoPistol"))
         .expect("Vasto Prime")
+}
+
+/// Weighted scoring's ×1.5 goes to a started item. Two Vasto Prime Barrels cover both Vasto
+/// Prime the Akvasto Prime takes: no top-level part and no missing leaf is held, and the item
+/// is started all the same (plan.py: `have_n > 0`).
+#[test]
+fn parts_held_inside_an_ingredient_weapon_start_the_item() {
+    const AKVASTO_PRIME: &str =
+        "/Lotus/Weapons/Tenno/Pistols/PrimeVasto/AkPrimeVasto/AkPrimeVastoPistol";
+    let started = |row: InventoryEntry| {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut core = AppCore::in_memory().expect("core");
+        core.open_planner(dir.path()).expect("planner");
+        let rows = InventorySnapshot::coherent(vec![row]).expect("coherent");
+        let meta = SnapshotMeta::fake("synced").expect("meta");
+        record(&mut core, &meta, &rows, &AccountRecord::default()).expect("recorded");
+        core.set_item_graph(fixture_graph());
+        let inputs = core.plan_inputs().expect("inputs");
+        inputs
+            .needs
+            .iter()
+            .find(|item| item.path == AKVASTO_PRIME)
+            .expect("Akvasto Prime needed")
+            .started
+    };
+    let barrels = |count| {
+        entry(
+            VASTO_BARREL,
+            "Vasto Prime Barrel",
+            Category::PrimePart,
+            count,
+        )
+    };
+    assert!(started(barrels(2)));
+    assert!(started(barrels(1)));
+    assert!(!started(entry(
+        TRACES,
+        "Void Traces",
+        Category::Resource,
+        1
+    )));
 }
 
 #[test]
@@ -338,6 +388,48 @@ fn a_correction_only_row_is_known_not_a_legacy_foundry_guess() {
     assert_eq!(inputs.void_traces, Some(100));
     // A row that exists only because of a correction is not a schema-v5 row at quantity 0.
     assert_eq!(inputs.holdings.building(VASTO_BARREL), 0);
+}
+
+/// "Farm these" is for relics you hold none of; a held one is on the crack list above it. On
+/// the real account the tab said to crack Neo A16 next and, beside it, to farm Neo A16 next.
+#[test]
+fn a_relic_you_hold_is_cracked_not_farmed() {
+    // Axi C13 drops the Bronco Prime Barrel and has current missions in the drop tables.
+    const AXI_C13: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionCitrinePrimeCBronze";
+    let read = |name: &str| std::fs::read(fixture(name)).expect(name);
+    let graph = Arc::new(
+        ItemGraph::from_exports(Exports {
+            catalog: &read("fixture-catalog.json"),
+            relics: &read("fixture-relics.json"),
+            recipes: None,
+            drop_tables: Some(&read("fixture-drop-tables.json")),
+        })
+        .expect("graph"),
+    );
+    let farm_names = |held: Vec<InventoryEntry>| {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut core = AppCore::in_memory().expect("core");
+        core.open_planner(dir.path()).expect("planner");
+        let rows = InventorySnapshot::coherent(held).expect("coherent");
+        let meta = SnapshotMeta::fake("synced").expect("meta");
+        record(&mut core, &meta, &rows, &AccountRecord::default()).expect("recorded");
+        core.set_item_graph(Arc::clone(&graph));
+        let view = serde_json::to_value(core.planner_view().expect("view")).expect("json");
+        let farm = view["relics"]["farm"].as_array().expect("farm").clone();
+        assert!(farm.iter().all(|relic| relic["held"] == 0), "{farm:?}");
+        farm.iter()
+            .map(|relic| relic["name"].as_str().expect("name").to_owned())
+            .collect::<Vec<_>>()
+    };
+    let traces = || entry(TRACES, "Void Traces", Category::Resource, 1);
+    let without = farm_names(vec![traces()]);
+    assert!(without.contains(&"Axi C13".to_owned()), "{without:?}");
+    let with = farm_names(vec![
+        traces(),
+        entry(AXI_C13, "Axi C13 Intact", Category::Relic, 1),
+    ]);
+    assert!(!with.contains(&"Axi C13".to_owned()), "{with:?}");
+    assert_eq!(with.len() + 1, without.len());
 }
 
 #[test]

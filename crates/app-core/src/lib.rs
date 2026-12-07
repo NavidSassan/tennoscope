@@ -18,7 +18,7 @@ pub use duo::{DuoError, DuoPartner, DuoRelicView, DuoReward, DuoView};
 pub use mastery_report::{MasteryInputs, mastery_report};
 pub use plan_inputs::{PlanInputs, PlanUnavailable};
 pub use planner_state;
-pub use planner_view::PlannerView;
+pub use planner_view::{PlannerView, SourceId};
 mod mods_view;
 
 pub use mods_view::{catalog_from_graph, mods_view};

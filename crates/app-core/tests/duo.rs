@@ -125,6 +125,34 @@ fn the_export_is_my_goals_part_paths_and_nothing_else() {
     );
 }
 
+/// Relics drop a Warframe part as its `…Blueprint`, which WFCD's catalog lists only as the
+/// `…Component`. On the real account 142 of 1,032 wanted paths had that shape and the export
+/// failed on the first one.
+#[test]
+fn a_warframe_goal_exports_its_part_blueprints_and_they_import() {
+    const GARUDA_PRIME: &str = "/Lotus/Powersuits/Garuda/GarudaPrime";
+    const CHASSIS_BLUEPRINT: &str =
+        "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint";
+    let dirs = Dirs::new();
+    let mut partner = core(&dirs.partner());
+    let goal = Goal::Target {
+        item: ItemPath::new(GARUDA_PRIME).expect("path"),
+    };
+    partner.add_planner_goal(goal).expect("added");
+    let text = partner.duo_export().expect("export");
+    let file: Value = serde_json::from_str(&text).expect("json");
+    let parts: Vec<&str> = file["parts"]
+        .as_array()
+        .expect("parts")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert!(parts.contains(&CHASSIS_BLUEPRINT), "{parts:?}");
+
+    let mut me = core(&dirs.me());
+    me.duo_import(&text, LOGIN).expect("import");
+}
+
 #[test]
 fn an_imported_partner_ranks_with_me_and_survives_a_restart() {
     let dirs = Dirs::new();
@@ -161,6 +189,17 @@ fn an_imported_partner_ranks_with_me_and_survives_a_restart() {
             .iter()
             .all(|reward| reward["partner"] == false && reward["mine"] == true)
     );
+    // One card is proposed per player and relic, and only to a player who needs it.
+    for relic in [lith, axi] {
+        let rewards = relic["rewards"].as_array().unwrap();
+        for (pick, need) in [("pick_mine", "mine"), ("pick_partner", "partner")] {
+            let picked: Vec<_> = rewards.iter().filter(|r| r[pick] == true).collect();
+            let needed = rewards.iter().any(|r| r[need] == true);
+            assert_eq!(picked.len(), usize::from(needed), "{pick} on {relic}");
+            assert!(picked.iter().all(|r| r[need] == true), "{pick} on {relic}");
+        }
+    }
+    assert_eq!(bronco["pick_partner"], true);
     // Only rewards someone needs are listed: they are the cards to propose.
     assert!(
         lith["rewards"]
@@ -219,6 +258,21 @@ fn without_the_item_graph_nothing_is_exported_or_imported() {
     assert_eq!(
         me.duo_import(file, LOGIN).unwrap_err(),
         DuoError::Unavailable(PlanUnavailable::NoGraph)
+    );
+    assert_eq!(me.planner().unwrap().partner_needs().unwrap(), None);
+}
+
+#[test]
+fn an_import_before_the_first_sync_is_refused_without_saving_the_partner() {
+    let dirs = Dirs::new();
+    let mut me = AppCore::in_memory().expect("core");
+    me.open_planner(&dirs.me()).expect("planner");
+    me.set_item_graph(fixture_graph());
+    let file = r#"{"format":"tennoscope-duo-needs","version":1,"parts":[]}"#;
+    // No sync, so nothing can be ranked: the refusal must not follow a write.
+    assert_eq!(
+        me.duo_import(file, LOGIN).unwrap_err(),
+        DuoError::Unavailable(PlanUnavailable::NoSync)
     );
     assert_eq!(me.planner().unwrap().partner_needs().unwrap(), None);
 }

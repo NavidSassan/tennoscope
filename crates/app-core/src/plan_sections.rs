@@ -220,11 +220,14 @@ pub fn relics(inputs: &PlanInputs) -> Vec<RankedRow> {
         .collect()
 }
 
+/// Unvaulted relics worth farming that you hold none of. F5 lists every one with its held
+/// count, as plan.py does; a held relic is on the crack list, so the tab leaves it out here.
 pub fn farm(inputs: &PlanInputs) -> Vec<FarmRow> {
     inputs
         .relic_plan
         .farm
         .iter()
+        .filter(|relic| relic.held == 0)
         .map(|relic| FarmRow {
             path: relic.path.clone(),
             name: relic.name.clone(),

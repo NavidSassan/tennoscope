@@ -574,6 +574,55 @@ fn wiki_text_is_not_shown_next_to_a_structured_source() {
     assert_eq!(item.summary, "Dojo research (Chem Lab)");
 }
 
+/// An enemy's chance is per kill, and a mission holds many kills: 2 expected kills are not
+/// fewer "runs" than 10 missions. The enemy is a hint behind every route measured in runs, and
+/// its estimate is in kills.
+#[test]
+fn an_enemy_drop_is_a_per_kill_hint_behind_any_mission() {
+    let enemy = Source::Enemy {
+        enemy: "Lephantis".to_owned(),
+        chance: 50.0,
+        quantity: 1,
+    };
+    let mission = Source::Mission {
+        node: "Earth/E Prime".to_owned(),
+        mission_type: "Exterminate".to_owned(),
+        rotation: None,
+        chance: 10.0,
+        quantity: 1,
+    };
+    let both = facts("Neurode", vec![enemy.clone(), mission]);
+    let case = Case::new(vec![need(NEURODES, 1)], vec![(NEURODES, both)]);
+    let item = &case.run().items[0];
+    let order: Vec<(FarmSource, f64)> = item
+        .routes
+        .iter()
+        .filter_map(|route| match route {
+            Route::Farm { source, runs, .. } => Some((*source, *runs)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        order,
+        [(FarmSource::Mission, 10.0), (FarmSource::Enemy, 2.0)]
+    );
+    assert_eq!(item.summary, "~10 runs of Earth/E Prime");
+
+    let alone = facts("Neurode", vec![enemy]);
+    let case = Case::new(vec![need(NEURODES, 1)], vec![(NEURODES, alone)]);
+    assert_eq!(case.run().items[0].summary, "~2 kills of Lephantis");
+
+    // A location the graph could not type is named, with no count guessed for it.
+    let odd = Source::Other {
+        location: "Somewhere odd".to_owned(),
+        chance: 5.0,
+        quantity: 1,
+    };
+    let untyped = facts("Neurode", vec![odd]);
+    let case = Case::new(vec![need(NEURODES, 1)], vec![(NEURODES, untyped)]);
+    assert_eq!(case.run().items[0].summary, "Somewhere odd");
+}
+
 #[test]
 fn a_resource_location_line_is_a_route() {
     let mut cell = facts("Orokin Cell", vec![]);

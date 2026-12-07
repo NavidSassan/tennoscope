@@ -1793,3 +1793,42 @@ fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm
   reopen, and the wishlist ranks for [G4, G1] with one score per goal; G1 alone keeps F5's view.
 - **Open:** none for F17 beyond review. F7 fills sets, relics and refining in the same
   `planner_view`; F17's part is the single `wishlist: self.wishlist_section()` line.
+
+## Integration review pass (2026-12-07, local, branch `planner-integration`)
+
+Fixes for the blockers the second reviewer raised on the assembled build, each with a test that
+failed first. Evidence on the real account is from the scrubbed DB copy (the eyes data).
+
+- **F1.** `ItemGraph::name_of` names a part's `…Blueprint` after its `…Component` before DE's
+  recipes are fetched. A cache route names its node once ("Sabmir Cloud", mode "Caches").
+- **F4.** `SetProgress.progress` (plan.py's `have_n`) and `SetsReport::whole_items()` (pending
+  masterable items with no parts).
+- **F5.** One adapter: the app calls `relic_planner::adapt` instead of its own copies. Farm routes
+  come from `graph.sources(drop_path)`; at equal chance the earlier rotation leads. `started`
+  follows `progress > 0`, so two Vasto Prime Barrels start the Akvasto Prime. The G3 pick keeps
+  F4's order on near-ties. `real-data-deltas.json` gains 19 `where`-only deltas with their cause
+  (4 Profit-Taker Radiant drops, 15 rotation ties); rerun on 2026-12-07 with today's `all.json`.
+- **F7.** The farm list on the tab leaves out relics you hold (the tab said crack Neo A16 next
+  and farm Neo A16 next). The Data sources rows for the worldstate, Public Export and drop tables
+  are stated by the shell from its caches instead of fixed "not loaded" placeholders.
+- **F8.** Needs include what the goal's builds are short of and part-less items. On the eyes
+  data the feed now shows the Fieldron and Detonite Injector invasions and Nora's Nitain. An
+  offer of nothing but resources sorts after every other offer; the panel shows four lines and
+  the rest on request. Lagging and offline are both stated with the data's age. The overlay
+  reads the same inputs as the tab (`PlannerSide` is `NowInputs`).
+- **F10.** A resource's catalog "Location:" line reaches the routes and the Foundry view (Orokin
+  Cell: "Ceres, Saturn, and Deimos"). An enemy drop counts kills and ranks behind any route
+  counted in runs. The Foundry view uses the tab's styles.
+- **F16.** The export works on the real account (142 of 1,032 wanted paths were refused before
+  the F1 naming fix). An import before the first sync saves nothing. Each relic names the one
+  card each player takes (`propose_picks`).
+- **Rendered.** All eight Planner views were rendered headlessly (Vite, mocked IPC, headless
+  Firefox, the real core's view of the eyes data) and inspected; no window was opened.
+- **Open.**
+  - Archon Hunt in the Now feed: the drop tables list only each Archon's own shard under the
+    boss's name, so a match needs this week's boss; no masterable item depends on it. Not done.
+  - The Mods view shows no price and no source for augments on the eyes data (no price table
+    and no drop tables in that run); not checked against a full data set.
+  - The second reviewer has not yet read the app wiring of F6, F7, F9, F11, F12, F13, F14 and
+    F17; its blockers above are from F5, F8, F10 and F16.
+  - Not run against the live game in this pass.

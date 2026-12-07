@@ -175,6 +175,7 @@ fn farm_routes(
                     .into_iter()
                     .filter_map(drop_source)
                     .collect(),
+                location: graph.item(&s.path).and_then(|item| item.location.clone()),
                 ..ItemFacts::default()
             };
             (s.path.clone(), facts)

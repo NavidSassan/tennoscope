@@ -594,6 +594,39 @@ fn entries_are_ordered_by_kind_then_score_and_all_serve_the_goal() {
     }
 }
 
+/// With build resources among the needs, some invasion pays one almost every day. That is
+/// worth a line and never the headline: an offer of nothing but resources comes after every
+/// offer of a part or an item, whatever its kind.
+#[test]
+fn an_offer_of_only_a_resource_comes_after_every_offer_of_a_part() {
+    let fieldron = "/Lotus/Types/Items/Research/EnergyComponent";
+    let adaro = json!({"node": "Adaro (Sedna)", "completed": false, "completion": 56.97,
+        "rewardTypes": ["fieldron"],
+        "attacker": {"faction": "Corpus", "reward": {"countedItems": [
+            {"uniqueName": fieldron, "type": "Fieldron", "count": 3}]}},
+        "defender": {"faction": "Grineer", "reward": {"countedItems": []}}});
+    let mut w = world();
+    w["invasions"].as_array_mut().unwrap().insert(0, adaro);
+    let fieldron_lines = |need: now_feed::Need| {
+        let mut list = need_list();
+        list.push(need);
+        let feed = feed_with(&w, &fresh(), &Needs::new(list), &relic_values());
+        let at: Vec<usize> = (0..feed.entries.len())
+            .filter(|index| feed.entries[*index].text.contains("3 Fieldron"))
+            .collect();
+        (at, feed.entries.len())
+    };
+    // Adaro's and the fixture's own Fieldron invasion: the last two lines.
+    let (at, len) = fieldron_lines(resource(fieldron, "Fieldron", 1.0));
+    assert_eq!(at, [len - 2, len - 1]);
+    // The same reward wanted as an item keeps its kind's place among the invasions.
+    let (at, len) = fieldron_lines(whole(fieldron, "Fieldron", 1.0));
+    assert!(
+        at.iter().all(|index| *index < 5) && len > 6,
+        "{at:?} of {len}"
+    );
+}
+
 #[test]
 fn nothing_needed_means_an_empty_feed() {
     let feed = feed_with(&world(), &fresh(), &Needs::default(), &[]);

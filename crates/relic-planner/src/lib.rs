@@ -138,6 +138,8 @@ pub struct Wants {
     vaulted_only: HashSet<String>,
     /// Every needed part as the paths it is held as (one logical part per entry).
     groups: Vec<Vec<String>>,
+    /// The items the goal selected, parts missing or not.
+    items: Vec<String>,
 }
 
 /// Relics held, by Intact relic path: copies at Intact, Exceptional, Flawless, Radiant.
@@ -284,6 +286,7 @@ impl Wants {
         };
         let mut wants = Wants::default();
         for item in selected {
+            wants.items.push(item.path.clone());
             let last = item.missing.len() == 1;
             for part in &item.missing {
                 wants.groups.push(part.held_as.clone());
@@ -369,6 +372,12 @@ impl Wants {
         self.vaulted_only.contains(path)
     }
 
+    /// The unfinished items the goal covers, in F4's order: also those with every part held,
+    /// which want no part and still have a build to pay for.
+    pub fn items(&self) -> impl Iterator<Item = &str> {
+        self.items.iter().map(String::as_str)
+    }
+
     /// The weight of a reward path, `None` when the goal doesn't need it.
     pub fn weight(&self, path: &str) -> Option<f64> {
         self.weight.get(path).copied()
@@ -428,8 +437,9 @@ fn next_of_type<'a>(
     let of_kind = || needs.iter().filter(|i| i.kind == kind);
     of_kind()
         .filter_map(|i| runs_with(&best, i).map(|r| (r, i)))
-        // min_by keeps the first of equal elements: F4's order on ties.
-        .min_by(|a, b| a.0.total_cmp(&b.0))
+        // min_by keeps the first of equal elements: F4's order on ties. The runs are compared on
+        // the order key's grid, so summing the same parts in another order is still a tie.
+        .min_by(|a, b| order_key(a.0).cmp(&order_key(b.0)))
         .map(|(_, i)| i)
         // No item of the kind has an estimate: they all rank last, in F4's order.
         .or_else(|| of_kind().next())

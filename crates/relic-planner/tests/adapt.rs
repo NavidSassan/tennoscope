@@ -55,6 +55,35 @@ fn relics_carry_f1s_vault_decision_and_all_four_chances() {
     assert_eq!(lohk.chances, [9.5; 4]);
 }
 
+/// Both WFCD files call Axi C13 vaulted and list no location for it; the official drop tables
+/// have current missions, which is why F1 calls it unvaulted. The farm list must name one of
+/// them, so the routes are F1's sources, not WFCD's raw list.
+#[test]
+fn a_relics_farm_routes_are_f1s_sources_best_first() {
+    let graph = graph();
+    let relics = adapt::relics(&graph);
+    let c13 = relics.iter().find(|r| r.name == "Axi C13").unwrap();
+    assert!(!c13.vaulted);
+    let best = c13.locations.first().expect("a farm route");
+    assert_eq!(
+        (best.location.as_str(), best.chance),
+        ("Sedna/Berehynia (Interception), Rotation B", 12.5)
+    );
+    // Rotation C of the same node pays the same 12.5%; B comes sooner, so it leads.
+    assert!(
+        c13.locations.iter().any(
+            |l| l.location == "Sedna/Berehynia (Interception), Rotation C" && l.chance == 12.5
+        )
+    );
+    assert!(
+        c13.locations.windows(2).all(|w| w[0].chance >= w[1].chance),
+        "best chance first"
+    );
+    // A vaulted relic has no route, whatever WFCD's stale list says.
+    let s20 = relics.iter().find(|r| r.name == "Axi S20").unwrap();
+    assert!(s20.locations.is_empty(), "{:?}", s20.locations);
+}
+
 #[test]
 fn held_relics_are_decoded_by_path_and_refinement() {
     let graph = graph();

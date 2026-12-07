@@ -4,15 +4,16 @@
 //! Everything comes from F3's planner file through the shared pipeline, never from
 //! `tennoscope.sqlite3`.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use completion::State;
 use item_graph::{ItemGraph, Source, part_name};
 use now_feed::{
     AYA_PATH, Activity, ActivityDrop, DUCATS_PATH, Holdings, ItemRef, Need, Needs, RelicDrop,
     RelicInfo, RelicValue, relic_base_path,
 };
+
+use planner_state::Goal;
 
 use crate::PlanInputs;
 
@@ -33,26 +34,69 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
             let parent = graph.parent_of(path);
             Need {
                 path: path.to_owned(),
-                name: need_name(graph, path),
+                name: graph.name_of(path).unwrap_or_else(|| path.to_owned()),
                 item: parent.map(|item| ItemRef {
                     path: item.path.clone(),
                     name: item.name.clone(),
                 }),
                 weight,
+                resource: false,
                 activities: activities(graph, path),
             }
         })
         .collect();
-    // Items with no parts at all (a Prisma weapon, a mod-like masterable) are wanted whole.
+    // A resource or a whole item weighs what the goal's least wanted part does: an offer of
+    // it is worth showing, and never outranks a part.
+    let floor = needs
+        .iter()
+        .map(|need| need.weight)
+        .filter(|weight| *weight > 0.0)
+        .fold(f64::INFINITY, f64::min);
+    let floor = if floor.is_finite() { floor } else { 1.0 };
+    let whole = |path: &str, name: String, resource: bool| Need {
+        path: path.to_owned(),
+        name,
+        item: None,
+        weight: floor,
+        resource,
+        activities: activities(graph, path),
+    };
+
+    // What the goal's builds still lack, summed over its items with the stock subtracted once:
+    // an invasion paying Fieldron is only news when Fieldron is short.
+    let in_goal: BTreeSet<&str> = inputs.wants.items().collect();
+    let mut resources: BTreeMap<&str, (&str, u64)> = BTreeMap::new();
     for set in &inputs.sets.sets {
-        if matches!(set.state, State::NotStarted) && set.parts_needed == 0 {
-            needs.push(Need {
-                path: set.path.clone(),
-                name: set.name.clone(),
-                item: None,
-                weight: 1.0,
-                activities: activities(graph, &set.path),
-            });
+        if !in_goal.contains(set.path.as_str()) {
+            continue;
+        }
+        for resource in &set.build_resources {
+            resources
+                .entry(&resource.path)
+                .or_insert((&resource.name, 0))
+                .1 += resource.needed;
+        }
+    }
+    for (path, (name, needed)) in resources {
+        if needed > u64::from(inputs.holdings.quantity(path)) {
+            needs.push(whole(
+                path,
+                graph.name_of(path).unwrap_or_else(|| name.to_owned()),
+                true,
+            ));
+        }
+    }
+
+    // Items bought or dropped whole (a syndicate's Vaykor, Baro's Prisma weapon) have no parts,
+    // so the item is the need. They belong to completion, or to a goal that names one.
+    for path in inputs.sets.whole_items() {
+        let wanted = match inputs.goals.first().map(|entry| &entry.goal) {
+            None | Some(Goal::Completion | Goal::MaxValue) => true,
+            Some(Goal::Target { item }) => item.as_str() == path,
+            Some(Goal::NextOfType { .. }) => false,
+        };
+        if wanted && let Some(name) = graph.name_of(path) {
+            needs.push(whole(path, name, false));
         }
     }
 
@@ -99,27 +143,6 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
         holdings,
         catalog: GraphCatalog::new(Arc::clone(graph)),
     }
-}
-
-/// The part's name. Until DE's recipes are fetched the graph names a component but not the
-/// blueprint that builds it (`…HelmetBlueprint` for `…HelmetComponent`); F1's `part_ids` still
-/// ties the two, so the blueprint is named after its component.
-fn need_name(graph: &ItemGraph, path: &str) -> String {
-    if let Some(name) = graph.name_of(path) {
-        return name;
-    }
-    graph
-        .parent_of(path)
-        .and_then(|item| {
-            item.components
-                .iter()
-                .find(|component| {
-                    component.path != path
-                        && graph.part_ids(&component.path).iter().any(|id| id == path)
-                })
-                .map(|component| format!("{} Blueprint", part_name(&item.name, &component.name)))
-        })
-        .unwrap_or_else(|| path.to_owned())
 }
 
 /// Reward tables of rotating activities that hold this path (F1's drop lists).

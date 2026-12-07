@@ -11,7 +11,7 @@ use app_core::planner_state::{AccountRecord, Currencies};
 use item_graph::{Exports, ItemGraph};
 use local_store::{SnapshotInstant, SnapshotMeta};
 use now_feed::{
-    AYA_PATH, Catalog, DUCATS_PATH, Freshness, FreshnessState, Needs, WorldState, build_feed,
+    AYA_PATH, Catalog, DUCATS_PATH, Freshness, FreshnessState, Kind, Needs, WorldState, build_feed,
 };
 use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
 
@@ -172,17 +172,71 @@ fn a_sync_becomes_the_feeds_needs_relic_values_and_holdings() {
     );
 }
 
+/// An invasion paying Fieldron is only news when the feed knows Fieldron is short, so what the
+/// goal's builds still lack is a need too: summed over its items, stock subtracted once.
 #[test]
-fn a_part_the_graph_cannot_name_takes_its_relic_reward_name() {
-    // Before DE's recipes are fetched, the graph has no name for a component blueprint; the
-    // relic table that drops it does, and the feed must not print its path.
+fn a_resource_the_builds_are_short_of_is_a_need_and_a_stocked_one_is_not() {
+    let dir = tempfile::tempdir().expect("dir");
+    let plan = core(dir.path(), account(), None)
+        .plan_inputs()
+        .expect("plan");
+    // Broken War builds from two Nitain Extract and a Forma.
+    let broken_war = plan
+        .sets
+        .sets
+        .iter()
+        .find(|set| set.name == "Broken War")
+        .expect("Broken War");
+    let [short, stocked] = broken_war.build_resources.as_slice() else {
+        panic!("{:?}", broken_war.build_resources);
+    };
+    assert!(short.path.ends_with("/Alertium") && stocked.path.ends_with("/Forma"));
+    let inputs = now_inputs(&plan);
+    for resource in [short, stocked] {
+        let need = inputs.needs.get(&resource.path).expect("short resource");
+        assert_eq!(need.item, None);
+        assert!(need.weight > 0.0);
+    }
+
+    let dir = tempfile::tempdir().expect("dir");
+    let mut entries = account();
+    entries.push(entry(&stocked.path, Category::Resource, 1_000_000));
+    let plan = core(dir.path(), entries, None).plan_inputs().expect("plan");
+    let inputs = now_inputs(&plan);
+    assert!(inputs.needs.get(&short.path).is_some());
+    assert!(inputs.needs.get(&stocked.path).is_none(), "fully stocked");
+}
+
+/// A syndicate's Vaykor or Baro's Prisma weapon has no parts: it is bought whole, so the item
+/// itself is the need a vendor's offer serves.
+#[test]
+fn an_item_with_no_parts_is_wanted_whole_until_it_is_owned() {
+    const VAYKOR_MARELOK: &str = "/Lotus/Weapons/Syndicates/SteelMeridian/Pistols/SMMarelok";
+    let dir = tempfile::tempdir().expect("dir");
+    let plan = core(dir.path(), account(), None)
+        .plan_inputs()
+        .expect("plan");
+    let inputs = now_inputs(&plan);
+    let need = inputs.needs.get(VAYKOR_MARELOK).expect("wanted whole");
+    assert_eq!((need.name.as_str(), &need.item), ("Vaykor Marelok", &None));
+
+    let dir = tempfile::tempdir().expect("dir");
+    let mut entries = account();
+    entries.push(entry(VAYKOR_MARELOK, Category::Weapon, 1));
+    let plan = core(dir.path(), entries, None).plan_inputs().expect("plan");
+    assert!(now_inputs(&plan).needs.get(VAYKOR_MARELOK).is_none());
+}
+
+#[test]
+fn a_part_blueprint_is_named_before_des_recipes_are_fetched() {
+    // Before DE's recipes are fetched, the catalog lists only the component; the feed must
+    // name the blueprint a relic drops, not print its path.
     const NEUROPTICS_BLUEPRINT: &str =
         "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeHelmetBlueprint";
     let dir = tempfile::tempdir().expect("dir");
     let plan = core_on(graph(false), dir.path(), vec![], None)
         .plan_inputs()
         .expect("plan");
-    assert_eq!(plan.graph.name_of(NEUROPTICS_BLUEPRINT), None, "premise");
     let inputs = now_inputs(&plan);
     let need = inputs
         .needs
@@ -289,8 +343,12 @@ fn the_eyes_db_gets_a_goal_specific_feed_that_counts_down_offline() {
     );
     assert!(unneeded.entries.is_empty(), "{:?}", unneeded.entries);
 
+    // The account is short of Fieldron and Detonite Injectors, which today's invasions pay.
+    assert!(now.entries.iter().any(|entry| entry.kind == Kind::Invasion));
+
     // Offline two hours on, from the same cached worldstate: what ended meanwhile (the
-    // fissures) is gone, and everything still running stays, in the same order.
+    // fissures) is gone, and so are the invasions, which carry no end time and so are only
+    // shown live. Everything else still running stays, in the same order.
     let offline = Freshness {
         offline: true,
         ..live
@@ -301,6 +359,7 @@ fn the_eyes_db_gets_a_goal_specific_feed_that_counts_down_offline() {
     let still: Vec<&str> = now
         .entries
         .iter()
+        .filter(|entry| entry.kind != Kind::Invasion)
         .filter(|entry| entry.expires_at.is_none_or(|end| end > later_at))
         .map(|entry| entry.text.as_str())
         .collect();

@@ -102,6 +102,16 @@ fn eyes_db_matches_plan_py_ready_sets() {
         );
     }
     println!("card {:?}", foundry::card(&v, NOW));
+    // A resource with no drop list still says where it is: the catalog's "Location:" line.
+    let cells = v
+        .shortfall
+        .iter()
+        .find(|s| s.name == "Orokin Cell")
+        .expect("Orokin Cell is short");
+    assert_eq!(
+        cells.farm.as_deref(),
+        Some(format!("{}× Ceres, Saturn, and Deimos", cells.short).as_str())
+    );
 
     assert_eq!(planned, py("ready"), "the same sets have every part held");
     assert!(ready.is_subset(&py("ready_now")), "{ready:?}");

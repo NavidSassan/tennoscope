@@ -1254,3 +1254,49 @@ fn canonical_paths_named_covers_components_and_their_blueprints() {
     assert_eq!(graph.canonical_paths_named("Grimoire").len(), 2);
     assert!(graph.canonical_paths_named("No Such Thing").is_empty());
 }
+
+/// WFCD lists a Warframe part as its `…Component`; relics and the inventory hold the
+/// `…Blueprint`. Before DE's recipes are fetched the graph must still name the blueprint, or
+/// every list that checks a wanted path against the graph drops it.
+#[test]
+fn a_part_blueprint_is_named_after_its_component_without_des_recipes() {
+    const BLUEPRINT: &str = "/Lotus/Types/Recipes/WarframeRecipes/GarudaPrimeChassisBlueprint";
+    for graph in [common::wfcd_only_graph(), common::graph()] {
+        assert_eq!(
+            graph.name_of(BLUEPRINT).as_deref(),
+            Some("Garuda Prime Chassis Blueprint")
+        );
+    }
+    assert_eq!(
+        common::wfcd_only_graph().name_of("/Lotus/Types/Recipes/WarframeRecipes/NoSuchBlueprint"),
+        None
+    );
+}
+
+/// The official tables file a node's caches as "Sabmir Cloud (Caches)" with the mode "Caches".
+/// The route is the node and the mode once, as WFCD spells it: "Sabmir Cloud (Caches)".
+#[test]
+fn a_cache_route_names_its_node_without_the_mode() {
+    let graph = common::graph();
+    let relic = graph
+        .relics()
+        .iter()
+        .find(|relic| relic.base == "Neo Y2")
+        .expect("Neo Y2");
+    let caches: Vec<String> = graph
+        .sources(&relic.drop_path())
+        .into_iter()
+        .filter_map(|source| match source {
+            Source::Mission {
+                node, mission_type, ..
+            } if mission_type == "Caches" => Some(node),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        caches.contains(&"Veil Proxima/Sabmir Cloud".to_owned()),
+        "{caches:?}"
+    );
+    // Only a suffix that repeats the mode goes: Conclave's "Annihilation (Extra)" stays.
+    assert!(caches.iter().all(|node| !node.ends_with(')')), "{caches:?}");
+}
