@@ -1,7 +1,6 @@
 //! F9: the overlay feed worker. Follows EE.log for the screen context (host and client), picks the
-//! card for it and writes `overlay-feed.json` in the app data directory, read-only for overlays
-//! drawn outside TennoScope (the GTK layer-shell overlay on Hyprland, where TennoScope's XWayland
-//! window is not drawn over a fullscreen game; review-notes amendment 6).
+//! card for it and writes `overlay-feed.json` in the app data directory for the native Wayland
+//! layer-shell drawer. A regular Tauri window cannot overlay a fullscreen game there.
 //!
 //! Runs on its own thread, once a second, inside the monitor's generation: never on the UI thread,
 //! never touching the game, and only when the access mode allows observing EE.log. It does not
@@ -292,13 +291,27 @@ pub fn run(
         app,
         &app_data,
     ));
+    #[cfg(target_os = "linux")]
+    let mut drawer = None;
     while generation.is_current() {
         let game = game.get();
         let log = game
             .as_ref()
             .and_then(|(pid, path)| Some((*pid, path.as_deref()?)));
         let result = match worker.step(log, rewards.take(), unix_now()) {
-            Some(feed) => writer.write(feed).map(drop),
+            Some(feed) => writer.write(feed).map(|_written| {
+                #[cfg(target_os = "linux")]
+                if _written {
+                    // Keep the handle for this feed generation, including quiet periods.
+                    drawer.get_or_insert_with(|| {
+                        overlay_drawer::Drawer::start(writer.path().to_owned(), false)
+                            .unwrap_or_else(|error| {
+                                log::warn!("could not start planner overlay drawer: {error}");
+                                None
+                            })
+                    });
+                }
+            }),
             None => writer.clear(),
         };
         if let Err(error) = result {

@@ -1,6 +1,6 @@
 //! The read-only overlay feed: one small, versioned JSON file, rewritten atomically when it
-//! changes, for overlays that draw outside TennoScope (Dominik's GTK layer-shell overlay on
-//! Hyprland, where a Tauri window can't draw over a fullscreen game; review-notes amendment 6).
+//! changes, for the native Wayland layer-shell drawer. A Tauri window can't draw over a
+//! fullscreen game on Hyprland or Sway.
 //!
 //! It holds the screen context, anonymous squad facts and the one card to draw, as plain text and
 //! as Pango markup. Never a name, an id or a log line. Readers must check `version` and ignore a

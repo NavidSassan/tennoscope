@@ -2173,3 +2173,25 @@ the code afterwards; the others are the audit's and still to verify.
   reads EE.log from its end on attach), so it shows no TAKE line for that round.
 - **Open:** not yet seen live. The twelve seconds assume the public-squad fifteen-second
   reward timer.
+
+## F9: the Rust drawer supports Hyprland and Sway (2026-12-07)
+
+- TennoScope starts the drawer on the first successful feed write and stops it when the feed
+  worker stops. The drawer uses Wayland layer shell and system fonts, with no Python helper,
+  bundled fonts, or new system libraries.
+- Hyprland and Sway IPC identify the focused game window and its output. The card hides when
+  the game loses focus or the feed is older than 15 seconds. Other compositors are unsupported
+  unless the drawer is run in preview mode with `--always`.
+- The drawer reads the feed and queries IPC on a separate thread. Identical cards do not
+  redraw. The surface uses the overlay layer, an empty input region, no keyboard focus, and
+  exclusive zone −1. Card slots scale by output height.
+- Verified on headless Sway with a fullscreen XWayland fixture: all eight card kinds render,
+  clicks inside the card reach the window underneath, changing focus hides the card, and moving
+  the window between outputs moves and rescales the card. The card expired even while a test
+  feed blocked the reader. Also verified feed deletion and `--always`. The standalone drawer used
+  0.04% of one core with a steady card and 0.18% with alternating cards in the orb.
+- Hyprland has unit coverage based on recorded IPC replies. Live Hyprland and a real game
+  session are still open. The orb lacks WebKit's helper at its system path, so the live Sway
+  run used the standalone drawer rather than launching the Tauri window.
+- Passed `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+  `cargo test --workspace`, and `pnpm check` in `app`.
