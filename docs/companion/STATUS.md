@@ -2005,8 +2005,9 @@ the code afterwards; the others are the audit's and still to verify.
   - F9/F8: the overlay's picker, best reward and next relic, and the fissure ranking, use F5's
     single-goal plan even when a G4 or G5 wishlist is active.
   - F9: the reactant row is the fixed text "10 reactant", not a count.
-  - ✔ F14: a vendor offer whose affordability is unknown is listed under "Buy now"
-    (`ResetsView.tsx`, `affordable !== false`); the checklist is passed no manual ticks; the
+  - ✔ F14: a vendor offer whose affordability is unknown was listed under "Buy now"
+    (fixed here: it has its own list, "On sale, balance not known"); the checklist is passed
+    no manual ticks; the
     standing report skips opposed factions; Ergo Glast shows the next reroll, not nine weeks.
   - F2: standing earned today against the cap is stored, not shown; Helminth resources stored,
     not shown; an absent pending-builds field reads as zero, not unknown.
