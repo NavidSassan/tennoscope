@@ -1,42 +1,41 @@
-# Planner cards over the game on Hyprland
+# Planner cards over the game on Hyprland and Sway
 
-On Hyprland and other wlroots compositors a Tauri window cannot stay above a fullscreen game, pass
-clicks through or place itself. TennoScope therefore writes the one planner card to show to
-`overlay-feed.json` in its data directory, and `tennoscope_overlay.py` draws it as a layer-shell
-surface.
+TennoScope starts its native Wayland drawer on Hyprland or Sway when it writes
+`overlay-feed.json` in Overlay or Full access mode. Open TennoScope as usual. No Python script,
+wrapper, additional library, or font installation is needed. If you used the old Python overlay,
+disable its autostart so it does not draw a second card or start a second copy of TennoScope.
 
-It reads that one file and asks Hyprland which window is focused. It never reads the game, its
-log or its memory, never takes focus, passes every click through, and uses no network.
-
-## Run it
-
-It needs `python3-gobject`, GTK 3 and `gtk-layer-shell` (the `GtkLayerShell` typelib).
-
-```bash
-python3 packaging/hyprland/tennoscope_overlay.py
-```
-
-- `--feed PATH` reads another feed, for a TennoScope with its own data directory.
-- `--always` draws without asking Hyprland whether Warframe is focused, to try it out.
-
-TennoScope writes the feed only while Warframe runs and the access mode is Overlay or Full.
+The drawer reads only the feed and the compositor's focus information. It draws one card on
+the game's output with no keyboard focus and an empty input region, so clicks pass through.
+It hides when another window is focused, when the feed has no card, or when the feed is more
+than 15 seconds old. The drawer stops when TennoScope exits.
 
 ## Where the cards go
 
-Margins and widths are fractions of the screen height, so 1080p is scale 1.0. The table is
-`SLOTS` and `SLOT_OF_KIND` in the script.
+Margins and widths scale with the output height: 1080p is scale 1.0.
 
 | Card | Slot | Why |
 | --- | --- | --- |
 | Relic picker | right edge, 29% down | The picker's tabs, refinement filter and search box are top-centre and its grid fills the left 60% |
 | Orbiter | bottom centre | The ESC menu's squad bar and loadout lists fill the top |
-| In mission, equipped relic | left edge, below the objective | As the feed asks |
-| Loading, reward, next relic, Foundry | top centre, 7.5% down | As the feed asks |
+| In mission | left edge, below the objective | As the feed asks |
+| Equipped relic, loading, reward, Foundry | top centre, 7.5% down | As the feed asks |
+| Next relic | right edge or top centre | The right slot keeps the picker clear when the card arrives early |
 
 No slot is in the top-right corner, where the minimap is.
 
-## Tests
+## Preview and test from source
+
+To draw a live sample feed without Warframe in focus, run:
 
 ```bash
-python3 -I -m unittest discover -s packaging/hyprland
+cargo run -p overlay-drawer --example draw -- --feed /path/to/overlay-feed.json --always
+```
+
+`--always` uses the first output and skips the compositor's focus check. It still needs Wayland
+and layer-shell, and still hides missing and stale cards. Omit `--always` to use normal focus and
+output selection. Other compositors hide the card in normal mode.
+
+```bash
+cargo test -p overlay-drawer
 ```
