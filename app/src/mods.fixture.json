@@ -1,0 +1,425 @@
+{
+ "available": true,
+ "missing": [
+  {
+   "path": "/Lotus/Powersuits/AntiMatter/AntiMatterDropPvPAugmentCard",
+   "name": "Antimatter Mine",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Nova",
+    "Nova Prime"
+   ],
+   "tradable": true,
+   "platinum": 400,
+   "summary": "Conclave, Tempest: 100% \u00b7 400p"
+  },
+  {
+   "path": "/Lotus/Powersuits/Ninja/SmokeScreenPvPAugmentCard",
+   "name": "Tear Gas",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Ash",
+    "Ash Prime"
+   ],
+   "tradable": true,
+   "platinum": 275,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/Mag/PullPvPAugmentCard",
+   "name": "Sapping Reach",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Mag",
+    "Mag Prime"
+   ],
+   "tradable": true,
+   "platinum": 260,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/Paladin/ReckoningPvPAugmentCard",
+   "name": "Defiled Reckoning",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Oberon",
+    "Oberon Prime"
+   ],
+   "tradable": true,
+   "platinum": 100,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/Necro/SoulPunchPvPAugmentCard",
+   "name": "Discharge Strike",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Nekros",
+    "Nekros Prime"
+   ],
+   "tradable": true,
+   "platinum": 100,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/YinYang/YinYangSwitchPvPAugmentCard",
+   "name": "Push & Pull",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Equinox",
+    "Equinox Prime"
+   ],
+   "tradable": true,
+   "platinum": 100,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/Mag/ShieldRegenPvPAugmentCard",
+   "name": "Shield Overload",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Mag",
+    "Mag Prime"
+   ],
+   "tradable": true,
+   "platinum": 100,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/Excalibur/RadialBlindPvPAugmentCard",
+   "name": "Signal Flare",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Excalibur",
+    "Excalibur Umbra"
+   ],
+   "tradable": true,
+   "platinum": 100,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/Nezha/NezhaSashPvPAugmentCard",
+   "name": "Ward Recovery",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Nezha"
+   ],
+   "tradable": true,
+   "platinum": 100,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Powersuits/Sandman/SandmanBlastAugmentCard",
+   "name": "Desiccation's Curse",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [
+    "Inaros"
+   ],
+   "tradable": true,
+   "platinum": 15,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/ElectricityParkourPvPMod",
+   "name": "Voltaic Lance",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [],
+   "tradable": true,
+   "platinum": 325,
+   "summary": "~11 runs of Earth/Cervantes (Spy), Rotation C or 325p"
+  },
+  {
+   "path": "/Lotus/Upgrades/Mods/PvPMods/Shotgun/MarkTargetShotgunMod",
+   "name": "Bounty Hunter",
+   "kind": "mod",
+   "group": "primary",
+   "augment_for": [],
+   "tradable": true,
+   "platinum": 300,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/MoreHealthLessBulletJumpMod",
+   "name": "Calculated Spring",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [],
+   "tradable": true,
+   "platinum": 300,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Upgrades/Mods/Rifle/EventSniperReloadDamageMod",
+   "name": "Primed Chamber",
+   "kind": "mod",
+   "group": "primary",
+   "augment_for": [],
+   "tradable": true,
+   "platinum": 280,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EffectOnFullEnergyMod",
+   "name": "Overcharge Detectors",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [],
+   "tradable": true,
+   "platinum": 250,
+   "summary": null
+  },
+  {
+   "path": "/Lotus/Upgrades/Mods/PvPMods/Warframe/EnergyOnKill",
+   "name": "Follow Through",
+   "kind": "mod",
+   "group": "warframe",
+   "augment_for": [],
+   "tradable": true,
+   "platinum": 225,
+   "summary": null
+  }
+ ],
+ "upgrades": [
+  {
+   "id": "/Lotus/Upgrades/Mods/Pistol/WeaponNoiseReductionMod#1",
+   "path": "/Lotus/Upgrades/Mods/Pistol/WeaponNoiseReductionMod",
+   "name": "Suppress",
+   "rank": 1,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 60,
+    "credits": 2898
+   }
+  },
+  {
+   "id": "/Lotus/Upgrades/Mods/Rifle/WeaponNoiseReductionMod",
+   "path": "/Lotus/Upgrades/Mods/Rifle/WeaponNoiseReductionMod",
+   "name": "Hush",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 70,
+    "credits": 3381
+   }
+  },
+  {
+   "id": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanMaxOrdnanceMunitions",
+   "path": "/Lotus/Upgrades/Mods/Railjack/Gunnery/LavanMaxOrdnanceMunitions",
+   "name": "Overloader",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 70,
+    "credits": 3381
+   }
+  },
+  {
+   "id": "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
+   "path": "/Lotus/Upgrades/Mods/Melee/WeaponMeleeRangeIncMod",
+   "name": "Reach",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 70,
+    "credits": 3381
+   }
+  },
+  {
+   "id": "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
+   "path": "/Lotus/Upgrades/Mods/Rifle/WeaponZoomFovMod",
+   "name": "Eagle Eye",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 140,
+    "credits": 6762
+   }
+  },
+  {
+   "id": "/Lotus/Upgrades/Mods/Pistol/WeaponPistolZoomFovMod",
+   "path": "/Lotus/Upgrades/Mods/Pistol/WeaponPistolZoomFovMod",
+   "name": "Hawk Eye",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 140,
+    "credits": 6762
+   }
+  },
+  {
+   "id": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbOneMeleeTree",
+   "path": "/Lotus/Weapons/Tenno/Melee/MeleeTrees/AxeCmbOneMeleeTree",
+   "name": "Rending Crane",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 140,
+    "credits": 6762
+   }
+  },
+  {
+   "id": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
+   "path": "/Lotus/Upgrades/Mods/Rifle/WeaponBeamDistanceMod",
+   "name": "Sinister Reach",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 140,
+    "credits": 6762
+   }
+  },
+  {
+   "id": "/Lotus/Upgrades/Mods/Rifle/WeaponProjectileSpeedMod",
+   "path": "/Lotus/Upgrades/Mods/Rifle/WeaponProjectileSpeedMod",
+   "name": "Terminal Velocity",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 140,
+    "credits": 6762
+   }
+  },
+  {
+   "id": "/Lotus/Powersuits/Archwing/StealthJetPack/GravInstabilityAugmentCard",
+   "path": "/Lotus/Powersuits/Archwing/StealthJetPack/GravInstabilityAugmentCard",
+   "name": "Cold Snap",
+   "rank": 0,
+   "max_rank": 3,
+   "copies": 1,
+   "cost": {
+    "endo": 210,
+    "credits": 10143
+   }
+  }
+ ],
+ "upgrade_total": {
+  "endo": 1180,
+  "credits": 56994
+ },
+ "upgrades_unpriced": 0,
+ "upgrades_unknown": 3,
+ "endo": 12000,
+ "credits": 3500000,
+ "arcanes": [
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnKill",
+   "name": "Primary Merciless",
+   "copies": 11,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 3,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnMeleeKill",
+   "name": "Primary Dexterity",
+   "copies": 10,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 3,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDamageOnNoMelee",
+   "name": "Primary Deadhead",
+   "copies": 9,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 2,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/AbilityPowerOnFreeze",
+   "name": "Arcane Ice Storm",
+   "copies": 6,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 2,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnNoMelee",
+   "name": "Secondary Deadhead",
+   "copies": 6,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 2,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnKill",
+   "name": "Secondary Merciless",
+   "copies": 6,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 1,
+   "reachable_rank": 2,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/SecondaryDamageOnMeleeKill",
+   "name": "Secondary Dexterity",
+   "copies": 4,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 1,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/CompanionDamageOnResidualContact",
+   "name": "Theorem Infection",
+   "copies": 3,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 1,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/HealCompanionOnSixMeleeKills",
+   "name": "Arcane Bodyguard",
+   "copies": 2,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 0,
+   "reachable_rank": 0,
+   "state": "short"
+  },
+  {
+   "path": "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PowerStrengthOnKill",
+   "name": "Molt Augmented",
+   "copies": 22,
+   "needed": 21,
+   "max_rank": 5,
+   "rank": 5,
+   "reachable_rank": 5,
+   "state": "spare"
+  }
+ ]
+}
