@@ -6,7 +6,9 @@ use std::collections::HashMap;
 
 use completion::{SetProgress, State as SetState};
 use overlay_contexts::adapt::{PlannerInput, plan_from};
-use overlay_contexts::cards::{CardKind, Director, RewardCard};
+use overlay_contexts::cards::{
+    CardKind, Director, REWARD_ON_SCREEN, REWARD_UNREAD_ON_SCREEN, RewardCard, Surface,
+};
 use overlay_contexts::eelog::{
     Era, EventKind, Location, Mission, MissionKind, Picker, Refinement, RewardPhase, RewardScreen,
     State,
@@ -413,6 +415,120 @@ fn a_vaulted_relic_that_cannot_be_refined_yet_waits_behind_the_open_ones() {
         picker.row("REFINE").expect("a refine row").text(),
         "Meso V1 is vaulted: keep it for Flawless (50 traces, 20 held)"
     );
+}
+
+fn reward_state(tier: Era) -> State {
+    let mut screen = picker_state(tier);
+    screen.picker = None;
+    screen.reward_screen = Some(RewardScreen {
+        since: 1.5,
+        phase: RewardPhase::Cards,
+        cards: 2,
+        pick_s: None,
+        role: None,
+    });
+    screen
+}
+
+/// Seen live in an endless fissure: EE.log names the relic picker seconds after it opens, so
+/// the picker card came up as the player was already choosing. The reward cards are read from
+/// the screen as they appear, so the card that says what to take also says what to crack next,
+/// and it is still up when the picker opens.
+#[test]
+fn the_reward_card_also_says_which_relic_to_crack_next() {
+    let mut d = Director::new(plan(), None);
+    let screen = reward_state(Era::Axi);
+    d.set_reward_cards(
+        vec![RewardCard::resolved(
+            "Lex Prime Barrel",
+            vec![format!("{PARTS}/LexPrimeBarrel")],
+        )],
+        2.0,
+    );
+    let reward = d.card(&screen, 2.0).unwrap();
+    assert_eq!(reward.kind, CardKind::Reward);
+    assert!(reward.row("TAKE").is_some());
+    let next = reward.row("NEXT").expect("a next row").text();
+    assert!(next.starts_with("Axi K1 Rad ×3"), "{next}");
+    assert!(next.contains("★ Kronen Prime Blade"), "{next}");
+    assert_eq!(reward.surface, Surface::Top);
+
+    // The cards were read off the screen at 2.0 and a reward screen lasts fifteen seconds, so
+    // twelve seconds on it is gone, whatever the late log still says. What is up now is the
+    // relic picker: the pick moves beside its grid, clear of its tabs and search box.
+    let still = d.card(&screen, 2.0 + REWARD_ON_SCREEN - 0.5).unwrap();
+    assert_eq!(
+        (still.kind, still.surface),
+        (CardKind::Reward, Surface::Top)
+    );
+    let after = d.card(&screen, 2.0 + REWARD_ON_SCREEN + 0.5).unwrap();
+    assert_eq!(
+        (after.kind, after.surface),
+        (CardKind::Next, Surface::Right)
+    );
+    assert!(
+        after
+            .row("NEXT")
+            .unwrap()
+            .text()
+            .starts_with("Axi K1 Rad ×3"),
+        "{}",
+        after.text()
+    );
+
+    // In a Meso fissure the Axi relic is no pick: no row rather than a wrong one.
+    let mut d = Director::new(plan(), None);
+    d.set_reward_cards(
+        vec![RewardCard::resolved(
+            "Lex Prime Barrel",
+            vec![format!("{PARTS}/LexPrimeBarrel")],
+        )],
+        2.0,
+    );
+    let meso = d.card(&reward_state(Era::Meso), 2.0).unwrap();
+    assert!(meso.row("TAKE").is_some());
+    assert!(meso.row("NEXT").is_none(), "{}", meso.text());
+}
+
+/// When the reward cards could not be read (the planner was started mid-mission, or the read
+/// failed), the reward screen still says which relic to crack next instead of showing nothing.
+#[test]
+fn a_reward_screen_with_no_cards_read_still_shows_the_next_relic() {
+    let mut d = Director::new(plan(), None);
+    let card = d.card(&reward_state(Era::Axi), 2.0).expect("a card");
+    assert_eq!(card.kind, CardKind::Next);
+    let next = card.row("NEXT").expect("a next row").text();
+    assert!(next.starts_with("Axi K1 Rad ×3"), "{next}");
+    assert_eq!(card.surface, Surface::Top);
+    // With no read to time the screen by, the moment its open line was read does, and that
+    // line is already late: the card moves beside the picker's grid sooner. The clock is the
+    // overlay's own (here 5000), not the log's, which the screen's `since` (1.5) is on.
+    let screen = reward_state(Era::Axi);
+    let mut d = Director::new(plan(), None);
+    d.on_event(
+        &overlay_contexts::eelog::Event {
+            kind: EventKind::RewardScreenOpen,
+            t: 1.5,
+            wall: None,
+            verified: true,
+        },
+        &screen,
+        5000.0,
+    );
+    let early = d
+        .card(&screen, 5000.0 + REWARD_UNREAD_ON_SCREEN - 0.5)
+        .unwrap();
+    assert_eq!((early.kind, early.surface), (CardKind::Next, Surface::Top));
+    let later = d
+        .card(&screen, 5000.0 + REWARD_UNREAD_ON_SCREEN + 0.5)
+        .unwrap();
+    assert_eq!(
+        (later.kind, later.surface),
+        (CardKind::Next, Surface::Right)
+    );
+    // Nothing to say in a fissure none of the held relics fits.
+    let mut d = Director::new(plan(), None);
+    assert!(d.card(&reward_state(Era::Meso), 2.0).is_none());
 }
 
 #[test]

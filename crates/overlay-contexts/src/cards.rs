@@ -38,6 +38,16 @@ pub const SYNC_QUIET: f64 = 20.0;
 /// Reward card names published while no reward screen shows are kept this long: recognition can
 /// publish before the log's screen-open line is read. The game's reward screen lasts 15 s.
 pub const REWARD_CARDS_HOLD: f64 = 20.0;
+/// How long after the reward cards were read off the screen the reward screen is still up.
+///
+/// The read comes two to five seconds into the screen and the screen lasts fifteen, so twelve
+/// seconds after it the screen is over. EE.log says so several seconds later still (the picker
+/// card came five seconds before the player's choice in a live endless fissure, 2026-12-07),
+/// and in between the game shows the relic picker.
+pub const REWARD_ON_SCREEN: f64 = 12.0;
+/// The same for a screen whose cards were not read, counted from when the log's open line was
+/// read, which is itself late by the log's delay.
+pub const REWARD_UNREAD_ON_SCREEN: f64 = 8.0;
 /// A squad countdown digit counts as live this long (the load follows ~1.2 s after "1").
 pub const COUNTDOWN_HOLD: f64 = 7.0;
 
@@ -204,6 +214,9 @@ pub enum Surface {
     Top,
     /// Left edge, below the objective block.
     Left,
+    /// Right edge, below the minimap's corner: beside the relic picker's grid, clear of its
+    /// tabs and search box.
+    Right,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -561,6 +574,10 @@ pub struct Director {
     reward_cards: Vec<RewardCard>,
     /// When the reward cards were published.
     reward_cards_at: Option<f64>,
+    /// When this director learned the reward screen was open, on its own clock. The screen's
+    /// `since` is the log's clock (seconds since the game started) and cannot be compared
+    /// with `now`.
+    reward_open_at: Option<f64>,
 }
 
 impl Director {
@@ -656,6 +673,7 @@ impl Director {
     pub fn restored(&mut self, st: &State, now: f64) {
         self.picker_at = st.picker.as_ref().map(|_| now);
         self.loading_at = (st.location == Location::Loading).then_some(now);
+        self.reward_open_at = st.reward_screen.as_ref().map(|_| now);
         self.countdown_at = None;
         // A publication is kept even when the restored state shows no reward screen: the
         // restore ends at the log's size when it started, and the screen may open in lines
@@ -735,6 +753,7 @@ impl Director {
             }
             EventKind::MissionEnd { .. } => self.equip_view = None,
             EventKind::RewardScreenOpen => {
+                self.reward_open_at = Some(now);
                 self.equip_view = None;
                 // A publication can come before this line is read: only an old one goes.
                 self.expire_reward_cards(st, now);
@@ -748,6 +767,7 @@ impl Director {
                 }
             }
             EventKind::RewardScreenClose { .. } => {
+                self.reward_open_at = None;
                 self.clear_reward_cards();
                 // O3: the next relic for this fissure, until the picker or a load takes over.
                 let (era, _) = fissure_era(st);
@@ -844,7 +864,25 @@ impl Director {
             return None;
         }
         if ctx == Context::RewardScreen {
-            return self.reward_card();
+            // EE.log names the picker seconds after it opens, so the relic to crack next is
+            // said here, on the screen before it, and alone when the cards were not read.
+            let (era, _) = fissure_era(st);
+            let over = match (self.reward_cards_at, self.reward_open_at) {
+                (Some(read_at), _) if !self.reward_cards.is_empty() => {
+                    now - read_at > REWARD_ON_SCREEN
+                }
+                (_, Some(open_at)) => now - open_at > REWARD_UNREAD_ON_SCREEN,
+                // Neither a read nor an open line seen by this director: nothing to time by.
+                _ => false,
+            };
+            if over {
+                // The game is on the relic picker by now and the log has not said so yet.
+                return self.next_card(era).map(|card| Card {
+                    surface: Surface::Right,
+                    ..card
+                });
+            }
+            return self.reward_card(era).or_else(|| self.next_card(era));
         }
         if ctx == Context::RelicPicker {
             if self.picker_at.is_some_and(|at| now - at > PICKER_MAX) {
@@ -1376,7 +1414,7 @@ impl Director {
 
     // --- reward screen (O2) and after it (O3) -------------------------------------------------
 
-    fn reward_card(&self) -> Option<Card> {
+    fn reward_card(&self, era: Option<Era>) -> Option<Card> {
         let best = best_reward(&self.plan, &self.reward_cards)?;
         let name = &self.reward_cards[best].name;
         let part = reward_part(&self.plan, &self.reward_cards[best])
@@ -1413,6 +1451,12 @@ impl Director {
             .collect();
         if !others.is_empty() {
             rows.push(names_list(&others, 3).dim("  (also needed)").row("ALSO"));
+        }
+        for (i, (relic, left)) in self.best_relics(era, 2).iter().enumerate() {
+            rows.push(
+                self.relic_line(relic, *left)
+                    .row(if i == 0 { "NEXT" } else { "" }),
+            );
         }
         Some(Card {
             surface: Surface::Top,
