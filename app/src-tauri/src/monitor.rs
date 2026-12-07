@@ -1454,15 +1454,28 @@ pub(crate) fn run(
     let reward_cards = overlay_feed::RewardCardSlot::default();
     // The confirmed process and its own resolved log, set together each poll below.
     let feed_game = overlay_feed::GameLogSlot::default();
+    // Where the player is, from the feed worker: automatic refreshes wait for the Orbiter.
+    let player_location = overlay_feed::LocationSlot::default();
+    let mut refresh_hold = overlay_feed::RefreshHold::default();
     let feed_worker = policy.observe_ee_log.then(|| {
         let shared = Arc::clone(&shared);
         let generation = generation.clone();
         let reward_cards = reward_cards.clone();
         let feed_game = feed_game.clone();
+        let player_location = player_location.clone();
         let app = app.clone();
         std::thread::Builder::new()
             .name("overlay-feed".to_owned())
-            .spawn(move || overlay_feed::run(app, shared, generation, feed_game, reward_cards))
+            .spawn(move || {
+                overlay_feed::run(
+                    app,
+                    shared,
+                    generation,
+                    feed_game,
+                    reward_cards,
+                    player_location,
+                )
+            })
             .ok()
     });
     let mut announced_process = None;
@@ -1687,7 +1700,7 @@ pub(crate) fn run(
             }
         };
         let result = machine.tick(input);
-        if result.refresh && policy.acquire_inventory {
+        if policy.acquire_inventory && refresh_hold.due(result.refresh, player_location.get()) {
             let refresh = Arc::clone(&shared);
             let refresh_generation = generation.clone();
             spawn_monitor_refresh_task(move || {
