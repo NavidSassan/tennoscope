@@ -77,6 +77,7 @@ const sourceLabel: Record<SourceId, string> = {
 }
 
 const groupLabel: Record<SetGroup, string> = {
+  next: 'Do next',
   started: 'Started',
   ready: 'Ready to build',
   blocked: 'Short or waiting',
@@ -200,7 +201,7 @@ function viewCount(plan: PlannerView, view: PlanView, now: number): string {
   if (view === 'duo') return '×2'
   const section = plan[view]
   if (!section.available) return '–'
-  if (view === 'sets') return String(filterSets(plan.sets.sets, { group: 'started', gear: 'all', prime: 'all' }).length)
+  if (view === 'sets') return String(filterSets(plan.sets.sets, { group: 'next', gear: 'all', prime: 'all' }).length)
   if (view === 'relics') return String(wishlistActive(plan) ? plan.wishlist.relics.length : plan.relics.relics.length)
   if (view === 'refining') return String(refineTotals(plan.refining.relics).copies)
   // Builds ready to claim: the one thing the Foundry view must never leave unsaid.
@@ -371,7 +372,7 @@ function useCut<T>(rows: T[]): { shown: T[]; more: React.ReactNode } {
 }
 
 function SetsPanel({ plan }: { plan: PlannerView }) {
-  const [filter, setFilter] = useState<SetFilter>({ group: 'started', gear: 'all', prime: 'all' })
+  const [filter, setFilter] = useState<SetFilter>({ group: 'next', gear: 'all', prime: 'all' })
   const rows = useMemo(() => filterSets(plan.sets.sets, filter), [plan.sets.sets, filter])
   const routes = useMemo(() => new Map(plan.routes.items.map(item => [item.path, item])), [plan.routes.items])
   const { shown, more } = useCut(rows)

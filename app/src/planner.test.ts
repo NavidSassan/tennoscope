@@ -98,6 +98,11 @@ describe('filterSets', () => {
     expect(names({ group: 'not_started', gear: 'all', prime: 'all' })).toEqual(['Untouched'])
   })
 
+  it('opens on what to do next: sets ready to build first, then the started ones', () => {
+    // F4 lists "Started prime" before "Ready"; a build that can start now leads anyway.
+    expect(names({ group: 'next', gear: 'all', prime: 'all' })).toEqual(['Ready', 'Unknown wallet', 'Started prime'])
+  })
+
   it('never lists mastered items, even under All', () => {
     expect(names({ group: 'all', gear: 'all', prime: 'all' })).not.toContain('Done')
     expect(names({ group: 'all', gear: 'all', prime: 'all' })).toHaveLength(9)
