@@ -6,12 +6,14 @@ mod planner_sync;
 
 pub use planner_sync::account_record;
 pub mod now_inputs;
+mod mastery_report;
 mod plan_inputs;
 mod plan_sections;
 pub mod planner_foundry;
 mod planner_view;
 mod routes;
 
+pub use mastery_report::{MasteryInputs, mastery_report};
 pub use plan_inputs::{PlanInputs, PlanUnavailable};
 pub use planner_state;
 pub use planner_view::PlannerView;

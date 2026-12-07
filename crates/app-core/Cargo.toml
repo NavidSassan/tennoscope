@@ -18,6 +18,7 @@ local-store = { path = "../local-store" }
 mods-planner = { path = "../mods-planner" }
 now-feed = { path = "../now-feed" }
 planner-state = { path = "../planner-state" }
+progression = { path = "../progression" }
 completion = { path = "../completion" }
 item-graph = { path = "../item-graph" }
 relic-planner = { path = "../relic-planner" }
