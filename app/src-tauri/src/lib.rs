@@ -601,8 +601,11 @@ async fn get_view(state: State<'_, SharedRuntime>) -> Result<AppView, String> {
 #[tauri::command]
 async fn get_economy_view(
     state: State<'_, SharedRuntime>,
+    item_graph: State<'_, Arc<item_graph::ItemGraphState>>,
 ) -> Result<app_core::EconomyView, String> {
     let shared = Arc::clone(state.inner());
+    // Still loading or failed: no allocation, so the sell list says it waits rather than guessing.
+    let graph = item_graph.graph().ok();
     tauri::async_runtime::spawn_blocking(move || {
         let runtime = shared
             .lock()
@@ -612,12 +615,25 @@ async fn get_economy_view(
             .duration_since(UNIX_EPOCH)
             .map(|since| since.as_secs())
             .unwrap_or_default();
-        // The reserved map is F4's and the settings, ledger and rivens are F3's file; neither is
-        // wired on this branch, so the view says what it is waiting for.
+        // F4's allocation over the same saved collection the view counts holdings from, so
+        // spare = held - reserved compares one inventory.
+        let reserved = match graph {
+            Some(graph) => {
+                let collection = runtime
+                    .core
+                    .collection_for_reconciliation()
+                    .map_err(|_| "the economy view could not be built".to_owned())?;
+                let holdings = completion::Holdings::from_collection(&collection);
+                Some(completion::sets(&graph, &holdings).reserved())
+            }
+            None => None,
+        };
+        // The settings, ledger and rivens are F3's file, which F7's spine opens; until that is on
+        // this branch the view shows the defaults and marks the session's trades unsaved.
         runtime
             .core
             .economy_view(&app_core::EconomyInputs {
-                reserved: None,
+                reserved: reserved.as_ref(),
                 mode: None,
                 plat_per_run: None,
                 stored_trades: None,

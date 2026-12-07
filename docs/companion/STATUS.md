@@ -687,9 +687,9 @@ planner file as explicit inputs, which this branch does not have yet (see the wi
   there is no extra file read. Session trades are deduped by key into the runtime. The Tauri
   command `get_economy_view` reads the collection, the daily prices, the quote cache and those
   trades. It never touches the network or the game, so it answers in every access mode.
-  `reserved`, the G4 setting, the plat-per-run rate, the stored ledger and the rivens are passed as
-  `None` here. The view then says the sell list waits for the completion engine, labels the mode as
-  "default, not saved", and marks the session's trades "not saved yet".
+  The G4 setting, the plat-per-run rate, the stored ledger and the rivens are passed as `None`
+  here, so the view labels the mode "default, not saved" and marks the session's trades "not saved
+  yet". `reserved` is wired (below).
 - **Orders-page UI** (`EconomySection`, under the order list and shown while unlinked): the G4
   mode with whether it is saved, the daily-dump age and the quote-cache age (stale past an hour,
   said in words), the sell list with verdict, spare, plat, ducats and time to sell, the trade
@@ -700,6 +700,12 @@ planner file as explicit inputs, which this branch does not have yet (see the wi
   passes the real `reserved()`, reads and writes the G4 setting, the rate, the ledger
   (`record_trade` for session trades) and the rivens through the planner file, and makes the G4
   selector editable.
-- Network hosts: F1 owns the access screen's single shared host list (coordinator decision).
-  F13's reads (`api.warframe.market` v2 orders/riven tables, deprecated v1 `/auctions/search`) are
-  named in the README now and get appended to F1's list on the rebase.
+- Network hosts: done. F1's shared list (`app/src/access.ts` `NETWORK_HOSTS`, rendered on the
+  access screen and mirrored in the README table) already had `api.warframe.market`; its row now
+  names F13's reads too (v2 order books and riven tables, deprecated v1 `/auctions/search`).
+- **Reserved map on feat/planner (056f934)**: `get_economy_view` takes F1's graph from
+  `ItemGraphState` and calls `completion::sets(graph, Holdings::from_collection(saved)).reserved()`
+  over the same saved collection the view counts, so spare = held − reserved compares one
+  inventory. While the graph loads or failed, `reserved` is `None` and the sell list says it waits.
+  The planner file (mode, rate, ledger, rivens) stays `None` here until F7's spine is on
+  feat/planner; `feat/planner-f13-wiring` carries that wiring on the integration head.

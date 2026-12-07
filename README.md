@@ -110,7 +110,7 @@ TennoScope contacts these hosts and no others. The access screen shows the same 
 | `api.warframestat.us` | WFCD item catalog | Collection |
 | `raw.githubusercontent.com` | WFCD relic table and item images | Collection, reward overlay |
 | `relics.run` | Daily warframe.market price summary | Prices |
-| `api.warframe.market` | Live orders, and your listings once you link an account | warframe.market |
+| `api.warframe.market` | Live orders, and your listings once you link an account; for Economy, order books, the riven tables and riven auctions (v1 /auctions/search, deprecated) | warframe.market, Economy |
 | `github.com` | Update checks | Updates |
 | `content.warframe.com` | DE's public recipe export: credits and build times, at most daily | Item graph |
 | `drops.warframestat.us` | Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily | Item graph |

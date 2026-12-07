@@ -5875,6 +5875,7 @@ dependencies = [
  "app-core",
  "ashpd",
  "atomicwrites",
+ "completion",
  "economy",
  "gtk",
  "image",

@@ -64,7 +64,7 @@ export const NETWORK_HOSTS: readonly NetworkHost[] = [
   { host: 'api.warframestat.us', purpose: 'WFCD item catalog', feature: 'Collection' },
   { host: 'raw.githubusercontent.com', purpose: 'WFCD relic table and item images', feature: 'Collection, reward overlay' },
   { host: 'relics.run', purpose: 'Daily warframe.market price summary', feature: 'Prices' },
-  { host: 'api.warframe.market', purpose: 'Live orders, and your listings once you link an account', feature: 'warframe.market' },
+  { host: 'api.warframe.market', purpose: 'Live orders, and your listings once you link an account; for Economy, order books, the riven tables and riven auctions (v1 /auctions/search, deprecated)', feature: 'warframe.market, Economy' },
   { host: 'github.com', purpose: 'Update checks', feature: 'Updates' },
   { host: 'content.warframe.com', purpose: "DE's public recipe export: credits and build times, at most daily", feature: 'Item graph' },
   { host: 'drops.warframestat.us', purpose: 'Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily', feature: 'Item graph' },
