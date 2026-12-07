@@ -13,7 +13,7 @@
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
-/// Float noise in summed chances (25.33 + 11 + 2 ...) stays far below this.
+/// A refinement step must gain more than float noise in summed chances (25.33 + 11 + 2 ...).
 const EPS: f64 = 1e-12;
 
 /// A relic's refinement. Order matters: each step up costs more Void Traces.
@@ -515,13 +515,17 @@ pub fn relic_value(relic: &Relic, wants: &Wants) -> RelicValue {
     v
 }
 
-/// Descending float order that treats summation noise as a tie.
+/// The sort key for a score, chance or gain: the value on a fixed 1e-9 grid. Summation noise
+/// (~1e-15) lands in one bucket, and equal buckets are an equivalence relation, so sorts stay a
+/// total order. An "|a − b| < ε means equal" rule is not transitive. duo-planner (F16) uses the
+/// same key, so its empty-partner ranking equals this one.
+pub fn order_key(x: f64) -> i64 {
+    (x * 1e9).round() as i64
+}
+
+/// Descending order on [`order_key`].
 fn desc(a: f64, b: f64) -> Ordering {
-    if (a - b).abs() < EPS {
-        Ordering::Equal
-    } else {
-        b.total_cmp(&a)
-    }
+    order_key(b).cmp(&order_key(a))
 }
 
 fn rarity(intact_pct: f64) -> Rarity {

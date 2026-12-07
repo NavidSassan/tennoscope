@@ -819,3 +819,51 @@ fn goal_next_of_type_counts_every_missing_copy() {
         None
     );
 }
+
+#[test]
+fn near_equal_scores_sort_the_same_whatever_the_input_order() {
+    // Weighted scores 2, 2 + 7.5e-13 and 2 + 1.5e-12: a pairwise-ε tie rule is not transitive
+    // and gave ABC, BCA or CAB by input order. On the 1e-9 grid all three tie, then go by name.
+    let mk = |name: &str, extra: f64| {
+        let mut r = relic6(
+            name,
+            false,
+            &format!("{}Part", name.replace(' ', "")),
+            "U",
+            "R",
+        );
+        r.rewards[0].chances = [20.0 + extra, 0.0, 0.0, 0.0];
+        r
+    };
+    let (a, b, c) = (
+        mk("Lith A9", 0.0),
+        mk("Lith B9", 7.5e-12),
+        mk("Lith C9", 1.5e-11),
+    );
+    let needs = vec![item(
+        "G",
+        "Primary",
+        false,
+        &["LithA9Part", "LithB9Part", "LithC9Part"],
+    )];
+    for relics in [
+        vec![a.clone(), b.clone(), c.clone()],
+        vec![b.clone(), c.clone(), a.clone()],
+        vec![c.clone(), a.clone(), b.clone()],
+    ] {
+        let h = held(&[(&a, [1, 0, 0, 0]), (&b, [1, 0, 0, 0]), (&c, [1, 0, 0, 0])]);
+        let w = Wants::new(
+            &needs,
+            &Goal::Completion,
+            Scoring::Weighted,
+            &Prices::new(),
+            &relics,
+        );
+        let names: Vec<_> = plan(&relics, &w, &h, None, &Prices::new())
+            .ranked
+            .into_iter()
+            .map(|r| r.name)
+            .collect();
+        assert_eq!(names, ["Lith A9", "Lith B9", "Lith C9"]);
+    }
+}
