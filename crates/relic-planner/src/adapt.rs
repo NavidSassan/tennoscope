@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use completion::{SetsReport, State};
-use item_graph::{Chances, ItemGraph};
+use item_graph::{Chances, ItemGraph, Source};
 
 use crate::{Held, Location, NeededItem, NeededPart, Prices, Refinement, Relic, Reward};
 
@@ -45,16 +45,62 @@ pub fn relics(graph: &ItemGraph) -> Vec<Relic> {
                     },
                 })
                 .collect(),
-            locations: r
-                .locations
-                .iter()
-                .map(|l| Location {
-                    chance: l.chance,
-                    location: l.location.clone(),
-                })
-                .collect(),
+            locations: farm_routes(graph, &r.drop_path()),
         })
         .collect()
+}
+
+/// Where an Intact relic drops, best first: F1's sources for the relic's own path (the official
+/// drop tables where they are loaded, so a relic WFCD wrongly calls vaulted still has its
+/// missions and a vaulted one has none), spelled as WFCD spells a location.
+///
+/// At equal chance the earlier rotation leads (B is reached before C); after that the location,
+/// descending, which is the order plan.py's sorted tuples give.
+fn farm_routes(graph: &ItemGraph, path: &str) -> Vec<Location> {
+    let mut routes: Vec<(Option<char>, Location)> = graph
+        .sources(path)
+        .into_iter()
+        .filter_map(|source| {
+            let (place, rotation, chance) = match source {
+                Source::Mission {
+                    node,
+                    mission_type,
+                    rotation,
+                    chance,
+                    ..
+                } => (format!("{node} ({mission_type})"), rotation, chance),
+                Source::Bounty {
+                    place,
+                    bounty,
+                    rotation,
+                    chance,
+                    ..
+                } => (format!("{place} ({bounty})"), rotation, chance),
+                Source::Activity {
+                    name,
+                    rotation,
+                    chance,
+                    ..
+                } => (name, rotation, chance),
+                Source::Other {
+                    location, chance, ..
+                } => (location, None, chance),
+                _ => return None,
+            };
+            let location = match rotation {
+                Some(letter) => format!("{place}, Rotation {letter}"),
+                None => place,
+            };
+            Some((rotation, Location { chance, location }))
+        })
+        .collect();
+    routes.sort_by(|(a_rotation, a), (b_rotation, b)| {
+        b.chance
+            .total_cmp(&a.chance)
+            .then_with(|| a_rotation.cmp(b_rotation))
+            .then_with(|| b.location.cmp(&a.location))
+    });
+    routes.into_iter().map(|(_, route)| route).collect()
 }
 
 /// The items you neither own nor mastered (F4's NotStarted, SomeParts and AllParts), in F4's

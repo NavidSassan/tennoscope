@@ -1272,3 +1272,31 @@ fn a_part_blueprint_is_named_after_its_component_without_des_recipes() {
         None
     );
 }
+
+/// The official tables file a node's caches as "Sabmir Cloud (Caches)" with the mode "Caches".
+/// The route is the node and the mode once, as WFCD spells it: "Sabmir Cloud (Caches)".
+#[test]
+fn a_cache_route_names_its_node_without_the_mode() {
+    let graph = common::graph();
+    let relic = graph
+        .relics()
+        .iter()
+        .find(|relic| relic.base == "Neo Y2")
+        .expect("Neo Y2");
+    let caches: Vec<String> = graph
+        .sources(&relic.drop_path())
+        .into_iter()
+        .filter_map(|source| match source {
+            Source::Mission {
+                node, mission_type, ..
+            } if mission_type == "Caches" => Some(node),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        caches.contains(&"Veil Proxima/Sabmir Cloud".to_owned()),
+        "{caches:?}"
+    );
+    // Only a suffix that repeats the mode goes: Conclave's "Annihilation (Extra)" stays.
+    assert!(caches.iter().all(|node| !node.ends_with(')')), "{caches:?}");
+}
