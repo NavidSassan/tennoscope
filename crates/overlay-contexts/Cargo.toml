@@ -9,6 +9,8 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+# F4's sets, for the Foundry rows of the overlay's plan (`adapt`).
+completion = { path = "../completion" }
 memchr = "2"
 regex = "1"
 # F5's types, adapted to the overlay's plan (`adapt`).

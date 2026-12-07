@@ -88,6 +88,7 @@ impl PlannerPlans {
             wants: &inputs.wants,
             prices: &inputs.prices,
             synced: Some(synced),
+            sets: &inputs.sets.sets,
         });
         let side = Arc::new(app_core::now_inputs::now_inputs(&inputs));
         // F1 decodes EE.log's projection paths, Requiem's included.
