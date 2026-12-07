@@ -223,6 +223,21 @@ fn without_the_item_graph_nothing_is_exported_or_imported() {
     assert_eq!(me.planner().unwrap().partner_needs().unwrap(), None);
 }
 
+#[test]
+fn an_import_before_the_first_sync_is_refused_without_saving_the_partner() {
+    let dirs = Dirs::new();
+    let mut me = AppCore::in_memory().expect("core");
+    me.open_planner(&dirs.me()).expect("planner");
+    me.set_item_graph(fixture_graph());
+    let file = r#"{"format":"tennoscope-duo-needs","version":1,"parts":[]}"#;
+    // No sync, so nothing can be ranked: the refusal must not follow a write.
+    assert_eq!(
+        me.duo_import(file, LOGIN).unwrap_err(),
+        DuoError::Unavailable(PlanUnavailable::NoSync)
+    );
+    assert_eq!(me.planner().unwrap().partner_needs().unwrap(), None);
+}
+
 /// Stores a sync with a chosen account record in the planner file, the row F7's spine writes
 /// after TennoScope's commit, so a test controls the account fields directly.
 fn record(
