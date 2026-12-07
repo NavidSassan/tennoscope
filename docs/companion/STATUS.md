@@ -775,3 +775,117 @@ weighted scores by input order. duo-planner uses the same key.
 **Checks**: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace` and `pnpm check`, run on the whole workspace including the app crate
 (CI's apt dependencies installed in the orb).
+
+## F6: source planner (route model, wiki fallback)
+
+2026-12-06, branch `feat/planner-f6-sources` (off `feat/planner` at 54bdcc0). F1 (item graph) and
+F2/F4 (account, needs) have not merged, so F6 is the route model and the wiki fallback, built
+tests-first against values cut from the eyes bundle; the wiring to the real graph comes with the
+rebase.
+
+- **Crate `crates/source-planner`.** `plan(&PlanInput) -> RoutesView` is pure: needs (F4's
+  `Need { path, count, for_items, last }`), facts per path (`ItemFacts { name, sources, build,
+  location, wiki }`, from F1's graph), holdings (counts, credits, Regal Aya, standing; `None` =
+  unknown), prices (live lowest sell, relics.run daily), in-stock vendor offers (F8's now-feed)
+  and F3's sources toggle. `Source` and `Need` mirror F1's and F4's types field for field and
+  become re-exports on the rebase.
+- **Routes**, serialised for F7 (tag `kind`, chances 0–1, refinement lowercase). Every cost is
+  per unit and each route says how many units the missing count takes, so totals are explicit:
+  - relic: the refinement you hold with the best chance for that reward (a common reward cracks
+    Intact even if a Radiant is held), with the stock at that refinement (`None` = unknown); a
+    vaulted relic only while you may hold one;
+  - farm (mission, bounty with its stage, activity, enemy): runs = ⌈missing ÷ stack⌉ ÷ chance;
+  - buy: the live total for the whole count (F13's `executable_cost`, lots kept whole) and the
+    relics.run daily price per unit and in total, marked `~` as an estimate; offered whenever any
+    price exists (WFCD marks Stropha's Stock untradeable though relics.run prices it);
+  - vendor: live stock (Baro with ducats and credits, Varzia) and permanent offers
+    (`Source::Vendor`, F14); a Varzia relic is joined to the reward you need, with its odds and
+    the relics it takes;
+  - standing, in-game Market (blueprint credits or platinum), Dojo research, events (with
+    Nightwave cred), the catalog's resource "Location:" line, craft (a known recipe alone), and
+    the credited wiki text.
+  Order: runs first, then in-game currencies and standing, then plat, then wiki text. (V) is the
+  reference's `vault_status`: relics drop it and all are vaulted, whatever you hold. Summary:
+  "2× ~33 runs of Axi A3 Flawless or ~24p · build 30,000cr". The build carries its blueprint,
+  credits, time and resources per missing copy. A path the graph lacks still gets its price or
+  stock before it counts as `no_source`; relics-only keeps relic and Varzia-relic routes
+  (`hidden_by_sources`).
+- **Wiki fallback** (`source_planner::wiki`), ported from `wiki_acq.py`: `clean` (Acquisition
+  wrappers, data templates, one-level Transclude, PAGENAME), `hint`, `stale` (14 days minus a
+  per-name jitter, empty answers after a day, polluted text right away), `fetch` (sections, search
+  fallback, intro fallback), `refresh` (budget, missing first, stops at a 429 or three failures in
+  a row), an atomic JSON cache `wiki-acquisition.json` in the cache dir, and `freshness()` for
+  F7's strip. `WikiHttp` talks only to `wiki.warframe.com` (400 ms gap, 8 s timeout, 4 MiB cap).
+  Only `missingtitle`/`invalidtitle` count as "no page"; any other API error or an answer
+  without wikitext is transient and keeps the last good entry. After one failed transclusion no
+  further request is sent for that page. HTTP redirects are refused (one host).
+  Differences from Python: a 429 ends the run at once (no 30 s back-off), and a section that
+  comes from a template falls back to the intro instead of scraping rendered HTML. Test wikitext
+  is synthetic; no wiki content is committed.
+- **Wiki-typed sources.** F1 leaves Dojo research and quest rewards to F6 (coordinator
+  decision): `wiki::typed_sources` reads them from the cached acquisition text (the Dojo's labs by
+  name, research only when the Dojo or a lab is named; quests from "completing ... quest").
+  F1's own source of the same kind wins; the wiki text stays next to the typed route as its
+  credited source; the text is shown next to every route read out of it.
+- **New host named:** `wiki.warframe.com` in the README. The access screen's single "Network
+  hosts" list is F1's; F6 adds the host to it on the rebase (no second list).
+- **Agreed APIs:** F7 (RoutesView shape, `for_items` as a list), F4 (`completion::Need`,
+  `resource_shortfall`; route from `report.needs()`, never from `SetProgress.missing_parts`,
+  which lists top-level components for sets.py parity), F8 (`now_feed::offers` → `StockOffer`; F8 owns worldstate freshness),
+  F10 (farm runs and place grouping), F12 (mods and arcanes go through `plan`), F13
+  (`economy::live_lowest_sells` feeds `Prices.live`; `buy_verdict` to be used on the rebase).
+  Asked F1 for a drop stack `quantity` on every drop variant and for typing vendor-less syndicate
+  offerings ("New Loka, Bountiful", 12 syndicates, ~1,240 drops) as `Syndicate`.
+- **Checks:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -D warnings`,
+  `cargo test --workspace` and `pnpm check` pass on the whole workspace (CI's apt dependencies
+  installed in the orb).
+- **Vendors (F14):** F14 fills `Source::Vendor` (Teshin, Arbitration Honors, Ergo Glast; all
+  permanent stock, so no `StockOffer`s) from `planner_resets::buy::vendor_offers`; currency names
+  come from `planner_resets::buy::currency_display` on the rebase.
+- **Rebase notes:** F8's `now_feed::offers` gives `Offer { item, vendor: Vendor, currency:
+  Currency { Ducats | Aya | RegalAya }, cost: u64, credits: Option<u64>, until }`: `StockOffer`'s
+  currency becomes that enum (Regal Aya has no path; its held count is F2's
+  `currencies.regal_aya`), and `live_sources` adds invasions and the Circuit. F13's
+  `economy::live_offers` + `executable_cost` fill `Prices.live_total`, and `buy_verdict` (daily
+  price only decides when no farm route exists) marks where buying wins.
+- **Review round 1** (GPT-6.2 Astra, on 9b7583a): findings 1–6 fixed with a regression test each
+  (stack rounding and bounty stage; refinement by reward odds and stock at that refinement, (V)
+  as vault_status; totals with every currency; Varzia relic joins and permanent vendors; sources
+  evaluated before `no_source`, craft routes, blank wiki entries; wiki credit, transclusion
+  short-circuit, transient errors, no redirects). Finding 7 (app wiring, access-screen host,
+  account-level coverage check on the eyes data) is the rebase gate.
+- **Review round 2** (on ff267b5): offers in the same currency now rank by their total for the
+  missing count (extra credits break ties), independent of input order, and are never converted
+  between currencies; the in-game Market is two routes (blueprint for credits, finished item for
+  platinum), crafting stays a route wherever a recipe exists, and the summary adds the build cost
+  only to a route that needs the build. A malformed OpenSearch hit is transient.
+- **Review round 3** (on 277d555): relic and direct vendor offers in one currency share one
+  ranking by total (the certain direct offer wins a tie). A Market blueprint route buys only the
+  blueprints still missing (`units`), and none when they are all held.
+- **Review round 4** (on f8aa2cf): `Craft { blueprint_held, ready }` ranks first only when
+  `ready`: the blueprint, the ingredients and the credits for every missing copy are all known to
+  be held. A shortfall or an unknown balance keeps it an ordinary alternative. Unknown blueprint stock buys one per missing copy.
+- **Integration (2026-12-07):** rebased onto `feat/planner` 6e73362 (F3). F1's `item-graph`
+  is a snapshot of planner-integration 81d9103 (8dfbc14) plus the `Recipe.consume_on_use` F1
+  is adding (c9e9a2f); F1's merge replaces both. `Source` is F1's own type: a relic that can't
+  be refined cracks at its one chance and is held under its bare path; a syndicate rank may be
+  absent; a `Vendor` is a standing route only when `Always` on sale with a currency and a cost
+  (rotating and live stock only through the worldstate list); `Refine` is no route.
+  `facts_from_graph(&ItemGraph, paths, Option<&WikiCache>)` builds the facts.
+- **Integration review round 1** (on c1aed33): `ItemFacts.recipes` keeps every recipe; each is
+  its own `Craft { blueprint_held, ready, build }` route, ready ones first, then held
+  blueprints, then the graph's order, and `ItemRoutes.build` is the first one's. A build counts
+  batches (⌈missing ÷ quantity⌉, `Build.builds`) and needs one blueprint per build, or one in
+  all where DE says the build keeps it (`consumeOnUse` false); unknown plans as consumed. Wiki
+  text attaches only where the display name is the path's alone (the two Grimoires get none).
+  Wire changes for F7: `Craft.build`, `Build.builds`, a nullable `Standing.rank`.
+- **Integration review round 2** (on 2d72bc9): the wiki check now asks F1's whole name index
+  (`canonical_paths_named`, components included; mirrored in the snapshot at d757147 until F1
+  exposes it), so the two "Boot Trophy Blueprint"s and "Pride Blade"s get no text even asked
+  for alone. With blueprint stock unknown, a Market blueprint route buys what the preferred
+  recipe's builds take (one for a kept blueprint), not one per missing copy.
+- **Open:** `Need` is still a mirror of F4's; `Location` waits on F1's `Item.location`;
+  wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
+  parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate
+  tag table *(verify)* against a real `Affiliations` array (tags from SpaceNinjaServer); standing
+  costs, which WFCD doesn't carry.

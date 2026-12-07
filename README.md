@@ -108,6 +108,10 @@ TennoScope contacts these hosts and no others. The access screen shows the same 
 | `github.com` | Update checks | Updates |
 | `content.warframe.com` | DE's public recipe export: credits and build times, at most daily | Item graph |
 | `drops.warframestat.us` | Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily | Item graph |
+The planner's source routes fall back to an item's acquisition text from the Warframe wiki
+(`wiki.warframe.com`, CC BY-NC-SA 3.0) where no structured source exists. That text is fetched
+on your device, cached there, shown with a credit and a link to its page, and never shipped with
+TennoScope.
 
 <div align="center">
 

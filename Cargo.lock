@@ -5233,6 +5233,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "source-planner"
+version = "0.14.0"
+dependencies = [
+ "atomicwrites",
+ "crc32fast",
+ "item-graph",
+ "regex",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
