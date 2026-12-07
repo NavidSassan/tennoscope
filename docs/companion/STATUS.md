@@ -2024,3 +2024,18 @@ the code afterwards; the others are the audit's and still to verify.
   - ✔ Every host the code contacts is on the access screen and in the README.
   - No drafts exist in `docs/companion/upstream/`; no CI has run on this branch, so Windows
     compatibility of upstream-bound pieces is unchecked.
+
+## F6: vendor stock reaches the routes (2026-12-07, local)
+
+- The audit's finding: `routes` planned with `stock: &[]`. `AppCore::set_vendor_stock` now takes
+  F8's `now_feed::offers` and the shell calls it at every worldstate publish, before the event
+  the Planner tab re-reads on, so Baro and Varzia are a route exactly while the last worldstate
+  has them here. The Mods view's Where column gets the same stock. Regal Aya maps to
+  `source_planner::REGAL_AYA`, the counter's stand-in path.
+- One test on the fixture graph (no vendor route before, Baro for ducats and Varzia for Regal
+  Aya after, none once the stock is empty again).
+- On the eyes inventory with the worldstate cached on 2026-12-07 (16 offers, Baro away): 13
+  Varzia routes where there were none, such as "(V) ~4 Aya at Varzia (Neo H5, ~4 cracks)" for
+  the Epitaph Prime Blueprint, and items with no known source go from 180 to 174.
+- **Open:** `live_total` is still empty (no live warframe.market orders are fetched). An offer
+  can outlive its vendor by up to one worldstate refresh (5 minutes).

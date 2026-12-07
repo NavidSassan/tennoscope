@@ -230,6 +230,7 @@ impl AppCore {
             &inputs,
             &self.wiki,
             self.prices.as_deref(),
+            self.vendor_stock(),
             view.missing.iter().map(|card| card.path.as_str()),
         );
         for card in &mut view.missing {
