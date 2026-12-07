@@ -1,3 +1,4 @@
+import type { FoundryView } from './foundry'
 import { invoke } from '@tauri-apps/api/core'
 import type { BackendHealth } from './backend'
 
@@ -166,6 +167,8 @@ export interface PlannerView {
   relics: RelicsView
   refining: RefiningView
   routes: RoutesView
+  /** F10, from the same plan inputs; `available: false` until they exist. */
+  foundry: FoundryView
 }
 
 export const getPlannerView = () => invoke<PlannerView>('get_planner_view')

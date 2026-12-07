@@ -9,6 +9,7 @@
 
 use std::path::Path;
 
+use foundry::FoundryView;
 use local_store::SnapshotMeta;
 use planner_state::{Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sources};
 use serde::Serialize;
@@ -114,6 +115,8 @@ pub struct PlannerView {
     relics: RelicsView,
     refining: RefiningView,
     routes: RoutesView,
+    /// F10, from the same plan inputs as every other view; `available: false` until they exist.
+    foundry: FoundryView,
 }
 
 impl AppCore {
@@ -183,6 +186,7 @@ impl AppCore {
                 no_source: Vec::new(),
                 hidden_by_sources: 0,
             },
+            foundry: self.foundry_view(),
         })
     }
 

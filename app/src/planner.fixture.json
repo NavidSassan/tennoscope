@@ -1198,5 +1198,105 @@
    }
   ],
   "hidden_by_sources": 0
+ },
+ "foundry": {
+  "available": true,
+  "builds_known": true,
+  "builds": [
+   {
+    "recipe": "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsBlueprint",
+    "result": "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsComponent",
+    "name": "Garuda Systems",
+    "completes_at_ms": 1765000000000,
+    "ready": true
+   }
+  ],
+  "ready": [
+   {
+    "path": "/Lotus/Powersuits/Garuda/Garuda",
+    "name": "Garuda",
+    "start": [
+     {
+      "path": "/Lotus/Types/Recipes/WarframeRecipes/GarudaChassisBlueprint",
+      "name": "Garuda Chassis"
+     }
+    ],
+    "awaiting": [
+     {
+      "recipe": "/Lotus/Types/Recipes/WarframeRecipes/GarudaSystemsBlueprint",
+      "name": "Garuda Systems",
+      "completes_at_ms": 1765000000000
+     }
+    ],
+    "credits_needed": 40000,
+    "credits_short": 0,
+    "short": [
+     {
+      "path": "/Lotus/Types/Items/MiscItems/Plastids",
+      "name": "Plastids",
+      "needed": 100,
+      "held": 40,
+      "short": 60
+     }
+    ]
+   }
+  ],
+  "ready_together": true,
+  "blocked": [],
+  "waiting": [],
+  "shortfall": [
+   {
+    "path": "/Lotus/Types/Items/MiscItems/Plastids",
+    "name": "Plastids",
+    "needed": 100,
+    "held": 40,
+    "short": 60,
+    "for_items": [
+     {
+      "path": "/Lotus/Powersuits/Garuda/Garuda",
+      "name": "Garuda"
+     }
+    ],
+    "farm": "60× ~3 runs of Saturn/Titan rot C"
+   }
+  ],
+  "credits": {
+   "needed": 40000,
+   "held": 100000,
+   "short": 0,
+   "for_items": [
+    {
+     "path": "/Lotus/Powersuits/Garuda/Garuda",
+     "name": "Garuda"
+    }
+   ]
+  },
+  "missions": {
+   "runs": [
+    {
+     "place": "Saturn/Titan (Survival) rot C",
+     "label": "Saturn/Titan (Survival) rot C",
+     "count": 3,
+     "resources": [
+      {
+       "path": "/Lotus/Types/Items/MiscItems/Plastids",
+       "name": "Plastids"
+      }
+     ]
+    }
+   ],
+   "covers": [
+    {
+     "path": "/Lotus/Types/Items/MiscItems/Plastids",
+     "name": "Plastids"
+    }
+   ],
+   "unblocks": [
+    {
+     "path": "/Lotus/Powersuits/Garuda/Garuda",
+     "name": "Garuda"
+    }
+   ]
+  }
  }
 }

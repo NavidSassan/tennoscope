@@ -115,6 +115,7 @@ version = "0.14.0"
 dependencies = [
  "completion",
  "economy",
+ "foundry",
  "item-graph",
  "local-store",
  "log",
@@ -124,6 +125,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "source-planner",
  "tempfile",
  "thiserror 2.0.19",
  "warframe-acquisition",

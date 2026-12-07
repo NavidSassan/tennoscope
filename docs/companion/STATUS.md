@@ -1169,8 +1169,21 @@ for field. Wiring is a conversion done on rebase.
     part. Repeated recipes are suggested once.
   - The tab's waiting row uses the same affordability check as the card and shows the shortage
     instead of "start".
-- **Open.** Wire `PlannerView.foundry` in app-core (F7), F9's card hook, and a parity run on the
-  eyes DB once F4 lands.
+- **Wiring (2026-12-07, branch `feat/planner-f10-wiring` on `planner-integration` 0c1671a).**
+  F10 reads only through `AppCore::plan_inputs()`: F4's sets in the inputs (masterable goals only,
+  as plan.py; `awaiting`, `to_build`, `build_resources`, `credits_needed`), the stored sync's account
+  fields (F3) for Foundry builds and credits, and F6's `source_planner::plan` over F1's drops for
+  farm lines and the mission plan (`app_core::planner_foundry`). `PlannerView` gains `foundry`,
+  `available: false` until plan inputs exist. The Planner tab mounts `FoundryPanel` as its fifth
+  view, its button counting builds ready to claim on a 60 s clock.
+- **Eyes DB parity** (`FOUNDRY_EYES_DIR=… cargo test -p app-core --test planner_foundry_real --
+  --ignored`): the sets with every part held are exactly plan.py's 18 `ready`; ready = Garuda,
+  Sarofang Prime (= `ready_now`); blocked = plan.py's 16 `ready_blocked`. Card: BUILD NOW Garuda
+  Chassis, Garuda Neuroptics +2 / NEED RES. … +13 / FARM 3× Orb Vallis. The copy has no account
+  fields, so builds and wallet are unknown there.
+- **Open.** F9's director still reads `overlay-plan.json`; it can call `foundry::card` and
+  `foundry::orbiter_line` on `AppCore::foundry_view()`. Common resources with only a catalog
+  location line (Orokin Cell) get no farm line or mission plan.
 
 ## F11: mastery and progression
 

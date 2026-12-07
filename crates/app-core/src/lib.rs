@@ -7,6 +7,7 @@ mod planner_sync;
 pub use planner_sync::account_record;
 mod plan_inputs;
 mod plan_sections;
+pub mod planner_foundry;
 mod planner_view;
 
 pub use plan_inputs::{PlanInputs, PlanUnavailable};

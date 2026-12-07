@@ -87,6 +87,26 @@ describe('the answer band', () => {
 })
 
 describe('views', () => {
+  it('opens the Foundry as the fifth view, its button counting builds ready to claim', async () => {
+    await open()
+    // The fixture's Garuda Systems finished long before the test's clock.
+    const button = screen.getByRole('button', { name: /Foundry/ })
+    expect(button).toHaveTextContent('1Foundry')
+    await userEvent.click(button)
+    expect(screen.getByRole('heading', { level: 2, name: /^Garuda Systems is ready to claim/ })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Resources to farm' })).toBeInTheDocument()
+  })
+
+  it('says the Foundry is not computed before the plan inputs exist', async () => {
+    const view = copy()
+    view.foundry = { ...view.foundry, available: false, builds: [], ready: [], waiting: [], blocked: [], shortfall: [], credits: null, missions: null }
+    await open(view)
+    const button = screen.getByRole('button', { name: /Foundry/ })
+    expect(button).toHaveTextContent('–Foundry')
+    await userEvent.click(button)
+    expect(within(screen.getByRole('region', { name: 'Foundry' })).getByRole('heading', { level: 2 })).toHaveTextContent('Foundry plan not computed yet')
+  })
+
   it('opens on started sets, each part with its cheapest route', async () => {
     await open()
     const sets = screen.getByRole('table', { name: 'Sets' })

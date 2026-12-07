@@ -20,6 +20,9 @@ planner-state = { path = "../planner-state" }
 completion = { path = "../completion" }
 item-graph = { path = "../item-graph" }
 relic-planner = { path = "../relic-planner" }
+# F10: the Foundry view and the farm routes for what it is short of.
+foundry = { path = "../foundry" }
+source-planner = { path = "../source-planner" }
 warframe-domain = { path = "../warframe-domain" }
 warframe-acquisition = { path = "../warframe-acquisition" }
 warframe-market = { path = "../warframe-market" }

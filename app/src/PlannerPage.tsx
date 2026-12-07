@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { EmptyState } from './EmptyState'
+import { FoundryPanel } from './FoundryPanel'
+import { readyBuilds } from './foundry'
 import { stampReading } from './freshness'
 import {
   addPlannerGoal,
@@ -41,13 +43,13 @@ import {
   type SourceId,
 } from './planner'
 
-type PlanView = 'sets' | 'relics' | 'refining' | 'routes'
+type PlanView = 'sets' | 'relics' | 'refining' | 'routes' | 'foundry'
 
 /** Rows a view shows before "Show all": what fits one screen at the shipped 760px height, so the
  * answer and its runners-up are read in one look, without scrolling. */
 export const PLAN_ROWS = 8
 
-const viewLabel: Record<PlanView, string> = { sets: 'Sets', relics: 'Relics', refining: 'Refining', routes: 'Routes' }
+const viewLabel: Record<PlanView, string> = { sets: 'Sets', relics: 'Relics', refining: 'Refining', routes: 'Routes', foundry: 'Foundry' }
 
 const sourceLabel: Record<SourceId, string> = {
   inventory: 'Inventory',
@@ -81,6 +83,12 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [view, setView] = useState<PlanView>('sets')
+  // The Foundry view's clock: builds turn ready between syncs without a refresh.
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(tick)
+  }, [])
 
   // Inputs that change without a sync or a health row (F1's item graph finishing its load).
   const [inputsRevision, setInputsRevision] = useState(0)
@@ -132,29 +140,32 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
           onMove={(id, index) => change(() => movePlannerGoal(id, index), 'Could not reorder the goals.')}/>
         <LeadBand plan={plan}/>
         <div className="shield-strip plan-views" role="group" aria-label="Planner views">
-          {(['sets', 'relics', 'refining', 'routes'] as const).map(item => <button
+          {(['sets', 'relics', 'refining', 'routes', 'foundry'] as const).map(item => <button
             type="button"
             key={item}
             className="shield"
             aria-pressed={view === item}
             onClick={() => setView(item)}
-          ><span className="shield-face"><b aria-hidden="true">{viewCount(plan, item)}</b>{viewLabel[item]}</span></button>)}
+          ><span className="shield-face"><b aria-hidden="true">{viewCount(plan, item, now)}</b>{viewLabel[item]}</span></button>)}
         </div>
         {view === 'sets' && <SetsPanel plan={plan}/>}
         {view === 'relics' && <RelicsPanel plan={plan} busy={busy} onScoring={scoring => change(() => setPlannerScoring(scoring), 'Could not change the scoring.')}/>}
         {view === 'refining' && <RefiningPanel plan={plan}/>}
         {view === 'routes' && <RoutesPanel plan={plan} busy={busy} onSources={sources => change(() => setPlannerSources(sources), 'Could not change the sources.')}/>}
+        {view === 'foundry' && <FoundryPanel view={plan.foundry} now={now}/>}
         <FreshnessPanel rows={plan.freshness}/>
       </>}
   </section>
 }
 
-function viewCount(plan: PlannerView, view: PlanView): string {
+function viewCount(plan: PlannerView, view: PlanView, now: number): string {
   const section = plan[view]
   if (!section.available) return '–'
   if (view === 'sets') return String(filterSets(plan.sets.sets, { group: 'started', gear: 'all', prime: 'all' }).length)
   if (view === 'relics') return String(plan.relics.relics.length)
   if (view === 'refining') return String(refineTotals(plan.refining.relics).copies)
+  // Builds ready to claim: the one thing the Foundry view must never leave unsaid.
+  if (view === 'foundry') return String(readyBuilds(plan.foundry, now).length)
   return String(plan.routes.items.length)
 }
 
