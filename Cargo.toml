@@ -10,6 +10,7 @@ members = [
   "crates/local-store",
   "crates/now-feed",
   "crates/mods-planner",
+  "crates/planner-resets",
   "crates/planner-state",
   "crates/relic-planner",
   "crates/item-graph",

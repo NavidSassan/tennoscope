@@ -122,6 +122,14 @@ The planner's source routes fall back to an item's acquisition text from the War
 (`wiki.warframe.com`, CC BY-NC-SA 3.0) where no structured source exists. That text is fetched
 on your device, cached there, shown with a credit and a link to its page, and never shipped with
 TennoScope.
+The planner (this fork) also fetches reference data at every access level. It sends nothing about
+your account:
+
+- `cdn.jsdelivr.net`: syndicate offerings, rank ladders and vendor stock from
+  [warframe-public-export-plus](https://github.com/calamity-inc/warframe-public-export-plus)
+  (MIT), pinned to one version and cached locally.
+- `wiki.warframe.com`: the Circuit's reward rotations and Ergo Glast's reroll timer, fetched on
+  your machine, cached, and credited in the app. Wiki content (CC BY-NC-SA 3.0) is never bundled.
 
 <div align="center">
 

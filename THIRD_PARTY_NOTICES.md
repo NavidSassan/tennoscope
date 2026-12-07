@@ -63,6 +63,21 @@ star-chart node pays, each Warframe's Lich/Sister progenitor element, and which 
 item earns its mastery, plus which weapons each Incarnon Genesis fits. The package's full MIT license
 text is kept next to the file as `crates/progression/data/LICENSE-warframe-public-export-plus`;
 distributors should retain it with the file.
+## warframe-public-export-plus (planner, fork only)
+
+The planner fetches `ExportSyndicates.json` and `ExportVendors.json` from
+[calamity-inc/warframe-public-export-plus](https://github.com/calamity-inc/warframe-public-export-plus)
+at runtime, through `cdn.jsdelivr.net`, at the npm version pinned in
+`crates/warframe-domain/src/peplus.rs` (`PEPLUS_VERSION`), and caches them locally. The package is
+published under the MIT License. It supplies syndicate rank ladders, daily standing bins and
+offerings, and the stock of Teshin's and Ergo Glast's shops, keyed by `/Lotus/` path.
+
+## Warframe Wiki (planner, fork only)
+
+The planner fetches the wikitext of the wiki's *The Circuit* and *Tenet Weapons* pages from
+`wiki.warframe.com` on the player's machine, caches it, and credits it in the app. It reads only
+the Circuit's two reward rotations and Ergo Glast's reroll countdown. Wiki content is licensed
+CC BY-NC-SA 3.0; none of it is committed to this repository or bundled with the application.
 
 ## Bundled currency icons
 

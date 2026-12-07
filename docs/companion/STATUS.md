@@ -1456,3 +1456,108 @@ planner file as explicit inputs, which this branch does not have yet (see the wi
   inventory. While the graph loads or failed, `reserved` is `None` and the sell list says it waits.
   The planner file (mode, rate, ledger, rivens) stays `None` here until F7's spine is on
   feat/planner; `feat/planner-f13-wiring` carries that wiring on the integration head.
+## F14. Resets, standing and vendors
+
+2026-12-06, branch `feat/planner-f14-resets`. Crate `crates/planner-resets` (fork only), plus
+`warframe_domain::{WeeklyProgress, PEPLUS_VERSION}`. Its logic is a pure function of the
+account (from the planner's F3 file), the worldstate (from F8) and reference data fetched at
+runtime.
+
+### Done
+- **Void Trace cap:** `traces::trace_status`, with three levels: ok, near (100 or fewer traces of
+  room, which is one Radiant refinement) and at cap. It shows no status until the MR is known.
+- **Standing:** `standing::standing_report` gives, per syndicate, the room left below the rank's
+  cap, the standing that can be spent (only what is above the rank's floor, since standing is
+  cumulative), the standing left today on its `DailyAffiliation*` bin (unknown if the snapshot is
+  from before today's reset), and the standing a full day would waste. An unreadable rank stays
+  unknown, and nothing is computed from it. When an offering costs credits and the credit balance
+  is unknown, its affordability is unknown. When standing is capped or would go to waste, it lists what to spend it on: items the
+  planner needs, then mods not yet held, then relic packs. All are matched by path. Opposed
+  syndicates and Kahl (which counts missions, not standing) are left out.
+- **Weekly checklist:** `checklist::checklist` covers the sortie, Archon Hunt, Teshin, Nightwave
+  weeklies, Circuit (normal and Steel Path), search pulses (shared by Netracells and Archimedea: OpenWF
+  counts one per Netracell and two per Archimedea unlock, so the count is pulses spent, not
+  Netracells run), Deep and Temporal Archimedea, Descendia
+  and Kahl. A task is marked done from `WeeklyProgress` where the inventory has it. Otherwise it
+  is `Unknown` and the player can tick it by hand; it is never shown as not done. Each task has
+  its own period: the live window when the feed has a current entry (the sortie runs 17:00 to
+  17:00 UTC), otherwise one computed from the reset times. Ticks are keyed by
+  `(period_start, task)`. Expired feed entries are never used. Inventory progress from an earlier
+  period reads as "not done" only when the snapshot was taken inside the current period;
+  otherwise it is `Unknown`. F3 agreed to the `reset_mark(period_start, task, set_at)` table,
+  which is added on rebase.
+- **Rotating vendors with a 9-week forecast:** `vendors`. Teshin's forecast continues the feed's
+  own rotation. The Circuit uses the wiki's 11-week and 9-week tables, pinned by the observed
+  choices. A feed entry or choices observed in an earlier week are never live; they still pin the
+  cycle, shifted by the weeks elapsed since. A Circuit choice counts as wanted only when it
+  resolves to exactly one catalog path that the planner needs: the "<name> Incarnon Genesis"
+  adapter for Steel Path, the Warframe itself for normal. Its part blueprints join through F1 on
+  rebase. Ergo Glast's stock comes from ExportVendors, with the next reroll from the wiki's
+  countdown. Every week is tagged `live`, `derived` or `unknown`. Glast is always `derived`
+  (coordinator: never shown as live).
+- **Buy now with what you hold:** `buy::buy_now` covers Baro (ducats) and Varzia (Aya for relics,
+  Regal Aya otherwise; warframestat puts Varzia's relic price in `credits` and the rest in
+  `ducats`) while they are in stock, plus the permanent stock of Teshin (Steel
+  Essence), Arbitration Honors (Vitus Essence) and Ergo Glast (Corrupted Holokeys). Only items the
+  planner wants are listed, affordable ones first. Baro's credit cost counts too. When either
+  balance is unknown, so is the affordability.
+- **F1 vendor sources (scope added by the coordinator):** `buy::vendor_offers` produces the
+  records for F1's `item_graph::Source::Vendor { vendor, currency: Option, cost: Option,
+  availability }` (F1 at 1a99728), for Teshin and Arbitration Honors (`Always`) and Ergo Glast
+  (`Rotating`). An unknown currency or price is None, never 0. On rebase each record goes in
+  through `graph.add_offer(item, source)`.
+  `buy::currency_display` names the vendor currencies for F6.
+- **Sources:** `sources::SourceCache` keeps a rebuildable directory next to the planner file. It
+  serves a fresh copy, falls back offline to the stale copy, and records when each copy was
+  fetched. A download replaces the cached copy only after it parses. warframe-public-export-plus is pinned to npm 0.6.13 (`PEPLUS_VERSION`, the one place
+  F11 also reads), on cdn.jsdelivr.net. The wiki (`The_Circuit`, `Tenet_Weapons` wikitext) is
+  fetched at runtime only, credited in the report (`credits`), and never committed. Unit-test fixtures
+  use invented rows, names and dates in the wiki's syntax; real page content is only read by the
+  ignored live tests.
+- **Hosts:** cdn.jsdelivr.net and wiki.warframe.com are named in the README and in
+  THIRD_PARTY_NOTICES. The access-screen list belongs to F1 (coordinator decision), and F14
+  appends its two hosts to F1's shared source on rebase.
+
+### Verify items settled
+- **Void Trace cap = 100 + 50 × MR, from the raw PlayerLevel, so Legendary ranks raise it.**
+  Sources: the wiki's Void Traces page ("(Mastery Rank × 50) + 100", e.g. MR 13 → 750 and
+  MR 30 → 1600, plus the changelog line "Void Traces cap is now Mastery Rank based (100 + 50 *
+  MR)"), and OpenWF SpaceNinjaServer 49bb777 `src/services/inventoryService.ts:2684-2690`
+  (`maxVoidTraces = 100 + masteryRank * 50`, where `getMasteryRank` returns `PlayerLevel`,
+  `src/helpers/inventoryHelpers.ts:85-91`). Test: `traces::tests::the_cap_follows_raw_mastery_rank_including_legendary`
+  (MR 0, 13, 30 and Legendary 2 = 32).
+- **Which rotating vendors the live feed lacks:** checked against api.warframestat.us/pc at
+  2026-12-06T22:29:09Z.
+  - Teshin: present. `steelPath.currentReward`, the full 8-entry `rotation` and the `evergreens`.
+  - The Circuit: this week only. `duviriCycle.choices` (normal and hard), with no forecast. The
+    wiki tables reproduce this week from their anchors alone (ignored live test
+    `the_wiki_tables_agree_with_the_live_feed`, passing).
+  - Ergo Glast: absent. No key in the feed mentions him. His stock (5 Tenet weapons, 40
+    Corrupted Holokeys each) comes from ExportVendors `PerrinSequenceWeaponVendorManifest`, and
+    the 4-day reroll anchor (2015-12-03 00:00 UTC) from the wiki. The progenitor bonuses are
+    unknown.
+  - DE's raw feed: `content.warframe.com/dynamic/worldState.php` returns 404 from the orb, and
+    `api.warframe.com/cdn/worldState.php` returns 403.
+- **Daily standing cap:** 16,000 + 500 × MR, from OpenWF `inventoryController.ts:95`. Rank caps
+  come from ExportSyndicates `titles[].maxStanding`; rank 0 = rank 1's `minStanding`, and Simaris
+  is 125,000 (OpenWF `syndicateStandingHelper.ts:3-12`). The bin-to-key map is from OpenWF
+  `inventoryService.ts:1997-2015`.
+
+### Decisions recorded
+- **Weekly-progress inventory keys (coordinator: approved, fork only, in their own F2-style
+  commit after F2 and F3 merge):** LastSortieReward and LastLiteSortieReward SortieId,
+  EntratiVaultCountLastPeriod with its ResetDate, EntratiLabConquestUnlocked and
+  EchoesHexConquestUnlocked, EndlessXP, and DescentRewards. Every field is Option; None means
+  unknown and falls back to a manual tick. They are stored only in the planner's F3 file, with no
+  ids beyond the SortieId comparison and no names or free text. The model is
+  `warframe_domain::WeeklyProgress`. The decoder follows F2's round-2 pattern (explicit
+  `Option<Value>` fields with a `present` deserializer; a malformed row makes its section None).
+  Kahl's WeeklyMissions stays a manual tick for now.
+- **warframe-public-export-plus (coordinator: approved):** MIT, pinned to 0.6.13 and credited in
+  THIRD_PARTY_NOTICES.
+
+### Open
+- On rebase onto F2, F3 and F8: the weekly decoder and its F3 migration, the `reset_mark`
+  migration, the switch from `report::world_from_warframestat` to F8's typed `now-feed` world,
+  the conversion into F1's `Source::Vendor`, and the hosts in F1's list.
+- The Tauri command and the Resets view.
