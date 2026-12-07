@@ -253,6 +253,47 @@ fn vasto(inputs: &app_core::PlanInputs) -> &completion::SetProgress {
         .expect("Vasto Prime")
 }
 
+/// Weighted scoring's ×1.5 goes to a started item. Two Vasto Prime Barrels cover both Vasto
+/// Prime the Akvasto Prime takes: no top-level part and no missing leaf is held, and the item
+/// is started all the same (plan.py: `have_n > 0`).
+#[test]
+fn parts_held_inside_an_ingredient_weapon_start_the_item() {
+    const AKVASTO_PRIME: &str =
+        "/Lotus/Weapons/Tenno/Pistols/PrimeVasto/AkPrimeVasto/AkPrimeVastoPistol";
+    let started = |row: InventoryEntry| {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut core = AppCore::in_memory().expect("core");
+        core.open_planner(dir.path()).expect("planner");
+        let rows = InventorySnapshot::coherent(vec![row]).expect("coherent");
+        let meta = SnapshotMeta::fake("synced").expect("meta");
+        record(&mut core, &meta, &rows, &AccountRecord::default()).expect("recorded");
+        core.set_item_graph(fixture_graph());
+        let inputs = core.plan_inputs().expect("inputs");
+        inputs
+            .needs
+            .iter()
+            .find(|item| item.path == AKVASTO_PRIME)
+            .expect("Akvasto Prime needed")
+            .started
+    };
+    let barrels = |count| {
+        entry(
+            VASTO_BARREL,
+            "Vasto Prime Barrel",
+            Category::PrimePart,
+            count,
+        )
+    };
+    assert!(started(barrels(2)));
+    assert!(started(barrels(1)));
+    assert!(!started(entry(
+        TRACES,
+        "Void Traces",
+        Category::Resource,
+        1
+    )));
+}
+
 #[test]
 fn a_correction_replaces_the_synced_value_even_for_a_path_the_sync_lacks() {
     use app_core::planner_state::CorrectionValue;

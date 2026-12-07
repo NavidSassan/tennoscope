@@ -105,7 +105,8 @@ fn farm_routes(graph: &ItemGraph, path: &str) -> Vec<Location> {
 
 /// The items you neither own nor mastered (F4's NotStarted, SomeParts and AllParts), in F4's
 /// order, each with its missing leaves (expanded masterable ingredients) and copies still short.
-/// `kind` is F4's gear type by its Rust name (`Warframe`, `Primary`, ...).
+/// `kind` is F4's gear type in lower case (`warframe`, `primary`, ...), the key a next-of-type
+/// goal names it by.
 pub fn needs(report: &SetsReport) -> Vec<NeededItem> {
     report
         .sets
@@ -119,10 +120,11 @@ pub fn needs(report: &SetsReport) -> Vec<NeededItem> {
         .map(|s| NeededItem {
             path: s.path.clone(),
             kind: gear_name(s.gear),
-            // Weighted scoring's ×1.5 follows plan.py (`have_n > 0`): a held ingredient weapon
-            // (one Vasto Prime of the two Akvasto Prime takes) or a held sub-part starts the
-            // set. F4's `started` (sets.py's rule) ignores an ingredient weapon alone.
-            started: s.started || s.parts_held > 0 || s.missing_leaves.iter().any(|p| p.held > 0),
+            // Weighted scoring's ×1.5 follows plan.py (`have_n > 0`): anything held in the
+            // expansion starts the item, also parts that cover a whole ingredient weapon and so
+            // are neither a top-level part nor a missing leaf. F4's `started` is sets.py's
+            // listing rule, which ignores an ingredient weapon.
+            started: s.progress > 0.0,
             missing: s
                 .missing_leaves
                 .iter()
@@ -137,7 +139,7 @@ pub fn needs(report: &SetsReport) -> Vec<NeededItem> {
 }
 
 fn gear_name(gear: completion::Gear) -> String {
-    format!("{gear:?}")
+    format!("{gear:?}").to_lowercase()
 }
 
 /// Relics held, from inventory rows (item path, quantity). Rows that are not relics are skipped.

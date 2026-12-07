@@ -5,10 +5,10 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
-use completion::{Holding, Holdings, SetsReport, State};
-use item_graph::{Chances, ItemGraph};
+use completion::{Holding, Holdings, SetsReport};
+use item_graph::ItemGraph;
 use planner_state::{Correction, CorrectionValue, GearType, Goal, GoalEntry, Settings, SyncView};
-use relic_planner::{Held, NeededItem, NeededPart, Prices, RelicPlan, Wants};
+use relic_planner::{Held, NeededItem, Prices, RelicPlan, Wants, adapt};
 use warframe_domain::Category;
 
 use crate::AppCore;
@@ -88,8 +88,8 @@ impl AppCore {
                 set.credits_short = Some(set.credits_needed.saturating_sub(balance));
             }
         }
-        let needs = needed_items(&sets);
-        let relics: Vec<relic_planner::Relic> = graph.relics().iter().filter_map(relic).collect();
+        let needs = adapt::needs(&sets);
+        let relics = adapt::relics(&graph);
         let held = held(&relics, &holdings);
         // Known when the sync carries the row or the player stated the count (Owned(0) included).
         let traces_known = sync.rows.contains_key(VOID_TRACES)
@@ -225,68 +225,6 @@ fn category_of(graph: &ItemGraph, path: &str) -> Category {
     }
 }
 
-/// F4's unfinished items in F5's shape: `missing_leaves`, so a short masterable ingredient is
-/// replaced by its own missing parts, as F5's `NeededItem` documents.
-fn needed_items(sets: &SetsReport) -> Vec<NeededItem> {
-    sets.sets
-        .iter()
-        .filter(|set| {
-            matches!(
-                set.state,
-                State::NotStarted | State::SomeParts | State::AllParts
-            )
-        })
-        .map(|set| NeededItem {
-            path: set.path.clone(),
-            kind: gear_key(set.gear).to_owned(),
-            started: set.started,
-            missing: set
-                .missing_leaves
-                .iter()
-                .filter(|part| part.needed > part.held)
-                .map(|part| NeededPart {
-                    path: part.path.clone(),
-                    held_as: part.held_as.clone(),
-                    copies: part.needed - part.held,
-                })
-                .collect(),
-        })
-        .collect()
-}
-
-/// F1's relic in F5's shape, keyed by its Intact path. A relic that can't be refined (Requiem)
-/// drops no part a goal needs and has no refinement to plan, so it is left out.
-fn relic(relic: &item_graph::Relic) -> Option<relic_planner::Relic> {
-    if !relic.refinable {
-        return None;
-    }
-    Some(relic_planner::Relic {
-        path: relic.drop_path(),
-        name: relic.base.clone(),
-        vaulted: relic.vaulted,
-        rewards: relic
-            .rewards
-            .iter()
-            .map(|reward| relic_planner::Reward {
-                path: reward.path.clone(),
-                name: reward.name.clone(),
-                chances: match reward.chances {
-                    Chances::Refinements(chances) => chances,
-                    Chances::Unrefinable(chance) => [chance; 4],
-                },
-            })
-            .collect(),
-        locations: relic
-            .locations
-            .iter()
-            .map(|location| relic_planner::Location {
-                chance: location.chance,
-                location: location.location.clone(),
-            })
-            .collect(),
-    })
-}
-
 /// Copies of each relic per refinement, read by the refinement paths F1 knows for it.
 fn held(relics: &[relic_planner::Relic], holdings: &Holdings) -> Held {
     let mut held = Held::new();
@@ -316,23 +254,7 @@ fn relic_goal(goal: &Goal) -> relic_planner::Goal {
     }
 }
 
-/// F5 matches G3 by the gear string F4's sets carry; both sides name it the same way here.
-fn gear_key(gear: completion::Gear) -> &'static str {
-    use completion::Gear;
-    match gear {
-        Gear::Warframe => "warframe",
-        Gear::Primary => "primary",
-        Gear::Secondary => "secondary",
-        Gear::Melee => "melee",
-        Gear::Archgun => "archgun",
-        Gear::Archmelee => "archmelee",
-        Gear::Archwing => "archwing",
-        Gear::Pet => "pet",
-        Gear::Sentinel => "sentinel",
-        Gear::Misc => "misc",
-    }
-}
-
+/// The key F5's adapter gives F4's gear types, for a next-of-type goal.
 fn gear_type_key(gear: GearType) -> &'static str {
     match gear {
         GearType::Warframe => "warframe",

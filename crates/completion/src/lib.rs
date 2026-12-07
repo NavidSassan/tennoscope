@@ -211,6 +211,9 @@ pub struct SetProgress {
     pub state: State,
     /// A recipe part is held (an ingredient weapon alone doesn't start a set).
     pub started: bool,
+    /// plan.py's `have_n`: parts held, with a short masterable ingredient counted by the share
+    /// of its own parts held. Above zero as soon as anything in the expansion is held.
+    pub progress: f64,
     /// Sum over top-level parts of min(held, needed).
     pub parts_held: u32,
     pub parts_needed: u32,
@@ -893,7 +896,8 @@ fn set_progress(graph: &ItemGraph, holdings: &Holdings, item: &Item) -> Option<S
     }
 
     let mut missing_leaves = Vec::new();
-    for node in &tree(graph, holdings, item, 1, 0, &mut Vec::new()) {
+    let nodes = tree(graph, holdings, item, 1, 0, &mut Vec::new());
+    for node in &nodes {
         leaves(node, None, &mut missing_leaves);
     }
 
@@ -922,6 +926,7 @@ fn set_progress(graph: &ItemGraph, holdings: &Holdings, item: &Item) -> Option<S
         mastery_rank: item.mastery_req,
         state,
         started,
+        progress: nodes.iter().map(progress).sum(),
         parts_held,
         parts_needed,
         missing_parts,

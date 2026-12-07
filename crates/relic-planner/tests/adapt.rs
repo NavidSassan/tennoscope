@@ -71,9 +71,9 @@ fn a_relics_farm_routes_are_f1s_sources_best_first() {
     );
     // Rotation C of the same node pays the same 12.5%; B comes sooner, so it leads.
     assert!(
-        c13.locations
-            .iter()
-            .any(|l| l.location == "Sedna/Berehynia (Interception), Rotation C" && l.chance == 12.5)
+        c13.locations.iter().any(
+            |l| l.location == "Sedna/Berehynia (Interception), Rotation C" && l.chance == 12.5
+        )
     );
     assert!(
         c13.locations.windows(2).all(|w| w[0].chance >= w[1].chance),
