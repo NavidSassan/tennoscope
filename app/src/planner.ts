@@ -211,6 +211,9 @@ export type LivePriceRefresh = { asked: number; remaining: number; rate_limited:
 /** Asks warframe.market for the live sell orders of the plan's missing items. Never on a timer. */
 export const refreshLivePrices = () => invoke<LivePriceRefresh>('refresh_live_prices')
 
+export const refreshWikiSources = (scope: 'routes' | 'mods') =>
+  invoke<{ fetched: number; remaining: number; stopped: boolean }>('refresh_wiki_sources', { scope })
+
 /** The line beside the button: progress while a press is `running`, the outcome after it. */
 export function livePriceNote({ asked, remaining, rate_limited }: LivePriceRefresh, running = false): string {
   if (running && remaining > 0 && !rate_limited) return `Asking warframe.market: ${asked} done, ${remaining} to go…`

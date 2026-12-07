@@ -84,6 +84,9 @@ pub struct MissingCard {
     /// F6's one-line route summary ("~9 runs of … or 12p"), filled in by the caller that runs
     /// the source planner. `None` until it has.
     pub summary: Option<String>,
+    /// The credited wiki page, only when acquisition text is shown.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wiki_url: Option<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -202,6 +205,7 @@ fn missing(input: &ModsInput<'_>) -> Vec<MissingCard> {
             tradable: card.tradable,
             platinum: input.prices.get(&card.path).copied(),
             summary: None,
+            wiki_url: None,
         })
         .collect();
     missing.sort_by(|a, b| {

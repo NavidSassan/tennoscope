@@ -6242,6 +6242,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
+ "source-planner",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",

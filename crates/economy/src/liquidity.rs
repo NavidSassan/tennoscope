@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use warframe_market::MarketError;
 
 /// Open orders for one listing, counted from the full order book.
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub struct OrderBookDepth {
     /// Visible sell orders from players seen in the last 48 hours, the window the endpoint returns.
     pub sell_orders: u32,

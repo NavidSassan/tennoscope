@@ -1,4 +1,4 @@
-//! The Orders page's Economy section (F13): the sell list, liquidity, the trade ledger and rivens.
+//! The Orders page's Economy section (F13): buy and sell lists, liquidity, the ledger and rivens.
 //!
 //! [`AppCore::planner_economy_view`] gathers the inputs: the sell list reads F7's `plan_inputs()`
 //! (F4's `reserved()` and the stored sync it was computed on, so spare = held − reserved counts
@@ -12,14 +12,15 @@
 use std::collections::BTreeMap;
 
 use economy::{
-    CacheAge, EconomyMode, Holding, MarketQuoteCache, OwnedRiven, RivenPrice, SellList, Trade,
-    TradeLine, price_riven, sell_list,
+    BuyQuote, CacheAge, EconomyMode, Holding, MarketQuoteCache, OrderBookDepth, OwnedRiven,
+    RivenPrice, SellList, Trade, TradeLine, buy_verdict, price_riven, sell_list,
 };
 use planner_state::SyncView;
 use serde::Serialize;
+use source_planner::{FarmSource, Route, Sources};
 use warframe_domain::Category;
 
-use crate::{AppCore, AppError, PlanUnavailable};
+use crate::{AppCore, AppError, PlanInputs, PlanUnavailable};
 
 /// What the sell list is computed from: one stored sync and F4's allocation over it.
 pub struct SellBasis<'a> {
@@ -61,6 +62,7 @@ pub enum SellState {
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct RowLiquidity {
+    pub book: Option<OrderBookDepth>,
     pub monthly_trades: Option<u32>,
     pub months_to_sell: Option<f64>,
 }
@@ -111,8 +113,26 @@ pub struct RivenSection {
 pub struct EconomyFreshness {
     /// The daily dump the prices come from.
     pub prices_dump: Option<String>,
-    /// The oldest market answer the section shows.
+    /// The oldest cached market answer.
     pub quotes: Option<CacheAge>,
+}
+
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BuyOrFarm {
+    Buy,
+    Farm,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct BuyRow {
+    pub path: String,
+    pub name: String,
+    pub count: u32,
+    pub price: f64,
+    pub estimate: bool,
+    pub farm_runs: Option<f64>,
+    pub verdict: BuyOrFarm,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -120,6 +140,7 @@ pub struct EconomyView {
     pub mode: EconomyMode,
     pub settings_stored: bool,
     pub plat_per_run: Option<f64>,
+    pub buy: Option<Vec<BuyRow>>,
     pub sell: SellSection,
     pub ledger: LedgerSection,
     pub rivens: RivenSection,
@@ -184,10 +205,15 @@ impl AppCore {
                     .iter()
                     .map(|row| {
                         let trades = monthly(&row.name);
-                        let liquidity = economy::Liquidity::new(&row.path, row.spare, None, trades);
+                        let book = inputs
+                            .quotes
+                            .order_book(&row.path, inputs.now_unix)
+                            .map(|(book, _)| book);
+                        let liquidity = economy::Liquidity::new(&row.path, row.spare, book, trades);
                         (
                             row.path.clone(),
                             RowLiquidity {
+                                book: liquidity.book,
                                 monthly_trades: trades,
                                 months_to_sell: liquidity.months_to_sell,
                             },
@@ -288,6 +314,7 @@ impl AppCore {
             mode,
             settings_stored: inputs.mode.is_some(),
             plat_per_run: inputs.plat_per_run,
+            buy: None,
             sell,
             ledger: LedgerSection {
                 stored: inputs.stored_trades.is_some(),
@@ -306,6 +333,88 @@ impl AppCore {
 }
 
 impl AppCore {
+    fn buy_rows(
+        &self,
+        plan: &PlanInputs,
+        quotes: &MarketQuoteCache,
+        now: u64,
+        rate: Option<f64>,
+    ) -> Vec<BuyRow> {
+        let live = quotes.fresh_offers(now);
+        let routes = crate::routes::routes(
+            plan,
+            &self.wiki,
+            self.prices.as_deref(),
+            self.vendor_stock(),
+            &live,
+            Sources::Everything,
+        );
+        let mut rows: Vec<_> = routes
+            .items
+            .into_iter()
+            .filter_map(|item| {
+                let (total_live, unit_daily) =
+                    item.routes.iter().find_map(|route| match route {
+                        Route::Buy {
+                            total_live,
+                            unit_daily,
+                            ..
+                        } => Some((*total_live, *unit_daily)),
+                        _ => None,
+                    })?;
+                // Kills and untyped locations are not runs. Don't call trading the only route if
+                // one of those or an unpriced vendor, craft or quest route is known.
+                let farm_runs = item
+                    .routes
+                    .iter()
+                    .filter_map(|route| match route {
+                        Route::Relic { runs, .. } => Some(*runs),
+                        Route::Farm {
+                            source: FarmSource::Mission | FarmSource::Bounty | FarmSource::Activity,
+                            runs,
+                            ..
+                        } => Some(*runs),
+                        _ => None,
+                    })
+                    .min_by(f64::total_cmp);
+                if farm_runs.is_some() {
+                    rate?;
+                } else if item
+                    .routes
+                    .iter()
+                    .any(|route| !matches!(route, Route::Buy { .. }))
+                {
+                    return None;
+                }
+                let verdict = buy_verdict(
+                    &BuyQuote {
+                        live: live.get(&item.path).map_or(&[], Vec::as_slice),
+                        unit_daily,
+                        count: item.count,
+                        farm_runs,
+                    },
+                    rate.unwrap_or_default(),
+                );
+                let (price, estimate, verdict) = match verdict {
+                    Some(buy) => (buy.cost, buy.estimate, BuyOrFarm::Buy),
+                    None => (f64::from(total_live?), false, BuyOrFarm::Farm),
+                };
+                Some(BuyRow {
+                    path: item.path,
+                    name: item.name,
+                    count: item.count,
+                    price,
+                    estimate,
+                    farm_runs,
+                    verdict,
+                })
+            })
+            .collect();
+        // Keep comparisons with fresh offers ahead of daily estimates.
+        rows.sort_by_key(|row| row.estimate);
+        rows
+    }
+
     /// The Economy section with every input this core can reach: F7's plan for the sell list and
     /// the planner file for the setting, the rate, the ledger and the rivens.
     pub fn planner_economy_view(
@@ -351,7 +460,7 @@ impl AppCore {
         let rivens: Option<Vec<OwnedRiven>> = account
             .and_then(|account| account.rivens.as_ref())
             .map(|rivens| rivens.iter().map(OwnedRiven::from).collect());
-        self.economy_view(&EconomyInputs {
+        let mut view = self.economy_view(&EconomyInputs {
             sell,
             mode,
             plat_per_run,
@@ -360,7 +469,12 @@ impl AppCore {
             rivens: rivens.as_deref(),
             quotes,
             now_unix,
-        })
+        })?;
+        view.buy = plan
+            .as_ref()
+            .ok()
+            .map(|plan| self.buy_rows(plan, quotes, now_unix, plat_per_run));
+        Ok(view)
     }
 
     /// Stores one trade read from EE.log in the planner file's ledger. `Ok(false)` when the file

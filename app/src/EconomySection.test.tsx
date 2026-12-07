@@ -15,6 +15,7 @@ function view(overrides: Partial<EconomyView> = {}): EconomyView {
     mode: 'both',
     settings_stored: false,
     plat_per_run: null,
+    buy: null,
     sell: { state: 'no_planner_file', list: null, liquidity: {} },
     ledger: { stored: false, trades: [] },
     rivens: { known: false, rows: [] },
@@ -29,6 +30,18 @@ const receiver = '/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeReceiver'
 const settings = { onMode: vi.fn().mockResolvedValue(undefined), onRate: vi.fn().mockResolvedValue(undefined) }
 
 describe('EconomySection', () => {
+  it('reloads public market data only after an explicit refresh', async () => {
+    const load = vi.fn().mockResolvedValue(view())
+    const onRefresh = vi.fn().mockResolvedValue({ asked: 3, remaining: 0, rate_limited: false, failed: false })
+    render(<EconomySection {...settings} load={load} onRefresh={onRefresh}/>)
+    const refresh = await screen.findByRole('button', { name: 'Refresh market data' })
+    expect(onRefresh).not.toHaveBeenCalled()
+    await userEvent.click(refresh)
+    expect(await screen.findByText('Updated 3 market answers.')).toBeInTheDocument()
+    expect(onRefresh).toHaveBeenCalledTimes(1)
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+
   it('says which input the sell list waits for instead of calling everything spare', async () => {
     render(<EconomySection {...settings} load={vi.fn().mockResolvedValue(view())}/>)
     expect(await screen.findByText(/planner file is not open, so there are no goals/i)).toBeTruthy()

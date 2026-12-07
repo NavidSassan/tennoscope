@@ -684,7 +684,190 @@ struct LivePriceRefresh {
 const LIVE_PRICE_BATCH: usize = 60;
 
 /// One refresh at a time: two would read and rewrite the same cache file, and ask twice.
-static LIVE_PRICE_REFRESH: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static MARKET_QUOTE_REFRESH: Mutex<()> = Mutex::new(());
+static WIKI_REFRESH: Mutex<()> = Mutex::new(());
+
+#[derive(serde::Serialize, Default)]
+struct EconomyRefresh {
+    asked: usize,
+    remaining: usize,
+    rate_limited: bool,
+    failed: bool,
+}
+
+impl EconomyRefresh {
+    fn record(&mut self, batch: economy::OfferRefresh) {
+        self.asked += batch.asked;
+        self.remaining += batch.remaining;
+        match batch.stopped {
+            Some(warframe_market::MarketError::RateLimited) => self.rate_limited = true,
+            Some(_) => self.failed = true,
+            None => {}
+        }
+    }
+}
+
+/// Public quotes for the Economy section only, on demand. The budgets bound each press to
+/// roughly twenty seconds on a healthy connection, including the slower auction searches.
+#[tauri::command]
+async fn refresh_economy_market(state: State<'_, SharedRuntime>) -> Result<EconomyRefresh, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let _one_at_a_time = MARKET_QUOTE_REFRESH
+            .try_lock()
+            .map_err(|_| "A market refresh is already running.")?;
+        let (pacer, cached_items, app_data, buy_paths, book_paths, weapons) = {
+            let runtime = shared
+                .lock()
+                .map_err(|_| "application state is unavailable")?;
+            let app_data = runtime.app_data.clone();
+            let quotes = economy::MarketQuoteCache::load(&app_data);
+            let view = runtime
+                .core
+                .planner_economy_view(&[], &quotes, unix_now())
+                .map_err(|_| "the economy view could not be built")?;
+            let books = view
+                .sell
+                .list
+                .into_iter()
+                .flat_map(|list| list.rows)
+                .map(|row| row.path)
+                .collect::<Vec<_>>();
+            let weapons = view
+                .rivens
+                .rows
+                .into_iter()
+                .filter_map(|row| row.weapon_path)
+                .collect::<Vec<_>>();
+            (
+                runtime.live_prices.pacer(),
+                runtime.market.cached_items(),
+                app_data,
+                runtime.core.market_need_paths(),
+                books,
+                weapons,
+            )
+        };
+        let mut result = EconomyRefresh::default();
+        if buy_paths.is_empty() && book_paths.is_empty() && weapons.is_empty() {
+            return Ok(result);
+        }
+        let transport = warframe_market::MarketHttp::new(pacer)
+            .map_err(|_| "warframe.market could not be reached")?;
+        let mut quotes = economy::MarketQuoteCache::load(&app_data);
+        let now = unix_now();
+        if !buy_paths.is_empty() || !book_paths.is_empty() {
+            let items = cached_items.map_or_else(
+                || warframe_market::MarketItems::fetch(&transport).map(Arc::new),
+                Ok,
+            );
+            match items {
+                Ok(items) => {
+                    result.record(economy::refresh_offers(
+                        &transport,
+                        &items,
+                        &mut quotes,
+                        &buy_paths,
+                        20,
+                        now,
+                    ));
+                    if !result.rate_limited && !result.failed {
+                        result.record(economy::refresh_order_books(
+                            &transport,
+                            &items,
+                            &mut quotes,
+                            &book_paths,
+                            12,
+                            now,
+                        ));
+                    }
+                    shared
+                        .lock()
+                        .map_err(|_| "application state is unavailable")?
+                        .market
+                        .set_items(items);
+                }
+                Err(warframe_market::MarketError::RateLimited) => result.rate_limited = true,
+                Err(_) => result.failed = true,
+            }
+        }
+        if !result.rate_limited && !result.failed {
+            result.record(economy::refresh_riven_quotes(
+                &transport,
+                &mut quotes,
+                &weapons,
+                3,
+                now,
+            ));
+        }
+        if result.asked > 0 {
+            quotes
+                .store(&app_data)
+                .map_err(|_| "Market data could not be saved; the previous cache is unchanged.")?;
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|_| "market refresh task failed".to_owned())?
+}
+
+fn unix_now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs())
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum WikiScope {
+    Routes,
+    Mods,
+}
+
+#[tauri::command]
+async fn refresh_wiki_sources(
+    state: State<'_, SharedRuntime>,
+    scope: WikiScope,
+) -> Result<source_planner::wiki::RefreshReport, String> {
+    use source_planner::wiki::{self, WikiCache, WikiHttp};
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let _one_at_a_time = WIKI_REFRESH
+            .try_lock()
+            .map_err(|_| "A wiki lookup is already running.")?;
+        let (app_data, names) = {
+            let runtime = shared
+                .lock()
+                .map_err(|_| "application state is unavailable")?;
+            (
+                runtime.app_data.clone(),
+                runtime
+                    .core
+                    .wiki_candidates(matches!(scope, WikiScope::Mods)),
+            )
+        };
+        if names.is_empty() {
+            return Ok(wiki::RefreshReport::default());
+        }
+        let mut cache = WikiCache::load(&app_data);
+        let api = WikiHttp::new().ok_or("Warframe Wiki could not be reached.")?;
+        // Each page can take multiple MediaWiki requests; the transport spaces them out.
+        let report = wiki::refresh(&api, &mut cache, &names, unix_now(), 8);
+        if report.fetched > 0 {
+            cache
+                .save(&app_data)
+                .map_err(|_| "Wiki sources could not be saved; the previous cache is unchanged.")?;
+            shared
+                .lock()
+                .map_err(|_| "application state is unavailable")?
+                .core
+                .set_wiki_cache(cache);
+        }
+        Ok(report)
+    })
+    .await
+    .map_err(|_| "wiki lookup task failed".to_owned())?
+}
 
 /// Asks warframe.market for the live in-game sell orders of the plan's missing items (F6's buy
 /// route), on the player's press only and never on a timer. Public reads through the Orders
@@ -696,7 +879,7 @@ async fn refresh_live_prices(state: State<'_, SharedRuntime>) -> Result<LivePric
     tauri::async_runtime::spawn_blocking(move || {
         // A poisoned lock only means an earlier refresh panicked; the file it guards is whole,
         // because every write to it is atomic.
-        let _one_at_a_time = LIVE_PRICE_REFRESH
+        let _one_at_a_time = MARKET_QUOTE_REFRESH
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         let (pacer, cached_items, paths, app_data) = {
@@ -2148,6 +2331,7 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
     if let Err(error) = core.open_planner(&app_data) {
         log::warn!("planner file not opened: {error}");
     }
+    core.set_wiki_cache(source_planner::wiki::WikiCache::load(&app_data));
     let live_prices = MarketPriceCache::new();
     core.set_live_prices(live_prices.clone());
     Ok(Arc::new(Mutex::new(Runtime {
@@ -2705,6 +2889,8 @@ pub fn run() {
             set_buy_plat_per_run,
             get_planner_view,
             refresh_live_prices,
+            refresh_economy_market,
+            refresh_wiki_sources,
             get_economy_view,
             add_planner_goal,
             remove_planner_goal,

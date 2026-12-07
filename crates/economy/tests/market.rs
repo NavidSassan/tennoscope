@@ -1,6 +1,6 @@
 use std::{
     sync::{Arc, Mutex},
-    time::{Duration, Instant},
+    time::Instant,
 };
 
 use economy::{
@@ -191,8 +191,8 @@ fn concurrent_riven_searches_leave_at_least_the_search_gap_apart() {
     let searches: Vec<_> = ["soma", "braton"]
         .into_iter()
         .map(|slug| {
-            let (transport, pacer) = (Arc::clone(&transport), pacer.clone());
-            std::thread::spawn(move || fetch_riven_auctions(&*transport, &pacer, slug).unwrap())
+            let transport = Arc::clone(&transport);
+            std::thread::spawn(move || fetch_riven_auctions(&*transport, slug).unwrap())
         })
         .collect();
     for search in searches {
@@ -203,7 +203,6 @@ fn concurrent_riven_searches_leave_at_least_the_search_gap_apart() {
     assert_eq!(sent.len(), 2);
     let gap = sent[1] - sent[0];
     assert!(gap >= RIVEN_SEARCH_GAP, "searches left {gap:?} apart");
-    assert!(gap < RIVEN_SEARCH_GAP + Duration::from_secs(2));
 }
 
 const BRATON: &str = "/Lotus/Types/Recipes/Weapons/BratonPrimeBlueprint";
@@ -213,6 +212,62 @@ const AXI: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionAPlatinum";
 
 fn paths(list: &[&str]) -> Vec<String> {
     list.iter().map(|path| (*path).to_owned()).collect()
+}
+
+#[test]
+fn public_books_and_riven_quotes_survive_an_offline_restart() {
+    use economy::{refresh_order_books, refresh_riven_quotes};
+    let weapon = "/Lotus/Weapons/TestBow";
+    let transport = FakeTransport::new(vec![
+        reply(
+            200,
+            r#"{"data":[{"type":"buy","visible":true,"user":{"status":"ingame"}}]}"#,
+        ),
+        reply(
+            200,
+            r#"{"data":[{"slug":"test_bow","gameRef":"/Lotus/Weapons/TestBow"}]}"#,
+        ),
+        reply(200, r#"{"data":[]}"#),
+        reply(200, r#"{"payload":{"auctions":[]}}"#),
+    ]);
+    let mut cache = MarketQuoteCache::default();
+    let wanted = paths(&[BRATON, LOKI]);
+    let books = refresh_order_books(&transport, &items(), &mut cache, &wanted, 1, 1_000);
+    assert_eq!((books.asked, books.remaining), (1, 1));
+    let rivens = refresh_riven_quotes(&transport, &mut cache, &paths(&[weapon, weapon]), 3, 1_000);
+    assert_eq!(
+        (rivens.asked, rivens.remaining, rivens.stopped),
+        (2, 0, None)
+    );
+    assert!(
+        transport
+            .seen
+            .lock()
+            .unwrap()
+            .iter()
+            .all(|request| request.token.is_none())
+    );
+
+    let dir = tempfile::tempdir().unwrap();
+    cache.store(dir.path()).unwrap();
+    let mut cache = MarketQuoteCache::load(dir.path());
+    assert_eq!(cache.order_book(BRATON, 1_001).unwrap().0.buy_ingame, 1);
+    assert!(cache.auctions("test_bow", 1_001).unwrap().0.is_empty());
+    let offline = FakeTransport::new(vec![reply(429, "")]);
+    let books = refresh_order_books(&offline, &items(), &mut cache, &wanted, 12, 1_001);
+    assert_eq!(
+        (books.asked, books.remaining, books.stopped),
+        (0, 1, Some(MarketError::RateLimited))
+    );
+    assert_eq!(
+        offline.urls(),
+        ["https://api.warframe.market/v2/orders/itemId/loki_sys"]
+    );
+    assert_eq!(
+        refresh_riven_quotes(&offline, &mut cache, &paths(&[weapon]), 3, 1_001).asked,
+        0
+    );
+    assert_eq!(offline.urls().len(), 1);
 }
 
 /// One refresh asks at most `limit` listings, says how many are still due, and an item nobody

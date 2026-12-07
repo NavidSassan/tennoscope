@@ -22,7 +22,21 @@ export type SellList = {
   yield_ducats: number
 }
 
-export type RowLiquidity = { monthly_trades: number | null; months_to_sell: number | null }
+export type RowLiquidity = {
+  monthly_trades: number | null
+  months_to_sell: number | null
+  book?: { buy_orders: number; sell_orders: number; buy_ingame: number; sell_ingame: number } | null
+}
+
+export type BuyRow = {
+  path: string
+  name: string
+  count: number
+  price: number
+  estimate: boolean
+  farm_runs: number | null
+  verdict: 'buy' | 'farm'
+}
 
 export type NamedLine = { path: string; name: string | null; quantity: number }
 
@@ -56,6 +70,7 @@ export type EconomyView = {
   mode: EconomyMode
   settings_stored: boolean
   plat_per_run: number | null
+  buy: BuyRow[] | null
   sell: {
     state: SellState
     list: SellList | null
@@ -67,6 +82,7 @@ export type EconomyView = {
 }
 
 export const getEconomyView = () => invoke<EconomyView>('get_economy_view')
+export const refreshEconomyMarket = () => invoke<{ asked: number; remaining: number; rate_limited: boolean; failed: boolean }>('refresh_economy_market')
 /** F7's planner command stores G4; the planner view it answers with is not needed here. */
 export const setEconomyMode = (economy: EconomyMode) => invoke<unknown>('set_planner_economy', { economy })
 export const setBuyPlatPerRun = (plat: number | null) => invoke<void>('set_buy_plat_per_run', { plat })
@@ -108,5 +124,5 @@ export function quotesLabel(age: CacheAge | null): string {
     : minutes < 60 ? `${minutes} min ago`
       : minutes < 1440 ? `${Math.floor(minutes / 60)} h ago`
         : `${Math.floor(minutes / 1440)} d ago`
-  return age.stale ? `Market answers from ${reading} (stale; refreshes when online)` : `Market answers from ${reading}`
+  return age.stale ? `Oldest cached market answer: ${reading} (stale; refresh on request)` : `Market answers from ${reading}`
 }

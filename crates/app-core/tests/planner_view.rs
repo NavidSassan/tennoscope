@@ -464,6 +464,54 @@ fn a_vendor_in_the_worldstate_becomes_a_route_while_in_stock() {
 
 const VASTO_PRIME_BLUEPRINT: &str = "/Lotus/Types/Recipes/Weapons/VastoPrimeBlueprint";
 
+#[test]
+fn the_economy_buy_list_uses_fresh_whole_lots() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut core = planned(dir.path());
+    core.set_buy_plat_per_run(Some(100.0)).unwrap();
+    let mut quotes = economy::MarketQuoteCache::default();
+    let now = 1_796_600_000;
+    quotes.insert_offers(
+        VASTO_PRIME_BLUEPRINT,
+        vec![economy::LotOffer {
+            platinum: 14,
+            per_trade: 2,
+            quantity: 2,
+        }],
+        now,
+    );
+    let view = |time| {
+        serde_json::to_value(core.planner_economy_view(&[], &quotes, time).unwrap()).unwrap()
+    };
+    let fresh = view(now);
+    let rows = fresh["buy"].as_array().expect("buy list");
+    let row = rows
+        .iter()
+        .find(|row| row["path"] == VASTO_PRIME_BLUEPRINT)
+        .expect("priced need");
+    assert_eq!(row["count"], 2);
+    assert_eq!(row["price"], 14.0);
+    assert_eq!(row["verdict"], "buy");
+    assert_eq!(row["estimate"], false);
+    assert!(row["farm_runs"].as_f64().unwrap() > 1.0);
+    assert!(
+        view(now + 3601)["buy"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|row| row["path"] != VASTO_PRIME_BLUEPRINT || row["estimate"] == true)
+    );
+    core.set_buy_plat_per_run(Some(0.0)).unwrap();
+    let farm = serde_json::to_value(core.planner_economy_view(&[], &quotes, now).unwrap()).unwrap();
+    let row = farm["buy"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["path"] == VASTO_PRIME_BLUEPRINT)
+        .unwrap();
+    assert_eq!(row["verdict"], "farm");
+}
+
 fn live_total(core: &AppCore, path: &str) -> Option<u64> {
     view_json(core)["routes"]["items"]
         .as_array()
@@ -576,6 +624,43 @@ fn the_wiki_row_reports_the_local_cache() {
             .expect("message")
             .contains("wiki.warframe.com")
     );
+}
+
+#[test]
+fn cached_wiki_acquisition_reaches_a_missing_mod_with_its_credit() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut core = planned(dir.path());
+    core.set_item_graph(std::sync::Arc::new(item_graph::ItemGraph::from_exports(item_graph::Exports {
+        catalog: br#"[
+          {"uniqueName":"/Lotus/Upgrades/Mods/Rifle/TestMod","name":"Test Mod","category":"Mods","type":"Primary Mod"},
+          {"uniqueName":"/Lotus/Upgrades/Mods/Rifle/TestDrop","name":"Test Drop","category":"Mods","type":"Primary Mod","drops":[{"location":"Test Enemy","chance":0.1}]},
+          {"uniqueName":"/Lotus/Upgrades/Mods/Rifle/TestTwinA","name":"Test Twin","category":"Mods","type":"Primary Mod"},
+          {"uniqueName":"/Lotus/Upgrades/Mods/Rifle/TestTwinB","name":"Test Twin","category":"Mods","type":"Primary Mod"}
+        ]"#,
+        relics: b"[]", recipes: None, drop_tables: None,
+    }).unwrap()));
+    assert_eq!(core.wiki_candidates(true), [("Test Mod".to_owned(), None)]);
+    let mut cache = source_planner::wiki::WikiCache::default();
+    cache.insert(
+        "Test Mod".to_owned(),
+        source_planner::wiki::WikiEntry {
+            text: "Found in the synthetic test vault.".to_owned(),
+            url: "https://wiki.warframe.com/w/Test_Mod".to_owned(),
+            fetched: 1_796_000_000,
+            version: source_planner::wiki::CLEAN_VERSION,
+        },
+    );
+    cache.save(dir.path()).unwrap();
+    core.set_wiki_cache(source_planner::wiki::WikiCache::load(dir.path()));
+    let view = view_json(&core);
+    let card = view["mods"]["missing"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|card| card["name"] == "Test Mod")
+        .unwrap();
+    assert_eq!(card["summary"], "Found in the synthetic test vault.");
+    assert_eq!(card["wiki_url"], "https://wiki.warframe.com/w/Test_Mod");
 }
 
 #[test]

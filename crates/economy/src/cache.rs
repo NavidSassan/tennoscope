@@ -11,7 +11,7 @@ use std::{collections::BTreeMap, fs, io::Write, path::PathBuf};
 use atomicwrites::{AtomicFile, OverwriteBehavior};
 use serde::{Deserialize, Serialize};
 
-use crate::{LotOffer, RivenAuction, RivenCatalog};
+use crate::{LotOffer, OrderBookDepth, RivenAuction, RivenCatalog};
 
 pub const QUOTE_CACHE_FILE: &str = "economy-quotes.json";
 
@@ -54,6 +54,8 @@ pub struct MarketQuoteCache {
     /// Live sell lots by catalog path.
     #[serde(default)]
     offers: BTreeMap<String, Dated<Vec<LotOffer>>>,
+    #[serde(default)]
+    books: BTreeMap<String, Dated<OrderBookDepth>>,
     /// Direct-sale riven auctions by warframe.market weapon slug.
     #[serde(default)]
     auctions: BTreeMap<String, Dated<Vec<RivenAuction>>>,
@@ -118,6 +120,21 @@ impl MarketQuoteCache {
             .collect()
     }
 
+    pub fn insert_order_book(&mut self, path: &str, depth: OrderBookDepth, now: u64) {
+        self.books.insert(
+            path.to_owned(),
+            Dated {
+                fetched_unix: now,
+                value: depth,
+            },
+        );
+    }
+
+    pub fn order_book(&self, path: &str, now: u64) -> Option<(OrderBookDepth, CacheAge)> {
+        let entry = self.books.get(path)?;
+        Some((entry.value, CacheAge::at(entry.fetched_unix, now)))
+    }
+
     pub fn insert_auctions(&mut self, weapon_slug: &str, auctions: Vec<RivenAuction>, now: u64) {
         self.auctions.insert(
             weapon_slug.to_owned(),
@@ -154,6 +171,7 @@ impl MarketQuoteCache {
         self.offers
             .values()
             .map(|entry| entry.fetched_unix)
+            .chain(self.books.values().map(|entry| entry.fetched_unix))
             .chain(self.auctions.values().map(|entry| entry.fetched_unix))
             .chain(self.riven_catalog.iter().map(|entry| entry.fetched_unix))
             .min()

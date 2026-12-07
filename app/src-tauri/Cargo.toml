@@ -35,6 +35,7 @@ progression = { path = "../../crates/progression" }
 now-feed = { path = "../../crates/now-feed" }
 overlay-contexts = { path = "../../crates/overlay-contexts" }
 planner-resets = { path = "../../crates/planner-resets" }
+source-planner = { path = "../../crates/source-planner" }
 warframe-acquisition = { path = "../../crates/warframe-acquisition" }
 warframe-domain = { path = "../../crates/warframe-domain" }
 tauri-plugin-single-instance = "2"

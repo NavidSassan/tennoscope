@@ -81,8 +81,9 @@ your online status without leaving the app.
 The planner's economy view reads public warframe.market data at `api.warframe.market`: the
 lowest live orders and order books of items you might buy or sell (v2), and riven auction prices
 from `api.warframe.market/v1/auctions/search` (v1, which warframe.market has deprecated; when it
-stops answering, rivens show no auction price). No account is needed for these reads, and no
-other player's name or ID is kept from them.
+stops answering, rivens fall back to the last cached sample or daily prices). Use **Refresh market
+data** in Economy to check a batch. No account is needed for these reads, and no other player's
+name or ID is kept from them.
 
 ![The warframe.market orders page, with the listed platinum total, a count needing attention, the online status buttons, and each sell order with a remove button](docs/screenshots/market-orders.png)
 
@@ -127,12 +128,12 @@ TennoScope contacts these hosts and no others. The access screen shows the same 
 | `content.warframe.com` | DE's public recipe export: credits and build times, at most daily | Item graph |
 | `drops.warframestat.us` | Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily | Item graph |
 | `cdn.jsdelivr.net` | Syndicate offerings, rank ladders and vendor stock from warframe-public-export-plus (MIT), one pinned version, at most weekly | Resets |
+| `wiki.warframe.com` | On-request acquisition text where no structured source exists (CC BY-NC-SA 3.0); cached locally and credited | Planner routes, Mods |
 | `wiki.warframe.com` | The Circuit's reward rotations and Ergo Glast's reroll timer (CC BY-NC-SA 3.0), fetched on your machine and credited, never bundled; at most daily | Resets |
 
-The planner's source routes fall back to an item's acquisition text from the Warframe wiki
-(`wiki.warframe.com`, CC BY-NC-SA 3.0) where no structured source exists. That text is fetched
-on your device, cached there, shown with a credit and a link to its page, and never shipped with
-TennoScope.
+In Routes or Mods, use **Look up missing sources on wiki** to check a batch of items with no
+structured source. TennoScope fetches the text on your device, caches it for offline use, and
+shows it with a credit and a link to the page. The app never ships wiki text.
 
 The Resets view fetches its reference data at every access level and sends nothing about your
 account. Its export data comes from
