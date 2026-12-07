@@ -220,3 +220,82 @@ fn the_eyes_db_plans_the_akbolto_prime_and_489_traces() {
         .expect("Akbolto Prime");
     assert_eq!((akbolto.parts_held, akbolto.parts_needed), (5, 6));
 }
+
+const VASTO_RECEIVER: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeReceiver";
+
+fn planned_core(dir: &Path, account: &AccountRecord) -> AppCore {
+    let mut core = AppCore::in_memory().expect("core");
+    core.open_planner(dir).expect("planner");
+    let meta = SnapshotMeta::fake("synced").expect("meta");
+    core.record_planner_sync(&meta, &inventory(), account)
+        .expect("recorded");
+    core.set_item_graph(fixture_graph());
+    core
+}
+
+fn vasto(inputs: &app_core::PlanInputs) -> &completion::SetProgress {
+    inputs
+        .sets
+        .sets
+        .iter()
+        .find(|set| set.path.ends_with("/PrimeVastoPistol"))
+        .expect("Vasto Prime")
+}
+
+#[test]
+fn a_correction_replaces_the_synced_value_even_for_a_path_the_sync_lacks() {
+    use app_core::planner_state::CorrectionValue;
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = planned_core(dir.path(), &AccountRecord::default());
+    let planner = core.planner_mut().expect("planner");
+    // The synced barrel was sold; the receiver was bought after the sync.
+    planner
+        .set_correction(
+            &ItemPath::new(VASTO_BARREL).expect("path"),
+            CorrectionValue::Owned(0),
+            None,
+            1,
+        )
+        .expect("correction");
+    planner
+        .set_correction(
+            &ItemPath::new(VASTO_RECEIVER).expect("path"),
+            CorrectionValue::Owned(1),
+            None,
+            1,
+        )
+        .expect("correction");
+
+    let inputs = core.plan_inputs().expect("inputs");
+    assert_eq!(inputs.holdings.quantity(VASTO_BARREL), 0);
+    assert_eq!(inputs.holdings.quantity(VASTO_RECEIVER), 1);
+    let missing: Vec<&str> = vasto(&inputs)
+        .missing_parts
+        .iter()
+        .map(|part| part.path.as_str())
+        .collect();
+    assert!(missing.contains(&VASTO_BARREL), "{missing:?}");
+    assert!(!missing.contains(&VASTO_RECEIVER), "{missing:?}");
+}
+
+#[test]
+fn the_synced_wallet_sets_the_credit_shortfall_and_unknown_stays_unknown() {
+    let dir = tempfile::tempdir().expect("dir");
+    let inputs = planned_core(dir.path(), &AccountRecord::default())
+        .plan_inputs()
+        .expect("inputs");
+    assert_eq!(vasto(&inputs).credits_short, None);
+
+    for (balance, expect_short) in [(0, true), (1_000_000_000, false)] {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut account = AccountRecord::default();
+        account.currencies.credits = Some(balance);
+        let inputs = planned_core(dir.path(), &account)
+            .plan_inputs()
+            .expect("inputs");
+        let set = vasto(&inputs);
+        assert!(set.credits_needed > 0);
+        let want = if expect_short { set.credits_needed } else { 0 };
+        assert_eq!(set.credits_short, Some(want), "balance {balance}");
+    }
+}

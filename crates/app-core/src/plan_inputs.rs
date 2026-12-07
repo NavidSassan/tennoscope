@@ -2,13 +2,14 @@
 //! sets and F5's relic plan for the top goal. F7's views, F8's Now feed, F9's overlay, F13 and F17
 //! consume [`PlanInputs`]; none builds its own chain, so they can't disagree about what is needed.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use completion::{Holding, Holdings, SetsReport, State};
 use item_graph::{Chances, ItemGraph};
-use planner_state::{GearType, Goal, GoalEntry, Settings, SyncView};
+use planner_state::{Correction, CorrectionValue, GearType, Goal, GoalEntry, Settings, SyncView};
 use relic_planner::{Held, NeededItem, NeededPart, Prices, RelicPlan, Wants};
+use warframe_domain::Category;
 
 use crate::AppCore;
 
@@ -22,6 +23,8 @@ pub enum PlanUnavailable {
     NoPlannerFile,
     /// No inventory sync has been stored in the planner file yet.
     NoSync,
+    /// The planner file is open but could not be read; reopening or a new sync may fix it.
+    PlannerUnreadable,
     /// F1's item graph is still loading, or failed to load.
     NoGraph,
 }
@@ -66,20 +69,24 @@ impl AppCore {
             .ok_or(PlanUnavailable::NoPlannerFile)?;
         let graph = self.item_graph.clone().ok_or(PlanUnavailable::NoGraph)?;
         // A file that can't be read plans nothing, as an empty one does.
+        let unreadable = |_| PlanUnavailable::PlannerUnreadable;
         let sync = planner
             .latest_sync()
-            .ok()
-            .flatten()
+            .map_err(unreadable)?
             .ok_or(PlanUnavailable::NoSync)?;
-        let goals = planner
-            .goals()
-            .map_err(|_| PlanUnavailable::NoPlannerFile)?;
-        let settings = planner
-            .settings()
-            .map_err(|_| PlanUnavailable::NoPlannerFile)?;
+        let goals = planner.goals().map_err(unreadable)?;
+        let settings = planner.settings().map_err(unreadable)?;
+        let corrections = planner.corrections().map_err(unreadable)?;
 
-        let holdings = holdings(&sync);
-        let sets = completion::sets(&graph, &holdings);
+        let holdings = holdings(&sync, &corrections, &graph);
+        let mut sets = completion::sets(&graph, &holdings);
+        // F4 leaves the shortfall unknown; F2's wallet from the same sync settles it. Each set
+        // is measured against the whole balance, as sets.py does.
+        if let Some(balance) = sync.account.currencies.credits {
+            for set in &mut sets.sets {
+                set.credits_short = Some(set.credits_needed.saturating_sub(balance));
+            }
+        }
         let needs = needed_items(&sets);
         let relics: Vec<relic_planner::Relic> = graph.relics().iter().filter_map(relic).collect();
         let held = held(&relics, &holdings);
@@ -139,20 +146,77 @@ impl AppCore {
     }
 }
 
-fn holdings(sync: &SyncView) -> Holdings {
-    let mut holdings = Holdings::default();
+/// The stored rows by base path, with F3's corrections applied as replacements: a correction is
+/// what the player knows better than the sync, not an addition to it. A corrected path the sync
+/// lacks gets a row of its own.
+fn holdings(sync: &SyncView, corrections: &[Correction], graph: &ItemGraph) -> Holdings {
+    let mut rows: BTreeMap<String, Holding> = BTreeMap::new();
     for (id, row) in &sync.rows {
-        holdings.add(
-            id,
-            Holding {
-                quantity: row.quantity,
-                mastered: row.mastered,
-                category: Some(row.category),
-                pending: row.pending,
-            },
-        );
+        let holding = Holding {
+            quantity: row.quantity,
+            mastered: row.mastered,
+            category: Some(row.category),
+            pending: row.pending,
+        };
+        let entry = rows
+            .entry(item_graph::base_id(id).to_owned())
+            .or_insert(Holding {
+                quantity: 0,
+                mastered: false,
+                category: None,
+                pending: None,
+            });
+        entry.quantity += holding.quantity;
+        entry.mastered |= holding.mastered;
+        entry.category = entry.category.or(holding.category);
+        entry.pending = match (entry.pending, holding.pending) {
+            (None, None) => None,
+            (a, b) => Some(a.unwrap_or(0) + b.unwrap_or(0)),
+        };
+    }
+    for correction in corrections {
+        let path = correction.item.as_str();
+        let row = rows.entry(path.to_owned()).or_insert_with(|| Holding {
+            quantity: 0,
+            mastered: false,
+            category: Some(category_of(graph, path)),
+            pending: None,
+        });
+        match correction.value {
+            CorrectionValue::Owned(count) => {
+                row.quantity = count;
+                // Without a pending count, F4 reads a part row at zero as one Foundry build
+                // (schema v5). A player who says they hold none means none; a Building
+                // correction (applied first: corrections come sorted by field) still counts.
+                row.pending = row.pending.or(Some(0));
+            }
+            CorrectionValue::Building(count) => row.pending = Some(count),
+            CorrectionValue::Mastered(mastered) => row.mastered = mastered,
+        }
+    }
+    let mut holdings = Holdings::default();
+    for (path, row) in rows {
+        holdings.add(&path, row);
     }
     holdings
+}
+
+/// The inventory category for a corrected path no sync row carries. F4 only tells gear from
+/// parts by it, so the gear kinds map to their own category and everything else to a part.
+fn category_of(graph: &ItemGraph, path: &str) -> Category {
+    use completion::Gear;
+    let gear = graph
+        .item(path)
+        .and_then(|item| Gear::from_category(&item.category));
+    match gear {
+        Some(Gear::Warframe) => Category::Frame,
+        Some(Gear::Pet | Gear::Sentinel) => Category::Companion,
+        Some(Gear::Archwing) => Category::Vehicle,
+        Some(Gear::Misc) | None if item_graph::is_blueprint_path(path) => Category::Blueprint,
+        Some(Gear::Misc) | None if path.starts_with("/Lotus/Types/Recipes/") => Category::PrimePart,
+        Some(Gear::Misc) | None => Category::Resource,
+        Some(_) => Category::Weapon,
+    }
 }
 
 /// F4's unfinished items in F5's shape: `missing_leaves`, so a short masterable ingredient is
