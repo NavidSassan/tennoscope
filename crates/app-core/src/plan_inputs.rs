@@ -17,7 +17,8 @@ use crate::AppCore;
 const VOID_TRACES: &str = "/Lotus/Types/Items/MiscItems/VoidTearDrop";
 
 /// Why there is no plan yet. Each is a state the player can see change, not an error.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum PlanUnavailable {
     /// F3's file is not open.
     NoPlannerFile,
@@ -90,10 +91,13 @@ impl AppCore {
         let needs = needed_items(&sets);
         let relics: Vec<relic_planner::Relic> = graph.relics().iter().filter_map(relic).collect();
         let held = held(&relics, &holdings);
-        let void_traces = sync
-            .rows
-            .contains_key(VOID_TRACES)
-            .then(|| holdings.quantity(VOID_TRACES));
+        // Known when the sync carries the row or the player stated the count (Owned(0) included).
+        let traces_known = sync.rows.contains_key(VOID_TRACES)
+            || corrections.iter().any(|correction| {
+                correction.item.as_str() == VOID_TRACES
+                    && matches!(correction.value, CorrectionValue::Owned(_))
+            });
+        let void_traces = traces_known.then(|| holdings.quantity(VOID_TRACES));
         let (prices, ducats) = self.part_values(&relics);
         let goal = goals
             .first()
@@ -176,11 +180,13 @@ fn holdings(sync: &SyncView, corrections: &[Correction], graph: &ItemGraph) -> H
     }
     for correction in corrections {
         let path = correction.item.as_str();
+        // A row only a correction creates has no schema-v5 ambiguity: nothing is building
+        // unless a Building correction says so. The v5 guess stays for real synced rows.
         let row = rows.entry(path.to_owned()).or_insert_with(|| Holding {
             quantity: 0,
             mastered: false,
             category: Some(category_of(graph, path)),
-            pending: None,
+            pending: Some(0),
         });
         match correction.value {
             CorrectionValue::Owned(count) => {

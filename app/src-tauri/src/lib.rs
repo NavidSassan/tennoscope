@@ -1134,7 +1134,7 @@ async fn set_access_mode(
     .await
     .map_err(|_| "setup task failed".to_owned())?;
     if result.is_ok() {
-        start_item_graph(&item_graph, &shared);
+        start_item_graph(&handle, &item_graph, &shared);
         if let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) {
             now_feed::start(&handle, app_data);
         }
@@ -2038,13 +2038,20 @@ fn initialize_runtime(app: &AppHandle) -> Result<SharedRuntime, Box<dyn std::err
 /// requests for), and erase them from disk as well as memory. Do not reorder these.
 /// Builds the item graph once, in the background, after setup: the network hosts it reads are
 /// listed on the access screen the player confirms first.
-fn start_item_graph(state: &Arc<item_graph::ItemGraphState>, shared: &SharedRuntime) {
+fn start_item_graph(
+    app: &AppHandle,
+    state: &Arc<item_graph::ItemGraphState>,
+    shared: &SharedRuntime,
+) {
     if let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) {
         let shared = Arc::clone(shared);
+        let app = app.clone();
         item_graph::start(Arc::clone(state), app_data, move |graph| {
             if let Ok(mut runtime) = shared.lock() {
                 runtime.core.set_item_graph(graph);
             }
+            // The open Planner tab reads the plan again: its sections were waiting on the graph.
+            let _ = app.emit("planner-inputs-changed", ());
         });
     }
 }
@@ -2460,7 +2467,11 @@ pub fn run() {
             app.manage(Arc::clone(&item_graph_state));
             app.manage(now_feed::NowFeedState::default());
             if let Some(access_mode) = startup.access_mode {
-                start_item_graph(&item_graph_state, app.state::<SharedRuntime>().inner());
+                start_item_graph(
+                    app.handle(),
+                    &item_graph_state,
+                    app.state::<SharedRuntime>().inner(),
+                );
                 start_collection_prices(Arc::clone(app.state::<SharedRuntime>().inner()));
                 if let Ok(app_data) = app.path().app_data_dir() {
                     now_feed::start(app.handle(), app_data);

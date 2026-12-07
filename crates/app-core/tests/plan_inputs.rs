@@ -1,6 +1,8 @@
 //! The shared planner pipeline (`AppCore::plan_inputs`) on F1's fixture catalog and relic table,
 //! and, ignored, on the scrubbed eyes DB copy with the full catalogs.
 
+mod common;
+
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -219,6 +221,10 @@ fn the_eyes_db_plans_the_akbolto_prime_and_489_traces() {
         .find(|set| set.name == "Akbolto Prime")
         .expect("Akbolto Prime");
     assert_eq!((akbolto.parts_held, akbolto.parts_needed), (5, 6));
+    if let Some(path) = std::env::var_os("PLANNER_VIEW_EYES_DUMP") {
+        let view = serde_json::to_value(core.planner_view().expect("view")).expect("json");
+        std::fs::write(path, view.to_string()).expect("dump");
+    }
 }
 
 const VASTO_RECEIVER: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeReceiver";
@@ -298,4 +304,90 @@ fn the_synced_wallet_sets_the_credit_shortfall_and_unknown_stays_unknown() {
         let want = if expect_short { set.credits_needed } else { 0 };
         assert_eq!(set.credits_short, Some(want), "balance {balance}");
     }
+}
+
+#[test]
+fn a_correction_only_row_is_known_not_a_legacy_foundry_guess() {
+    use app_core::planner_state::CorrectionValue;
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = AppCore::in_memory().expect("core");
+    core.open_planner(dir.path()).expect("planner");
+    // No trace row and no barrel row in this sync.
+    let synced =
+        InventorySnapshot::coherent(vec![entry(AXI_A5, "Axi A5 Intact", Category::Relic, 1)])
+            .expect("coherent");
+    let meta = SnapshotMeta::fake("synced").expect("meta");
+    core.record_planner_sync(&meta, &synced, &AccountRecord::default())
+        .expect("recorded");
+    core.set_item_graph(fixture_graph());
+    let planner = core.planner_mut().expect("planner");
+    planner
+        .set_correction(
+            &ItemPath::new(TRACES).expect("path"),
+            CorrectionValue::Owned(100),
+            None,
+            1,
+        )
+        .expect("correction");
+    planner
+        .set_correction(
+            &ItemPath::new(VASTO_BARREL).expect("path"),
+            CorrectionValue::Mastered(false),
+            None,
+            1,
+        )
+        .expect("correction");
+
+    let inputs = core.plan_inputs().expect("inputs");
+    // The player said how many traces they hold, so the count is known.
+    assert_eq!(inputs.void_traces, Some(100));
+    // A row that exists only because of a correction is not a schema-v5 row at quantity 0.
+    assert_eq!(inputs.holdings.building(VASTO_BARREL), 0);
+}
+
+#[test]
+fn the_tab_gets_computed_sections_in_the_shape_it_is_tested_against() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut account = AccountRecord::default();
+    account.currencies.credits = Some(0);
+    let core = planned_core(dir.path(), &account);
+    let view = serde_json::to_value(core.planner_view().expect("view")).expect("json");
+    if let Some(path) = std::env::var_os("PLANNER_VIEW_DUMP") {
+        std::fs::write(path, view.to_string()).expect("dump");
+    }
+    assert_eq!(view["plan_unavailable"], serde_json::Value::Null);
+    for section in ["sets", "relics", "refining"] {
+        assert_eq!(view[section]["available"], true, "{section}");
+    }
+    let fixture: serde_json::Value = serde_json::from_str(common::FIXTURE).expect("fixture");
+    common::assert_same_shape(&view, &fixture, "view");
+
+    let vasto = view["sets"]["sets"]
+        .as_array()
+        .expect("sets")
+        .iter()
+        .find(|set| set["name"] == "Vasto Prime")
+        .expect("Vasto Prime row");
+    assert_eq!(vasto["state"], "some_parts");
+    assert!(vasto["credits_short"].as_u64().expect("wallet known") > 0);
+    let ranked: Vec<&str> = view["relics"]["relics"]
+        .as_array()
+        .expect("relics")
+        .iter()
+        .map(|relic| relic["path"].as_str().expect("path"))
+        .collect();
+    assert!(ranked.contains(&AXI_A5), "{ranked:?}");
+    assert_eq!(view["refining"]["traces_held"], 100);
+    // The inventory row dates the sync the plan was computed from.
+    let inventory = view["freshness"]
+        .as_array()
+        .expect("rows")
+        .iter()
+        .find(|row| row["source"] == "inventory")
+        .expect("inventory row");
+    let observed = SnapshotMeta::fake("synced")
+        .expect("meta")
+        .observed_at()
+        .unix_seconds();
+    assert_eq!(inventory["last_success"], observed.to_string());
 }

@@ -57,6 +57,8 @@ export interface SetProgress {
   credits_needed: number
   /** Credits short of that, `null` while the wallet is unknown. */
   credits_short: number | null
+  /** Parts counted as held only because they are building in the Foundry: the set waits for them. */
+  awaiting: Array<{ path: string; name: string }>
 }
 /** F4's list, sets.py's universe and order: held over needed parts descending, then fewest
  * missing, then name. `built` is sets.py's "owned". */
@@ -151,7 +153,10 @@ export interface ItemRoutes {
 /** `hidden_by_sources` counts items left out because the sources toggle is on relics only. */
 export interface RoutesView { available: boolean; items: ItemRoutes[]; no_source: Array<{ path: string; name: string }>; hidden_by_sources: number }
 
+/** Why the engine sections are empty; `null` once the plan is computed. */
+export type PlanUnavailable = 'no_planner_file' | 'no_sync' | 'no_graph' | 'planner_unreadable'
 export interface PlannerView {
+  plan_unavailable: PlanUnavailable | null
   /** F3's planner file is open; false disables every goal and setting control. */
   goals_available: boolean
   goals: GoalEntry[]
@@ -297,10 +302,11 @@ export function routeLabel(route: Route): string {
   }
 }
 
-/** All parts held, but resources or known credits are short, so the build can't start. An unknown
+/** All parts counted, but the build can't start: resources or known credits are short (over the
+ * whole build, components included), or a part is still building in the Foundry. An unknown
  * wallet (`credits_short: null`) is not a shortfall. */
 export function buildBlocked(set: SetProgress): boolean {
-  return set.missing_resources.length > 0 || (set.credits_short ?? 0) > 0
+  return set.missing_resources.length > 0 || (set.credits_short ?? 0) > 0 || set.awaiting.length > 0
 }
 
 /** Goal targets, one per item path. Items sharing a display name (Grimoire) get the last path

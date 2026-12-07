@@ -1,4 +1,5 @@
 {
+ "plan_unavailable": null,
  "goals_available": true,
  "goals": [
   {
@@ -103,7 +104,8 @@
     "missing_parts": [],
     "missing_resources": [],
     "credits_needed": 30000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Infested/Pistols/InfBeamPistol/InfBeamPistol",
@@ -144,7 +146,8 @@
      }
     ],
     "credits_needed": 30000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Infested/Melee/InfEmbolistScythe/InfestedScythe",
@@ -167,7 +170,8 @@
      }
     ],
     "credits_needed": 30000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Tenno/Pistols/PrimeAkbolto/PrimeAkBoltoWeapon",
@@ -191,7 +195,8 @@
     ],
     "missing_resources": [],
     "credits_needed": 15000,
-    "credits_short": 0
+    "credits_short": 0,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Tenno/Pistols/PrimeAkjagara/AkJagaraPrime",
@@ -215,7 +220,8 @@
     ],
     "missing_resources": [],
     "credits_needed": 15000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Tenno/Melee/Tonfa/TonfaContestWinnerPrime/TonfaContestWinnerPrimeWeapon",
@@ -239,7 +245,8 @@
     ],
     "missing_resources": [],
     "credits_needed": 15000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Corpus/Melee/Gunblade/CrpGunBlade/CrpGunbladeWeapon",
@@ -263,7 +270,8 @@
     ],
     "missing_resources": [],
     "credits_needed": 30000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Grineer/Pistols/GrnDWUniques/GrnTwinKohmaks",
@@ -287,7 +295,8 @@
     ],
     "missing_resources": [],
     "credits_needed": 20000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Tenno/Archwing/Melee/Archswordandshield/ArchSwordShield",
@@ -325,7 +334,8 @@
     ],
     "missing_resources": [],
     "credits_needed": 25000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Grineer/ThrowingWeapons/GrnVorStickyBomb/GrnVorStickyBomb",
@@ -349,7 +359,8 @@
     ],
     "missing_resources": [],
     "credits_needed": 20000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Tenno/LongGuns/TnHopliteSpear/TnHopliteSpearGunWeaponBuilding",
@@ -365,7 +376,8 @@
     "missing_parts": [],
     "missing_resources": [],
     "credits_needed": 20000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    },
    {
     "path": "/Lotus/Weapons/Tenno/LongGuns/TnHopliteSpear/TnHopliteSpearGunWeapon",
@@ -396,7 +408,8 @@
      }
     ],
     "credits_needed": 20000,
-    "credits_short": null
+    "credits_short": null,
+    "awaiting": []
    }
   ]
  },

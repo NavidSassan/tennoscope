@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { listen } from '@tauri-apps/api/event'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { EmptyState } from './EmptyState'
 import { stampReading } from './freshness'
@@ -34,6 +35,7 @@ import {
   type RefineVerdict,
   type SetFilter,
   type SetGroup,
+  type PlanUnavailable,
   type SetProgress,
   type SourceFreshness,
   type SourceId,
@@ -62,7 +64,7 @@ const sourceLabel: Record<SourceId, string> = {
 const groupLabel: Record<SetGroup, string> = {
   started: 'Started',
   ready: 'Ready to build',
-  blocked: 'Short on resources',
+  blocked: 'Short or waiting',
   level: 'To level',
   not_started: 'Not started',
   all: 'All unmastered',
@@ -80,6 +82,18 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
   const [busy, setBusy] = useState(false)
   const [view, setView] = useState<PlanView>('sets')
 
+  // Inputs that change without a sync or a health row (F1's item graph finishing its load).
+  const [inputsRevision, setInputsRevision] = useState(0)
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    let active = true
+    void listen('planner-inputs-changed', () => setInputsRevision(value => value + 1)).then(unlisten => {
+      if (active) stop = unlisten
+      else unlisten()
+    })
+    return () => { active = false; stop?.() }
+  }, [])
+
   // Read again when a new inventory sync lands: every section is computed from it.
   useEffect(() => {
     let active = true
@@ -87,7 +101,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
       .then(next => { if (active) { setPlan(next); setError(null) } })
       .catch(() => { if (active) setError('The plan could not be computed.') })
     return () => { active = false }
-  }, [snapshotAt, sourcesRevision])
+  }, [snapshotAt, sourcesRevision, inputsRevision])
 
   const change = useCallback(async (operation: () => Promise<PlannerView>, failure: string) => {
     setBusy(true)
@@ -266,8 +280,16 @@ function runChance(relic: RankedRelic): number {
 
 // ---- views ----------------------------------------------------------------------------------
 
-function Unavailable({ what }: { what: string }) {
-  return <EmptyState title={`${what} not computed yet`} detail="The planner engine behind this view is not part of this build yet. A sync does not change that."/>
+const unavailableDetail: Record<PlanUnavailable, string> = {
+  no_planner_file: "The planner's own file could not be opened; the Data sources row says why.",
+  no_sync: 'Refresh the inventory once; the plan is computed from the stored sync.',
+  no_graph: 'The item catalog is still loading. This view fills in once it has loaded.',
+  planner_unreadable: "The planner's own file could not be read. Restart TennoScope; if it persists, check the Data sources row.",
+}
+
+/** `reason` null with the section unavailable: the engine behind it is not wired in this build. */
+function Unavailable({ what, reason }: { what: string; reason: PlanUnavailable | null }) {
+  return <EmptyState title={`${what} not computed yet`} detail={reason ? unavailableDetail[reason] : 'The planner engine behind this view is not part of this build yet. A sync does not change that.'}/>
 }
 
 /** "Show all" below a list cut to PLAN_ROWS, so the first screen stays a short answer. */
@@ -285,7 +307,7 @@ function SetsPanel({ plan }: { plan: PlannerView }) {
   const rows = useMemo(() => filterSets(plan.sets.sets, filter), [plan.sets.sets, filter])
   const routes = useMemo(() => new Map(plan.routes.items.map(item => [item.path, item])), [plan.routes.items])
   const { shown, more } = useCut(rows)
-  if (!plan.sets.available) return <Unavailable what="Sets"/>
+  if (!plan.sets.available) return <Unavailable what="Sets" reason={plan.plan_unavailable}/>
   const set = closestSet(plan.sets.sets)
   return <div className="register plan-view">
     <p className="plan-lead">{set
@@ -326,6 +348,7 @@ const stateLabel: Record<SetProgress['state'], string> = {
 function SetRow({ set, routes }: { set: SetProgress; routes: Map<string, ItemRoutes> }) {
   const progress = set.parts_needed ? Math.min(set.parts_held / set.parts_needed, 1) : 0
   const ingredients = set.missing_resources.map(resource => `${resource.name} ${resource.held.toLocaleString('en-US')}/${resource.needed.toLocaleString('en-US')}`)
+  for (const part of set.awaiting) ingredients.push(`${partLabel(part.name, set.name)} building`)
   if (set.credits_short) ingredients.push(`${set.credits_short.toLocaleString('en-US')} credits`)
   // A wallet nobody has read is not a shortfall, but the player should know it wasn't checked.
   else if (set.credits_short === null && set.state === 'all_parts' && set.credits_needed > 0) ingredients.push(`${set.credits_needed.toLocaleString('en-US')} credits (wallet unknown)`)
@@ -363,7 +386,7 @@ function RelicsPanel({ plan, busy, onScoring }: { plan: PlannerView; busy: boole
     }
     return byRelic
   }, [plan.refining.relics])
-  if (!plan.relics.available) return <Unavailable what="Relics"/>
+  if (!plan.relics.available) return <Unavailable what="Relics" reason={plan.plan_unavailable}/>
   const top = plan.relics.relics[0]
   return <div className="register plan-view">
     <p className="plan-lead">{top
@@ -415,7 +438,7 @@ function RefineCell({ advice, available }: { advice: RefineAdvice | undefined; a
 function RefiningPanel({ plan }: { plan: PlannerView }) {
   const { refining } = plan
   const { shown, more } = useCut(refining.relics)
-  if (!refining.available) return <Unavailable what="Refining"/>
+  if (!refining.available) return <Unavailable what="Refining" reason={plan.plan_unavailable}/>
   const refine = refineTotals(refining.relics)
   return <div className="register plan-view">
     <p className="plan-lead">{refine.copies
@@ -445,7 +468,7 @@ function RefineRow({ entry }: { entry: RefineAdvice }) {
 function RoutesPanel({ plan, busy, onSources }: { plan: PlannerView; busy: boolean; onSources: (sources: PlannerView['settings']['sources']) => void }) {
   const { routes } = plan
   const { shown, more } = useCut(routes.items)
-  if (!routes.available) return <Unavailable what="Routes"/>
+  if (!routes.available) return <Unavailable what="Routes" reason={null}/>
   return <div className="register plan-view">
     <p className="plan-lead"><b>{routes.items.length + routes.no_source.length} item{routes.items.length + routes.no_source.length === 1 ? '' : 's'}</b> to get: {routes.items.length} with a route{routes.no_source.length > 0 && <>, {routes.no_source.length} with no known source</>}.</p>
     <div className="register-filters">

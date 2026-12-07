@@ -1,11 +1,10 @@
+mod common;
+
 use app_core::AppCore;
+use common::{FIXTURE, assert_same_shape};
 use local_store::SnapshotMeta;
 use serde_json::Value;
 use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
-
-/// The payload the Planner tab is built and tested against. Keeping the backend's JSON to its
-/// shape is what lets the tab ship before the engines behind each section do.
-const FIXTURE: &str = include_str!("../../../app/src/planner.fixture.json");
 
 fn view_json(core: &AppCore) -> Value {
     serde_json::to_value(core.planner_view().expect("planner view")).expect("serialises")
@@ -113,42 +112,6 @@ fn inventory_freshness_is_the_time_the_saved_snapshot_was_observed() {
         source(&view, "catalog")["message"],
         "Item catalog has not loaded yet"
     );
-}
-
-/// Every object the backend emits has exactly the keys the fixture's object at the same place
-/// has. Arrays are checked element by element against the fixture's first element, and tagged
-/// unions against the fixture element with the same `kind`.
-fn assert_same_shape(actual: &Value, expected: &Value, at: &str) {
-    match (actual, expected) {
-        (Value::Object(a), Value::Object(e)) => {
-            let mut ak: Vec<_> = a.keys().collect();
-            let mut ek: Vec<_> = e.keys().collect();
-            ak.sort();
-            ek.sort();
-            assert_eq!(ak, ek, "keys at {at}");
-            for (key, value) in a {
-                let expected = &e[key];
-                if !value.is_null() && !expected.is_null() {
-                    assert_same_shape(value, expected, &format!("{at}.{key}"));
-                }
-            }
-        }
-        (Value::Array(a), Value::Array(e)) => {
-            for (index, item) in a.iter().enumerate() {
-                let model = e
-                    .iter()
-                    .find(|candidate| candidate.get("kind") == item.get("kind"))
-                    .or_else(|| e.first())
-                    .unwrap_or_else(|| panic!("fixture has no element at {at}"));
-                assert_same_shape(item, model, &format!("{at}[{index}]"));
-            }
-        }
-        (a, e) => assert_eq!(
-            std::mem::discriminant(a),
-            std::mem::discriminant(e),
-            "type at {at}"
-        ),
-    }
 }
 
 #[test]

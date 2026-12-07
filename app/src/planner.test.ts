@@ -10,7 +10,7 @@ function set(overrides: Partial<SetProgress>): SetProgress {
   return {
     path: '/Lotus/Test', name: 'Test', gear: 'primary', prime: false, vaulted: false, relic_status: null, mastery_rank: null,
     state: 'some_parts', parts_held: 1, parts_needed: 2, missing_parts: [], missing_resources: [],
-    credits_needed: 0, credits_short: null, ...overrides,
+    credits_needed: 0, credits_short: null, awaiting: [], ...overrides,
   }
 }
 
@@ -79,6 +79,8 @@ describe('filterSets', () => {
     // All parts held, but the build itself can't start: these are not ready to build.
     set({ name: 'Short', state: 'all_parts', missing_resources: [{ path: '/m', name: 'Mutagen Mass', held: 3, needed: 4 }] }),
     set({ name: 'Broke', state: 'all_parts', credits_needed: 25000, credits_short: 5000 }),
+    // Every part counted, but one only as a Foundry build still running: the build waits for it.
+    set({ name: 'Waiting', state: 'all_parts', awaiting: [{ path: '/b', name: 'Waiting Barrel' }] }),
     // An unknown wallet is not a shortfall: the build stays ready, and the row says the wallet is unknown.
     set({ name: 'Unknown wallet', state: 'all_parts', credits_needed: 25000, credits_short: null }),
     set({ name: 'Built', state: 'built' }),
@@ -91,14 +93,14 @@ describe('filterSets', () => {
   it('groups states the way the player acts on them', () => {
     expect(names({ group: 'started', gear: 'all', prime: 'all' })).toEqual(['Started prime'])
     expect(names({ group: 'ready', gear: 'all', prime: 'all' })).toEqual(['Ready', 'Unknown wallet'])
-    expect(names({ group: 'blocked', gear: 'all', prime: 'all' })).toEqual(['Short', 'Broke'])
+    expect(names({ group: 'blocked', gear: 'all', prime: 'all' })).toEqual(['Short', 'Broke', 'Waiting'])
     expect(names({ group: 'level', gear: 'all', prime: 'all' })).toEqual(['Built', 'Building'])
     expect(names({ group: 'not_started', gear: 'all', prime: 'all' })).toEqual(['Untouched'])
   })
 
   it('never lists mastered items, even under All', () => {
     expect(names({ group: 'all', gear: 'all', prime: 'all' })).not.toContain('Done')
-    expect(names({ group: 'all', gear: 'all', prime: 'all' })).toHaveLength(8)
+    expect(names({ group: 'all', gear: 'all', prime: 'all' })).toHaveLength(9)
   })
 
   it('leaves misc out of every type, as sets.py does, until misc is picked', () => {

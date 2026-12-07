@@ -17,7 +17,8 @@ use planner_state::{
 use serde::Serialize;
 use warframe_domain::InventorySnapshot;
 
-use crate::{AppCore, AppError, BackendHealth};
+use crate::plan_sections::{self, FarmRow, RankedRow, RefineRow, SetRow};
+use crate::{AppCore, AppError, BackendHealth, PlanUnavailable};
 
 /// A row type with no values, standing in for an engine's row until that engine is wired in.
 /// An empty list of it is the only thing a section can hold, which is the point.
@@ -75,14 +76,14 @@ pub struct SourceFreshness {
 #[derive(Clone, Debug, Serialize)]
 pub struct SetsView {
     available: bool,
-    sets: Vec<Pending>,
+    sets: Vec<SetRow>,
 }
 
 #[derive(Clone, Debug, Serialize)]
 pub struct RelicsView {
     available: bool,
-    relics: Vec<Pending>,
-    farm: Vec<Pending>,
+    relics: Vec<RankedRow>,
+    farm: Vec<FarmRow>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -90,7 +91,7 @@ pub struct RefiningView {
     available: bool,
     traces_held: Option<u32>,
     traces_planned: u32,
-    relics: Vec<Pending>,
+    relics: Vec<RefineRow>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -103,6 +104,8 @@ pub struct RoutesView {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct PlannerView {
+    /// Why the sections are empty, so the tab can name the remedy (sync, wait for the graph).
+    plan_unavailable: Option<PlanUnavailable>,
     /// Whether the planner's own file (F3) is open, so goals and settings can be changed. Until it
     /// is, the tab shows the defaults and disables every control that would write them.
     goals_available: bool,
@@ -138,7 +141,10 @@ impl AppCore {
                 })
                 .collect()
         };
+        // One pipeline for every section; a missing input leaves them all unavailable together.
+        let inputs = self.plan_inputs();
         Ok(PlannerView {
+            plan_unavailable: inputs.as_ref().err().copied(),
             goals_available: self.planner.is_some(),
             goals,
             settings: PlannerSettings {
@@ -146,21 +152,32 @@ impl AppCore {
                 scoring: settings.scoring,
                 economy: settings.economy,
             },
-            freshness: self.planner_freshness()?,
+            freshness: self.planner_freshness(inputs.as_ref())?,
             sets: SetsView {
-                available: false,
-                sets: Vec::new(),
+                available: inputs.is_ok(),
+                sets: inputs.as_ref().map(plan_sections::sets).unwrap_or_default(),
             },
             relics: RelicsView {
-                available: false,
-                relics: Vec::new(),
-                farm: Vec::new(),
+                available: inputs.is_ok(),
+                relics: inputs
+                    .as_ref()
+                    .map(plan_sections::relics)
+                    .unwrap_or_default(),
+                farm: inputs.as_ref().map(plan_sections::farm).unwrap_or_default(),
             },
-            refining: RefiningView {
-                available: false,
-                traces_held: None,
-                traces_planned: 0,
-                relics: Vec::new(),
+            refining: match &inputs {
+                Ok(inputs) => RefiningView {
+                    available: true,
+                    traces_held: inputs.relic_plan.refining.traces_held,
+                    traces_planned: inputs.relic_plan.refining.traces_planned,
+                    relics: plan_sections::refining(inputs),
+                },
+                Err(_) => RefiningView {
+                    available: false,
+                    traces_held: None,
+                    traces_planned: 0,
+                    relics: Vec::new(),
+                },
             },
             routes: RoutesView {
                 available: false,
@@ -272,10 +289,19 @@ impl AppCore {
 
     /// One row per source the plan reads, in a fixed order. Rows that already exist on the
     /// Diagnostics page are reused as they are, so the two pages can't disagree about a source.
-    fn planner_freshness(&self) -> Result<Vec<SourceFreshness>, AppError> {
-        let inventory = match self.latest_snapshot_meta()? {
-            Some(meta) => BackendHealth::inventory_sync(&meta)?,
-            None => BackendHealth::idle("No inventory synced yet", None)?,
+    fn planner_freshness(
+        &self,
+        inputs: Result<&crate::PlanInputs, &PlanUnavailable>,
+    ) -> Result<Vec<SourceFreshness>, AppError> {
+        // The plan reads the planner file's copy of the sync, which can lag TennoScope's own if
+        // recording it failed; the row reports the copy the plan was actually computed from.
+        let inventory = match (inputs, self.latest_snapshot_meta()?) {
+            (Ok(inputs), _) => BackendHealth::ready(
+                "Plan uses the last stored sync",
+                Some(inputs.sync.info.observed_at.to_string()),
+            )?,
+            (Err(_), Some(meta)) => BackendHealth::inventory_sync(&meta)?,
+            (Err(_), None) => BackendHealth::idle("No inventory synced yet", None)?,
         };
         let row = |source, health| SourceFreshness { source, health };
         Ok(vec![

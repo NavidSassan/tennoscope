@@ -9,6 +9,10 @@ const api = vi.hoisted(() => ({
 vi.mock('./planner', async importOriginal => ({ ...await importOriginal<typeof import('./planner')>(), ...api }))
 const opener = vi.hoisted(() => ({ openUrl: vi.fn(() => Promise.resolve()) }))
 vi.mock('@tauri-apps/plugin-opener', () => opener)
+const events = vi.hoisted(() => ({ handlers: new Map<string, () => void>() }))
+vi.mock('@tauri-apps/api/event', () => ({
+  listen: vi.fn((name: string, handler: () => void) => { events.handlers.set(name, handler); return Promise.resolve(() => { events.handlers.delete(name) }) }),
+}))
 
 import fixture from './planner.fixture.json'
 import { PLAN_ROWS, PlannerPage } from './PlannerPage'
@@ -73,6 +77,12 @@ describe('the answer band', () => {
     }
     expect(screen.getByText('Sets not computed yet')).toBeInTheDocument()
     expect(screen.queryByRole('table', { name: 'Sets' })).not.toBeInTheDocument()
+  })
+
+  it('names the remedy when the plan is waiting on a sync, not on a missing engine', async () => {
+    await open({ ...unavailable(), plan_unavailable: 'no_sync' })
+    expect(screen.getByText(/Refresh the inventory once/)).toBeInTheDocument()
+    expect(screen.queryByText(/not part of this build/)).not.toBeInTheDocument()
   })
 })
 
@@ -271,15 +281,18 @@ it('keeps a build short on resources or known credits out of Ready to build', as
   view.sets.sets = [
     { ...ready, path: '/Lotus/Catabolyst', name: 'Catabolyst', state: 'all_parts', missing_parts: [], missing_resources: [{ path: '/m', name: 'Mutagen Mass', held: 3, needed: 4 }] },
     { ...ready, path: '/Lotus/Garuda', name: 'Garuda', state: 'all_parts', missing_parts: [], missing_resources: [], credits_needed: 35000, credits_short: null },
+    { ...ready, path: '/Lotus/Bronco', name: 'Bronco Prime', state: 'all_parts', missing_parts: [], missing_resources: [], credits_short: 0, awaiting: [{ path: '/Lotus/BroncoBarrel', name: 'Bronco Prime Barrel' }] },
   ]
   await open(view)
   await user.click(screen.getByRole('button', { name: 'Ready to build' }))
   let table = screen.getByRole('table', { name: 'Sets' })
   expect(row(table, 'Catabolyst')).toBeUndefined()
+  expect(row(table, 'Bronco Prime')).toBeUndefined()
   expect(row(table, 'Garuda')).toHaveTextContent('35,000 credits (wallet unknown)')
-  await user.click(screen.getByRole('button', { name: 'Short on resources' }))
+  await user.click(screen.getByRole('button', { name: 'Short or waiting' }))
   table = screen.getByRole('table', { name: 'Sets' })
   expect(row(table, 'Catabolyst')).toHaveTextContent('Mutagen Mass 3/4')
+  expect(row(table, 'Bronco Prime')).toHaveTextContent('Barrel building')
   expect(row(table, 'Garuda')).toBeUndefined()
 })
 
@@ -372,6 +385,16 @@ describe('freshness', () => {
     expect(rows[3]).toHaveClass('idle')
     expect(rows[3].querySelector('.plan-source-age')?.textContent).toBe('not loaded')
     expect(rows[7]).toHaveClass('degraded')
+  })
+
+  it('reads the plan again once its inputs change in the background, such as the item graph loading', async () => {
+    await open({ ...unavailable(), plan_unavailable: 'no_graph' })
+    expect(api.getPlannerView).toHaveBeenCalledTimes(1)
+    api.getPlannerView.mockResolvedValue(copy())
+    await waitFor(() => expect(events.handlers.has('planner-inputs-changed')).toBe(true))
+    events.handlers.get('planner-inputs-changed')!()
+    expect(await screen.findByRole('table', { name: 'Sets' })).toBeInTheDocument()
+    expect(api.getPlannerView).toHaveBeenCalledTimes(2)
   })
 
   it('reads the plan again when a new sync lands', async () => {

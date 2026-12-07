@@ -981,6 +981,19 @@ with each thread; every section says `available: false` until its engine merges.
 - **Open.** Wire F3–F6 once they merge, and set `goals_available` from F3. Freshness: take F1's Public Export and drop-tables rows from
   its `item_graph_freshness` command (`{state, message, sources}`; it reads "loading" until the
   graph is built) (coordinator decision B: F1 owns the start-up refresh and names content.warframe.com and
+- **Spine (branch `feat/planner-f7-spine`, on planner-integration).** AppCore opens F3's file at
+  startup (a failure shows on the Planner file row), records every successful sync into it, and
+  serves goal and setting commands. `AppCore::plan_inputs` is the one pipeline F7, F8, F9, F13 and
+  F17 read: the stored sync with F3 corrections applied as replacements, F2's wallet, F1's graph,
+  F4's sets and F5's plan for the top goal; it names what is missing (no file, no sync, no graph,
+  unreadable file). Sets, Relics and Refining are filled from it; Ready to build also excludes
+  whole-build resource shortages and parts still in the Foundry ("Short or waiting"). The
+  inventory row dates the stored sync the plan used, and the tab re-reads the plan on
+  `planner-inputs-changed` (the graph finishing its load). On the eyes DB the chance values match
+  plan.py (Neo A16 78%, Axi C5 64%); plan.py ranks by its weighted score, the documented exception.
+- **Open.** Routes (F6's inputs); F1's own freshness rows; switch to F5's `adapt::plan_from` once
+  it reaches integration; F2's account record at the sync call. Freshness: take F1's rows from its `item_graph_freshness`
+  command (coordinator decision B: F1 owns the start-up refresh and names content.warframe.com and
   drops.warframestat.us), F8's worldstate row and F6's wiki row. Build an item lookup on F1's
   `item_graph_lookup(path)` (recipe tree and every source per item; F1 adds no tab of its own).
   Mount F10's `FoundryPanel` as a Foundry view and add F12's and F17's sections when they merge.
