@@ -38,6 +38,15 @@ fn need(path: &str, count: u32) -> Need {
     }
 }
 
+/// The Craft route for an item with one recipe: its prerequisites are the item's build.
+fn craft(item: &source_planner::ItemRoutes, blueprint_held: bool, ready: bool) -> Route {
+    Route::Craft {
+        blueprint_held,
+        ready,
+        build: item.build.clone().expect("the item has a recipe"),
+    }
+}
+
 fn facts(name: &str, sources: Vec<Source>) -> ItemFacts {
     ItemFacts {
         name: name.to_owned(),
@@ -593,7 +602,7 @@ fn build_cost_is_counted_for_every_missing_copy() {
             quantity: 1,
         }],
     );
-    neuroptics.build = Some(Recipe {
+    neuroptics.recipes = vec![Recipe {
         blueprint: None,
         credits: Some(15_000),
         build_secs: Some(43_200),
@@ -602,7 +611,8 @@ fn build_cost_is_counted_for_every_missing_copy() {
             name: "Neurodes".to_owned(),
             count: 3,
         }],
-    });
+        ..Recipe::default()
+    }];
     let mut case = Case::new(
         vec![need(GAUSS_NEUROPTICS, 2)],
         vec![(GAUSS_NEUROPTICS, neuroptics)],
@@ -612,6 +622,7 @@ fn build_cost_is_counted_for_every_missing_copy() {
     assert_eq!(
         item.build,
         Some(Build {
+            builds: 2,
             blueprint: None,
             credits: Some(30_000),
             build_secs: Some(43_200),
@@ -1029,25 +1040,20 @@ fn a_recipe_alone_is_a_craft_route_with_its_build() {
     let path = "/Lotus/Some/CraftedPart";
     let bp = "/Lotus/Some/CraftedPartBlueprint";
     let mut part = facts("Some Part", vec![]);
-    part.build = Some(Recipe {
+    part.recipes = vec![Recipe {
         blueprint: Some(bp.to_owned()),
         credits: Some(15_000),
         build_secs: Some(3_600),
         ingredients: vec![],
-    });
+        ..Recipe::default()
+    }];
     let mut case = Case::new(
         vec![need(path, 1)],
         vec![(path, part), (bp, facts("Some Part Blueprint", vec![]))],
     );
     case.holdings = holdings(&[(bp, 1)]);
     let item = &case.run().items[0];
-    assert_eq!(
-        item.routes,
-        vec![Route::Craft {
-            blueprint_held: true,
-            ready: false,
-        }]
-    );
+    assert_eq!(item.routes, vec![craft(item, true, false)]);
     assert_eq!(
         item.build.as_ref().unwrap().blueprint,
         Some(ResourceUse {
@@ -1165,12 +1171,13 @@ fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
             blueprint_credits: Some(20_000),
         }],
     );
-    gear.build = Some(Recipe {
+    gear.recipes = vec![Recipe {
         blueprint: Some("/Lotus/Some/FinishedGearBlueprint".to_owned()),
         credits: Some(30_000),
         build_secs: Some(86_400),
         ingredients: vec![],
-    });
+        ..Recipe::default()
+    }];
     let case = Case::new(vec![need(path, 2)], vec![(path, gear)]);
     let item = &case.run().items[0];
     assert_eq!(
@@ -1181,10 +1188,7 @@ fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
                 platinum: None,
                 units: 2.0,
             },
-            Route::Craft {
-                blueprint_held: false,
-                ready: false,
-            },
+            craft(item, false, false),
             Route::Market {
                 credits: None,
                 platinum: Some(10),
@@ -1205,16 +1209,13 @@ fn buying_finished_gear_needs_no_build_and_crafting_stays_a_route() {
             blueprint_credits: None,
         }],
     );
-    gear.build = case.facts[path].build.clone();
+    gear.recipes = case.facts[path].recipes.clone();
     let case = Case::new(vec![need(path, 2)], vec![(path, gear)]);
     let item = &case.run().items[0];
     assert_eq!(
         item.routes,
         vec![
-            Route::Craft {
-                blueprint_held: false,
-                ready: false,
-            },
+            craft(item, false, false),
             Route::Market {
                 credits: None,
                 platinum: Some(10),
@@ -1265,12 +1266,13 @@ fn blueprint_case(count: u32, held: Option<u64>) -> Case {
             blueprint_credits: Some(20_000),
         }],
     );
-    gear.build = Some(Recipe {
+    gear.recipes = vec![Recipe {
         blueprint: Some(bp.to_owned()),
         credits: Some(30_000),
         build_secs: Some(86_400),
         ingredients: vec![],
-    });
+        ..Recipe::default()
+    }];
     let mut case = Case::new(
         vec![need(path, count)],
         vec![(path, gear), (bp, facts("Some Gear Blueprint", vec![]))],
@@ -1285,13 +1287,7 @@ fn blueprint_case(count: u32, held: Option<u64>) -> Case {
 #[test]
 fn a_held_blueprint_is_built_not_bought_again() {
     let item = &blueprint_case(1, Some(1)).run().items[0];
-    assert_eq!(
-        item.routes,
-        vec![Route::Craft {
-            blueprint_held: true,
-            ready: false,
-        }]
-    );
+    assert_eq!(item.routes, vec![craft(item, true, false)]);
     assert_eq!(item.summary, "craft it · build 30,000cr");
 }
 
@@ -1320,10 +1316,7 @@ fn only_the_missing_blueprints_are_bought() {
                 platinum: None,
                 units: 2.0,
             },
-            Route::Craft {
-                blueprint_held: false,
-                ready: false,
-            },
+            craft(item, false, false),
         ]
     );
 }
@@ -1337,7 +1330,7 @@ fn ready_case(ore: Option<u64>, credits: Option<u64>) -> Case {
     let bp = "/Lotus/Some/FinishedGearBlueprint";
     let token = "/Lotus/Types/Items/MiscItems/SomeToken";
     let mut gear = facts("Some Gear", vec![]);
-    gear.build = Some(Recipe {
+    gear.recipes = vec![Recipe {
         blueprint: Some(bp.to_owned()),
         credits: Some(30_000),
         build_secs: Some(86_400),
@@ -1346,7 +1339,8 @@ fn ready_case(ore: Option<u64>, credits: Option<u64>) -> Case {
             name: "Some Ore".to_owned(),
             count: 10,
         }],
-    });
+        ..Recipe::default()
+    }];
     let mut case = Case::new(vec![need(path, 1)], vec![(path, gear)]);
     let mut counts = vec![(bp, 1), (token, 1)];
     if let Some(ore) = ore {
@@ -1367,26 +1361,20 @@ fn ready_case(ore: Option<u64>, credits: Option<u64>) -> Case {
 
 #[test]
 fn crafting_goes_first_only_when_everything_for_it_is_held() {
-    let first = |case: Case| case.run().items[0].routes[0].clone();
-    assert_eq!(
-        first(ready_case(Some(10), Some(30_000))),
-        Route::Craft {
-            blueprint_held: true,
-            ready: true,
-        }
-    );
+    let view = ready_case(Some(10), Some(30_000)).run();
+    let item = &view.items[0];
+    assert_eq!(item.routes[0], craft(item, true, true));
     // Short of ore, short of credits, or credits unknown: the affordable vendor goes first.
     for case in [
         ready_case(Some(0), Some(30_000)),
         ready_case(Some(10), Some(29_999)),
         ready_case(Some(10), None),
     ] {
-        let routes = case.run().items[0].routes.clone();
+        let view = case.run();
+        let item = &view.items[0];
+        let routes = &item.routes;
         assert!(matches!(routes[0], Route::Vendor { .. }), "{routes:?}");
-        assert!(routes.contains(&Route::Craft {
-            blueprint_held: true,
-            ready: false,
-        }));
+        assert!(routes.contains(&craft(item, true, false)));
     }
     // An unknown inventory proves nothing either.
     let mut case = ready_case(Some(10), Some(30_000));
@@ -1544,4 +1532,171 @@ fn refining_is_no_route_to_the_rewards() {
     .run();
     assert!(view.items.is_empty());
     assert_eq!(view.no_source.len(), 1);
+}
+
+const ALLOY: &str = "/Lotus/Some/Alloy";
+const ALLOY_BP: &str = "/Lotus/Some/AlloyBlueprint";
+
+/// A batch recipe: one build yields 20 for 20 ore and 1,000cr. `consumed` is whether the
+/// blueprint is used up by a build (Eidolon alloys keep theirs).
+fn alloy_case(missing: u32, consumed: Option<bool>, held: &[(&str, u64)], credits: u64) -> Case {
+    let mut alloy = facts("Some Alloy", vec![]);
+    alloy.recipes = vec![Recipe {
+        blueprint: Some(ALLOY_BP.to_owned()),
+        credits: Some(1_000),
+        build_secs: Some(60),
+        ingredients: vec![Ingredient {
+            path: ORE.to_owned(),
+            name: "Some Ore".to_owned(),
+            count: 20,
+        }],
+        quantity: Some(20),
+        consumed,
+    }];
+    let mut case = Case::new(vec![need(ALLOY, missing)], vec![(ALLOY, alloy)]);
+    case.holdings = holdings(held);
+    case.holdings.credits = Some(credits);
+    case
+}
+
+#[test]
+fn a_kept_blueprint_builds_every_batch() {
+    // 21 missing at 20 a build is two builds, from the one blueprint, which a build keeps.
+    let view = alloy_case(21, Some(false), &[(ALLOY_BP, 1), (ORE, 40)], 2_000).run();
+    let item = &view.items[0];
+    let build = item.build.as_ref().unwrap();
+    assert_eq!(build.builds, 2);
+    assert_eq!(build.credits, Some(2_000));
+    assert_eq!(build.blueprint.as_ref().unwrap().needed, 1);
+    assert_eq!(build.resources[0].needed, 40);
+    assert_eq!(item.routes[0], craft(item, true, true));
+    assert_eq!(item.summary, "21× craft it · build 2,000cr");
+
+    // 20 missing is one build; one ore short of the second batch is not ready.
+    let build = alloy_case(20, Some(false), &[(ALLOY_BP, 1), (ORE, 20)], 1_000)
+        .run()
+        .items[0]
+        .build
+        .clone()
+        .unwrap();
+    assert_eq!((build.builds, build.credits), (1, Some(1_000)));
+    let view = alloy_case(21, Some(false), &[(ALLOY_BP, 1), (ORE, 39)], 2_000).run();
+    let item = &view.items[0];
+    assert_eq!(item.routes[0], craft(item, true, false));
+}
+
+#[test]
+fn a_consumed_or_unknown_blueprint_is_needed_once_per_build() {
+    for consumed in [Some(true), None] {
+        let view = alloy_case(21, consumed, &[(ALLOY_BP, 1), (ORE, 40)], 2_000).run();
+        let item = &view.items[0];
+        assert_eq!(
+            item.build
+                .as_ref()
+                .unwrap()
+                .blueprint
+                .as_ref()
+                .unwrap()
+                .needed,
+            2
+        );
+        assert_eq!(item.routes[0], craft(item, false, false), "{consumed:?}");
+        let view = alloy_case(21, consumed, &[(ALLOY_BP, 2), (ORE, 40)], 2_000).run();
+        let item = &view.items[0];
+        assert_eq!(item.routes[0], craft(item, true, true), "{consumed:?}");
+    }
+}
+
+const DETRON: &str = "/Lotus/Some/Detron";
+const DETRON_BP: &str = "/Lotus/Some/DetronBlueprint";
+const HANDCANNON_BP: &str = "/Lotus/Some/CorpusHandcannonBlueprint";
+
+/// Two recipes for one result, as DE's export gives Detron: the dearer one sorts first.
+fn detron_case(held: &[(&str, u64)]) -> Case {
+    let mut detron = facts("Detron", vec![]);
+    detron.recipes = vec![
+        Recipe {
+            blueprint: Some(HANDCANNON_BP.to_owned()),
+            credits: Some(25_000),
+            ingredients: vec![Ingredient {
+                path: NEURODES.to_owned(),
+                name: "Neurodes".to_owned(),
+                count: 5,
+            }],
+            ..Recipe::default()
+        },
+        Recipe {
+            blueprint: Some(DETRON_BP.to_owned()),
+            credits: Some(15_000),
+            ingredients: vec![Ingredient {
+                path: OROKIN_CELL.to_owned(),
+                name: "Orokin Cell".to_owned(),
+                count: 10,
+            }],
+            ..Recipe::default()
+        },
+    ];
+    let mut case = Case::new(vec![need(DETRON, 1)], vec![(DETRON, detron)]);
+    case.holdings = holdings(held);
+    case.holdings.credits = Some(15_000);
+    case
+}
+
+fn crafts(item: &source_planner::ItemRoutes) -> Vec<(Option<String>, bool, bool)> {
+    item.routes
+        .iter()
+        .filter_map(|route| match route {
+            Route::Craft {
+                blueprint_held,
+                ready,
+                build,
+            } => Some((
+                build.blueprint.as_ref().map(|b| b.path.clone()),
+                *blueprint_held,
+                *ready,
+            )),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn every_recipe_is_a_craft_route_and_the_held_one_leads() {
+    let view = detron_case(&[(DETRON_BP, 1), (OROKIN_CELL, 10)]).run();
+    let item = &view.items[0];
+    assert_eq!(
+        crafts(item),
+        vec![
+            (Some(DETRON_BP.to_owned()), true, true),
+            (Some(HANDCANNON_BP.to_owned()), false, false),
+        ]
+    );
+    assert_eq!(item.routes[0], craft(item, true, true));
+    assert_eq!(item.build.as_ref().unwrap().credits, Some(15_000));
+    assert_eq!(item.summary, "craft it · build 15,000cr");
+
+    // Holding the other blueprint turns the order round, with its own prerequisites.
+    let view = detron_case(&[(HANDCANNON_BP, 1), (OROKIN_CELL, 10)]).run();
+    let item = &view.items[0];
+    assert_eq!(
+        crafts(item),
+        vec![
+            (Some(HANDCANNON_BP.to_owned()), true, false),
+            (Some(DETRON_BP.to_owned()), false, false),
+        ]
+    );
+    assert_eq!(item.build.as_ref().unwrap().credits, Some(25_000));
+    assert_eq!(item.build.as_ref().unwrap().resources[0].path, NEURODES);
+
+    // Neither is ready: the held blueprint leads, though the graph lists it second.
+    let view = detron_case(&[(DETRON_BP, 1), (OROKIN_CELL, 9)]).run();
+    let item = &view.items[0];
+    assert_eq!(
+        crafts(item),
+        vec![
+            (Some(DETRON_BP.to_owned()), true, false),
+            (Some(HANDCANNON_BP.to_owned()), false, false),
+        ]
+    );
+    assert_eq!(item.build.as_ref().unwrap().credits, Some(15_000));
 }

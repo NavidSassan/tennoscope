@@ -24,8 +24,10 @@ pub struct Need {
 pub struct ItemFacts {
     pub name: String,
     pub sources: Vec<Source>,
-    /// The recipe that builds this path, when it is crafted.
-    pub build: Option<Recipe>,
+    /// Every recipe that builds this path, in the item graph's order. Several can build one
+    /// result (Detron); the plan prefers the one you can build now, then the one whose
+    /// blueprint you hold.
+    pub recipes: Vec<Recipe>,
     /// The catalog description's "Location:" line, which resources carry instead of drops.
     pub location: Option<String>,
     /// The wiki's acquisition section, from the local cache.
@@ -39,7 +41,13 @@ pub struct Recipe {
     /// `None` where neither DE's export nor WFCD says.
     pub credits: Option<u32>,
     pub build_secs: Option<u32>,
+    /// Ingredients per build.
     pub ingredients: Vec<Ingredient>,
+    /// How many one build yields; `None` reads as one.
+    pub quantity: Option<u32>,
+    /// Whether a build uses the blueprint up (DE's `consumeOnUse`). `None` where the data
+    /// doesn't say, which plans as used up: one blueprint per build is never too few.
+    pub consumed: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]

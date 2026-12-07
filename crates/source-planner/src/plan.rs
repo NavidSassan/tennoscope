@@ -47,6 +47,11 @@ pub fn plan(input: &PlanInput<'_>) -> RoutesView {
             });
             continue;
         }
+        // The preferred recipe's build: crafts go in in preference order and sort stably.
+        let build = routes.iter().find_map(|r| match r {
+            Route::Craft { build, .. } => Some(build.clone()),
+            _ => None,
+        });
         if input.sources == Sources::RelicsOnly {
             routes.retain(|r| {
                 matches!(
@@ -60,10 +65,6 @@ pub fn plan(input: &PlanInput<'_>) -> RoutesView {
             }
         }
         let vaulted = only_vaulted_relics(facts);
-        let build = facts
-            .build
-            .as_ref()
-            .map(|recipe| build_for(recipe, need.count, input));
         view.items.push(ItemRoutes {
             path: need.path.clone(),
             name,
@@ -126,15 +127,11 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
             })
             .collect()
     });
-    // Blueprints still to get for the missing copies: `None` while the recipe names none or the
+    // Every recipe, the one to build first: ready, then with its blueprints held.
+    let crafts = crafts(facts, need.count, input);
+    // Blueprints still to get for the preferred recipe: `None` while it names none or the
     // inventory is unknown.
-    let blueprint_short = facts.build.as_ref().and_then(|recipe| {
-        let blueprint = recipe.blueprint.as_ref()?;
-        input
-            .holdings
-            .count(blueprint)
-            .map(|held| u64::from(need.count.max(1)).saturating_sub(held))
-    });
+    let blueprint_short = crafts.first().and_then(|craft| craft.blueprint_short);
     for source in facts.sources.iter().chain(&from_wiki) {
         match source {
             Source::Relic {
@@ -337,14 +334,8 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
             places: places.clone(),
         });
     }
-    // Crafting stays its own route wherever the recipe is known, next to buying it finished.
-    if let Some(recipe) = &facts.build {
-        let blueprint_held = blueprint_short == Some(0);
-        routes.push(Route::Craft {
-            blueprint_held,
-            ready: blueprint_held && can_build(recipe, need.count, input.holdings),
-        });
-    }
+    // Crafting stays its own route wherever a recipe is known, next to buying it finished.
+    routes.extend(crafts.into_iter().map(|craft| craft.route));
     // A price proves the item trades, whatever the catalog's flag says (Stropha's Stock).
     let total_live = input.prices.live_total.get(&need.path).copied();
     let unit_daily = input.prices.daily.get(&need.path).copied();
@@ -371,18 +362,58 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
     routes
 }
 
-/// Whether the ingredients and credits for `count` builds are known to be held.
-fn can_build(recipe: &Recipe, count: u32, holdings: &Holdings) -> bool {
-    let copies = u64::from(count.max(1));
+/// One recipe's Craft route, with the blueprints it still lacks.
+struct Craft {
+    route: Route,
+    blueprint_short: Option<u64>,
+}
+
+/// A Craft route per recipe, ready ones first, then those whose blueprints are held; ties keep
+/// the item graph's order.
+fn crafts(facts: &ItemFacts, count: u32, input: &PlanInput<'_>) -> Vec<Craft> {
+    let mut crafts: Vec<Craft> = facts
+        .recipes
+        .iter()
+        .map(|recipe| {
+            let build = build_for(recipe, count, input);
+            let blueprint_short = build
+                .blueprint
+                .as_ref()
+                .and_then(|bp| bp.held.map(|held| bp.needed.saturating_sub(held)));
+            let blueprint_held = blueprint_short == Some(0);
+            let ready = blueprint_held && can_build(recipe, build.builds, input.holdings);
+            Craft {
+                route: Route::Craft {
+                    blueprint_held,
+                    ready,
+                    build,
+                },
+                blueprint_short,
+            }
+        })
+        .collect();
+    crafts.sort_by_key(|craft| match craft.route {
+        Route::Craft {
+            ready,
+            blueprint_held,
+            ..
+        } => (!ready, !blueprint_held),
+        _ => (true, true),
+    });
+    crafts
+}
+
+/// Whether the ingredients and credits for `builds` builds are known to be held.
+fn can_build(recipe: &Recipe, builds: u64, holdings: &Holdings) -> bool {
     let credits = recipe
         .credits
         .zip(holdings.credits)
-        .is_some_and(|(cost, held)| u64::from(cost) * copies <= held);
+        .is_some_and(|(cost, held)| u64::from(cost) * builds <= held);
     credits
         && recipe.ingredients.iter().all(|ingredient| {
             holdings
                 .count(&ingredient.path)
-                .is_some_and(|held| held >= ingredient.count * copies)
+                .is_some_and(|held| held >= ingredient.count * builds)
         })
 }
 
@@ -617,16 +648,24 @@ fn delivers_finished(route: &Route) -> bool {
 }
 
 fn build_for(recipe: &Recipe, count: u32, input: &PlanInput<'_>) -> Build {
-    let copies = u64::from(count.max(1));
+    let per_build = u64::from(recipe.quantity.unwrap_or(1).max(1));
+    let builds = u64::from(count.max(1)).div_ceil(per_build);
+    // A build that keeps its blueprint needs one for all of them.
+    let blueprints = if recipe.consumed == Some(false) {
+        1
+    } else {
+        builds
+    };
     let holdings = input.holdings;
     Build {
+        builds,
         blueprint: recipe.blueprint.as_ref().map(|path| ResourceUse {
             path: path.clone(),
             name: name_of(input.facts, path),
             held: holdings.count(path),
-            needed: copies,
+            needed: blueprints,
         }),
-        credits: recipe.credits.map(|c| u64::from(c) * copies),
+        credits: recipe.credits.map(|c| u64::from(c) * builds),
         build_secs: recipe.build_secs.map(u64::from),
         resources: recipe
             .ingredients
@@ -635,7 +674,7 @@ fn build_for(recipe: &Recipe, count: u32, input: &PlanInput<'_>) -> Build {
                 path: ingredient.path.clone(),
                 name: ingredient.name.clone(),
                 held: holdings.count(&ingredient.path),
-                needed: ingredient.count * copies,
+                needed: ingredient.count * builds,
             })
             .collect(),
     }

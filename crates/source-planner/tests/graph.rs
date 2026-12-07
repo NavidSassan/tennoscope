@@ -41,7 +41,8 @@ fn a_part_carries_its_graph_name_sources_and_build() {
     let chassis = &facts[GARUDA_PRIME_CHASSIS];
     assert_eq!(chassis.name, "Garuda Prime Chassis");
     assert_eq!(chassis.sources, graph.sources(GARUDA_PRIME_CHASSIS));
-    let build = chassis.build.as_ref().expect("DE's export has the recipe");
+    assert_eq!(chassis.recipes.len(), 1);
+    let build = &chassis.recipes[0];
     assert_eq!(build.blueprint.as_deref(), Some(GARUDA_PRIME_CHASSIS_BP));
     assert_eq!(
         (build.credits, build.build_secs),
@@ -64,7 +65,7 @@ fn a_path_the_graph_lacks_is_named_by_its_path_with_nothing_known() {
     let unknown = &facts[path];
     assert_eq!(unknown.name, path);
     assert!(unknown.sources.is_empty());
-    assert_eq!(unknown.build, None);
+    assert!(unknown.recipes.is_empty());
 }
 
 #[test]
@@ -125,4 +126,140 @@ fn the_graph_facts_plan_a_relic_route() {
         item.routes
     );
     assert!(item.vaulted);
+}
+
+fn run(
+    graph: &ItemGraph,
+    path: &str,
+    count: u32,
+    holdings: &Holdings,
+) -> source_planner::RoutesView {
+    let needs = vec![Need {
+        path: path.to_owned(),
+        count,
+        ..Need::default()
+    }];
+    let facts = facts_from_graph(graph, [path], None);
+    plan(&PlanInput {
+        needs: &needs,
+        facts: &facts,
+        holdings,
+        prices: &Prices::default(),
+        stock: &[],
+        sources: Sources::Everything,
+    })
+}
+
+fn holding(counts: &[(&str, u64)], credits: u64) -> Holdings {
+    Holdings {
+        counts: Some(counts.iter().map(|(p, n)| ((*p).to_owned(), *n)).collect()),
+        credits: Some(credits),
+        ..Holdings::default()
+    }
+}
+
+const ALLOY: &str = "/Lotus/Types/Items/Gems/Eidolon/CommonOreAAlloyAItem";
+const ALLOY_BP: &str = "/Lotus/Types/Recipes/EidolonRecipes/Prospecting/CommonOreAAlloyABlueprint";
+
+#[test]
+fn an_alloy_blueprint_builds_both_batches_of_twenty() {
+    // DE: 20 per build for 20 ore, 200 Cryotic, 50 Rubedo and 1,000cr; the blueprint is kept.
+    let held = holding(
+        &[
+            (ALLOY_BP, 1),
+            ("/Lotus/Types/Items/Gems/Eidolon/CommonOreAItem", 40),
+            ("/Lotus/Types/Items/MiscItems/Cryotic", 400),
+            ("/Lotus/Types/Items/MiscItems/Rubedo", 100),
+        ],
+        2_000,
+    );
+    let view = run(&graph(), ALLOY, 21, &held);
+    let item = &view.items[0];
+    let build = item.build.as_ref().unwrap();
+    assert_eq!((build.builds, build.credits), (2, Some(2_000)));
+    assert_eq!(build.blueprint.as_ref().unwrap().needed, 1);
+    assert!(
+        matches!(
+            item.routes[0],
+            Route::Craft {
+                blueprint_held: true,
+                ready: true,
+                ..
+            }
+        ),
+        "{:?}",
+        item.routes
+    );
+}
+
+const DETRON: &str = "/Lotus/Weapons/Corpus/Pistols/CorpusHandShotgun/CorpusHandCannon";
+const DETRON_BP: &str = "/Lotus/Types/Recipes/Weapons/DetronBlueprint";
+const HANDCANNON_BP: &str = "/Lotus/Types/Recipes/Weapons/CorpusHandcannonBlueprint";
+
+fn leading_craft(view: &source_planner::RoutesView) -> (String, bool, Option<u64>) {
+    match &view.items[0].routes[0] {
+        Route::Craft { ready, build, .. } => (
+            build.blueprint.as_ref().unwrap().path.clone(),
+            *ready,
+            build.credits,
+        ),
+        other => panic!("expected a craft route first, got {other:?}"),
+    }
+}
+
+#[test]
+fn the_detron_recipe_you_hold_is_the_one_planned() {
+    let graph = graph();
+    let parts = holding(
+        &[
+            (DETRON_BP, 1),
+            ("/Lotus/Types/Recipes/Weapons/WeaponParts/DetronBarrel", 1),
+            ("/Lotus/Types/Recipes/Weapons/WeaponParts/DetronReceiver", 1),
+            ("/Lotus/Types/Items/MiscItems/OrokinCell", 10),
+        ],
+        15_000,
+    );
+    let view = run(&graph, DETRON, 1, &parts);
+    assert_eq!(
+        leading_craft(&view),
+        (DETRON_BP.to_owned(), true, Some(15_000))
+    );
+    assert_eq!(view.items[0].build.as_ref().unwrap().credits, Some(15_000));
+
+    let resources = holding(
+        &[
+            (HANDCANNON_BP, 1),
+            ("/Lotus/Types/Items/MiscItems/Neurode", 5),
+            ("/Lotus/Types/Items/MiscItems/Circuits", 700),
+            ("/Lotus/Types/Items/MiscItems/Salvage", 600),
+            ("/Lotus/Types/Items/MiscItems/PolymerBundle", 500),
+        ],
+        25_000,
+    );
+    let view = run(&graph, DETRON, 1, &resources);
+    assert_eq!(
+        leading_craft(&view),
+        (HANDCANNON_BP.to_owned(), true, Some(25_000))
+    );
+}
+
+#[test]
+fn a_wiki_entry_two_items_share_a_name_with_is_attached_to_neither() {
+    let original = "/Lotus/Weapons/Tenno/Grimoire/TnGrimoire";
+    let doppelganger = "/Lotus/Weapons/Tenno/Grimoire/TnDoppelgangerGrimoire";
+    let mut cache = WikiCache::default();
+    cache.insert(
+        "Grimoire".to_owned(),
+        WikiEntry {
+            text: "Synthetic acquisition text.".to_owned(),
+            url: "https://wiki.warframe.com/w/Grimoire".to_owned(),
+            fetched: 1_796_000_000,
+            version: 1,
+        },
+    );
+    let facts = facts_from_graph(&graph(), [original, doppelganger], Some(&cache));
+    assert_eq!(facts[original].name, "Grimoire");
+    assert_eq!(facts[doppelganger].name, "Grimoire");
+    assert_eq!(facts[original].wiki, None);
+    assert_eq!(facts[doppelganger].wiki, None);
 }

@@ -33,15 +33,19 @@ pub struct ItemRoutes {
     pub summary: String,
     /// Cheapest first.
     pub routes: Vec<Route>,
-    /// What building it costs on top of whichever route brings the blueprint.
+    /// What building it costs on top of whichever route brings the blueprint, for the recipe
+    /// the plan prefers (the first Craft route's).
     pub build: Option<Build>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Build {
-    /// The blueprint the build consumes, where the recipe names one.
+    /// Builds the missing count takes: ⌈missing ÷ what one build yields⌉.
+    pub builds: u64,
+    /// The blueprint the builds take, where the recipe names one: one per build, or a single
+    /// one where a build keeps it.
     pub blueprint: Option<ResourceUse>,
-    /// For every missing copy; `None` when the recipe doesn't say.
+    /// For every build; `None` when the recipe doesn't say.
     pub credits: Option<u64>,
     /// One build; `None` when the recipe doesn't say.
     pub build_secs: Option<u64>,
@@ -225,13 +229,15 @@ pub enum Route {
     },
     /// The catalog's "Location:" line, which resources carry instead of drop tables.
     Location { places: String },
-    /// Craft it from its recipe (see the item's `build`).
+    /// Craft it from one of its recipes; an item with several has one route per recipe.
     Craft {
-        /// The blueprint is held for every missing copy.
+        /// Every blueprint the builds take is held.
         blueprint_held: bool,
         /// The blueprint, the ingredients and the credits for every missing copy are all known
         /// to be held: build now. A shortfall or an unknown balance is not ready.
         ready: bool,
+        /// What this recipe takes.
+        build: Build,
     },
     /// The wiki's acquisition text: the fallback where nothing structured exists, and the
     /// credited source of any route read out of it.
