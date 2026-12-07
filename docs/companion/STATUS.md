@@ -1047,17 +1047,36 @@ with each thread; every section says `available: false` until its engine merges.
 - Tauri: a `worldstate` thread starts once an access mode is confirmed (every mode: it never
   observes the game), publishes the cache at once, then refreshes every 300 s and emits
   `now-feed-updated`; command `get_now_feed`. No desktop notifications (amendment 2).
-- Host: `api.warframestat.us` (already used for the catalog) is named in the README for the
-  feed. Per the coordinator, the access-screen list belongs to F1; F8 appends its row at rebase.
+- Host: `api.warframestat.us` has its own Now feed row in F1's `NETWORK_HOSTS` (access screen)
+  and the README hosts table. The thread starts only after an access mode is confirmed, so the
+  host is disclosed before the first fetch.
 
-**Open, waiting on other features**
-- Inputs: `get_now_feed` passes empty needs until F3 (`latest_sync()` for Aya, ducats, Regal Aya,
-  relic counts), F5 (`Wants::iter` for part needs, `RankedRelic` for `RelicValue`), F4 (whole
-  items lacked) and F1 (`Catalog`: `paths_named` over items plus `part_name` components,
-  `relics()`; `Source::Activity` for Sortie/Arbitration/Archon) land. So the app shows no entries
-  yet. Every matcher is tested with synthetic needs.
+**Wiring (branch `feat/planner-f8-wiring`, on F7's `plan_inputs` eff76a9)**
+- `app_core::now_inputs` turns F7's `PlanInputs` into the feed's inputs. Needs come from F5's
+  wants plus whole items with no parts. Relic values come from the relic plan's ranked relics at
+  the held refinement. Holdings are Aya, ducats and relic counts from the sync rows (a missing
+  row is zero, per F3) and Regal Aya from the account fields. `GraphCatalog` is F1's graph.
+- Before DE's recipes are fetched, F1's graph has no name for a component blueprint. Such a
+  blueprint is named after its component through `part_ids`, so no raw path reaches the text.
+- `get_now_feed` runs the plan on a blocking task. Without a plan it returns an empty feed with
+  `unavailable` (`no_planner_file`, `no_sync`, `no_graph`).
+- The Planner tab's Now panel lists the live entries with local countdowns (30 s tick). Ended
+  entries drop out offline too, and a note gives the cache's age. The panel re-reads on
+  `now-feed-updated`, a new sync, or a source change such as item data loading. Each empty state
+  says why.
+- Checks: `app-core/tests/now_inputs.rs` on F1's cut graph, and an ignored end-to-end test
+  (`NOW_FEED_EYES`) on the eyes DB, full catalogs and the 2026-12-06 worldstate. It gives 8
+  entries: 3 Steel Path fissures, Varzia relics and items, 2 bounties and the sortie. Each serves
+  a need, and the same worldstate with nothing needed gives none. Two hours later, offline, the
+  fissures and bounties are gone and the rest stay in order.
+
+**Open**
 - Nora's rotating offerings are not in the worldstate; only the permanent ones are matched.
 - Map `LiveSource` onto F1's `Source` variants after the rebase.
+- `live_sources` is not yet fed into F1's graph (`add_offer` needs a mutable graph behind
+  F7's `Arc`). The Planner's "Worldstate" freshness row is still F7's placeholder, not this
+  cache's `Freshness`.
+
 ## F9. Overlay contexts (surface-independent part)
 
 Branch `feat/planner-f9-overlay-contexts`. On Hyprland the drawing surface stays Dominik's Python

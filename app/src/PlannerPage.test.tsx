@@ -13,6 +13,12 @@ const events = vi.hoisted(() => ({ handlers: new Map<string, () => void>() }))
 vi.mock('@tauri-apps/api/event', () => ({
   listen: vi.fn((name: string, handler: () => void) => { events.handlers.set(name, handler); return Promise.resolve(() => { events.handlers.delete(name) }) }),
 }))
+// The Now panel has its own test; here it reads an empty feed and listens for nothing.
+vi.mock('./nowFeed', async importOriginal => ({
+  ...await importOriginal<typeof import('./nowFeed')>(),
+  getNowFeed: vi.fn(() => Promise.resolve({ entries: [], freshness: { fetchedAt: null, dataAt: null, offline: true }, state: 'unavailable', unavailable: 'no_sync' })),
+}))
+vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }))
 
 import fixture from './planner.fixture.json'
 import { PLAN_ROWS, PlannerPage } from './PlannerPage'

@@ -112,6 +112,7 @@ TennoScope contacts these hosts and no others. The access screen shows the same 
 | --- | --- | --- |
 | `mobile.warframe.com` | Your inventory, with the account ID and nonce read from the game (Full only) | Inventory sync |
 | `api.warframestat.us` | WFCD item catalog | Collection |
+| `api.warframestat.us` | Live worldstate (fissures, Baro, Varzia, invasions, weekly rotations), every 5 min at most | Now feed |
 | `raw.githubusercontent.com` | WFCD relic table and item images | Collection, reward overlay |
 | `relics.run` | Daily warframe.market price summary | Prices |
 | `api.warframe.market` | Live orders, and your listings once you link an account; for Economy, order books, the riven tables and riven auctions (v1 /auctions/search, deprecated) | warframe.market, Economy |

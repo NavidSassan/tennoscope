@@ -23,6 +23,7 @@ describe('now feed countdown', () => {
       ],
       freshness: { fetchedAt: NOW - 30, dataAt: NOW - 60, offline: false },
       state: 'live',
+      unavailable: null,
     }
     expect(liveEntries(feed, at(NOW + 120)).map(entry => entry.kind)).toEqual(['invasion', 'fissure'])
     expect(liveEntries(feed, at(NOW + 7200)).map(entry => entry.kind)).toEqual(['invasion'])

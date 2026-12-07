@@ -6,10 +6,12 @@
 //! choosing contacts nothing.
 
 use std::path::PathBuf;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use app_core::PlanUnavailable;
+use app_core::now_inputs::now_inputs;
 use now_feed::{
     Feed, Holdings, HttpWorldState, Needs, REFRESH_SECS, Snapshot, WorldStateCache, build_feed,
 };
@@ -73,28 +75,73 @@ fn publish(app: &AppHandle, snapshot: Snapshot) {
     let _ = app.emit(UPDATED_EVENT, ());
 }
 
+/// The feed and, when it is empty for want of a plan, why: no planner file, no sync recorded in
+/// it yet, or item data still loading.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NowFeedView {
+    #[serde(flatten)]
+    feed: Feed,
+    unavailable: Option<&'static str>,
+}
+
 /// The feed as of now. Expiries are absolute, so the view counts down between fetches.
 ///
-/// The goal's needs, relic values and holdings come from the planner (F3's file, F5's ranking)
-/// once those land on this branch; until then the feed carries the worldstate's freshness and
-/// no entries, since nothing can be shown that is not known to serve the goal.
+/// The goal's needs, relic values and holdings come from the planner: F3's file through the
+/// plan over F1's graph. Without a plan the feed carries the worldstate's freshness and no
+/// entries, since nothing can be shown that is not known to serve the goal.
 #[tauri::command]
-pub fn get_now_feed(state: State<'_, NowFeedState>) -> Feed {
-    let snapshot = state.snapshot.lock().ok().and_then(|held| held.clone());
-    let now = now_unix();
+pub async fn get_now_feed(
+    feed: State<'_, NowFeedState>,
+    runtime: State<'_, crate::SharedRuntime>,
+) -> Result<NowFeedView, String> {
+    let snapshot = feed.snapshot.lock().ok().and_then(|held| held.clone());
     let (world, freshness) = match snapshot {
         Some(snapshot) => (snapshot.world, snapshot.freshness),
         None => Default::default(),
     };
-    build_feed(
-        &world,
-        &freshness,
-        &Needs::default(),
-        &[],
-        &Holdings::default(),
-        &NoCatalog,
-        now,
-    )
+    let runtime = Arc::clone(runtime.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = runtime
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        let now = now_unix();
+        let plan = runtime.core.plan_inputs();
+        let (feed, unavailable) = match &plan {
+            Ok(plan) => {
+                let inputs = now_inputs(plan);
+                let feed = build_feed(
+                    &world,
+                    &freshness,
+                    &inputs.needs,
+                    &inputs.relics,
+                    &inputs.holdings,
+                    &inputs.catalog,
+                    now,
+                );
+                (feed, None)
+            }
+            Err(reason) => (
+                build_feed(
+                    &world,
+                    &freshness,
+                    &Needs::default(),
+                    &[],
+                    &Holdings::default(),
+                    &NoCatalog,
+                    now,
+                ),
+                Some(match reason {
+                    PlanUnavailable::NoPlannerFile => "no_planner_file",
+                    PlanUnavailable::NoSync => "no_sync",
+                    PlanUnavailable::NoGraph => "no_graph",
+                }),
+            ),
+        };
+        Ok(NowFeedView { feed, unavailable })
+    })
+    .await
+    .map_err(|_| "now feed task failed".to_owned())?
 }
 
 struct NoCatalog;

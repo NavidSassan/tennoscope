@@ -16,10 +16,15 @@ export interface NowEntry {
   paths: string[]
 }
 
+/** Mirrors `app_core::PlanUnavailable`: why the feed has nothing to match against. */
+export type PlanUnavailable = 'no_planner_file' | 'no_sync' | 'no_graph'
+
 export interface NowFeed {
   entries: NowEntry[]
   freshness: { fetchedAt: number | null; dataAt: number | null; offline: boolean }
   state: 'live' | 'lagging' | 'offline' | 'unavailable'
+  /** Set when there is no plan, so no entries can be known to serve the goal. */
+  unavailable: PlanUnavailable | null
 }
 
 /** Re-read after every `now-feed-updated` event; between them, count down with `timeLeft`. */

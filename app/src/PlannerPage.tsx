@@ -4,6 +4,7 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 import { EmptyState } from './EmptyState'
 import { FoundryPanel } from './FoundryPanel'
 import { readyBuilds } from './foundry'
+import { NowPanel } from './NowPanel'
 import { stampReading } from './freshness'
 import {
   addPlannerGoal,
@@ -139,6 +140,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
           onRemove={id => change(() => removePlannerGoal(id), 'Could not remove that goal.')}
           onMove={(id, index) => change(() => movePlannerGoal(id, index), 'Could not reorder the goals.')}/>
         <LeadBand plan={plan}/>
+        <NowPanel snapshotAt={snapshotAt} sourcesRevision={sourcesRevision}/>
         <div className="shield-strip plan-views" role="group" aria-label="Planner views">
           {(['sets', 'relics', 'refining', 'routes', 'foundry'] as const).map(item => <button
             type="button"

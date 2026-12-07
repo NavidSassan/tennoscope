@@ -1592,6 +1592,14 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
 .plan-aside h2 { margin: 0; font-family: var(--face-mark); font-size: 1rem; text-transform: uppercase; color: var(--platinum-dim); }
 .plan-farm { display: flex; flex-wrap: wrap; gap: var(--hair) var(--course); margin: 0; padding: 0; list-style: none; font-size: .85rem; }
 
+/* The Now feed: one line per thing to do while it runs, its countdown set apart on the right. */
+.plan-now { display: grid; gap: var(--tight); padding-top: var(--step); border-top: 1px solid var(--rule); }
+.plan-now h2 { margin: 0; }
+.plan-now > .prose { margin: 0; color: var(--platinum-deep); font-size: .8rem; }
+.plan-now-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.plan-now-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--course); padding: var(--tight) 0; border-bottom: 1px solid var(--rule); font-size: .85rem; color: var(--platinum-dim); }
+.plan-now-left { font-family: var(--face-register); font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--platinum); }
+
 /* Freshness per source, in the vocabulary of the masthead's state mark: a filled mark is a source
    read, a hollow one a source not loaded, oxblood a failure. */
 .plan-sources { display: grid; gap: var(--tight); padding-top: var(--step); border-top: 1px solid var(--rule); }
