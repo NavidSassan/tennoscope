@@ -844,6 +844,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "completion"
+version = "0.14.0"
+dependencies = [
+ "item-graph",
+ "serde",
+ "serde_json",
+ "warframe-domain",
+]
+
+[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

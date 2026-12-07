@@ -30,7 +30,8 @@ The F1/F2 *(verify)* items are settled by their own threads and not recorded her
 - **Port map.** Python functions, tests and fixtures per feature F1–F17 are listed. `summary.json`
   is a reference, not the F4/F5 oracle: four `plan.py` behaviours contradict the spec and are
   listed as exceptions. Dominik's weighted ranking is the optional scoring; the default needs
-  sanitized `sets.py`/`relics.py` outputs on pinned inputs, which we don't have. `index.html` is a
+  sanitized `sets.py`/`relics.py` outputs on pinned inputs. *Resolved later:* they arrived after
+  wave 0 (`handoff-navid-golden`, outputs on the same DB copy); F4 and F5 test parity with them. `index.html` is a
   local visual reference only. The squad-name roster, raw-line capture and `_reward_choice` are
   non-parity internals.
 - **Checks:** docs only; the four checks were not run because no code changed.
@@ -384,3 +385,79 @@ checked rendered, wide and narrow.
   their sources through `add_offer`.
 - relics.py's own output is still needed to confirm the last column of the vaulting table.
 - Login rewards and Alerts have no data source.
+
+## F4: completion engine
+
+2026-12-06, branch `feat/planner-f4-completion`, crate `crates/completion`. Built on F1's
+`item_graph` API as agreed with the F1 thread. The branch has no copy of F1: it builds once F1 is
+merged into `feat/planner`, and is checked meanwhile on `planner-integration`.
+
+**API.** `completion::sets(&ItemGraph, &Holdings) -> SetsReport`. `Holdings::from_collection`
+reads local-store's `Collection` (uses `pending` when the store has it). `SetsReport.sets` is
+every set in all six states (not started, some parts, all parts, building, built, mastered),
+sorted by held/needed parts descending, then fewest missing, then name. The state follows part
+progress (an ingredient weapon held counts); `listed(&Filter)` keeps sets.py's visibility rule (a
+recipe part held, or building), its type filter, Prime/non-Prime and `finished` = `--all`.
+`closest()` is the first set with some parts. Planner-wide: `needs()`, `reserved()`, `resource_shortfall()` (plan.py's scope),
+`resource_shortfall_all()`. Consumers agreed: F5 (`missing_leaves`), F6 (`needs`, shortfall),
+F7 (`SetProgress`), F10 (`build_resources`, `credits_needed`, `to_build`, `blueprint`,
+`awaiting`: parts only a Foundry build meets), F13
+(`reserved`).
+
+**Parity, all by path.**
+- Navid's sets.py: `sets.txt` and `sets-all.txt` reproduced row for row
+  (`tests/sets_parity.rs`, fixtures cut by `tests/fixtures/cut_fixtures.py`, which first checks
+  that sets.py prints both files byte for byte from the cut). The `--only` and `--types` filters
+  are checked against the same listing.
+- plan.py: `reserved()` equals `allocate_needs` on the full DB copy (194 entries), and `needs()`
+  equals its needed groups after allocation (`tests/real_data.rs`, `#[ignore]`, needs
+  `COMPLETION_REAL_DATA`; the 79 MB catalog isn't committed). On plan.py's own population
+  (masterable goals neither mastered nor owned, 349 on the DB copy), F4's `SomeParts` equals its
+  `started` (100), `AllParts` equals its `ready` (18) and the first three `SomeParts` equal its
+  `closest`, in the same test. Across all 718 sets the counts differ only by scope: sets.py's
+  universe adds non-masterable items with parts (Mantis, Parallax, Scimitar…), which plan.py
+  never plans. Nested masterables and the allocation order are tested on a synthetic catalog
+  (`tests/engine.rs`); paid builds, nested pricing and DE's alternative recipes on F1's real
+  fixtures (`tests/real_recipes.rs`).
+
+**Deliberate deviations (the spec wins):**
+- *Blueprints outside `/Lotus/Types/Recipes/` count as parts.* sets.py only counts recipe paths,
+  so Dojo, Entrati and Solaris items never appear. F4 lists them: Caustacyst, Ekwana Jai, Kesheg,
+  Mios, Twin Krohkur and Vargeet Ii Jai in sets.txt; Dera and Stubba in sets-all.txt.
+- *Foundry builds by `pending`.* sets.py and plan.py without `foundry.txt` see only a blueprint
+  row at 0. F4 reads `pending` on schema v6 and falls back to that rule on v5. A copy building
+  beside a held one counts as held, per the spec.
+- *State `building`* is its own state: the main blueprint is in the Foundry. plan.py folds it
+  into owned.
+- *Sort order:* the spec's (owned over needed, then fewest missing). plan.py sorts `started` by
+  fewest missing first; that ordering isn't reproduced beyond the first three, which agree.
+- *SomeParts vs. listing.* Akvasto Prime (Vasto Prime held) and Knux (Furax held) are SomeParts,
+  as plan.py counts them started; sets.py doesn't list them, and neither does `listed()`.
+- *Built needs a held copy.* A gear row at quantity 0 that isn't mastered is not Built.
+- *No display-name matching.* plan.py's `qty_by_name` fallback (test_plan.py:58) is dropped. On
+  the DB copy, removing it from plan.py changes none of its 777 rows.
+- *Credits and component builds.* `credits_needed` and `build_resources` cover what is still to
+  pay: the main recipe, each component neither built nor building (DE ExportRecipes through F1),
+  and each short ingredient weapon priced as its own build, `EXPAND_DEPTH` deep (an empty
+  Akmagnus Prime: 45,000 credits and 20 Orokin Cells). Nothing once the item is building, built or
+  mastered. Both scripts leave credits out and count only the final build's resources. `missing_resources` keeps sets.py's final-build
+  shortfall. `credits_short` stays `None` until F2 stores the wallet: no inventory row holds
+  credits.
+- *An ingredient weapon is held as the weapon or as a Foundry build of any recipe that yields
+  it,* never as a loose blueprint (Vasto Prime in Akvasto Prime). plan.py ignores the Foundry
+  build; the spec counts it. Allocation follows the same split.
+- *One recipe per item, everywhere.* F4 builds its own part tree (not F1's `parts`, which always
+  uses WFCD's default): the set row, missing leaves, goals, allocation, needs and nested pricing
+  all use the same recipe. That is an alternative blueprint when only it is held (Detron's
+  `CorpusHandcannonBlueprint`: no Detron barrel or receiver is asked for, and the blueprint is
+  reserved), else the main one with DE's ingredients when DE's export is loaded, else WFCD's
+  components (sets.py's projection, so parity tests run on WFCD-only input). A Foundry build of
+  any recipe whose result is the item makes it Building. Neither script knows these recipes.
+- *A pending build counts once.* A Foundry build of a blueprint slot yields the item, so it
+  counts for that item (one Magnus Prime of Akmagnus Prime's two), never again as the blueprint
+  the next build of it needs.
+- Dominik's weighted ranking (×1.5 started, ×2 last part, plat) is not in F4; it stays F5's
+  optional scoring.
+
+**Checks:** fmt, clippy `-D warnings`, `cargo test --workspace` and `pnpm check` all pass (see
+the commit). **Open:** none for F4 itself; credits shortfall waits on F2's wallet.

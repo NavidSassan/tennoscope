@@ -1,0 +1,3974 @@
+{
+ "sets.txt": [
+  {
+   "parts": "1/1",
+   "name": "Catabolyst",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Mutagen Mass x4",
+    "Ocular Stem-Root x1",
+    "Scintillant x1",
+    "Stellated Necrathene x10"
+   ]
+  },
+  {
+   "parts": "2/2",
+   "name": "Dark Split-Sword",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Mutagen Mass x7"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Exergis",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Repeller Systems x2"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Galvacord",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Atmo Systems x5"
+   ]
+  },
+  {
+   "parts": "4/4",
+   "name": "Garuda",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Innodem",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Voidplume Pinion x4",
+    "Voidplume Quill x4"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Onos",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "2/2",
+   "name": "Paracesis",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Eidolon Shard x1",
+    "Orokin Ducats x790"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Phenmor",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Voidplume Pinion x14",
+    "Voidplume Quill x14"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Plinx",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Gyromag Systems x10"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Quassus",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Devolved Namalon x60",
+    "Scintillant x1",
+    "Seriglass Shard x1",
+    "Spinal Core Section x4"
+   ]
+  },
+  {
+   "parts": "3/3",
+   "name": "Sarofang Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/2",
+   "name": "Sibear",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Cryotic x19,716"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Sun & Moon",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Kovnik x93",
+    "Lamentus x15",
+    "Silphsela x20"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Tatsu",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Auroxium Alloy x100",
+    "Hespazym Alloy x100"
+   ]
+  },
+  {
+   "parts": "5/6",
+   "name": "Akbolto Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "5/6",
+   "name": "Akjagara Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/5",
+   "name": "Kronen Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/5",
+   "name": "Stropha",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Baza Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Corinth Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Dera Vandal",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Gauss",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Larkspur Prime",
+   "type": "Arch-Gun",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Lavos Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Mandonel",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Onorix",
+   "type": "Arch-Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Rubico Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Tigris Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Titania Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Vauban Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Zephyr Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Epitaph",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Euphona Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Furax Wraith",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Imperator Vandal",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Karyst Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Twin Kohmak",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Kohmak"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Dual Kamas Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Kogake Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Boot",
+    "Gauntlet"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Nami Skyla Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Aeolak",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Caliban Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Citrine Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Cobra & Crane Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Guard"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Corvas Prime",
+   "type": "Arch-Gun",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Dante",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Fluctus",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Limbs",
+    "Stock"
+   ],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "2/4",
+   "name": "Fulmin Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Perigale",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Revenant Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Shade Prime",
+   "type": "Sentinels",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Cerebrum"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Snipetron Vandal",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Tiberon Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Xaku",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/6",
+   "name": "Afuris Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Link",
+    "Receiver x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/6",
+   "name": "Akstiletto Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Link"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Daikyu Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Lower Limb",
+    "String",
+    "Upper Limb"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Dual Zoren Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Shedu",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Chassis",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Tekko Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Gauntlet"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Venka Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Gauntlet x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Gram Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Kaszas",
+   "type": "Arch-Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Knell Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Masseter Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Nikana Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Hilt"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Pangolin Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Sarofang",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Venato Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Volnus Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Head"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Zymos",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Acceltra Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Afentis Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Agkuza",
+   "type": "Arch-Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Guard",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Braton Vandal",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Corufell",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Handle",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Corufell Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Cyngas",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Cyte-09",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Elytron",
+   "type": "Archwing",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Harness",
+    "Wings"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Gara Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Garuda Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Grendel",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Grendel Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Gyre",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Gyre Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Harrow Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Hildryn Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Inaros Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Jade",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Kestrel Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Grip"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Khora Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Narin",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Phaedra",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Phantasma Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Protea Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Qorvex",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Sevagoth",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Steflos Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Styanax Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Tipedo Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Handle",
+    "Ornament x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Trumna",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": [
+    "Seriglass Shard x1"
+   ]
+  },
+  {
+   "parts": "1/4",
+   "name": "Vadarya Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Velocitus",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Voruna",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Voruna Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Wolf Sledge",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Head",
+    "Motor"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Xaku Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/5",
+   "name": "Dual Decurion",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Decurion Barrel x2",
+    "Decurion Receiver x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/5",
+   "name": "Gunsen Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Handle x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/5",
+   "name": "Spira Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Pouch x2"
+   ],
+   "missing_ingredients": []
+  }
+ ],
+ "sets-all.txt": [
+  {
+   "parts": "1/1",
+   "name": "Amphis",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Boar",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Boltor",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/4",
+   "name": "Braton Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/3",
+   "name": "Bronco Prime",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Catabolyst",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Mutagen Mass x4",
+    "Ocular Stem-Root x1",
+    "Scintillant x1",
+    "Stellated Necrathene x10"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Cestra",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Cronus",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/3",
+   "name": "Dakra Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Dark Dagger",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/2",
+   "name": "Dark Split-Sword",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Mutagen Mass x7"
+   ]
+  },
+  {
+   "parts": "3/3",
+   "name": "Detron",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Drakgoon",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Dread",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Exergis",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Repeller Systems x2"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Fang",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "5/5",
+   "name": "Fang Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Fragor",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Furis",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Galvacord",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Atmo Systems x5"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Gammacor",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "4/4",
+   "name": "Garuda",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Gorgon",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/4",
+   "name": "Gorgon Wraith",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Innodem",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Voidplume Pinion x4",
+    "Voidplume Quill x4"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Jaw Sword",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Karak",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Kohm",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Kraken",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Lecta",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/3",
+   "name": "Lex Prime",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/4",
+   "name": "Mag Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Masseter",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Mire",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/4",
+   "name": "Nyx Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Onos",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "4/4",
+   "name": "Orthos Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/2",
+   "name": "Paracesis",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Eidolon Shard x1",
+    "Orokin Ducats x790"
+   ]
+  },
+  {
+   "parts": "5/5",
+   "name": "Paris Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Penta",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Phenmor",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Voidplume Pinion x14",
+    "Voidplume Quill x14"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Plinx",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Gyromag Systems x10"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Quassus",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Devolved Namalon x60",
+    "Scintillant x1",
+    "Seriglass Shard x1",
+    "Spinal Core Section x4"
+   ]
+  },
+  {
+   "parts": "3/3",
+   "name": "Sarofang Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/2",
+   "name": "Sibear",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Cryotic x19,716"
+   ]
+  },
+  {
+   "parts": "4/4",
+   "name": "Soma Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Sun & Moon",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Kovnik x93",
+    "Lamentus x15",
+    "Silphsela x20"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Tatsu",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2",
+    "Auroxium Alloy x100",
+    "Hespazym Alloy x100"
+   ]
+  },
+  {
+   "parts": "1/1",
+   "name": "Twin Gremlins",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Vulkar",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/1",
+   "name": "Zhuge",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "5/6",
+   "name": "Akbolto Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "5/6",
+   "name": "Akjagara Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/5",
+   "name": "Ballistica Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Lower Limb"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/5",
+   "name": "Kronen Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/5",
+   "name": "Miter",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "4/5",
+   "name": "Stropha",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Ash Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Atlas Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Baza Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Broken War",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Corinth Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Dera Vandal",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Ember Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Equinox Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Frost",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Gauss",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Larkspur Prime",
+   "type": "Arch-Gun",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Lavos Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Loki Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Mandonel",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Oberon",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Onorix",
+   "type": "Arch-Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Orvius",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Revenant",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Rubico Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Stahlta",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Tigris Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Titania Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Trinity Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Chassis"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Vauban Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Vectis Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Volt Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Wisp",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Chassis"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/4",
+   "name": "Zephyr Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Epitaph",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Euphona Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Furax Wraith",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Galatine Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Imperator Vandal",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Karyst Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Pyrana Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Seer",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Sicarus Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Twin Kohmak",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Kohmak"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/3",
+   "name": "Vasto Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Cernos Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Grip",
+    "Lower Limb"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Dual Kamas Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Hikou Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Pouch",
+    "Stars"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Kogake Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Boot",
+    "Gauntlet"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/5",
+   "name": "Nami Skyla Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Aeolak",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Akbronco Prime",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Bronco Prime x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Ash",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Atlas",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Banshee Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Burston Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Caliban Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Citrine Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Cobra & Crane Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Guard"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Corvas Prime",
+   "type": "Arch-Gun",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Dante",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Dethcube Prime",
+   "type": "Sentinels",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Cerebrum"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Fluctus",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Limbs",
+    "Stock"
+   ],
+   "missing_ingredients": [
+    "Argon Crystal x2"
+   ]
+  },
+  {
+   "parts": "2/4",
+   "name": "Fulmin Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Gara",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Helios Prime",
+   "type": "Sentinels",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Cerebrum",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Mag",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Mirage Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Nekros Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Octavia",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Systems"
+   ],
+   "missing_ingredients": [
+    "Mandachord x1"
+   ]
+  },
+  {
+   "parts": "2/4",
+   "name": "Odonata Prime",
+   "type": "Archwing",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Perigale",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Revenant Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Saryn Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Shade Prime",
+   "type": "Sentinels",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Cerebrum"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Silva & Aegis Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Guard"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Snipetron Vandal",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Tiberon Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/4",
+   "name": "Xaku",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/6",
+   "name": "Afuris Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Link",
+    "Receiver x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "3/6",
+   "name": "Akstiletto Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Link"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Ankyros Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blade x2",
+    "Gauntlet"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Daikyu Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Lower Limb",
+    "String",
+    "Upper Limb"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Dual Zoren Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Shedu",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Chassis",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Tekko Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Gauntlet"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Venka Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Gauntlet x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "2/5",
+   "name": "Zhuge Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "String"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Brakk",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Destreza Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Equinox",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Day Aspect"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Fragor Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Head"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Gram Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Kaszas",
+   "type": "Arch-Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Knell Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Masseter Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Nikana Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Hilt"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Pangolin Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Reaper Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blade",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Redeemer Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Sarofang",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Scindo Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Velox",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Venato Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Volnus Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Head"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/3",
+   "name": "Zymos",
+   "type": "Secondary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Acceltra Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Afentis Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blade",
+    "Blueprint"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Agkuza",
+   "type": "Arch-Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade",
+    "Guard",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Bo Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Handle",
+    "Ornament"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Boar Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Boltor Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Braton Vandal",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Centaur",
+   "type": "Arch-Melee",
+   "vaulted": false,
+   "status": "owned",
+   "missing_parts": [
+    "Blade",
+    "Blueprint",
+    "Handle"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Chroma Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Corufell",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Handle",
+    "Receiver"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Corufell Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Cyngas",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Cyte-09",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Elytron",
+   "type": "Archwing",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Harness",
+    "Wings"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Ember",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Frost Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Gara Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Garuda Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Glaive Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blade",
+    "Blueprint",
+    "Disc"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Grendel",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Grendel Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Gyre",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Gyre Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Harrow",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Harrow Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Hildryn Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Hydroid Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Inaros Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Ivara",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Ivara Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Jade",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Kestrel Prime",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Grip"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Khora",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Khora Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Latron Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Loki",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Mesa Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Narin",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Nekros",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Ninkondi Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Handle x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Nyx",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Oberon Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Phaedra",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Phantasma Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Protea Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Qorvex",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Rhino",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Rhino Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Neuroptics"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Sevagoth",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Steflos Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Stradavar Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Styanax Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Sybaris Prime",
+   "type": "Primary",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Tipedo Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Handle",
+    "Ornament x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Titania",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Trumna",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": [
+    "Seriglass Shard x1"
+   ]
+  },
+  {
+   "parts": "1/4",
+   "name": "Vadarya Prime",
+   "type": "Primary",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Blueprint",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Valkyr",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Velocitus",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Barrel",
+    "Receiver",
+    "Stock"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Voruna",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Chassis",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Voruna Prime",
+   "type": "Warframes",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Neuroptics",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Wolf Sledge",
+   "type": "Melee",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Head",
+    "Motor"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Wukong Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "mastered",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/4",
+   "name": "Xaku Prime",
+   "type": "Warframes",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blueprint",
+    "Chassis",
+    "Systems"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/5",
+   "name": "Dual Decurion",
+   "type": "Arch-Gun",
+   "vaulted": false,
+   "status": "",
+   "missing_parts": [
+    "Decurion Barrel x2",
+    "Decurion Receiver x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/5",
+   "name": "Gunsen Prime",
+   "type": "Melee",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Handle x2"
+   ],
+   "missing_ingredients": []
+  },
+  {
+   "parts": "1/5",
+   "name": "Spira Prime",
+   "type": "Secondary",
+   "vaulted": true,
+   "status": "",
+   "missing_parts": [
+    "Blade x2",
+    "Pouch x2"
+   ],
+   "missing_ingredients": []
+  }
+ ]
+}
