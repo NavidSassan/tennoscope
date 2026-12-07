@@ -84,3 +84,17 @@ fn no_seller_reaches_the_file() {
         assert!(!written.contains(leaked), "{leaked} in {written}");
     }
 }
+
+/// Only an answer young enough to call live prices a route; an item nobody sells prices none.
+#[test]
+fn only_young_answers_with_a_seller_count_as_live() {
+    let mut cache = MarketQuoteCache::default();
+    cache.insert_offers("/Lotus/Old", vec![LOT], 0);
+    cache.insert_offers("/Lotus/New", vec![LOT], 5_000);
+    cache.insert_offers("/Lotus/Unsold", Vec::new(), 5_000);
+    let now = 5_000 + MARKET_QUOTE_MAX_AGE_SECS;
+    let fresh = cache.fresh_offers(now);
+    assert_eq!(fresh.keys().collect::<Vec<_>>(), ["/Lotus/New"]);
+    assert_eq!(fresh["/Lotus/New"], [LOT]);
+    assert!(cache.fresh_offers(now + 1).is_empty());
+}

@@ -14,7 +14,7 @@ use warframe_market::{
     Method,
 };
 
-use crate::{LotOffer, OrderBookDepth, RivenAuction, RivenCatalog};
+use crate::{LotOffer, MarketQuoteCache, OrderBookDepth, RivenAuction, RivenCatalog};
 
 /// warframe.market expects its contract (auction) search to see roughly 10 to 20 requests a
 /// minute (docs.warframe.market, Rules). Four seconds apart is fifteen a minute at most.
@@ -148,6 +148,59 @@ pub fn live_offers(
         }
     }
     (offers, None)
+}
+
+/// What one refresh of the live sell lots did.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct OfferRefresh {
+    /// Listings asked about and answered.
+    pub asked: usize,
+    /// Listings still due after this refresh: over the limit, or behind the error that stopped it.
+    pub remaining: usize,
+    /// Why it stopped early, when it did.
+    pub stopped: Option<MarketError>,
+}
+
+/// Asks warframe.market for the live sell lots of up to `limit` of `paths`, in order, and files
+/// each answer in `cache`.
+///
+/// Only listings never asked or past their age are asked, and an item warframe.market does not
+/// list costs no request. An item nobody in game sells is filed as empty, so the next refresh
+/// spends its requests on the listings still due instead of asking it again.
+pub fn refresh_offers(
+    transport: &dyn MarketTransport,
+    items: &MarketItems,
+    cache: &mut MarketQuoteCache,
+    paths: &[String],
+    limit: usize,
+    now_unix: u64,
+) -> OfferRefresh {
+    let listed: Vec<String> = paths
+        .iter()
+        .filter(|path| items.listing_for(path, false).is_some())
+        .cloned()
+        .collect();
+    let due: Vec<String> = cache
+        .needs_refresh(&listed, now_unix)
+        .into_iter()
+        .cloned()
+        .collect();
+    let mut asked = 0;
+    let mut stopped = None;
+    for path in due.iter().take(limit) {
+        let (mut found, error) = live_offers(transport, items, std::slice::from_ref(path));
+        if error.is_some() {
+            stopped = error;
+            break;
+        }
+        cache.insert_offers(path, found.remove(path).unwrap_or_default(), now_unix);
+        asked += 1;
+    }
+    OfferRefresh {
+        asked,
+        remaining: due.len() - asked,
+        stopped,
+    }
 }
 
 /// The open orders for one path's listing.
