@@ -639,6 +639,29 @@ fn a_resource_location_line_is_a_route() {
     assert_eq!(item.summary, "37× Ceres, Saturn, and Deimos");
 }
 
+/// Seen in the running app: 38 Orokin Cells read "~114 runs of Venus/Orb Vallis rot A". A reward
+/// table that also lists a resource is not where the resource is farmed; the catalog's
+/// "Location:" line is, so it leads and the table route stays listed after it.
+#[test]
+fn a_resource_location_line_leads_a_reward_table_that_also_lists_it() {
+    let mut cell = facts(
+        "Orokin Cell",
+        vec![Source::Mission {
+            node: "Venus/Orb Vallis".to_owned(),
+            mission_type: "Bounty".to_owned(),
+            rotation: Some('A'),
+            chance: 33.33,
+            quantity: 1,
+        }],
+    );
+    cell.location = Some("Ceres, Saturn, and Deimos".to_owned());
+    let case = Case::new(vec![need(OROKIN_CELL, 38)], vec![(OROKIN_CELL, cell)]);
+    let item = &case.run().items[0];
+    assert_eq!(item.summary, "38× Ceres, Saturn, and Deimos");
+    assert!(matches!(item.routes[0], Route::Location { .. }));
+    assert!(matches!(item.routes[1], Route::Farm { .. }));
+}
+
 #[test]
 fn build_cost_is_counted_for_every_missing_copy() {
     let mut neuroptics = facts(
