@@ -1833,3 +1833,48 @@ failed first. Evidence on the real account is from the scrubbed DB copy (the eye
   - The second reviewer has not yet read the app wiring of F6, F7, F9, F11, F12, F13, F14 and
     F17; its blockers above are from F5, F8, F10 and F16.
   - Not run against the live game in this pass.
+
+## First run of the built app (2026-12-07, local, branch `planner-integration`)
+
+The debug build was started for the first time with this code: in a headless sway session with
+its own runtime directory and D-Bus (no window on the desktop, clicks sent through a virtual
+pointer in that session only), `XDG_DATA_HOME=/var/tmp/tennoscope-dev`, Companion mode, the
+game not running, no inventory refresh. The data directory was seeded from the scrubbed eyes
+copy: its 2,242 inventory rows in a fresh schema-v6 database and the same sync recorded in the
+planner file. The worldstate, Public Export, drop tables and daily prices were fetched live.
+
+- **Went through.** Collection, Planner (all eight views), Mastery, Rewards, Orders,
+  Diagnostics, Settings and About; the goal editor (add a target, restart, still listed); Duo
+  "Copy my needs" (75 KB of item paths on the session's clipboard, nothing else in it) and an
+  import of broken text (refused with the JSON position, nothing saved). No error, warning or
+  panic in the app's log.
+- **Found and fixed**, each with a test that failed first:
+  - A target goal read as its path (`/Lotus/Powersuits/Runner/Runner`) on every start until
+    the first refresh: its name came from the mastery catalog only. It now falls back to the
+    item graph.
+  - With several goals the line said "Planning for Gauss" while the badge sat on Game
+    completion. The badge follows the goal the line names.
+  - A build line named its blueprint by path ("Build: /Lotus/…/DuviriRifleBarrelBlueprint
+    0/1"). `facts_from_graph` now names every recipe's blueprint.
+  - With the live drop tables a resource led with a reward table that also lists it (38 Orokin
+    Cells: "~114 runs of Venus/Orb Vallis rot A"). The catalog's "Location:" line now leads;
+    the table route stays listed after it. This is a ranking decision for every item that has
+    a "Location:" line.
+  - "Buy now with what you hold" listed five Tenet weapons at 0 Corrupted Holokeys. Known
+    shortfalls are listed under "On sale, not enough held".
+- **Also found, not a planner defect.** The scrubbed eyes copy is not a database the app opens
+  (it has two tables); setup fails on it with "Query returned no rows" and the app panics.
+  Upstream behaviour for a damaged database, not changed here.
+- **Not covered by this run.**
+  - The real sync path (Refresh inventory under Full access with the game running), which is
+    what writes the planner file in normal use. The seed went through the same
+    `record_planner_sync`, but with an empty account record, so the Resets checklist read
+    "unknown", the Foundry view had no builds and Mastery had no report.
+  - A valid Duo import through the window (typed input was cut off by the test harness); it
+    is covered by the `duo` tests on the real data.
+  - The reward and kiosk overlay windows, which need the game.
+- **Open, seen in the run.** With a non-prime target first (Gauss), the answer band still
+  leads with relics for Game completion; nothing on the first screen says how to get Gauss.
+- **Checks** on the fixes: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --
+  -D warnings`, `cargo test --workspace` (1,719 passed, 0 failed, 21 ignored) and `pnpm check`
+  (404 Vitest, 7 Node) all pass.

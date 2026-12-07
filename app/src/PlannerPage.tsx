@@ -236,6 +236,8 @@ function GoalPanel({ plan, busy, onAdd, onRemove, onMove }: { plan: PlannerView;
   // The wishlist plans in its own order (G1 last, finished targets gone); say that order.
   const planned = wishlistActive(plan) ? plan.wishlist.goals.map(goal => plannedGoalLabel(plan, goal)) : plan.goals.map(goalLabel)
   const [first, ...rest] = planned
+  // The goal planned for first: the wishlist's own first, which need not be the stored first.
+  const leading = wishlistActive(plan) ? plan.goals.find(entry => sameGoal(entry.goal, plan.wishlist.goals[0])) ?? plan.goals[0] : plan.goals[0]
 
   // One line until the player wants to change it: the goal frames the answers below, and a full
   // editor above them would push the answer band off the first screen.
@@ -247,10 +249,10 @@ function GoalPanel({ plan, busy, onAdd, onRemove, onMove }: { plan: PlannerView;
     {!plan.goals_available && <p id="goals-unavailable" className="register-line">Goals can be changed once the planner's own file is part of this build.</p>}
     {editing && plan.goals_available && <>
     <ol className="goal-list" aria-label="Goals">
-      {plan.goals.map((entry, index) => <li key={entry.id} className="goal-line" data-active={index === 0 || undefined}>
+      {plan.goals.map((entry, index) => <li key={entry.id} className="goal-line" data-active={entry === leading || undefined}>
         <span className="goal-rank" aria-hidden="true">{index + 1}</span>
         <span className="goal-name">{goalLabel(entry)}</span>
-        {index === 0 && <span className="hallmark owned">Planning for</span>}
+        {entry === leading && <span className="hallmark owned">Planning for</span>}
         <span className="goal-actions">
           <button type="button" className="stamp" disabled={busy || index === 0} aria-label={`Move ${goalLabel(entry)} up`} onClick={() => onMove(entry.id, index - 1)}><span>Up</span></button>
           {/* The planner keeps at least one goal (F3); an empty list would leave nothing to plan for. */}

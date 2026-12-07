@@ -607,6 +607,9 @@ fn cheapest_first(a: &Route, b: &Route) -> Ordering {
                 runs,
                 ..
             } => (0, "~kills", *runs, 0.0, 1),
+            // Where a resource drops, by the catalog's "Location:" line: it leads a reward
+            // table that happens to list the resource too (38 Orokin Cells are not 114 bounties).
+            Route::Location { .. } => (0, "", 0.0, 0.0, 1),
             Route::Relic { runs, .. } | Route::Farm { runs, .. } => (0, "", *runs, 0.0, 1),
             // A relic and the item itself sold for the same currency compare on their totals;
             // the certain direct offer wins a tie over expected cracks.
@@ -633,7 +636,6 @@ fn cheapest_first(a: &Route, b: &Route) -> Ordering {
             Route::Research { .. } => (4, "", 0.0, 0.0, 0),
             Route::Craft { .. } => (5, "", 0.0, 0.0, 0),
             Route::Event { .. } => (6, "", 0.0, 0.0, 0),
-            Route::Location { .. } => (7, "", 0.0, 0.0, 0),
             Route::Market {
                 platinum, units, ..
             } => (8, "", platinum.map_or(0.0, f64::from) * units, 0.0, 0),

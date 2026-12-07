@@ -56,6 +56,20 @@ describe('ResetsView', () => {
     ])
   })
 
+  // Seen in the running app: five Tenet weapons under "Buy now with what you hold", holding 0 Holokeys.
+  it('lists under Buy now only what the held currency covers', () => {
+    const row = { vendor: 'Ergo Glast', cost: 40, currency: 'holokeys', until: null, provenance: 'derived' as const }
+    render(<ResetsContent report={report({ buy_now: [
+      { ...row, path: '/a', name: 'Tenet Agendus', held: 0, affordable: false },
+      { ...row, path: '/b', name: 'Tenet Exec', held: 80, affordable: true },
+      { ...row, path: '/c', name: 'Tenet Livia', held: null, affordable: null },
+    ] })}/>)
+    const buy = screen.getByRole('region', { name: 'Buy now with what you hold' })
+    expect(within(buy).getAllByRole('listitem').map(item => item.textContent)).toEqual([expect.stringMatching(/^Tenet Exec /), expect.stringMatching(/^Tenet Livia /)])
+    const short = screen.getByRole('region', { name: 'On sale, not enough held' })
+    expect(within(short).getByRole('listitem')).toHaveTextContent(/^Tenet Agendus .*40 Corrupted Holokeys · you hold 0/)
+  })
+
   it('labels every derived or unknown forecast and never the live week', () => {
     render(<ResetsContent report={report()}/>)
     const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1)
