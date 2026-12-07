@@ -321,10 +321,11 @@ export function closestSet(sets: SetProgress[]): SetProgress | null {
 }
 
 /** The set list's groups, named by what the player does next: finish, build, level or start. */
-export type SetGroup = 'started' | 'ready' | 'blocked' | 'level' | 'not_started' | 'all'
+export type SetGroup = 'next' | 'started' | 'ready' | 'blocked' | 'level' | 'not_started' | 'all'
 /** `all` is every type but misc, as sets.py shows by default; misc is picked on its own. */
 export interface SetFilter { group: SetGroup; gear: GearType | 'all'; prime: 'all' | 'prime' | 'non_prime' }
 const groupStates: Record<SetGroup, ItemState[]> = {
+  next: ['all_parts', 'some_parts'],
   started: ['some_parts'],
   ready: ['all_parts'],
   blocked: ['all_parts'],
@@ -334,10 +335,17 @@ const groupStates: Record<SetGroup, ItemState[]> = {
 }
 export function filterSets(sets: SetProgress[], filter: SetFilter): SetProgress[] {
   const states = groupStates[filter.group]
-  return sets.filter(entry => states.includes(entry.state)
-    && (filter.group === 'ready' ? !buildBlocked(entry) : filter.group === 'blocked' ? buildBlocked(entry) : true)
+  const ready = (entry: SetProgress) => entry.state === 'all_parts' && !buildBlocked(entry)
+  const rows = sets.filter(entry => states.includes(entry.state)
+    && (filter.group === 'ready' ? ready(entry) : filter.group === 'blocked' ? buildBlocked(entry) : true)
+    // What to do next is a build that can start now or a set to finish; a build short of
+    // resources is neither, and has its own group.
+    && (filter.group !== 'next' || entry.state === 'some_parts' || ready(entry))
     && (filter.gear === 'all' ? entry.gear !== 'misc' : entry.gear === filter.gear)
     && (filter.prime === 'all' || entry.prime === (filter.prime === 'prime')))
+  // F4 orders by parts held and then by name, which buries a build that can start now among
+  // the rest. It leads here; the sort is stable, so F4's order holds within each half.
+  return filter.group === 'next' ? rows.sort((a, b) => Number(ready(b)) - Number(ready(a))) : rows
 }
 
 const eventNames: Record<Extract<Route, { kind: 'event' }>['event'], string> = {

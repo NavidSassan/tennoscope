@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 
+use completion::{SetProgress, State as SetState};
 use overlay_contexts::adapt::{PlannerInput, plan_from};
 use overlay_contexts::cards::{CardKind, Director, RewardCard};
 use overlay_contexts::eelog::{
@@ -110,7 +111,125 @@ fn plan() -> overlay_contexts::cards::Plan {
         wants: &wants,
         prices: &prices(),
         synced: Some(500.0),
+        sets: &[],
     })
+}
+
+fn set(name: &str, state: SetState, missing: &[&str]) -> SetProgress {
+    SetProgress {
+        path: format!("/Lotus/Weapons/{}", name.replace(' ', "")),
+        name: name.to_owned(),
+        category: "Primary".to_owned(),
+        gear: completion::Gear::Primary,
+        prime: true,
+        vaulted: false,
+        relic_status: None,
+        mastery_rank: None,
+        state,
+        started: state == SetState::SomeParts,
+        progress: if state == SetState::NotStarted {
+            0.0
+        } else {
+            1.0
+        },
+        parts_held: 1,
+        parts_needed: 1 + missing.len() as u32,
+        missing_parts: Vec::new(),
+        missing_leaves: missing
+            .iter()
+            .map(|part| completion::MissingPart {
+                path: format!("{PARTS}/{}", part.replace(' ', "")),
+                name: (*part).to_owned(),
+                held_as: Vec::new(),
+                held: 0,
+                needed: 1,
+                sub_of: None,
+            })
+            .collect(),
+        missing_resources: Vec::new(),
+        build_resources: Vec::new(),
+        credits_needed: 15_000,
+        credits_short: Some(0),
+        blueprint: None,
+        to_build: Vec::new(),
+        awaiting: Vec::new(),
+    }
+}
+
+fn plan_with(sets: &[SetProgress]) -> overlay_contexts::cards::Plan {
+    let relics = relics();
+    let wants = wants(&relics);
+    let held = HashMap::from([(relics[0].path.clone(), [2, 0, 0, 1])]);
+    let relic_plan = relic_planner::plan(&relics, &wants, &held, Some(150), &prices());
+    plan_from(&PlannerInput {
+        relics: &relics,
+        plan: &relic_plan,
+        wants: &wants,
+        prices: &prices(),
+        synced: Some(500.0),
+        sets,
+    })
+}
+
+#[test]
+fn sets_with_every_part_held_split_by_whether_they_can_be_built_now() {
+    let mut cells_short = set("Paris Prime", SetState::AllParts, &[]);
+    cells_short.build_resources = vec![completion::ResourceCount {
+        path: "/Lotus/Types/Items/MiscItems/OrokinCell".to_owned(),
+        name: "Orokin Cell".to_owned(),
+        held: 2,
+        needed: 5,
+    }];
+    let mut cells_held = set("Lex Prime", SetState::AllParts, &[]);
+    cells_held.build_resources = vec![completion::ResourceCount {
+        path: "/Lotus/Types/Items/MiscItems/OrokinCell".to_owned(),
+        name: "Orokin Cell".to_owned(),
+        held: 5,
+        needed: 5,
+    }];
+    let mut credits_short = set("Braton Prime", SetState::AllParts, &[]);
+    credits_short.credits_short = Some(9_000);
+    let plan = plan_with(&[
+        cells_short,
+        cells_held,
+        credits_short,
+        set("Burston Prime", SetState::AllParts, &[]),
+        set("Fang Prime", SetState::Building, &[]),
+        set("Bronco Prime", SetState::Built, &[]),
+        set("Akbronco Prime", SetState::Mastered, &[]),
+        set("Kronen Prime", SetState::SomeParts, &["Kronen Prime Blade"]),
+    ]);
+    assert_eq!(plan.ready_now, ["Burston Prime", "Lex Prime"]);
+    assert_eq!(plan.ready_blocked, ["Braton Prime", "Paris Prime"]);
+    // Built and not mastered: bring it along to level.
+    assert_eq!(plan.level, ["Bronco Prime"]);
+}
+
+#[test]
+fn the_closest_started_sets_name_each_missing_part_and_where_it_comes_from() {
+    let plan = plan_with(&[
+        set("Kronen Prime", SetState::SomeParts, &["Kronen Prime Blade"]),
+        set(
+            "Akstiletto Prime",
+            SetState::SomeParts,
+            &["Akstiletto Prime Barrel", "Akstiletto Prime Link"],
+        ),
+        set("Lex Prime", SetState::NotStarted, &["Lex Prime Barrel"]),
+        set("Soma Prime", SetState::SomeParts, &["Soma Prime Stock"]),
+        set("Tigris Prime", SetState::SomeParts, &["Tigris Prime Stock"]),
+    ]);
+    let names: Vec<&str> = plan.closest.iter().map(|c| c.name.as_str()).collect();
+    // The report's order, started sets only, three at most.
+    assert_eq!(names, ["Kronen Prime", "Akstiletto Prime", "Soma Prime"]);
+    // The set's own name is left off its parts.
+    assert_eq!(plan.closest[0].missing, ["Blade"]);
+    // Axi K1 is held; Neo N2 is not held but still drops; nothing drops the link.
+    assert_eq!(plan.closest[0].via, [Some("Axi K1".to_owned())]);
+    assert_eq!(plan.closest[1].missing, ["Barrel", "Link"]);
+    assert_eq!(
+        plan.closest[1].via,
+        [Some("Neo N2".to_owned()), Some("trade".to_owned())]
+    );
 }
 
 #[test]

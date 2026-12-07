@@ -3827,6 +3827,7 @@ dependencies = [
 name = "overlay-contexts"
 version = "0.14.0"
 dependencies = [
+ "completion",
  "memchr",
  "regex",
  "relic-planner",
