@@ -12,79 +12,25 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 // ---- Goals and settings: F3's planner state ------------------------------------------------------
 
 /// The stored goal list and the economy setting, as F3 keeps them. `Economy` is the setting F13's
 /// sell list reads too, so G4 and the sell list always agree on the currency.
-pub use planner_state::{Economy, Goal, GoalEntry, GoalId, PlannerError, PlannerState};
+pub use planner_state::{
+    Economy, GearType, Goal, GoalEntry, GoalId, PlannerError, PlannerState, Scoring,
+};
 
-// ---- Mirrors of sibling crates ----------------------------------------------------------------
-// F4 (completion) and F5 (relic-planner) are not on feat/planner yet. These mirror their shapes
-// and become re-exports once they merge.
+// ---- Engines: F4 (completion), F5 (relic-planner), F13 (economy) ------------------------------
 
-/// F4's per-item state.
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ItemState {
-    NotStarted,
-    SomeParts,
-    AllParts,
-    Building,
-    Built,
-    Mastered,
-}
-
-/// plan.py's rule of thumb (plan.py:1303): at 10 ducats per plat or more, Baro beats the market.
-pub const DUCATS_PER_PLAT: f64 = 10.0;
-
-/// F5's refinements, in trace order.
-#[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, Ord, PartialEq, PartialOrd, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Refinement {
-    Intact,
-    Exceptional,
-    Flawless,
-    Radiant,
-}
-
-impl Refinement {
-    pub const ALL: [Refinement; 4] = [
-        Refinement::Intact,
-        Refinement::Exceptional,
-        Refinement::Flawless,
-        Refinement::Radiant,
-    ];
-
-    pub fn index(self) -> usize {
-        self as usize
-    }
-}
-
-/// F5's relic table entry.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Relic {
-    /// The Intact relic's path.
-    pub path: String,
-    pub name: String,
-    pub vaulted: bool,
-    pub rewards: Vec<Reward>,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct Reward {
-    /// The part's path; `None` when the catalog could not resolve the reward name.
-    pub path: Option<String>,
-    pub name: String,
-    /// Percent, indexed by [`Refinement::index`].
-    pub chances: [f64; 4],
-}
-
-/// Copies held per refinement, keyed by Intact relic path.
-pub type Held = HashMap<String, [u32; 4]>;
-/// Plat per part path.
-pub type Prices = HashMap<String, f64>;
+/// F4's per-item state: a target is finished once it is `Built` or `Mastered`.
+pub use completion::State as ItemState;
+/// plan.py's rule of thumb (plan.py:1303), shared with F13's sell list: at 10 ducats per plat or
+/// more, Baro beats the market.
+pub use economy::DUCATS_PER_PLAT;
+/// F5's relic table, held copies (keyed by Intact relic path) and plat per part path.
+pub use relic_planner::{Held, NeededItem, Prices, Refinement, Relic, Reward};
 /// Ducats per part path.
 pub type Ducats = HashMap<String, u32>;
 
@@ -169,6 +115,55 @@ pub enum Want {
     Value,
 }
 
+/// The string F5 matches `NeededItem::kind` against for G3. Whoever builds `NeededItem`s must
+/// set `kind` with this, so a stored `NextOfType` goal finds its items.
+pub fn gear_kind(gear: GearType) -> &'static str {
+    // F3's own spelling (its wire and stored form), written out because F3 keeps `as_str` private.
+    match gear {
+        GearType::Warframe => "warframe",
+        GearType::Primary => "primary",
+        GearType::Secondary => "secondary",
+        GearType::Melee => "melee",
+        GearType::Archgun => "archgun",
+        GearType::Archmelee => "archmelee",
+        GearType::Archwing => "archwing",
+        GearType::Pet => "pet",
+        GearType::Sentinel => "sentinel",
+        GearType::Misc => "misc",
+    }
+}
+
+/// One [`Want`] per resolved goal, in the same order, so a [`WishRelic`]'s `scores[i]` and
+/// `serves` index `goals`. Part goals take F5's weights for that goal under the scoring setting,
+/// which keeps plat-weighted scoring an option within each goal (review-notes).
+pub fn wants(
+    goals: &[Goal],
+    needs: &[NeededItem],
+    scoring: Scoring,
+    prices: &Prices,
+    relics: &[Relic],
+) -> Vec<Want> {
+    let scoring = match scoring {
+        Scoring::Chance => relic_planner::Scoring::Chance,
+        Scoring::Weighted => relic_planner::Scoring::Weighted,
+    };
+    goals
+        .iter()
+        .map(|goal| {
+            let goal = match goal {
+                Goal::MaxValue => return Want::Value,
+                Goal::Completion => relic_planner::Goal::Completion,
+                Goal::Target { item } => relic_planner::Goal::Target(item.as_str().to_owned()),
+                Goal::NextOfType { gear } => {
+                    relic_planner::Goal::NextOfType(gear_kind(*gear).to_owned())
+                }
+            };
+            let weights = relic_planner::Wants::new(needs, &goal, scoring, prices, relics);
+            Want::Parts(weights.iter().map(|(p, w)| (p.to_owned(), w)).collect())
+        })
+        .collect()
+}
+
 /// The price tables G4 reads.
 #[derive(Clone, Copy, Debug)]
 pub struct Values<'a> {
@@ -226,7 +221,7 @@ pub struct WishRelic {
     pub vaulted: bool,
     pub held: [u32; 4],
     /// The held refinement that serves the list best.
-    #[serde(rename = "use")]
+    #[serde(rename = "use", serialize_with = "refinement_wire")]
     pub use_refinement: Refinement,
     /// Index into the resolved goals of the first goal this relic advances.
     pub serves: usize,
@@ -329,4 +324,17 @@ const SCORE_STEP: f64 = 1e-7;
 fn key(score: f64) -> i64 {
     // `as` saturates, and scores are finite sums of finite products.
     (score / SCORE_STEP).round() as i64
+}
+
+/// F7's wire name for a refinement; F5's `Refinement` carries no serde of its own.
+fn refinement_wire<S: serde::Serializer>(
+    refinement: &Refinement,
+    out: S,
+) -> Result<S::Ok, S::Error> {
+    out.serialize_str(match refinement {
+        Refinement::Intact => "intact",
+        Refinement::Exceptional => "exceptional",
+        Refinement::Flawless => "flawless",
+        Refinement::Radiant => "radiant",
+    })
 }

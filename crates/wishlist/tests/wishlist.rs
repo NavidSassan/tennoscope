@@ -16,6 +16,7 @@ fn relic(path: &str, name: &str, rewards: &[(Option<&str>, [f64; 4])]) -> Relic 
         path: path.to_owned(),
         name: name.to_owned(),
         vaulted: false,
+        locations: Vec::new(),
         rewards: rewards
             .iter()
             .map(|(p, chances)| Reward {

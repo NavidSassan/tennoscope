@@ -42,6 +42,7 @@ fn relic(r: &FixtureRelic) -> Relic {
         path: r.path.clone(),
         name: r.name.clone(),
         vaulted: r.vaulted,
+        locations: Vec::new(),
         rewards: r
             .rewards
             .iter()

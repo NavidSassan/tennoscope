@@ -7558,7 +7558,10 @@ dependencies = [
 name = "wishlist"
 version = "0.14.0"
 dependencies = [
+ "completion",
+ "economy",
  "planner-state",
+ "relic-planner",
  "serde",
  "serde_json",
  "tempfile",

@@ -10,7 +10,10 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+completion = { path = "../completion" }
+economy = { path = "../economy" }
 planner-state = { path = "../planner-state" }
+relic-planner = { path = "../relic-planner" }
 serde.workspace = true
 
 [dev-dependencies]
