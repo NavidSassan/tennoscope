@@ -531,6 +531,73 @@ fn a_reward_screen_with_no_cards_read_still_shows_the_next_relic() {
     assert!(d.card(&reward_state(Era::Meso), 2.0).is_none());
 }
 
+fn equip(name: &str, t: f64) -> overlay_contexts::eelog::Event {
+    overlay_contexts::eelog::Event {
+        kind: EventKind::RelicEquipped {
+            name: name.to_owned(),
+            era: Some(Era::Axi),
+            refinement: Some(Refinement::Radiant),
+            refined_now: false,
+            cost: None,
+            at: Location::Mission,
+        },
+        t,
+        wall: None,
+        verified: true,
+    }
+}
+
+/// Seen live: every restart of the app forgot the relics cracked since the last inventory
+/// sync, so the picker offered copies that were gone. The uses can be taken out and put back.
+#[test]
+fn relic_uses_can_be_carried_over_a_restart() {
+    // The plan's snapshot is from 500.0 and holds three Axi K1.
+    let mission = State {
+        location: Location::Mission,
+        ..State::default()
+    };
+    let mut d = Director::new(plan(), None);
+    d.on_event(&equip("Axi K1", 10.0), &mission, 600.0);
+    assert_eq!(d.uses(), [(600.0, "Axi K1".to_owned())]);
+    let crack = |d: &mut Director| {
+        d.card(&picker_state(Era::Axi), 700.0)
+            .unwrap()
+            .row("CRACK")
+            .unwrap()
+            .text()
+    };
+    assert!(
+        crack(&mut d).starts_with("Axi K1 Rad ×2"),
+        "{}",
+        crack(&mut d)
+    );
+
+    // A new director, as after a restart: without the uses it offers all three again.
+    let mut fresh = Director::new(plan(), None);
+    assert!(crack(&mut fresh).starts_with("Axi K1 Rad ×3"));
+    // With them it offers two. A use from before the plan's snapshot (400.0) is already in
+    // the plan's count and is dropped rather than subtracted twice.
+    fresh.set_uses(vec![
+        (400.0, "Axi K1".to_owned()),
+        (600.0, "Axi K1".to_owned()),
+    ]);
+    assert!(
+        crack(&mut fresh).starts_with("Axi K1 Rad ×2"),
+        "{}",
+        crack(&mut fresh)
+    );
+    assert_eq!(fresh.uses(), [(600.0, "Axi K1".to_owned())]);
+
+    // Uses loaded before the plan arrives are judged against it when it does.
+    let mut early = Director::default();
+    early.set_uses(vec![
+        (400.0, "Axi K1".to_owned()),
+        (600.0, "Axi K1".to_owned()),
+    ]);
+    early.set_plan(plan(), None);
+    assert_eq!(early.uses(), [(600.0, "Axi K1".to_owned())]);
+}
+
 #[test]
 fn the_cards_read_the_adapted_plan() {
     let mut d = Director::new(plan(), None);

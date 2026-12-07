@@ -2173,3 +2173,21 @@ the code afterwards; the others are the audit's and still to verify.
   reads EE.log from its end on attach), so it shows no TAKE line for that round.
 - **Open:** not yet seen live. The twelve seconds assume the public-squad fifteen-second
   reward timer.
+
+## F9: relic uses survive a restart of the app (2026-12-07, local)
+
+- The player: "it doesn't keep track of what I used". The director's relic uses lived only in
+  memory, so each restart of the app during a fissure run forgot the relics cracked since the
+  last inventory read: the app log showed Neo A16 ×2, ×1 after a use, then ×2 again after a
+  restart.
+- `cards.rs`: `Director::uses()` and `set_uses()`. A use from before the plan's `synced` is
+  dropped, since the plan's count already lacks it; uses loaded before the plan arrives are
+  judged when it does.
+- `overlay_feed.rs`: the worker keeps the uses in `overlay-relic-uses.json` beside the feed
+  (versioned, written atomically only when they change). A missing, unreadable or newer file
+  reads as no uses.
+- Tests: `relic_uses_can_be_carried_over_a_restart` (adapt.rs) and
+  `a_cracked_relic_stays_counted_over_a_restart` (a second worker on the same directory, with
+  the log re-read from its start, still counts the use once).
+- **Open:** the counts start from the plan's inventory snapshot; until a Full-mode Refresh,
+  uses from before this build are not known.
