@@ -314,6 +314,107 @@ fn picker_state(tier: Era) -> State {
     }
 }
 
+/// Meso V1 is vaulted and drops two needed parts, 13 % at Intact and 30 % at Radiant. Meso B1 is
+/// not vaulted and drops one, 11 % at Intact. One Intact copy of each is held.
+fn refine_plan(traces: u32) -> overlay_contexts::cards::Plan {
+    let relic = |name: &str, stem: &str, vaulted: bool, rewards: Vec<Reward>| Relic {
+        path: format!("{PROJ}/T2VoidProjection{stem}Bronze"),
+        name: name.to_owned(),
+        vaulted,
+        rewards,
+        locations: Vec::new(),
+    };
+    let relics = vec![
+        relic(
+            "Meso V1",
+            "VaultedA",
+            true,
+            vec![
+                reward(
+                    "Kronen Prime Blade",
+                    Some("KronenPrimeBlade"),
+                    [2.0, 4.0, 6.0, 10.0],
+                ),
+                reward(
+                    "Akstiletto Prime Link",
+                    Some("AkstilettoPrimeLink"),
+                    [11.0, 13.0, 17.0, 20.0],
+                ),
+            ],
+        ),
+        relic(
+            "Meso B1",
+            "OpenB",
+            false,
+            vec![reward(
+                "Akstiletto Prime Barrel",
+                Some("AkstilettoPrimeBarrel"),
+                [11.0, 13.0, 17.0, 20.0],
+            )],
+        ),
+    ];
+    let wants = wants(&relics);
+    let held = HashMap::from([
+        (relics[0].path.clone(), [1, 0, 0, 0]),
+        (relics[1].path.clone(), [1, 0, 0, 0]),
+    ]);
+    let relic_plan = relic_planner::plan(&relics, &wants, &held, Some(traces), &HashMap::new());
+    plan_from(&PlannerInput {
+        relics: &relics,
+        plan: &relic_plan,
+        wants: &wants,
+        prices: &HashMap::new(),
+        synced: Some(500.0),
+        sets: &[],
+    })
+}
+
+/// The player's rule: a vaulted relic is not run down unrefined. With the traces for it, the
+/// picker says to refine it first and shows what that buys.
+///
+/// F5 refines each copy by the step with the most chance per trace. For Meso V1 that is
+/// Flawless: 6 + 17 = 23 %, ten points for 50 traces (0.20 a trace), against Exceptional's four
+/// for 25 (0.16) and Radiant's seventeen for 100 (0.17). Meso B1's best step is Flawless too,
+/// 11 % to 17 %.
+#[test]
+fn the_picker_says_to_refine_a_vaulted_relic_before_running_it() {
+    // 60 traces: enough for Meso V1's 50, not for Meso B1's as well.
+    let mut d = Director::new(refine_plan(60), None);
+    let picker = d.card(&picker_state(Era::Meso), 1.0).unwrap();
+    let rows: Vec<String> = picker.rows.iter().map(|row| row.text()).collect();
+    assert!(
+        rows[0].starts_with("Meso V1 (V) Int ×1  13% → 23%"),
+        "{rows:?}"
+    );
+    // The open relic is not marked vaulted; what refining would buy it is still shown.
+    assert!(rows[1].starts_with("Meso B1 Int ×1  11% → 17%"), "{rows:?}");
+    assert_eq!(
+        picker.row("REFINE").expect("a refine row").text(),
+        "Meso V1 to Flawless first: 50 traces (60 held)"
+    );
+    // F5's advice is the only refining advice on the card: no second, simpler tip beside it.
+    assert!(picker.row("TIP").is_none(), "{rows:?}");
+}
+
+/// Without the traces, the vaulted relic is held back: the open relic is the one to crack, and
+/// the card says why the better-looking vaulted one waits.
+#[test]
+fn a_vaulted_relic_that_cannot_be_refined_yet_waits_behind_the_open_ones() {
+    let mut d = Director::new(refine_plan(20), None);
+    let picker = d.card(&picker_state(Era::Meso), 1.0).unwrap();
+    let rows: Vec<String> = picker.rows.iter().map(|row| row.text()).collect();
+    // By chance as held Meso V1 (13 %) is ahead of Meso B1 (11 %); it waits all the same.
+    assert!(rows[0].starts_with("Meso B1 Int ×1  11%"), "{rows:?}");
+    assert!(
+        rows[1].starts_with("Meso V1 (V) Int ×1  13% → 23%"),
+        "{rows:?}"
+    );
+    assert_eq!(
+        picker.row("REFINE").expect("a refine row").text(),
+        "Meso V1 is vaulted: keep it for Flawless (50 traces, 20 held)"
+    );
+}
+
 #[test]
 fn the_cards_read_the_adapted_plan() {
     let mut d = Director::new(plan(), None);

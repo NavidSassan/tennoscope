@@ -65,6 +65,9 @@ pub struct Plan {
     pub parts: BTreeMap<String, PartInfo>,
     pub void_traces: Option<u32>,
     pub traces_to_radiant: Option<u32>,
+    /// The relics carry F5's refining advice (`PlanRelic::refine`), so the cards give that and
+    /// no rule of their own. False for the Python planner's plan, which has none.
+    pub refine_known: bool,
     /// F8's ranked entries. When given (even empty), they are the NOW line; `today` is only for
     /// a plan that has no `now` at all (the Python planner's).
     pub now: Option<Vec<NowLine>>,
@@ -98,6 +101,32 @@ pub struct PlanRelic {
     pub p_rad: f64,
     pub last: bool,
     pub rewards: Vec<RewardRow>,
+    /// No mission drops it any more: every copy run is one fewer for good.
+    pub vaulted: bool,
+    /// F5's advice for it, when refining raises its value.
+    pub refine: Option<Refine>,
+}
+
+/// F5's refining advice for one relic (its trace plan's `Refine` or `Later` verdict).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(default)]
+pub struct Refine {
+    /// The refinement to raise it to, by name.
+    pub to: String,
+    /// Traces for the copies refined now; for a later refine, for one copy.
+    pub traces: u32,
+    /// The traces held cover it now. False: better relics take the traces first, or too few.
+    pub now: bool,
+    /// Chance in percent of a needed part once refined.
+    pub p: f64,
+}
+
+impl PlanRelic {
+    /// A vaulted relic that should be refined and cannot be yet: it waits rather than being
+    /// run down at a refinement that wastes it.
+    fn held_back(&self) -> bool {
+        self.vaulted && self.refine.as_ref().is_some_and(|refine| !refine.now)
+    }
 }
 
 /// `[name, rarity, Intact %, Exceptional %, Flawless %, Radiant %]`.
@@ -903,12 +932,19 @@ impl Director {
             .map(|v| v.iter().collect())
             .unwrap_or_default();
         need.sort_by_key(|nm| !self.is_last(nm)); // last parts (★) first
-        let mut line = Line::default()
-            .bold(&r.base)
+        let mut line = Line::default().bold(&r.base);
+        if r.vaulted {
+            line = line.dim(" (V)");
+        }
+        line = line
             .plain(" ")
             .dim(format!("{} ×{left}", refinement.abbr()))
-            .plain("  ")
-            .bold(pct(r.p));
+            .plain("  ");
+        // What refining buys, next to what it gives as held.
+        line = match &r.refine {
+            Some(refine) => line.plain(pct(r.p)).dim(" → ").bold(pct(refine.p)),
+            None => line.bold(pct(r.p)),
+        };
         for (i, nm) in need.iter().take(2).enumerate() {
             line = line.plain(if i == 0 { "  " } else { ", " });
             if i == 0 {
@@ -933,7 +969,8 @@ impl Director {
     /// The best `n` held relics for `era` (`None`: any era) that drop a needed part, minus the
     /// copies used since the plan's snapshot.
     pub fn best_relics(&self, era: Option<Era>, n: usize) -> Vec<(&PlanRelic, u32)> {
-        self.plan
+        let mut best = self
+            .plan
             .relics
             .iter()
             .filter_map(|r| {
@@ -942,8 +979,12 @@ impl Director {
                 let era_ok = era.is_none_or(|e| r.era == e.name());
                 (r.p > 0.0 && left > 0 && era_ok).then_some((r, left))
             })
-            .take(n)
-            .collect()
+            .collect::<Vec<_>>();
+        // A vaulted relic waiting for its traces goes behind every relic that can be run now;
+        // the sort is stable, so the plan's order holds within each group.
+        best.sort_by_key(|(r, _)| r.held_back());
+        best.truncate(n);
+        best
     }
 
     /// A projection path's relic name, from the plan.
@@ -1030,6 +1071,9 @@ impl Director {
             };
             rows.push(squad.row("SQUAD"));
         }
+        if let Some(refine) = self.refine_line(&best) {
+            rows.push(refine.row("REFINE"));
+        }
         if let Some(tip) = self.picker_tip(&best) {
             rows.push(tip.row("TIP"));
         }
@@ -1041,6 +1085,40 @@ impl Director {
         }
     }
 
+    /// What to do about refining before cracking: the first listed relic F5 says to refine now,
+    /// else the first vaulted one that is waiting for traces. An open relic F5 would refine
+    /// later needs no line: running it as held loses nothing that cannot be farmed again.
+    fn refine_line(&self, best: &[(&PlanRelic, u32)]) -> Option<Line> {
+        let held = self.plan.void_traces.map_or_else(
+            || "traces unknown".to_owned(),
+            |traces| format!("{traces} held"),
+        );
+        let advised = |now: bool| {
+            best.iter().find_map(|(r, _)| {
+                let refine = r.refine.as_ref()?;
+                (refine.now == now && (now || r.vaulted)).then_some((*r, refine))
+            })
+        };
+        if let Some((r, refine)) = advised(true) {
+            return Some(
+                Line::default()
+                    .bold(&r.base)
+                    .plain(format!(
+                        " to {} first: {} traces ",
+                        refine.to, refine.traces
+                    ))
+                    .dim(format!("({held})")),
+            );
+        }
+        let (r, refine) = advised(false)?;
+        Some(
+            Line::default()
+                .bold(&r.base)
+                .plain(format!(" is vaulted: keep it for {} ", refine.to))
+                .dim(format!("({} traces, {held})", refine.traces)),
+        )
+    }
+
     fn picker_tip(&self, best: &[(&PlanRelic, u32)]) -> Option<Line> {
         let (r, _) = best.first()?;
         let rad = r.refs.get("Radiant").copied().unwrap_or(0);
@@ -1049,6 +1127,10 @@ impl Director {
                 "you hold {rad}× {} Radiant: enough for a radshare",
                 r.base
             )));
+        }
+        // F5's trace plan, when the plan carries it, is the refining advice (the REFINE row).
+        if self.plan.refine_known {
+            return None;
         }
         let traces = self.plan.void_traces.unwrap_or(0);
         let cost = self.plan.traces_to_radiant.unwrap_or(100);
