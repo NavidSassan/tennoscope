@@ -211,7 +211,9 @@ export const setPlannerEconomy = (economy: Economy) => invoke<PlannerView>('set_
 // both lists. The partner's paths stay in the planner file; the page sees only their count.
 
 /** A reward someone needs: a card to take. Each player gets their own copy of the card they pick. */
-export interface DuoReward { path: string; name: string; mine: boolean; partner: boolean }
+/** `mine`/`partner`: who needs the part. `pick_mine`/`pick_partner`: the one card of the relic
+ * each player takes when several needed ones show. */
+export interface DuoReward { path: string; name: string; mine: boolean; partner: boolean; pick_mine: boolean; pick_partner: boolean }
 /** One of my held relics. `refinement` indexes `REFINEMENTS`; `mine` and `partner` are each
  * player's chance (0–1) of a needed part at it, and `score` is the combined value it is ranked by. */
 export interface DuoRelic {
@@ -233,8 +235,14 @@ export const importDuoNeeds = (text: string) => invoke<DuoView>('import_duo_need
 export const clearDuoPartner = () => invoke<DuoView>('clear_duo_partner')
 
 /** Who a card is for, as the duo table reads it. */
-export function cardFor(reward: DuoReward): 'You' | 'Partner' | 'Both' {
-  return reward.mine && reward.partner ? 'Both' : reward.mine ? 'You' : 'Partner'
+export function cardFor(reward: DuoReward): string {
+  const who = (mine: boolean, partner: boolean) => mine && partner ? 'both' : mine ? 'you' : partner ? 'partner' : null
+  const takes = who(reward.pick_mine, reward.pick_partner)
+  const also = who(reward.mine && !reward.pick_mine, reward.partner && !reward.pick_partner)
+  return [
+    takes && { both: 'Both take', you: 'You take', partner: 'Partner takes' }[takes],
+    also && `also for ${also}`,
+  ].filter(Boolean).join(', ')
 }
 
 const gearNames: Record<GearType, { plural: string; singular: string }> = {

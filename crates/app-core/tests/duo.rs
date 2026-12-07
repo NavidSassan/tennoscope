@@ -189,6 +189,17 @@ fn an_imported_partner_ranks_with_me_and_survives_a_restart() {
             .iter()
             .all(|reward| reward["partner"] == false && reward["mine"] == true)
     );
+    // One card is proposed per player and relic, and only to a player who needs it.
+    for relic in [lith, axi] {
+        let rewards = relic["rewards"].as_array().unwrap();
+        for (pick, need) in [("pick_mine", "mine"), ("pick_partner", "partner")] {
+            let picked: Vec<_> = rewards.iter().filter(|r| r[pick] == true).collect();
+            let needed = rewards.iter().any(|r| r[need] == true);
+            assert_eq!(picked.len(), usize::from(needed), "{pick} on {relic}");
+            assert!(picked.iter().all(|r| r[need] == true), "{pick} on {relic}");
+        }
+    }
+    assert_eq!(bronco["pick_partner"], true);
     // Only rewards someone needs are listed: they are the cards to propose.
     assert!(
         lith["rewards"]

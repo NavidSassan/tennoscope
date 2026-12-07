@@ -20,15 +20,15 @@ const together: DuoView = {
       path: '/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze', name: 'Lith Q3', held: [1, 0, 2, 0], refinement: 2,
       score: 0.37, mine: 0.2, partner: 0.17,
       rewards: [
-        { path: '/Lotus/A', name: 'Bronco Prime Blueprint', mine: true, partner: true },
-        { path: '/Lotus/B', name: 'Gyre Prime Blueprint', mine: true, partner: false },
-        { path: '/Lotus/C', name: 'Paris Prime String', mine: false, partner: true },
+        { path: '/Lotus/A', name: 'Bronco Prime Blueprint', mine: true, partner: true, pick_mine: false, pick_partner: true },
+        { path: '/Lotus/B', name: 'Gyre Prime Blueprint', mine: true, partner: false, pick_mine: true, pick_partner: false },
+        { path: '/Lotus/C', name: 'Paris Prime String', mine: false, partner: true, pick_mine: false, pick_partner: false },
       ],
     },
     {
       path: '/Lotus/Types/Game/Projections/T4VoidProjectionMagNovaVaultBBronze', name: 'Axi A5', held: [1, 0, 0, 0], refinement: 0,
       score: 0.11, mine: 0.11, partner: 0,
-      rewards: [{ path: '/Lotus/D', name: 'Akvasto Prime Link', mine: true, partner: false }],
+      rewards: [{ path: '/Lotus/D', name: 'Akvasto Prime Link', mine: true, partner: false, pick_mine: true, pick_partner: false }],
     },
   ],
 }
@@ -66,9 +66,12 @@ describe('the duo panel', () => {
     expect(rows[0]).toHaveTextContent('Flawless')
     expect(rows[0]).toHaveTextContent('20%')
     expect(rows[0]).toHaveTextContent('17%')
-    expect(within(rows[0]).getByText('Bronco Prime Blueprint').closest('li')).toHaveTextContent('Both')
-    expect(within(rows[0]).getByText('Gyre Prime Blueprint').closest('li')).toHaveTextContent('You')
-    expect(within(rows[0]).getByText('Paris Prime String').closest('li')).toHaveTextContent('Partner')
+    // Which card each of us takes, then what else either of us could use.
+    const label = (name: string) => within(rows[0]).getByText(name).closest('li')?.querySelector('em')?.textContent
+    expect(label('Bronco Prime Blueprint')).toBe('Partner takes, also for you')
+    expect(label('Gyre Prime Blueprint')).toBe('You take')
+    expect(label('Paris Prime String')).toBe('also for partner')
+    expect(within(rows[1]).getByText('Akvasto Prime Link').closest('li')).toHaveTextContent('You take')
     expect(screen.getByText(/Your partner needs 12 parts/)).toBeInTheDocument()
     expect(field).toHaveValue('')
   })

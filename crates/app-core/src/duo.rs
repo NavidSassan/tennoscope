@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use duo_planner::{DuoRelic, NeedList, NeedsError, rank_held};
+use duo_planner::{CardValue, DuoRelic, NeedList, NeedsError, propose_picks, rank_held};
 use item_graph::ItemGraph;
 use planner_state::{ItemPath, PartnerNeeds};
 use relic_planner::{Scoring, Wants};
@@ -59,6 +59,9 @@ pub struct DuoReward {
     pub name: String,
     pub mine: bool,
     pub partner: bool,
+    /// The card each player takes when several needed ones show: the one worth most to them.
+    pub pick_mine: bool,
+    pub pick_partner: bool,
 }
 
 fn known(graph: &ItemGraph) -> impl Fn(&str) -> bool + '_ {
@@ -145,27 +148,42 @@ fn ranked_view(inputs: &PlanInputs, stored: &PartnerNeeds) -> DuoView {
     let relics = rank_held(&inputs.relics, &inputs.wants, &theirs, &inputs.held)
         .into_iter()
         .map(|relic| {
-            let rewards = inputs
+            let mut rewards = Vec::new();
+            let mut cards = Vec::new();
+            let listed = inputs
                 .relics
                 .iter()
                 .find(|r| r.path == relic.path)
                 .map(|r| r.rewards.as_slice())
-                .unwrap_or_default()
-                .iter()
-                .filter_map(|reward| {
-                    let path = reward.path.as_deref()?;
-                    let (mine, partner) = (
-                        inputs.wants.weight(path).is_some(),
-                        theirs.weight(path).is_some(),
-                    );
-                    (mine || partner).then(|| DuoReward {
-                        path: path.to_owned(),
-                        name: reward.name.clone(),
-                        mine,
-                        partner,
-                    })
-                })
-                .collect();
+                .unwrap_or_default();
+            for reward in listed {
+                let Some(path) = reward.path.as_deref() else {
+                    continue;
+                };
+                let card = CardValue {
+                    mine: inputs.wants.weight(path),
+                    partner: theirs.weight(path),
+                };
+                if card.mine.is_none() && card.partner.is_none() {
+                    continue;
+                }
+                cards.push(card);
+                rewards.push(DuoReward {
+                    path: path.to_owned(),
+                    name: reward.name.clone(),
+                    mine: card.mine.is_some(),
+                    partner: card.partner.is_some(),
+                    pick_mine: false,
+                    pick_partner: false,
+                });
+            }
+            let picks = propose_picks(&cards);
+            if let Some(index) = picks.mine {
+                rewards[index].pick_mine = true;
+            }
+            if let Some(index) = picks.partner {
+                rewards[index].pick_partner = true;
+            }
             DuoRelicView { relic, rewards }
         })
         .collect();
