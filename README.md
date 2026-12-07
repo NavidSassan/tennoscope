@@ -119,18 +119,17 @@ TennoScope contacts these hosts and no others. The access screen shows the same 
 | `github.com` | Update checks | Updates |
 | `content.warframe.com` | DE's public recipe export: credits and build times, at most daily | Item graph |
 | `drops.warframestat.us` | Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily | Item graph |
+| `cdn.jsdelivr.net` | Syndicate offerings, rank ladders and vendor stock from warframe-public-export-plus (MIT), one pinned version, at most weekly | Resets |
+| `wiki.warframe.com` | The Circuit's reward rotations and Ergo Glast's reroll timer (CC BY-NC-SA 3.0), fetched on your machine and credited, never bundled; at most daily | Resets |
+
 The planner's source routes fall back to an item's acquisition text from the Warframe wiki
 (`wiki.warframe.com`, CC BY-NC-SA 3.0) where no structured source exists. That text is fetched
 on your device, cached there, shown with a credit and a link to its page, and never shipped with
 TennoScope.
-The planner (this fork) also fetches reference data at every access level. It sends nothing about
-your account:
 
-- `cdn.jsdelivr.net`: syndicate offerings, rank ladders and vendor stock from
-  [warframe-public-export-plus](https://github.com/calamity-inc/warframe-public-export-plus)
-  (MIT), pinned to one version and cached locally.
-- `wiki.warframe.com`: the Circuit's reward rotations and Ergo Glast's reroll timer, fetched on
-  your machine, cached, and credited in the app. Wiki content (CC BY-NC-SA 3.0) is never bundled.
+The Resets view fetches its reference data at every access level and sends nothing about your
+account. Its export data comes from
+[warframe-public-export-plus](https://github.com/calamity-inc/warframe-public-export-plus).
 
 <div align="center">
 

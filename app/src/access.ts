@@ -70,4 +70,6 @@ export const NETWORK_HOSTS: readonly NetworkHost[] = [
   { host: 'content.warframe.com', purpose: "DE's public recipe export: credits and build times, at most daily", feature: 'Item graph' },
   { host: 'drops.warframestat.us', purpose: 'Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily', feature: 'Item graph' },
   { host: 'wiki.warframe.com', purpose: "An item's acquisition text where no structured source exists; cached on your device and refreshed after about two weeks", feature: 'Planner routes' },
+  { host: 'cdn.jsdelivr.net', purpose: 'Syndicate offerings, rank ladders and vendor stock from warframe-public-export-plus (MIT), one pinned version, at most weekly', feature: 'Resets' },
+  { host: 'wiki.warframe.com', purpose: "The Circuit's reward rotations and Ergo Glast's reroll timer (CC BY-NC-SA 3.0), fetched on your machine and credited, never bundled; at most daily", feature: 'Resets' },
 ] as const

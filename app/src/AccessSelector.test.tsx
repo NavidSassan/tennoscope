@@ -17,6 +17,8 @@ describe('Network hosts', () => {
     expect(rows).toContainEqual(expect.arrayContaining(['content.warframe.com', 'Item graph']))
     expect(rows).toContainEqual(expect.arrayContaining(['drops.warframestat.us', 'Item graph']))
     expect(rows).toContainEqual(expect.arrayContaining(['wiki.warframe.com', 'Planner routes']))
+    expect(rows).toContainEqual(expect.arrayContaining(['cdn.jsdelivr.net', 'Resets']))
+    expect(rows).toContainEqual(expect.arrayContaining(['wiki.warframe.com', 'Resets']))
   })
 
   it('is mirrored in the README', () => {

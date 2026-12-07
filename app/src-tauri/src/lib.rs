@@ -2297,28 +2297,44 @@ fn get_kiosk_view(kiosk: State<'_, KioskState>) -> Option<KioskView> {
 
 /// F14's Resets report. Reference data comes from the planner's own cache directory next to the
 /// planner file, refreshed from the network only when stale, on a blocking worker so the UI thread
-/// never waits on it. The account and the worldstate join once the planner file (F3) and the Now
-/// feed (F8) reach this branch; until then the report shows what reference data alone can say.
+/// never waits on it. The account and what is needed come from the shared planner pipeline
+/// (`AppCore::plan_inputs`) only; with no plan yet the report shows what reference data alone can
+/// say.
 #[tauri::command]
 async fn get_resets_report(
     state: State<'_, SharedRuntime>,
 ) -> Result<planner_resets::report::ResetsReport, String> {
-    let app_data = state
-        .lock()
-        .map_err(|_| "application state is unavailable".to_owned())?
-        .app_data
-        .clone();
+    let shared = Arc::clone(state.inner());
     tauri::async_runtime::spawn_blocking(move || {
+        let (app_data, account, needs) = {
+            let runtime = shared
+                .lock()
+                .map_err(|_| "application state is unavailable".to_owned())?;
+            let (account, needs) = match runtime.core.plan_inputs() {
+                Ok(plan) => {
+                    let needed = plan.needs.iter().flat_map(|item| {
+                        std::iter::once(item.path.clone())
+                            .chain(item.missing.iter().map(|part| part.path.clone()))
+                    });
+                    (
+                        Some(planner_resets::state::account(&plan.sync)),
+                        planner_resets::state::needs(&plan.goals, &plan.settings.hidden, needed),
+                    )
+                }
+                Err(_) => (None, planner_resets::Needs::default()),
+            };
+            (runtime.app_data.clone(), account, needs)
+        };
         let now = planner_resets::sources::now_unix();
         let cache = planner_resets::sources::SourceCache::new(app_data.join("planner-cache"));
         let refs = planner_resets::report::RefData::load(&cache, now);
         let empty = std::collections::BTreeSet::new();
         let input = planner_resets::report::Inputs {
-            account: None,
-            account_synced_at: None,
+            account_synced_at: account.as_ref().and_then(|a| a.synced_at),
+            account: account.as_ref(),
             world: None,
             world_freshness: Default::default(),
-            needs: &planner_resets::Needs::default(),
+            needs: &needs,
             refs: &refs,
             ticks: &empty,
             now,
@@ -2337,10 +2353,10 @@ async fn get_resets_report(
                     .collect()
             })
             .unwrap_or_default();
-        planner_resets::report::build_report(&input, &names)
+        Ok(planner_resets::report::build_report(&input, &names))
     })
     .await
-    .map_err(|_| "resets report task failed".to_owned())
+    .map_err(|_| "resets report task failed".to_owned())?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

@@ -1639,10 +1639,18 @@ runtime.
   THIRD_PARTY_NOTICES.
 
 ### Open
-- On rebase onto F2, F3 and F8: the weekly decoder and its F3 migration, the `reset_mark`
-  migration, the switch from `report::world_from_warframestat` to F8's typed `now-feed` world,
-  the conversion into F1's `Source::Vendor`, and the hosts in F1's list.
-- The Tauri command and the Resets view.
+- **Wiring (branch `feat/planner-f14-wiring`, from integration 0c1671a):** `get_resets_report`
+  reads planner data only through `AppCore::plan_inputs()`: `state::account(&plan.sync)` and
+  `state::needs` over the G2 targets plus every item and part in `plan.needs`, minus hidden items.
+  With no plan (no planner file, no sync, or no graph yet) the report has no account and marks
+  nothing wanted. `cdn.jsdelivr.net` and `wiki.warframe.com` are in F1's `NETWORK_HOSTS` and the
+  README table.
+- `ResetsView` is a panel and adds no row to the primary navigation (the coordinator ruled out
+  new nav rows; F7's Planner tab is the eighth). Nothing mounts it yet; it becomes a fifth
+  "Resets" button in the Planner tab's view strip.
+- Still open: the switch from `report::world_from_warframestat` to F8's `now-feed` snapshot, the
+  weekly decoder and its F3 migration, the `reset_mark` migration for manual ticks, and feeding
+  `buy::vendor_offers` into F1's graph with `add_offer`.
 
 ## F17: wishlist mode (G5) and max value per run (G4)
 
