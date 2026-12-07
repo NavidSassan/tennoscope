@@ -674,13 +674,16 @@ fn nightwave_matches_a_needed_permanent_offering_while_the_season_runs() {
     let nightwave = kind(&feed, Kind::Nightwave);
     assert_eq!(nightwave.len(), 1, "{nightwave:?}");
     let entry = nightwave[0];
+    // Nora's label, not the need's name: the quantity she sells, and a blueprint rather than
+    // the built chassis the goal needs.
+    assert_eq!(entry.short, "Nightwave: 5 Nitain Extract");
     assert!(
-        entry.text.contains("Nitain Extract (15 Cred)"),
+        entry.text.contains("5 Nitain Extract (15 Cred)"),
         "{}",
         entry.text
     );
     assert!(
-        entry.text.contains("Vauban Chassis (25 Cred)"),
+        entry.text.contains("Vauban Chassis Blueprint (25 Cred)"),
         "{}",
         entry.text
     );

@@ -1131,29 +1131,30 @@ fn weekly(
         .as_ref()
         .filter(|n| running(n.activation, n.expiry, now))
     {
-        let hits: Vec<(&Need, u32)> = NIGHTWAVE_EVERGREENS
+        // Nora's label names what she sells (a quantity, a blueprint), not the need it serves.
+        let hits: Vec<(&Need, &str, u32)> = NIGHTWAVE_EVERGREENS
             .iter()
-            .filter_map(|(path, _, cred)| needs.get(path).map(|need| (need, *cred)))
+            .filter_map(|(path, label, cred)| needs.get(path).map(|need| (need, *label, *cred)))
             .collect();
-        if let Some((first, _)) = hits.first() {
+        if let Some((_, first, _)) = hits.first() {
             let season = nightwave
                 .season
                 .map(|s| format!(" season {s}"))
                 .unwrap_or_default();
             let list: Vec<String> = hits
                 .iter()
-                .map(|(need, cred)| format!("{} ({cred} Cred)", need.name))
+                .map(|(_, label, cred)| format!("{label} ({cred} Cred)"))
                 .collect();
             out.push(entry(
                 Kind::Nightwave,
-                format!("Nightwave: {}", first.name),
+                format!("Nightwave: {first}"),
                 format!(
                     "Nightwave{season}: Nora's permanent offerings include {}.",
                     list.join(", ")
                 ),
                 nightwave.expiry,
-                hits.iter().map(|(need, _)| need.weight).sum(),
-                hits.iter().map(|(need, _)| need.path.clone()).collect(),
+                hits.iter().map(|(need, _, _)| need.weight).sum(),
+                hits.iter().map(|(need, _, _)| need.path.clone()).collect(),
             ));
         }
     }
