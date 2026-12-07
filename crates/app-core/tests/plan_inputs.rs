@@ -90,6 +90,53 @@ fn each_missing_input_says_which_one() {
 }
 
 #[test]
+fn hiding_a_target_removes_it_from_sets_and_part_recommendations_until_unhidden() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut core = AppCore::in_memory().unwrap();
+    core.open_planner(dir.path()).unwrap();
+    core.set_item_graph(fixture_graph());
+    // Akbronco's recipe also uses Bronco Prime. Finish that goal to isolate the hidden target.
+    let inventory = InventorySnapshot::coherent(vec![
+        entry(LITH_Q3, "Lith Q3 Intact", Category::Relic, 1),
+        entry(
+            "/Lotus/Weapons/Tenno/Akimbo/PrimeAkimboShotGun",
+            "Akbronco Prime",
+            Category::Weapon,
+            1,
+        )
+        .with_mastered(true),
+    ])
+    .unwrap();
+    record(
+        &mut core,
+        &SnapshotMeta::fake("synced").unwrap(),
+        &inventory,
+        &AccountRecord::default(),
+    )
+    .unwrap();
+    assert_eq!(ranked(&core), [LITH_Q3]);
+    let edit = |hidden| {
+        serde_json::from_value(
+            serde_json::json!({"kind":"visibility", "path":BRONCO_PRIME, "hidden":hidden}),
+        )
+        .unwrap()
+    };
+    core.edit_planner_item(edit(true), 1).unwrap();
+    let plan = core.plan_inputs().unwrap();
+    assert!(!plan.sets.sets.iter().any(|set| set.path == BRONCO_PRIME));
+    assert!(
+        !plan
+            .sets
+            .needs()
+            .iter()
+            .any(|need| need.for_items.iter().any(|path| path == BRONCO_PRIME))
+    );
+    assert!(ranked(&core).is_empty());
+    core.edit_planner_item(edit(false), 2).unwrap();
+    assert_eq!(ranked(&core), [LITH_Q3]);
+}
+
+#[test]
 fn a_recorded_sync_plans_from_the_stored_rows_and_a_goal_change_reranks_after_reopen() {
     let dir = tempfile::tempdir().expect("dir");
     {

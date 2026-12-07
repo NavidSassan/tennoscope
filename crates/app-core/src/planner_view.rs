@@ -7,13 +7,16 @@
 //! its section says `available: false` and holds no rows, so the tab can say so rather than show
 //! an empty plan as if it were a finished one.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 use foundry::FoundryView;
 use local_store::SnapshotMeta;
-use planner_state::{Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sources};
-use serde::Serialize;
+use planner_state::{
+    CorrectionField, CorrectionValue, Economy, Goal, GoalId, ItemPath, PlannerState, Recorded,
+    Scoring, Sources,
+};
+use serde::{Deserialize, Serialize};
 use warframe_acquisition::AcquisitionResult;
 use wishlist::{ItemState, PlanData, WishlistView};
 
@@ -25,6 +28,47 @@ use crate::mods_view::{catalog_from_graph, mods_view};
 use crate::plan_sections::{self, FarmRow, RankedRow, RefineRow, SetRow};
 use crate::planner_sync::PendingSync;
 use crate::{AppCore, AppError, BackendHealth, PlanUnavailable};
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CountField {
+    Owned,
+    Building,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PlannerItemEdit {
+    Visibility {
+        path: ItemPath,
+        hidden: bool,
+    },
+    Count {
+        path: ItemPath,
+        field: CountField,
+        count: Option<u32>,
+    },
+}
+
+#[derive(Serialize)]
+struct ItemCount {
+    path: ItemPath,
+    field: CountField,
+    count: u32,
+}
+
+#[derive(Serialize)]
+pub struct PlannerItemSettings {
+    items: Vec<ItemChoice>,
+    hidden: BTreeSet<ItemPath>,
+    corrections: Vec<ItemCount>,
+}
+
+#[derive(Serialize)]
+struct ItemChoice {
+    path: String,
+    name: String,
+}
 
 /// A stored goal's id, or the stand-in for the completion goal shown while F3's file isn't open.
 /// Nothing can send the stand-in back: every control that would is disabled without the file.
@@ -42,6 +86,8 @@ pub struct GoalEntry {
     /// The target item's display name; only a target goal has one, and only once the catalog
     /// knows the path.
     target_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hidden: Option<bool>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -139,12 +185,14 @@ impl AppCore {
                 id: EntryId::Placeholder(1),
                 goal: Goal::Completion,
                 target_name: None,
+                hidden: None,
             }]
         } else {
             goals
                 .into_iter()
                 .map(|entry| GoalEntry {
                     target_name: self.target_name(&entry.goal),
+                    hidden: matches!(&entry.goal, Goal::Target { item } if settings.hidden.contains(item)).then_some(true),
                     id: EntryId::Stored(entry.id),
                     goal: entry.goal,
                 })
@@ -378,6 +426,84 @@ impl AppCore {
     pub fn set_planner_economy(&mut self, economy: Economy) -> Result<PlannerView, AppError> {
         self.planner_writable()?.set_economy(economy)?;
         self.planner_view()
+    }
+
+    pub fn planner_item_settings(&self) -> Result<PlannerItemSettings, AppError> {
+        let state = self.planner().ok_or(AppError::PlannerUnavailable)?;
+        let mut items = BTreeMap::new();
+        if let Some(graph) = &self.item_graph {
+            for item in graph.items() {
+                if item.path.starts_with("/Lotus/") {
+                    items.insert(item.path.clone(), item.name.clone());
+                }
+                for part in &item.components {
+                    if part.path.starts_with("/Lotus/") {
+                        items
+                            .entry(part.path.clone())
+                            .or_insert_with(|| item_graph::part_name(&item.name, &part.name));
+                    }
+                }
+            }
+        }
+        Ok(PlannerItemSettings {
+            items: items
+                .into_iter()
+                .map(|(path, name)| ItemChoice { path, name })
+                .collect(),
+            hidden: state.settings()?.hidden,
+            corrections: state
+                .corrections()?
+                .into_iter()
+                .filter_map(|row| {
+                    let (field, count) = match row.value {
+                        CorrectionValue::Owned(count) => (CountField::Owned, count),
+                        CorrectionValue::Building(count) => (CountField::Building, count),
+                        CorrectionValue::Mastered(_) => return None,
+                    };
+                    Some(ItemCount {
+                        path: row.item,
+                        field,
+                        count,
+                    })
+                })
+                .collect(),
+        })
+    }
+
+    pub fn edit_planner_item(
+        &mut self,
+        mut edit: PlannerItemEdit,
+        now: i64,
+    ) -> Result<PlannerItemSettings, AppError> {
+        let state = self.planner_writable()?;
+        let path = match &mut edit {
+            PlannerItemEdit::Visibility { path, .. } | PlannerItemEdit::Count { path, .. } => path,
+        };
+        *path = ItemPath::new(item_graph::store_to_path(path.as_str()))?;
+        match edit {
+            PlannerItemEdit::Visibility { path, hidden: true } => state.hide_item(&path)?,
+            PlannerItemEdit::Visibility {
+                path,
+                hidden: false,
+            } => {
+                state.unhide_item(&path)?;
+            }
+            PlannerItemEdit::Count { path, field, count } => match (field, count) {
+                (CountField::Owned, Some(count)) => {
+                    state.set_correction(&path, CorrectionValue::Owned(count), None, now)?
+                }
+                (CountField::Building, Some(count)) => {
+                    state.set_correction(&path, CorrectionValue::Building(count), None, now)?
+                }
+                (CountField::Owned, None) => {
+                    state.clear_correction(&path, CorrectionField::Owned)?;
+                }
+                (CountField::Building, None) => {
+                    state.clear_correction(&path, CorrectionField::Building)?;
+                }
+            },
+        }
+        self.planner_item_settings()
     }
 
     fn planner_writable(&mut self) -> Result<&mut PlannerState, AppError> {

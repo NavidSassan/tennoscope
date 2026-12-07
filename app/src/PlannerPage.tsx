@@ -224,7 +224,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
           onEconomy={economy => change(() => setPlannerEconomy(economy), 'Could not change the currency.')}/>}
         {view === 'refining' && <RefiningPanel plan={plan}/>}
         {view === 'mods' && <ModsView view={plan.mods} rows={PLAN_ROWS}/>}
-        {view === 'resets' && <ResetsView/>}
+        {view === 'resets' && <ResetsView canMark={plan.goals_available} snapshotAt={snapshotAt}/>}
         {view === 'duo' && <DuoPanel planRevision={`${planRevision}|${snapshotAt}|${sourcesRevision}`}/>}
         {view === 'routes' && <RoutesPanel plan={plan} busy={busy} pricing={pricing} liveNote={liveNote} onLivePrices={() => { void livePrices() }} onSources={sources => change(() => setPlannerSources(sources), 'Could not change the sources.')}/>}
         {view === 'foundry' && <FoundryPanel view={plan.foundry} now={now}/>}
@@ -274,10 +274,12 @@ function GoalPanel({ plan, busy, onAdd, onRemove, onMove }: { plan: PlannerView;
   const last = plan.goals.length === 1
   const [editing, setEditing] = useState(false)
   // The wishlist plans in its own order (G1 last, finished targets gone); say that order.
-  const planned = wishlistActive(plan) ? plan.wishlist.goals.map(goal => plannedGoalLabel(plan, goal)) : plan.goals.map(goalLabel)
-  const [first, ...rest] = planned
+  const showEffectiveGoals = plan.wishlist.available && (plan.wishlist.active || plan.goals.some(entry => entry.hidden))
+  const visibleGoals = plan.goals.filter(entry => !entry.hidden)
+  const planned = showEffectiveGoals ? plan.wishlist.goals.map(goal => plannedGoalLabel(plan, goal)) : visibleGoals.map(goalLabel)
+  const [first = 'Game completion', ...rest] = planned
   // The goal planned for first: the wishlist's own first, which need not be the stored first.
-  const leading = wishlistActive(plan) ? plan.goals.find(entry => sameGoal(entry.goal, plan.wishlist.goals[0])) ?? plan.goals[0] : plan.goals[0]
+  const leading = showEffectiveGoals ? visibleGoals.find(entry => sameGoal(entry.goal, plan.wishlist.goals[0])) : visibleGoals[0]
 
   // One line until the player wants to change it: the goal frames the answers below, and a full
   // editor above them would push the answer band off the first screen.
@@ -292,6 +294,7 @@ function GoalPanel({ plan, busy, onAdd, onRemove, onMove }: { plan: PlannerView;
       {plan.goals.map((entry, index) => <li key={entry.id} className="goal-line" data-active={entry === leading || undefined}>
         <span className="goal-rank" aria-hidden="true">{index + 1}</span>
         <span className="goal-name">{goalLabel(entry)}</span>
+        {entry.hidden && <span className="hallmark">Hidden in Settings</span>}
         {entry === leading && <span className="hallmark owned">Planning for</span>}
         <span className="goal-actions">
           <button type="button" className="stamp" disabled={busy || index === 0} aria-label={`Move ${goalLabel(entry)} up`} onClick={() => onMove(entry.id, index - 1)}><span>Up</span></button>

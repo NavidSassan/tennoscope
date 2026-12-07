@@ -47,6 +47,7 @@ import { snapshotFreshness, stampReading } from './freshness'
 import { bootUpdateChecks } from './updateStore'
 import { version as APP_VERSION } from '../package.json'
 import { UpdateMark, UpdatesSetting } from './UpdateSettings'
+import { PlannerItemSettings } from './PlannerItemSettings'
 import { reportBlockVisible } from './reportable'
 import { AccessSelector } from './AccessSelector'
 import { accessMode } from './access'
@@ -1181,6 +1182,7 @@ function SettingsPage({ view, priceFloor, effectiveMode, selectedMode, modeBusy,
       {modeError && <p className="error-banner" role="alert">{modeError}</p>}
     </section>
 
+    <PlannerItemSettings/>
 
     <section aria-label="Preferences">
       <div className="procedure-head">

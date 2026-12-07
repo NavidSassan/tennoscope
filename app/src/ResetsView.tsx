@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useState } from 'react'
 import { timeLeft, utcDay } from './resets'
-import { getResetsReport, type Freshness, type Provenance, type ResetTask, type ResetsReport, type TaskStatus } from './backend'
+import { getResetsReport, setResetMark, type Freshness, type Provenance, type ResetTask, type ResetsReport, type TaskStatus } from './backend'
 
 const currencyLabel: Record<string, string> = {
   ducats: 'Ducats', aya: 'Aya', regal_aya: 'Regal Aya', steel_essence: 'Steel Essence', holokeys: 'Corrupted Holokeys', vitus: 'Vitus Essence',
 }
+const rerollDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 function statusLabel(s: TaskStatus): string {
   switch (s.state) {
@@ -28,15 +29,23 @@ function freshnessText(label: string, f: Freshness, now: number): string {
   return `${label}: ${age === 'resetting' ? 'just now' : `${age} ago`}${f.offline ? ', offline copy' : ''}`
 }
 
-function Task({ task, now }: { task: ResetTask; now: number }) {
+type MarkTask = (task: ResetTask, marked: boolean) => void
+
+function Task({ task, now, onMark, busy }: { task: ResetTask; now: number; onMark?: MarkTask; busy: boolean }) {
+  const ticked = task.status.state === 'ticked'
   return <li className={`reset-task ${task.status.state}`}>
     <span className="reset-status">{statusLabel(task.status)}</span>
     <span className="reset-title">{task.title}{task.detail && <small> · {task.detail}</small>}</span>
     <span className="reset-left">{timeLeft(task.resets_at - now)}</span>
+    {onMark && <span className="reset-mark">{task.status.state !== 'done' && <button
+      type="button" className="stamp" disabled={busy}
+      aria-label={ticked ? `Undo ${task.title} mark` : `Mark ${task.title} done`}
+      onClick={() => onMark(task, !ticked)}
+    >{ticked ? 'Undo mark' : 'Mark done'}</button>}</span>}
   </li>
 }
 
-export function ResetsContent({ report }: { report: ResetsReport }) {
+export function ResetsContent({ report, onMark, busy = false }: { report: ResetsReport; onMark?: MarkTask; busy?: boolean }) {
   const { now, traces, standing, checklist, vendors, buy_now: buyNow, sources, credits } = report
   return <>
     {traces && <p className={`trace-warning ${traces.level}`} role={traces.level === 'ok' ? undefined : 'alert'}>
@@ -48,16 +57,22 @@ export function ResetsContent({ report }: { report: ResetsReport }) {
     <section aria-labelledby="checklist-title">
       <h2 id="checklist-title">Resets checklist</h2>
       {checklist.length
-        ? <ul className="reset-list">{checklist.map(t => <Task key={t.id} task={t} now={now}/>)}</ul>
+        ? <ul className={`reset-list${onMark ? ' with-marks' : ''}`}>{checklist.map(t => <Task key={t.id} task={t} now={now} onMark={onMark} busy={busy}/>)}</ul>
         : <p className="prose">No reset data yet: the world state hasn’t loaded.</p>}
     </section>
 
     {standing.length > 0 && <section aria-labelledby="standing-title">
       <h2 id="standing-title">Standing</h2>
       <ul className="reset-list">{standing.map(s => <li key={s.tag} className="standing-row">
-        <span className="reset-title">{s.name} <small>rank {s.rank}</small></span>
+        <span className="reset-title">{s.name} <small>{s.rank === null ? 'rank unknown' : `rank ${s.rank}`}{(s.standing < 0 || (s.rank ?? 0) < 0) && ' · opposed'}</small></span>
         <span>{s.standing.toLocaleString('en-US')}{s.rank_max !== null && ` / ${s.rank_max.toLocaleString('en-US')}`}</span>
-        <span>{s.waste !== null ? <strong className="waste">{s.waste.toLocaleString('en-US')} would be wasted today</strong> : s.daily_left !== null ? `${s.daily_left.toLocaleString('en-US')} left today` : ''}</span>
+        <span className="standing-daily">
+          {s.daily_earned !== null && s.daily_cap !== null
+            ? `${s.daily_earned.toLocaleString('en-US')} / ${s.daily_cap.toLocaleString('en-US')} earned today`
+            : s.daily_key !== null && `Earned today: unknown${s.daily_cap === null ? '' : ` · cap ${s.daily_cap.toLocaleString('en-US')}`}`}
+          {s.waste !== null ? <strong className="waste">{s.waste.toLocaleString('en-US')} would be wasted today</strong>
+            : s.daily_left !== null && <small>{s.daily_left.toLocaleString('en-US')} left today</small>}
+        </span>
         {s.spend.length > 0 && <span className="standing-spend">Spend on: {s.spend.map(x => `${x.name} (${x.standing.toLocaleString('en-US')})`).join(', ')}</span>}
       </li>)}</ul>
     </section>}
@@ -86,10 +101,19 @@ export function ResetsContent({ report }: { report: ResetsReport }) {
           </tr>
         })}</tbody>
       </table>
-      {vendors.glast && <p className="prose vendor-note">
+      {vendors.glast && <><p className="prose vendor-note">
         Ergo Glast <ProvenanceTag value={vendors.glast.provenance}/>: {vendors.glast.items.map(i => i.name).join(', ')}, {vendors.glast.items[0]?.cost} Corrupted Holokeys each.
-        {vendors.glast.next_reroll !== null && ` Bonuses reroll in ${timeLeft(vendors.glast.next_reroll - now)}; the current bonuses aren’t in any feed.`}
-      </p>}
+        {vendors.glast.next_reroll !== null && ` Bonuses reroll in ${timeLeft(vendors.glast.next_reroll - now)}.`}
+      </p>
+        {vendors.glast.rerolls === null ? <p className="prose">Glast’s reroll schedule is unknown.</p>
+          : <details className="glast-rerolls">
+            <summary>Glast rerolls, next 9 weeks (UTC)</summary>
+            <p className="prose">Dates are forecast. Current and future bonuses aren’t available from the feed.</p>
+            {vendors.glast.rerolls.length > 0 ? <ul className="progress-list" aria-label="Forecast reroll dates">
+              {vendors.glast.rerolls.map(at => <li key={at}><time dateTime={new Date(at * 1000).toISOString()}>{rerollDate.format(at * 1000)}</time></li>)}
+            </ul> : <p className="prose">No rerolls in the next 9 weeks.</p>}
+          </details>}
+      </>}
     </section>
 
     <footer className="reset-sources">
@@ -106,18 +130,31 @@ export function ResetsContent({ report }: { report: ResetsReport }) {
 
 /** F14 as a panel, not a page: it mounts as the Planner tab's "Resets" view once F7 lands, so
  * it adds no row to the primary navigation. */
-export function ResetsView() {
+export function ResetsView({ canMark, snapshotAt }: { canMark: boolean; snapshotAt: number | null | undefined }) {
   const [report, setReport] = useState<ResetsReport | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     let live = true
-    getResetsReport().then(r => { if (live) setReport(r) }, e => { if (live) setError(String(e)) })
+    getResetsReport().then(r => { if (live) { setReport(r); setError(null) } }, e => { if (live) setError(String(e)) })
     return () => { live = false }
-  }, [])
+  }, [snapshotAt])
+  async function mark(task: ResetTask, marked: boolean) {
+    setBusy(true)
+    setError(null)
+    try {
+      await setResetMark(task, marked)
+      setReport(await getResetsReport())
+    } catch (error) {
+      setError(String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
   return <section className="resets-page" aria-label="Resets">
     <p className="prose">What resets today and this week, the standing you’re about to waste, and what the rotating vendors sell.</p>
-    {error ? <p className="error-banner" role="alert">{error}</p>
-      : report ? <ResetsContent report={report}/>
-      : <p className="prose">Loading…</p>}
+    {error && <p className="error-banner" role="alert">{error}</p>}
+    {report ? <ResetsContent report={report} onMark={canMark ? (task, marked) => { void mark(task, marked) } : undefined} busy={busy}/>
+      : !error && <p className="prose">Loading…</p>}
   </section>
 }

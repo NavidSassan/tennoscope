@@ -2254,3 +2254,25 @@ the code afterwards; the others are the audit's and still to verify.
   run used the standalone drawer rather than launching the Tauri window.
 - Passed `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`, and `pnpm check` in `app`.
+
+## F2, F3, F11, F14: planner view audit follow-up (2026-12-07)
+
+- Settings can hide/unhide planner items and replace or clear owned and building counts,
+  including zero. It writes only the planner file. Hidden targets stay in the saved goal list
+  but do not reserve parts or drive recommendations; ingredients still appear in visible recipes.
+- Mastery names the subsumed frames and lists stored Helminth resources. A missing reading is
+  shown separately from an empty list or zero balance.
+- Resets shows standing earned against the daily cap, including opposed syndicates without
+  spend recommendations. Earned standing stays unknown when the sync predates the reset.
+  Manual checklist marks persist in the planner file for that activity's reset period and can be
+  undone; completion observed from inventory takes precedence. Glast shows nine weeks of UTC
+  reroll dates when the timer is known, without predicting bonuses. Items with unknown balances
+  stay in the existing separate sale section, not in Buy now.
+- Built the frontend and inspected Settings, the Planner goal editor, Mastery and Resets in
+  Chromium with synthetic IPC responses. No real account data or game session was used.
+- `cargo fmt --all --check` and `pnpm check` passed, as did tests (273 passed, 9 ignored) and
+  Clippy for `app-core`, `completion`, `planner-resets`, `planner-state` and `progression`.
+  `cargo test --workspace` and
+  `cargo clippy --workspace --all-targets -- -D warnings` both stopped at `gdk-sys` because this
+  orb lacks the `gdk-3.0` development library (`sudo apt install libgtk-3-dev` on Debian/Ubuntu).
+  Native Tauri verification remains open; see `packaging/README.md` for the full prerequisites.

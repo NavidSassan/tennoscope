@@ -158,10 +158,18 @@ function ProgressReport({ observedAt, report }: { observedAt: number; report: Pr
       {report.helminth === null
         ? <p className="progress-note">The inventory hasn't reported what the Helminth has subsumed.</p>
         : <ul className="progress-list">
-          <li><b>Subsumed</b>: {report.helminth.subsumed.length} of {report.helminth.subsumable}</li>
+          <li><b>Subsumed</b>: {report.helminth.subsumed.length} of {report.helminth.subsumable}{report.helminth.subsumed.length > 0 && ` · ${report.helminth.subsumed.map(frame => frame.name).join(', ')}`}</li>
           <li><b>Feed next</b>: {report.helminth.feed_next.map(frame => frame.name).join(', ') || DASH}</li>
           <li><b>Keep, don't sell</b>: {report.helminth.keep.map(frame => frame.name).join(', ') || DASH}</li>
         </ul>}
+      <h3 className="column-head">Stored resources</h3>
+      {report.helminth_resources === null
+        ? <p className="progress-note">The inventory hasn't reported stored Helminth resources.</p>
+        : report.helminth_resources.length === 0
+          ? <p className="progress-note">No stored resources reported.</p>
+          : <ul className="progress-list">{report.helminth_resources.map(resource => <li key={resource.path}>
+            <b>{resource.name}</b>: {xp(resource.amount)}
+          </li>)}</ul>}
     </details>
 
     <details>

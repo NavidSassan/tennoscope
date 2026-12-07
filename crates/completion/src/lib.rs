@@ -307,6 +307,8 @@ pub struct SetsReport {
     allocated: Allocation,
     #[serde(skip)]
     stock: BTreeMap<String, u32>,
+    #[serde(skip)]
+    hidden: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -347,7 +349,7 @@ impl SetsReport {
         self.allocated
             .remaining
             .iter()
-            .filter(|(_, count)| *count > 0)
+            .filter(|(path, count)| *count > 0 && !self.hidden.contains(path))
             .map(|(path, count)| {
                 let goals: Vec<&Goal> = self
                     .goals
@@ -390,6 +392,9 @@ impl SetsReport {
         let mut out: Vec<ResourceShortfall> = Vec::new();
         for goal in self.goals.iter().filter(|goal| scope(goal)) {
             for need in &goal.resources {
+                if self.hidden.contains(&need.path) {
+                    continue;
+                }
                 let row = match out.iter_mut().find(|row| row.path == need.path) {
                     Some(row) => row,
                     None => {
@@ -421,8 +426,19 @@ impl SetsReport {
 // ---- the engine ----------------------------------------------------------------------------
 
 pub fn sets(graph: &ItemGraph, holdings: &Holdings) -> SetsReport {
+    sets_excluding(graph, holdings, BTreeSet::new())
+}
+
+/// Hidden targets don't reserve parts. Actual ingredients stay in visible recipes even if the
+/// player doesn't want separate acquisition recommendations for them.
+pub fn sets_excluding(
+    graph: &ItemGraph,
+    holdings: &Holdings,
+    hidden: BTreeSet<String>,
+) -> SetsReport {
     let mut sets: Vec<SetProgress> = graph
         .items()
+        .filter(|item| !hidden.contains(&item.path))
         .filter_map(|item| set_progress(graph, holdings, item))
         .collect();
     sets.sort_by(|a, b| {
@@ -433,7 +449,7 @@ pub fn sets(graph: &ItemGraph, holdings: &Holdings) -> SetsReport {
             .then((a.parts_needed - a.parts_held).cmp(&(b.parts_needed - b.parts_held)))
             .then_with(|| a.name.cmp(&b.name))
     });
-    let goals = goals(graph, holdings);
+    let goals = goals(graph, holdings, &hidden);
     let allocated = allocate(&goals, holdings);
     let stock = goals
         .iter()
@@ -445,6 +461,7 @@ pub fn sets(graph: &ItemGraph, holdings: &Holdings) -> SetsReport {
         goals,
         allocated,
         stock,
+        hidden,
     }
 }
 
@@ -1004,7 +1021,7 @@ fn flat<'a>(nodes: &'a [Node], out: &mut Vec<&'a Node>) {
 
 /// Masterable goals neither mastered nor owned, with plan.py's `collect_all_needs`: a goal
 /// another goal's expansion already covers (Magnus Prime inside Akmagnus Prime) adds nothing.
-fn goals(graph: &ItemGraph, holdings: &Holdings) -> Vec<Goal> {
+fn goals(graph: &ItemGraph, holdings: &Holdings, hidden: &BTreeSet<String>) -> Vec<Goal> {
     let held: BTreeSet<String> = holdings
         .rows
         .iter()
@@ -1014,7 +1031,11 @@ fn goals(graph: &ItemGraph, holdings: &Holdings) -> Vec<Goal> {
     let mut goals = Vec::new();
     let mut expands: Vec<BTreeSet<String>> = Vec::new();
     for group in graph.masterable_groups(&held) {
-        let Some(item) = graph.item(&group.pick) else {
+        let Some(item) = std::iter::once(&group.pick)
+            .chain(&group.members)
+            .filter(|path| !hidden.contains(*path))
+            .find_map(|path| graph.item(path))
+        else {
             continue;
         };
         if group.members.iter().any(|path| holdings.mastered(path)) {
@@ -1049,7 +1070,7 @@ fn goals(graph: &ItemGraph, holdings: &Holdings) -> Vec<Goal> {
                 .collect(),
         );
         goals.push(Goal {
-            path: group.pick.clone(),
+            path: item.path.clone(),
             groups,
             counted: false,
             missing_kinds: missing.len(),

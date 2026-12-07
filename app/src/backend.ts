@@ -148,12 +148,21 @@ export const updateCheck = (feed: string) => invoke<CheckResult>('update_check',
 export const updateDownloadAndInstall = (feed: string, expectedVersion: string) =>
   invoke<UpdateSummary>('update_download_and_install', { feed, expectedVersion })
 
+export type CountField = 'owned' | 'building'
+type CountCorrection = { path: string; field: CountField; count: number }
+export type PlannerItemEdit =
+  | { kind: 'visibility'; path: string; hidden: boolean }
+  | (Omit<CountCorrection, 'count'> & { kind: 'count'; count: number | null })
+export type PlannerItemSettingsData = { items: { path: string; name: string }[]; hidden: string[]; corrections: CountCorrection[] }
+export const getPlannerItemSettings = () => invoke<PlannerItemSettingsData>('get_planner_item_settings')
+export const editPlannerItem = (edit: PlannerItemEdit) => invoke<PlannerItemSettingsData>('edit_planner_item', { edit })
+
 /** F14. Every list here may be empty: each part shows only what its sources could supply. */
 export type Provenance = 'live' | 'derived' | 'unknown'
 export interface Freshness { fetched_at: number | null; offline: boolean }
 export interface TraceStatus { held: number; cap: number; room: number; level: 'ok' | 'near' | 'at_cap' }
 export interface StandingSpend { path: string; name: string; standing: number; credits: number; reason: 'needed' | 'missing_mod' | 'relic_pack' }
-export interface SyndicateReport { tag: string; name: string; rank: number; standing: number; rank_max: number | null; room: number | null; daily_key: string | null; daily_left: number | null; waste: number | null; spend: StandingSpend[] }
+export interface SyndicateReport { tag: string; name: string; rank: number | null; standing: number; rank_max: number | null; room: number | null; daily_key: string | null; daily_left: number | null; daily_earned: number | null; daily_cap: number | null; waste: number | null; spend: StandingSpend[] }
 export type TaskStatus =
   | { state: 'done' }
   | { state: 'ticked' }
@@ -170,10 +179,11 @@ export interface ResetsReport {
   vendors: {
     teshin: { starts: number; offer: { name: string; cost: number }; provenance: Provenance }[]
     circuit: { starts: number; normal: CircuitChoice[]; normal_provenance: Provenance; steel_path: CircuitChoice[]; steel_path_provenance: Provenance }[]
-    glast: { items: { path: string; name: string; cost: number; currency: string; wanted: boolean }[]; next_reroll: number | null; provenance: Provenance } | null
+    glast: { items: { path: string; name: string; cost: number; currency: string; wanted: boolean }[]; next_reroll: number | null; rerolls: number[] | null; provenance: Provenance } | null
   }
   buy_now: { vendor: string; path: string; name: string; cost: number; currency: string; held: number | null; affordable: boolean | null; until: number | null; provenance: Provenance }[]
   sources: { account_synced_at: number | null; world: Freshness; peplus: Freshness; peplus_version: string; wiki: Freshness }
   credits: string[]
 }
 export const getResetsReport = () => invoke<ResetsReport>('get_resets_report')
+export const setResetMark = (task: ResetTask, marked: boolean) => invoke<void>('set_reset_mark', { task: task.id, periodStart: task.period_start, marked })

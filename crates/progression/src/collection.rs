@@ -26,6 +26,43 @@ pub struct HelminthReport {
     pub subsumable: u32,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct HelminthResource {
+    pub path: String,
+    pub name: String,
+    pub amount: u64,
+}
+
+pub(crate) fn helminth_resources(
+    catalog: &Catalog,
+    account: &Account,
+) -> Option<Vec<HelminthResource>> {
+    let mut resources: Vec<_> = account
+        .helminth_resources
+        .as_ref()?
+        .iter()
+        .map(|(path, &amount)| {
+            let name = catalog.get(path).map_or_else(
+                || {
+                    let key = path.rsplit('/').next().unwrap_or(path);
+                    key.strip_prefix("Helminth")
+                        .filter(|name| !name.is_empty())
+                        .unwrap_or(key)
+                        .to_owned()
+                },
+                |item| item.name.clone(),
+            );
+            HelminthResource {
+                path: path.clone(),
+                name,
+                amount,
+            }
+        })
+        .collect();
+    resources.sort_by(|a, b| a.name.cmp(&b.name));
+    Some(resources)
+}
+
 fn frame_ref(catalog: &Catalog, path: &str) -> FrameRef {
     let name = catalog.get(path).map_or_else(
         || path.rsplit('/').next().unwrap_or(path).to_owned(),

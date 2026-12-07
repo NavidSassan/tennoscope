@@ -20,7 +20,7 @@ export type Goal =
 
 /** One goal list entry; the list is in priority order and the first entry is the one planned for.
  * `target_name` is the target item's display name, filled by the backend. */
-export interface GoalEntry { id: number; goal: Goal; target_name: string | null }
+export interface GoalEntry { id: number; goal: Goal; target_name: string | null; hidden?: true }
 
 export type Sources = 'relics_only' | 'everything'
 export type Scoring = 'chance' | 'weighted'
