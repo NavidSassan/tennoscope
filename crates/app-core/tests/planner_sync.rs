@@ -39,6 +39,17 @@ fn account() -> AccountProgress {
             endo: Some(0),
             ..Currencies::default()
         },
+        weekly: warframe_domain::WeeklyProgress {
+            last_sortie: Some("aaaaaaaaaaaaaaaaaaaa0001".to_owned()),
+            netracells: Some(warframe_domain::NetracellProgress {
+                used: 3,
+                resets_at_ms: 1_797_206_400_000,
+                deep_archimedea_unlocked: Some(true),
+                temporal_archimedea_unlocked: None,
+            }),
+            circuit: Some(Vec::new()),
+            ..warframe_domain::WeeklyProgress::default()
+        },
         ..AccountProgress::default()
     }
 }
@@ -74,6 +85,8 @@ fn the_account_is_stored_field_for_field() {
     assert_eq!(stored.syndicates, None);
     assert_eq!(stored.nodes, Some(Vec::new()));
     assert_eq!(stored.quests, None);
+    // The reset checklist's week, unknown parts and the known-empty Circuit included.
+    assert_eq!(stored.weekly, account().weekly);
     assert_eq!(
         stored.affinity,
         Some(BTreeMap::from([(FRAME.to_owned(), 0)]))

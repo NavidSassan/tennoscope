@@ -306,7 +306,7 @@ fn affinity(value: &Value) -> Option<BTreeMap<String, u64>> {
 
 /// A date as the response writes it, exactly, or unknown: `{"$date":{"$numberLong":"<ms>"}}`, or
 /// the legacy `{"sec":..,"usec":..}` with whole microseconds below one second.
-fn unix_ms(value: &Value) -> Option<i64> {
+pub(crate) fn unix_ms(value: &Value) -> Option<i64> {
     if let Some(long) = value.get("$date").and_then(|date| date.get("$numberLong")) {
         return match long {
             Value::String(text) => text.parse().ok(),

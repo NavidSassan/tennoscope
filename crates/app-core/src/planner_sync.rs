@@ -131,5 +131,6 @@ pub fn account_record(account: &AccountProgress) -> AccountRecord {
                 })
                 .collect()
         }),
+        weekly: account.weekly.clone(),
     }
 }

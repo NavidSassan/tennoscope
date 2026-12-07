@@ -89,6 +89,34 @@ impl NowFeedState {
     }
 }
 
+impl NowFeedState {
+    /// The worldstate for F14's resets report: the snapshot the feed is built on, or none
+    /// before the first one exists.
+    pub fn resets_world(
+        &self,
+    ) -> Option<(planner_resets::World, planner_resets::sources::Freshness)> {
+        let held = self.snapshot.lock().ok()?;
+        held.as_ref()
+            .filter(|snapshot| snapshot.freshness.fetched_at.is_some())
+            .map(resets_world)
+    }
+}
+
+/// F14 reads the cached model through its own bridge: the model serialises in the
+/// api.warframestat.us shape that bridge was written against.
+fn resets_world(
+    snapshot: &Snapshot,
+) -> (planner_resets::World, planner_resets::sources::Freshness) {
+    let world = serde_json::to_value(snapshot.world.as_ref())
+        .map(|world| planner_resets::report::world_from_warframestat(&world))
+        .unwrap_or_default();
+    let freshness = planner_resets::sources::Freshness {
+        fetched_at: snapshot.freshness.fetched_at,
+        offline: snapshot.freshness.offline,
+    };
+    (world, freshness)
+}
+
 /// One row for the four states the feed can be in. The stamp is when a good worldstate was last
 /// fetched, so the row's age is the cache's age.
 fn worldstate_health(freshness: &Freshness, now: i64) -> Option<BackendHealth> {
@@ -266,5 +294,39 @@ mod tests {
         let never = row(&Freshness::default(), fetched);
         assert_eq!(never["state"], "idle");
         assert_eq!(never["last_success"], serde_json::Value::Null);
+    }
+
+    /// Seen in the running app: the Resets checklist left the sortie unknown although the sync
+    /// named the sortie claimed, because the report was built with no worldstate at all.
+    #[test]
+    fn the_resets_report_reads_the_same_worldstate_the_feed_holds() {
+        let world: ::now_feed::WorldState = serde_json::from_value(serde_json::json!({
+            "timestamp": "2026-12-07T15:00:00.000Z",
+            "sortie": {
+                "id": "aaaaaaaaaaaaaaaaaaaa0001",
+                "activation": "2026-12-06T17:00:00.000Z",
+                "expiry": "2026-12-07T17:00:00.000Z",
+                "boss": "Raptor"
+            }
+        }))
+        .expect("worldstate");
+        let (world, freshness) = resets_world(&Snapshot {
+            world: std::sync::Arc::new(world),
+            freshness: Freshness {
+                fetched_at: Some(1_796_655_600),
+                data_at: Some(1_796_655_540),
+                offline: true,
+            },
+        });
+        let sortie = world.sortie.expect("the sortie");
+        assert_eq!(sortie.id.as_deref(), Some("aaaaaaaaaaaaaaaaaaaa0001"));
+        assert_eq!(sortie.expiry, 1_796_662_800);
+        assert_eq!(
+            (freshness.fetched_at, freshness.offline),
+            (Some(1_796_655_600), true)
+        );
+
+        // Before any worldstate exists the report gets none, not an empty one dated now.
+        assert!(NowFeedState::default().resets_world().is_none());
     }
 }

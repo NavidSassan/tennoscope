@@ -566,6 +566,30 @@ fn unknown_known_empty_and_zero_account_fields_stay_apart() {
                 upgrade: None,
             },
         ]),
+        // A week with every part read; `known_empty` below has a Circuit with no tier picked.
+        weekly: warframe_domain::WeeklyProgress {
+            last_sortie: Some("aaaaaaaaaaaaaaaaaaaa0001".to_owned()),
+            last_archon_hunt: Some("aaaaaaaaaaaaaaaaaaaa0009".to_owned()),
+            netracells: Some(warframe_domain::NetracellProgress {
+                used: 3,
+                resets_at_ms: 1_797_206_400_000,
+                deep_archimedea_unlocked: Some(false),
+                temporal_archimedea_unlocked: None,
+            }),
+            circuit: Some(vec![warframe_domain::CircuitProgress {
+                tier: warframe_domain::Tier::SteelPath,
+                earned: 3_000,
+                claimed: 1_200,
+                top_xp: None,
+                expires_at_ms: Some(1_797_206_400_000),
+            }]),
+            descendia: Some(vec![warframe_domain::DescendiaProgress {
+                tier: warframe_domain::Tier::Normal,
+                floor_claimed: 12,
+                top_floor: Some(21),
+                expires_at_ms: 1_797_206_400_000,
+            }]),
+        },
     };
     let known_empty = AccountRecord {
         syndicates: Some(vec![]),
@@ -584,6 +608,10 @@ fn unknown_known_empty_and_zero_account_fields_stay_apart() {
         incarnon_evolution: Some(BTreeMap::new()),
         incarnon_installed: Some(BTreeMap::new()),
         installed_shards: Some(vec![]),
+        weekly: warframe_domain::WeeklyProgress {
+            circuit: Some(vec![]),
+            ..warframe_domain::WeeklyProgress::default()
+        },
         ..AccountRecord::default()
     };
     // {XP: 3} alone: the Helminth is known, what it subsumed and holds is not.

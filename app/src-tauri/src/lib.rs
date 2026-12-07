@@ -2363,8 +2363,11 @@ fn get_kiosk_view(kiosk: State<'_, KioskState>) -> Option<KioskView> {
 #[tauri::command]
 async fn get_resets_report(
     state: State<'_, SharedRuntime>,
+    now_feed: State<'_, now_feed::NowFeedState>,
 ) -> Result<planner_resets::report::ResetsReport, String> {
     let shared = Arc::clone(state.inner());
+    // The worldstate the Now feed already holds; this command fetches nothing.
+    let world = now_feed.resets_world();
     tauri::async_runtime::spawn_blocking(move || {
         let (app_data, account, needs) = {
             let runtime = shared
@@ -2392,8 +2395,11 @@ async fn get_resets_report(
         let input = planner_resets::report::Inputs {
             account_synced_at: account.as_ref().and_then(|a| a.synced_at),
             account: account.as_ref(),
-            world: None,
-            world_freshness: Default::default(),
+            world: world.as_ref().map(|(world, _)| world),
+            world_freshness: world
+                .as_ref()
+                .map(|(_, freshness)| *freshness)
+                .unwrap_or_default(),
             needs: &needs,
             refs: &refs,
             ticks: &empty,

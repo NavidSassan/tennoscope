@@ -67,6 +67,9 @@ pub struct AccountProgress {
     /// Archon shards installed in Warframes (`Suits[].ArchonCrystalUpgrades`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub installed_shards: Option<Vec<InstalledShard>>,
+    /// What F14's reset checklist marks done from; each part is unknown on its own. Fork-only.
+    #[serde(default, skip_serializing_if = "crate::WeeklyProgress::is_unknown")]
+    pub weekly: crate::WeeklyProgress,
 }
 
 impl AccountProgress {
