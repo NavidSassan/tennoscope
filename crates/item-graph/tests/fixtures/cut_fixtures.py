@@ -21,6 +21,7 @@ because wiki text is CC BY-NC-SA and must never be committed.
 import collections
 import json
 import os
+import re
 import sys
 
 DROP_FIELDS = {"patchlogs", "attacks", "description", "wikiaUrl", "wikiaThumbnail", "wikiAvailable",
@@ -177,6 +178,15 @@ def main(argv):
         doc = answers(plan, wfdata, catalog, relics, recipes)
         with open(os.path.join(out_dir, "expected-full.json"), "w", encoding="utf-8") as f:
             json.dump(doc, f, sort_keys=True)
+        # plan.py's resource "where" (its res_cat/Location lines), by path.
+        locations = {}
+        for i in catalog:
+            if i.get("category") in ("Misc", "Resources"):
+                m = re.search(r"Location:\s*(.+)", i.get("description") or "")
+                if m and m.group(1).strip():
+                    locations[i["uniqueName"]] = m.group(1).strip()
+        with open(os.path.join(out_dir, "expected-locations.json"), "w", encoding="utf-8") as f:
+            json.dump(locations, f, sort_keys=True)
         return
     by_name = collections.defaultdict(list)
     for i in catalog:

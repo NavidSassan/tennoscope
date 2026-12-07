@@ -127,6 +127,11 @@ impl Store {
         fs::read(self.dir.join(self.file)).ok()
     }
 
+    /// Whether a copy is cached, without reading it.
+    fn cached(&self) -> bool {
+        self.dir.join(self.file).is_file()
+    }
+
     fn meta_name(&self) -> String {
         format!("{}.meta.json", self.file)
     }
@@ -139,7 +144,7 @@ impl Store {
     }
 
     fn is_stale(&self, now_unix: u64) -> bool {
-        self.data().is_none()
+        !self.cached()
             || self
                 .meta()
                 .fetched_unix
@@ -172,12 +177,12 @@ impl Store {
     }
 
     fn current(&self, meta: &Meta, version: &str) -> bool {
-        meta.version.as_deref() == Some(version) && self.data().is_some()
+        meta.version.as_deref() == Some(version) && self.cached()
     }
 
     fn freshness(&self, now_unix: u64) -> SourceHealth {
         let meta = self.meta();
-        let cached = self.data().is_some();
+        let cached = self.cached();
         let label = self.label;
         let (state, message) = match (cached, &meta.last_error) {
             (false, None) => ("idle", format!("{label} has not been fetched yet")),

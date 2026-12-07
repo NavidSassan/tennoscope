@@ -194,12 +194,22 @@ Branch `feat/planner-f1-item-graph`. New crate `crates/item-graph`; the app buil
   `recipe_tree` accepts an item, a part or a DE blueprint path, expands sub-component recipes down
   to resources and lists every node's sources. Every DE blueprint in the real export has a tree.
 - Sources (`sources`, typed `Source`, serialised with a `source` tag): see "Who fills which
-  source" below. A relic's own path gives where it drops; a refined relic's path gives the
-  refinement it is made by.
+  source" below. A relic's own path gives its current farm routes: with the official drop tables,
+  only their mission, key-mission, rotating-mission and bounty records with their odds (a vaulted
+  relic has none; Axi S20's 87 WFCD locations are not routes), and WFCD's locations only without
+  the tables. A refined relic's path gives the refinement it is made by, and for Radiant also the
+  tables' Radiant drops (Void Storms).
 - Drop tables (`drop_tables.rs`): bounty rewards with their stage, syndicate offers with vendor,
   rank and standing, joined to paths by display name only where the name means exactly one item.
   On the real data: 2,953 records joined, 918 unknown (Endo, credit caches and the like), 84
   ambiguous, all skipped and counted (`drop_table_join()`).
+- `Recipe.consume_on_use` (for F6): DE's `consumeOnUse` (false on 160 of 1,885 recipes, such as
+  the Eidolon alloys, whose blueprint is kept after building); None for a WFCD-only recipe.
+- `canonical_paths_named(name)` (for F6): every canonical path a display name means, including
+  components and their blueprints (two "Boot Trophy Blueprint" paths on the real catalog).
+- `Item.location` (for F6): a resource's "Location:" line from its catalog description, as
+  plan.py's `where` reads it (Misc and Resources only; the description itself is not kept). Equal
+  to plan.py's on all 223 resources of the real catalog (full-data parity test).
 - The planner's part matching (`masterable_groups`, `slots`, `parts`, `part_ids`): built
   Component vs Blueprint ids, nested masterables expanded by shortfall up to depth 2 (Vasto Prime
   in Akvasto Prime), and duplicate names collapsed (Grimoire). Founders items and Moa/Hound parts
@@ -211,7 +221,8 @@ Branch `feat/planner-f1-item-graph`. New crate `crates/item-graph`; the app buil
 - App (decision B, option 1): after setup, one background build per start, never on the UI thread.
   It refreshes the two caches when older than a day, falls back to them offline, downloads WFCD's
   two catalogs only if this install never cached them, and builds the graph. Commands:
-  `item_graph_lookup(path)` (name, item, vault status, sources, recipe tree) and
+  `item_graph_lookup(path)` (name, item, `relic` = the relic's own decided `vaulted` and
+  `vaulted_by` for a relic path, `vault_status` = the part's (V) mark, sources, recipe tree) and
   `item_graph_freshness` (loading/ready/failed and the two rows). No new tab.
 - The access screen has one "Network hosts" table, backed by `NETWORK_HOSTS` in
   `app/src/access.ts` (host, purpose, feature). It lists every host the app contacts, including
@@ -228,7 +239,8 @@ offers do not count, and Varzia's stock is not in the tables and does not count 
 an authority. Without the tables, WFCD's flag from whichever of relic-generation.json and the
 item catalog has the later `fetched_unix` decides (relic-generation.json first when either time
 is missing, as the planner does). `vault_status`, `Source::Relic::vaulted` and `decode_relic`
-all carry the result.
+all carry the result, and so does a relic's own `Item.vaulted` (WFCD's raw flag said vaulted
+for Axi C13 and Requiem Eterna).
 
 Evidence, from the supplied catalogs (catalog fetched 1796583274, relic-generation 1796515979)
 and all.json: the two WFCD files disagree on 15 relics (60 entries). In all 15, relic-generation
@@ -325,7 +337,10 @@ entirely (Garuda Prime Chassis: 15,000 credits, 12 h, 5,500 Alloy Plate…).
    unknown.
    - **F1**, from its own exports: `Relic`, `Refine` (Void Traces per refinement), `Mission`,
      `Bounty` (with stage), `Activity`, `Enemy`, `Syndicate` (with vendor, rank and standing),
-     `Market`, `Adversary` (Kuva Lich, Sister of Parvos and Coda weapons, by path) and `Other`.
+     `Market`, `Adversary` (Kuva Lich, Sister of Parvos and Coda weapons, by path only: the
+     family's folder plus seven listed paths filed elsewhere; Ergo Glast's Tenet exclusives,
+     Ferrox, Livia, Agendus, Exec and Grigori, are not Sister weapons, as in the planner's
+     `wiki_acq.TENET_GLAST_ONLY`) and `Other`.
    - **F8** (worldstate): `Baro`, `Varzia`, `Invasion`, `Circuit`, `Nightwave`.
    - **F6** (wiki): `DojoResearch`, `Quest`.
    - **F14** (export-plus vendors): `Vendor` (Teshin, Arbitration Honors, Ergo Glast as
@@ -355,10 +370,12 @@ entirely (Garuda Prime Chassis: 15,000 credits, 12 h, 5,500 Alloy Plate…).
 
 ### Checks
 
-On the whole workspace, with CI's apt dependencies installed in the orb: `cargo fmt --all --check`
-ok, `cargo clippy --workspace --all-targets -- -D warnings` ok, `cargo test --workspace` 1,074
-passed, 0 failed, 10 ignored, `cd app && pnpm check` ok (263 tests). The `#[ignore]`d full-data
-parity and path-query tests also pass on the real exports. The access screen's hosts table was
+On the whole workspace, rebased onto feat/planner 6e73362, with CI's apt dependencies installed in
+the orb: `cargo fmt --all --check` ok, `cargo clippy --workspace --all-targets -- -D warnings` ok,
+`cargo test --workspace` 1,111 passed, 0 failed, 11 ignored, `cd app && pnpm check` ok (263
+Vitest + 7 Node tests). The `#[ignore]`d full-data tests also pass on the real exports. On
+planner-integration 81d9103 with this item-graph dropped in, F4, F6 and F14's crates (completion,
+source-planner, planner-resets) pass 114 tests and 0 fail. The access screen's hosts table was
 checked rendered, wide and narrow.
 
 ### Open

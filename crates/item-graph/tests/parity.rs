@@ -311,6 +311,15 @@ fn matches_the_python_planner_on_the_full_exports() {
         })
         .collect();
     check_displayed(&graph, &Value::Object(displayed));
+    // plan.py's resource "where", from the catalog description's Location line.
+    let locations: BTreeMap<String, String> =
+        serde_json::from_slice(&read("expected-locations.json")).unwrap();
+    let actual: BTreeMap<String, String> = graph
+        .items()
+        .filter_map(|item| Some((item.path.clone(), item.location.clone()?)))
+        .collect();
+    assert!(locations.len() > 100);
+    assert_eq!(actual, locations);
 }
 
 /// The review's probes on the whole exports: every DE blueprint has a tree, every relic's drop
@@ -351,21 +360,59 @@ fn full_exports_answer_every_path_query() {
         .unwrap();
     assert!(!chassis.sources.is_empty() && !chassis.recipes.is_empty());
 
-    let mut relics_without_sources = Vec::new();
+    // With the official tables, an unvaulted relic has its current routes and a vaulted one
+    // none: WFCD's stale locations are no farm routes.
+    let mut wrong = Vec::new();
     for relic in graph.relics().iter() {
-        if !relic.locations.is_empty() && graph.sources(&relic.drop_path()).is_empty() {
-            relics_without_sources.push(relic.base.clone());
+        let routes = graph.sources(&relic.drop_path());
+        if relic.vaulted != routes.is_empty() {
+            wrong.push((relic.base.clone(), relic.vaulted, routes.len()));
         }
     }
-    assert!(
-        relics_without_sources.is_empty(),
-        "{relics_without_sources:?}"
-    );
+    assert!(wrong.is_empty(), "{wrong:?}");
     let axi_s20 = graph.relics().by_base("Axi S20").unwrap();
-    assert_eq!(
-        graph.sources(&axi_s20.drop_path()).len(),
-        axi_s20.locations.len()
+    assert!(!axi_s20.locations.is_empty());
+    assert!(graph.sources(&axi_s20.drop_path()).is_empty());
+    let axi_c13 = graph.relics().by_base("Axi C13").unwrap();
+    assert!(
+        graph
+            .sources(&axi_c13.drop_path())
+            .iter()
+            .any(|source| matches!(source, item_graph::Source::Mission { .. }))
     );
+    // The relic's own item reports the decided flag, not WFCD's.
+    for base in ["Axi C13", "Requiem Eterna Relic", "Axi S20"] {
+        let relic = graph.relics().by_base(base).unwrap();
+        assert_eq!(
+            graph.item(&relic.drop_path()).and_then(|item| item.vaulted),
+            Some(relic.vaulted),
+            "{base}"
+        );
+    }
+    // Ergo Glast's Tenet exclusives are no Sister weapons; Tenet Tetra is.
+    for name in [
+        "Tenet Ferrox",
+        "Tenet Livia",
+        "Tenet Agendus",
+        "Tenet Exec",
+        "Tenet Grigori",
+    ] {
+        for path in graph.paths_named(name) {
+            assert!(
+                !graph
+                    .sources(path)
+                    .iter()
+                    .any(|source| matches!(source, item_graph::Source::Adversary { .. })),
+                "{name}"
+            );
+        }
+    }
+    let tetra = graph.paths_named("Tenet Tetra");
+    assert!(tetra.iter().any(|path| graph.sources(path).contains(
+        &item_graph::Source::Adversary {
+            kind: item_graph::Adversary::SisterOfParvos
+        }
+    )));
 
     let eterna = graph.relics().by_base("Requiem Eterna Relic").unwrap();
     assert!(!eterna.refinable);
@@ -413,6 +460,14 @@ fn full_exports_answer_every_path_query() {
             "{name}"
         );
     }
+
+    // Component names shared by two paths are visible to callers that key text by name.
+    assert_eq!(
+        graph.canonical_paths_named("Boot Trophy Blueprint").len(),
+        2
+    );
+    assert!(graph.paths_named("Boot Trophy Blueprint").is_empty());
+    assert!(graph.canonical_paths_named("No Such Thing").is_empty());
 
     let report = graph.drop_table_join();
     eprintln!("drop-table join: {report:?}");

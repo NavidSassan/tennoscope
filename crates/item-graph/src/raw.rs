@@ -52,6 +52,8 @@ pub(crate) struct WfcdItem {
     pub mastery_req: Option<u32>,
     pub rarity: Option<String>,
     pub exclude_from_codex: Option<bool>,
+    /// Read only for a resource's "Location:" line; never kept whole.
+    pub description: Option<String>,
     pub fusion_limit: Option<u32>,
     /// One entry per rank; only its length is read (an arcane's rank count).
     pub level_stats: Option<Vec<serde::de::IgnoredAny>>,
@@ -114,6 +116,8 @@ pub(crate) struct DeRecipe {
     pub build_time: Option<u32>,
     #[serde(default)]
     pub num: Option<u32>,
+    #[serde(default)]
+    pub consume_on_use: Option<bool>,
     #[serde(default)]
     pub ingredients: Vec<DeIngredient>,
 }

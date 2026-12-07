@@ -6,12 +6,14 @@
 //! name index, and only when the name means exactly one item: an ambiguous or unknown name is
 //! skipped and counted, never guessed.
 //!
-//! They are also the vaulting authority: a relic some mission or bounty drops is unvaulted.
+//! They are also the authority on relics: a relic some mission or bounty drops is unvaulted, and
+//! those records, with their odds, are its only current farm routes.
 
 use serde::Deserialize;
-use std::collections::{BTreeMap, BTreeSet};
+use serde_json::Value;
+use std::collections::BTreeMap;
 
-use crate::GraphError;
+use crate::{GraphError, Source};
 
 pub const DROP_TABLES_HOST: &str = "drops.warframestat.us";
 pub(crate) const DROP_TABLES_URL: &str = "https://drops.warframestat.us/data/all.json";
@@ -52,15 +54,20 @@ pub(crate) struct OfferRecord {
 pub(crate) struct DropTables {
     pub bounties: Vec<BountyRecord>,
     pub offers: Vec<OfferRecord>,
-    /// Every relic a current mission, key mission, rotating mission or bounty drops, as the
-    /// tables name it at Intact ("Axi S20 Relic"; a Radiant listing counts for its relic). None
-    /// when the file has no mission rewards: it then says nothing about vaulting.
-    pub relic_drops: Option<BTreeSet<String>>,
+    /// Every relic a current mission, key mission, rotating mission or bounty drops, keyed as
+    /// the tables name it at Intact ("Axi S20 Relic"), with those routes. None when the file has
+    /// no mission rewards: it then says nothing about relics. Syndicate offers are not drops, and
+    /// Varzia is not in the file at all.
+    pub relic_routes: Option<BTreeMap<String, RelicRoutes>>,
 }
 
-/// The tables whose records are missions or bounties. Syndicate offers are not drops, and
-/// Varzia is not in the file at all.
-const MISSION_TABLES: [&str; 3] = ["missionRewards", "keyRewards", "transientRewards"];
+/// Where a relic drops now, best chance first: as Intact, and as Radiant ("Axi A21 Relic
+/// (Radiant)" from Void Storms and some bounties).
+#[derive(Clone, Debug, Default)]
+pub(crate) struct RelicRoutes {
+    pub intact: Vec<Source>,
+    pub radiant: Vec<Source>,
+}
 
 #[derive(Deserialize)]
 struct RawBountyTable {
@@ -113,15 +120,8 @@ pub(crate) fn parse(bytes: &[u8]) -> Result<DropTables, GraphError> {
             }
         }
     }
-    if doc.contains_key("missionRewards") {
-        let mut relics = BTreeSet::new();
-        let keys = MISSION_TABLES
-            .iter()
-            .chain(BOUNTY_TABLES.iter().map(|(key, _)| key));
-        for value in keys.filter_map(|key| doc.get(*key)) {
-            collect_relics(value, &mut relics);
-        }
-        tables.relic_drops = Some(relics);
+    if let Some(missions) = doc.get("missionRewards").and_then(Value::as_object) {
+        tables.relic_routes = Some(relic_routes(missions, &doc, &tables.bounties));
     }
     if let Some(value) = doc.get("syndicates") {
         let syndicates: BTreeMap<String, Vec<RawOffer>> =
@@ -171,21 +171,127 @@ pub(crate) fn same_bounty(a: &str, b: &str) -> bool {
     a.split_whitespace().eq(b.split_whitespace())
 }
 
-/// Every `itemName` under `value` that names a relic, at Intact.
-fn collect_relics(value: &serde_json::Value, out: &mut BTreeSet<String>) {
-    match value {
-        serde_json::Value::Object(map) => {
-            if let Some(serde_json::Value::String(name)) = map.get("itemName") {
-                let name = name.strip_suffix(" (Radiant)").unwrap_or(name);
-                if name.ends_with(" Relic") {
-                    out.insert(name.to_owned());
-                }
+/// Every relic record in the mission, key mission, rotating mission and bounty tables.
+fn relic_routes(
+    missions: &serde_json::Map<String, Value>,
+    doc: &BTreeMap<String, Value>,
+    bounties: &[BountyRecord],
+) -> BTreeMap<String, RelicRoutes> {
+    let mut routes: BTreeMap<String, RelicRoutes> = BTreeMap::new();
+    let mut add = |name: &str, source: Source| {
+        let (name, radiant) = match name.strip_suffix(" (Radiant)") {
+            Some(name) => (name, true),
+            None => (name, false),
+        };
+        if !name.ends_with(" Relic") {
+            return;
+        }
+        let entry = routes.entry(name.to_owned()).or_default();
+        let list = if radiant {
+            &mut entry.radiant
+        } else {
+            &mut entry.intact
+        };
+        if !list.contains(&source) {
+            list.push(source);
+        }
+    };
+    for (planet, nodes) in missions {
+        for (node, mission) in nodes.as_object().into_iter().flatten() {
+            let mode = mission
+                .get("gameMode")
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            for (rotation, name, chance) in rewards_of(mission.get("rewards")) {
+                add(
+                    name,
+                    Source::Mission {
+                        node: format!("{planet}/{node}"),
+                        mission_type: mode.to_owned(),
+                        rotation,
+                        chance,
+                        quantity: 1,
+                    },
+                );
             }
-            map.values().for_each(|value| collect_relics(value, out));
         }
-        serde_json::Value::Array(values) => {
-            values.iter().for_each(|value| collect_relics(value, out))
+    }
+    for (key, field) in [
+        ("keyRewards", "keyName"),
+        ("transientRewards", "objectiveName"),
+    ] {
+        for table in doc.get(key).and_then(Value::as_array).into_iter().flatten() {
+            let activity = table.get(field).and_then(Value::as_str).unwrap_or("");
+            for (rotation, name, chance) in rewards_of(table.get("rewards")) {
+                add(
+                    name,
+                    Source::Activity {
+                        name: activity.to_owned(),
+                        rotation,
+                        chance,
+                        quantity: 1,
+                    },
+                );
+            }
         }
-        _ => {}
+    }
+    for record in bounties {
+        add(
+            &record.item,
+            Source::Bounty {
+                place: record.place.to_owned(),
+                bounty: record.bounty.clone(),
+                rotation: record.rotation,
+                stage: record.stage.clone(),
+                chance: record.chance,
+                quantity: 1,
+            },
+        );
+    }
+    let chance = |source: &Source| match source {
+        Source::Mission { chance, .. }
+        | Source::Activity { chance, .. }
+        | Source::Bounty { chance, .. } => *chance,
+        _ => 0.0,
+    };
+    for entry in routes.values_mut() {
+        for list in [&mut entry.intact, &mut entry.radiant] {
+            list.sort_by(|a, b| chance(b).total_cmp(&chance(a)));
+        }
+    }
+    routes
+}
+
+/// A reward table's records as (rotation, item name, chance): rewards keyed by rotation, or a
+/// flat list whose records may each name their rotation.
+fn rewards_of(value: Option<&Value>) -> Vec<(Option<char>, &str, f64)> {
+    fn record(rotation: Option<char>, reward: &Value) -> Option<(Option<char>, &str, f64)> {
+        let name = reward.get("itemName").and_then(Value::as_str)?;
+        let chance = reward.get("chance").and_then(Value::as_f64).unwrap_or(0.0);
+        Some((rotation, name, chance))
+    }
+    match value {
+        Some(Value::Object(map)) => map
+            .iter()
+            .flat_map(|(rotation, rewards)| {
+                let rotation = single_letter(rotation);
+                rewards
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(move |reward| record(rotation, reward))
+            })
+            .collect(),
+        Some(Value::Array(rewards)) => rewards
+            .iter()
+            .filter_map(|reward| {
+                let rotation = reward
+                    .get("rotation")
+                    .and_then(Value::as_str)
+                    .and_then(single_letter);
+                record(rotation, reward)
+            })
+            .collect(),
+        _ => Vec::new(),
     }
 }

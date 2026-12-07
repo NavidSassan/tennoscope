@@ -680,25 +680,159 @@ fn a_relic_that_cannot_be_refined_has_one_chance_per_reward() {
 }
 
 #[test]
-fn a_relic_path_lists_where_the_relic_drops() {
+fn a_relic_path_lists_only_its_current_official_routes() {
     let graph = common::graph();
-    // Axi S20's catalog entry has no drops; its table entry has the locations.
-    let relic = graph.relics().by_base("Axi S20").unwrap();
-    assert!(!relic.locations.is_empty());
-    let sources = graph.sources(&relic.drop_path());
-    assert_eq!(sources.len(), relic.locations.len());
+    // Axi S20 is in no mission or bounty table: WFCD's 87 old locations are not farm routes.
+    let s20 = graph.relics().by_base("Axi S20").unwrap();
+    assert!(!s20.locations.is_empty());
+    assert!(graph.sources(&s20.drop_path()).is_empty());
+    // A refined relic is made, not dropped.
+    assert_eq!(
+        graph.sources(&s20.path(Refinement::Radiant).unwrap()),
+        [Source::Refine {
+            from: s20.drop_path(),
+            void_traces: 100
+        }]
+    );
+
+    // Lith C15 drops now: the tables' own route, node and odds.
+    let c15 = graph.relics().by_base("Lith C15").unwrap();
+    let intact = graph.sources(&c15.drop_path());
+    assert!(intact.contains(&Source::Mission {
+        node: "Ceres/Casta".into(),
+        mission_type: "Defense".into(),
+        rotation: Some('A'),
+        chance: 9.09,
+        quantity: 1,
+    }));
+    assert!(intact.iter().all(|source| matches!(
+        source,
+        Source::Mission { .. } | Source::Activity { .. } | Source::Bounty { .. }
+    )));
+    // Radiant Lith C15 also drops as is, from Void Storms, besides being refined.
+    let radiant = graph.sources(&c15.path(Refinement::Radiant).unwrap());
+    assert_eq!(
+        radiant[0],
+        Source::Refine {
+            from: c15.drop_path(),
+            void_traces: 100
+        }
+    );
+    assert!(radiant.contains(&Source::Activity {
+        name: "Void Storm (Earth)".into(),
+        rotation: None,
+        chance: 2.5,
+        quantity: 1,
+    }));
+    // Requiem Eterna, which cannot be refined, drops from Kuva Siphons.
+    let eterna = graph.relics().by_base("Requiem Eterna Relic").unwrap();
+    assert!(
+        graph
+            .sources(&eterna.drop_path())
+            .contains(&Source::Activity {
+                name: "Kuva Siphon".into(),
+                rotation: None,
+                chance: 50.0,
+                quantity: 1,
+            })
+    );
+}
+
+#[test]
+fn without_the_drop_tables_wfcd_locations_stand_in_as_relic_routes() {
+    let graph = common::wfcd_only_graph();
+    let s20 = graph.relics().by_base("Axi S20").unwrap();
+    let sources = graph.sources(&s20.drop_path());
+    assert_eq!(sources.len(), s20.locations.len());
     assert!(
         sources
             .iter()
             .all(|source| !matches!(source, Source::Other { .. }))
     );
-    // A refined relic is made, not dropped.
+}
+
+#[test]
+fn a_relic_item_reports_its_decided_vaulted_flag() {
+    // Both WFCD files flag Axi C13 and Requiem Eterna vaulted; missions and Kuva Siphons drop them.
+    let graph = common::graph();
+    for base in ["Axi C13", "Requiem Eterna Relic", "Axi S20"] {
+        let relic = graph.relics().by_base(base).unwrap();
+        let item = graph.item(&relic.drop_path()).unwrap();
+        assert_eq!(item.vaulted, Some(relic.vaulted), "{base}");
+    }
     assert_eq!(
-        graph.sources(&relic.path(Refinement::Radiant).unwrap()),
-        [Source::Refine {
-            from: relic.drop_path(),
-            void_traces: 100
-        }]
+        graph
+            .item(&graph.relics().by_base("Axi C13").unwrap().drop_path())
+            .unwrap()
+            .vaulted,
+        Some(false)
+    );
+}
+
+#[test]
+fn adversary_weapons_are_classified_by_path_and_glast_exclusives_are_not_sister_weapons() {
+    let weapon = |path: &str, name: &str, category: &str| {
+        format!(
+            r#"{{"uniqueName":"{path}","name":"{name}","category":"{category}","type":"Rifle"}}"#
+        )
+    };
+    let catalog = format!(
+        "[{}]",
+        [
+            weapon("/Lotus/Weapons/Corpus/BoardExec/Primary/CrpBEFerrox/CrpBEFerrox", "Tenet Ferrox", "Primary"),
+            weapon("/Lotus/Weapons/Corpus/Melee/CrpBriefcase2HKatana/CrpBriefcase2HKatana", "Tenet Livia", "Melee"),
+            weapon("/Lotus/Weapons/Corpus/Melee/ShieldAndSword/CrpHammerShield/CrpHammerShield", "Tenet Agendus", "Melee"),
+            weapon("/Lotus/Weapons/Tenno/Melee/Swords/CrpBigSlash/CrpBigSlash", "Tenet Exec", "Melee"),
+            weapon("/Lotus/Weapons/Corpus/Melee/CrpBriefcaseScythe/CrpBriefcaseScythe", "Tenet Grigori", "Melee"),
+            weapon("/Lotus/Weapons/Corpus/BoardExec/Primary/CrpBETetra/CrpBETetra", "Tenet Tetra", "Primary"),
+            weapon("/Lotus/Weapons/Corpus/LongGuns/CrpBriefcaseLauncher/CrpBriefcaseLauncher", "Tenet Envoy", "Primary"),
+            weapon("/Lotus/Weapons/Grineer/HeavyWeapons/GrnHeavyGrenadeLauncher", "Kuva Ayanga", "Arch-Gun"),
+            weapon("/Lotus/Weapons/Infested/InfestedLich/Pistols/1999InfSporePistol/1999InfSporePistolWeapon", "Dual Coda Torxica", "Secondary"),
+            // A name alone decides nothing.
+            weapon("/Lotus/Weapons/Tenno/LongGuns/SomeRifle", "Tenet Lookalike", "Primary"),
+        ]
+        .join(",")
+    );
+    let graph = ItemGraph::from_exports(Exports {
+        catalog: catalog.as_bytes(),
+        relics: b"[]",
+        recipes: None,
+        drop_tables: None,
+    })
+    .unwrap();
+    let kind = |path: &str| {
+        graph.sources(path).iter().find_map(|source| match source {
+            Source::Adversary { kind } => Some(*kind),
+            _ => None,
+        })
+    };
+    for path in [
+        "/Lotus/Weapons/Corpus/BoardExec/Primary/CrpBEFerrox/CrpBEFerrox",
+        "/Lotus/Weapons/Corpus/Melee/CrpBriefcase2HKatana/CrpBriefcase2HKatana",
+        "/Lotus/Weapons/Corpus/Melee/ShieldAndSword/CrpHammerShield/CrpHammerShield",
+        "/Lotus/Weapons/Tenno/Melee/Swords/CrpBigSlash/CrpBigSlash",
+        "/Lotus/Weapons/Corpus/Melee/CrpBriefcaseScythe/CrpBriefcaseScythe",
+        "/Lotus/Weapons/Tenno/LongGuns/SomeRifle",
+    ] {
+        assert_eq!(kind(path), None, "{path}");
+    }
+    assert_eq!(
+        kind("/Lotus/Weapons/Corpus/BoardExec/Primary/CrpBETetra/CrpBETetra"),
+        Some(Adversary::SisterOfParvos)
+    );
+    assert_eq!(
+        kind("/Lotus/Weapons/Corpus/LongGuns/CrpBriefcaseLauncher/CrpBriefcaseLauncher"),
+        Some(Adversary::SisterOfParvos)
+    );
+    assert_eq!(
+        kind("/Lotus/Weapons/Grineer/HeavyWeapons/GrnHeavyGrenadeLauncher"),
+        Some(Adversary::KuvaLich)
+    );
+    assert_eq!(
+        kind(
+            "/Lotus/Weapons/Infested/InfestedLich/Pistols/1999InfSporePistol/1999InfSporePistolWeapon"
+        ),
+        Some(Adversary::TechnocyteCoda)
     );
 }
 
@@ -1045,4 +1179,78 @@ fn drop_tables_without_mission_rewards_are_not_a_vaulting_authority() {
     let graph = with_tables(br#"{"syndicates":{}}"#);
     assert_eq!(relic(&graph, "Axi S20").vaulted_by, VaultAuthority::Catalog);
     assert!(!relic(&graph, "Lith C15").vaulted);
+}
+
+#[test]
+fn a_resource_keeps_its_location_line_and_nothing_else_of_its_description() {
+    let catalog = br#"[
+        {"uniqueName":"/Lotus/R/Ore","name":"Ore","category":"Resources","description":"Shiny.\nLocation:   \n Cambion Drift (Deimos) from Mining.  \nMore text"},
+        {"uniqueName":"/Lotus/R/Empty","name":"Empty","category":"Misc","description":"Location:   "},
+        {"uniqueName":"/Lotus/R/None","name":"None","category":"Resources"},
+        {"uniqueName":"/Lotus/W/Gun","name":"Gun","category":"Primary","description":"Location: Somewhere"}
+    ]"#;
+    let graph = ItemGraph::from_exports(Exports {
+        catalog,
+        relics: b"[]",
+        recipes: None,
+        drop_tables: None,
+    })
+    .unwrap();
+    let location = |path: &str| graph.item(path).unwrap().location.clone();
+    assert_eq!(
+        location("/Lotus/R/Ore").as_deref(),
+        Some("Cambion Drift (Deimos) from Mining.")
+    );
+    assert_eq!(location("/Lotus/R/Empty"), None);
+    assert_eq!(location("/Lotus/R/None"), None);
+    // The planner reads it for resources only.
+    assert_eq!(location("/Lotus/W/Gun"), None);
+}
+
+#[test]
+fn a_de_recipe_says_whether_building_consumes_its_blueprint() {
+    // From the real export: the Eidolon alloy blueprint builds 20 and is kept.
+    let recipes = br#"{"ExportRecipes":[{"uniqueName":"/Lotus/Types/Recipes/EidolonRecipes/Prospecting/CommonOreAAlloyABlueprint","resultType":"/Lotus/Types/Items/Gems/Eidolon/CommonOreAAlloyAItem","buildPrice":500,"buildTime":60,"num":20,"consumeOnUse":false,"ingredients":[]},{"uniqueName":"/Lotus/Types/Recipes/Weapons/AkvastoPrimeBlueprint","resultType":"/Lotus/Weapons/Tenno/Pistols/PrimeVasto/AkPrimeVasto/AkPrimeVastoPistol","buildPrice":15000,"buildTime":43200,"num":1,"consumeOnUse":true,"ingredients":[]}]}"#;
+    let graph = ItemGraph::from_exports(Exports {
+        catalog: &common::fixture("fixture-catalog.json"),
+        relics: &common::fixture("fixture-relics.json"),
+        recipes: Some(recipes),
+        drop_tables: None,
+    })
+    .unwrap();
+    let alloy = graph
+        .recipe("/Lotus/Types/Recipes/EidolonRecipes/Prospecting/CommonOreAAlloyABlueprint")
+        .unwrap();
+    assert_eq!(
+        (alloy.quantity, alloy.consume_on_use),
+        (Some(20), Some(false))
+    );
+    let akvasto = graph
+        .recipe("/Lotus/Types/Recipes/Weapons/AkvastoPrimeBlueprint")
+        .unwrap();
+    assert_eq!(akvasto.consume_on_use, Some(true));
+    // WFCD does not say.
+    let wfcd = common::wfcd_only_graph();
+    let recipe = wfcd
+        .recipe("/Lotus/Types/Recipes/Weapons/AkvastoPrimeBlueprint")
+        .unwrap();
+    assert_eq!(recipe.consume_on_use, None);
+}
+
+#[test]
+fn canonical_paths_named_covers_components_and_their_blueprints() {
+    let graph = common::graph();
+    // A component's blueprint name, which no top-level item has, means one canonical path.
+    assert_eq!(
+        graph.canonical_paths_named("Garuda Prime Chassis Blueprint"),
+        [GARUDA_PRIME_CHASSIS]
+    );
+    assert!(
+        graph
+            .paths_named("Garuda Prime Chassis Blueprint")
+            .is_empty()
+    );
+    // Two top-level Grimoires: both paths.
+    assert_eq!(graph.canonical_paths_named("Grimoire").len(), 2);
+    assert!(graph.canonical_paths_named("No Such Thing").is_empty());
 }

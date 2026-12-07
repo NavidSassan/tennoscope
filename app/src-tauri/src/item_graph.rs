@@ -14,7 +14,7 @@ use std::{
 
 use item_graph::{
     DropTablesCache, ExportFetch, HttpExportFetch, Item, ItemGraph, PublicExportCache, RecipeNode,
-    Source, SourceHealth, VaultStatus,
+    Source, SourceHealth, VaultAuthority, VaultStatus,
 };
 use serde::Serialize;
 use tauri::State;
@@ -44,9 +44,18 @@ pub struct ItemLookup {
     pub path: String,
     pub name: Option<String>,
     pub item: Option<Item>,
+    /// For a relic path: whether the relic itself is vaulted, and what decided it.
+    pub relic: Option<RelicVaulting>,
+    /// For a part: whether any unvaulted relic still drops it (the (V) mark).
     pub vault_status: VaultStatus,
     pub sources: Vec<Source>,
     pub recipe_tree: Option<RecipeNode>,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct RelicVaulting {
+    pub vaulted: bool,
+    pub vaulted_by: VaultAuthority,
 }
 
 #[derive(Serialize)]
@@ -212,6 +221,10 @@ pub fn lookup(graph: &ItemGraph, path: &str) -> Option<ItemLookup> {
         path: path.to_owned(),
         name,
         item: graph.item(path).cloned(),
+        relic: graph.relic_at(path).map(|relic| RelicVaulting {
+            vaulted: relic.vaulted,
+            vaulted_by: relic.vaulted_by,
+        }),
         vault_status: graph.vault_status(path),
         sources,
         recipe_tree,
@@ -318,9 +331,37 @@ mod tests {
         let graph = load_graph(dir.path(), Some(&Offline), 1_000).unwrap();
         let relic = graph.relics().by_base("Axi S20").unwrap();
         assert_eq!(relic.vaulted_by, item_graph::VaultAuthority::DropTables);
-        // Where the relic drops comes back for its own path.
+        // Axi S20 is vaulted by absence from the tables: no current farm route.
         let found = lookup(&graph, &relic.drop_path()).unwrap();
+        assert_eq!(
+            found.relic,
+            Some(RelicVaulting {
+                vaulted: true,
+                vaulted_by: VaultAuthority::DropTables
+            })
+        );
+        assert!(found.sources.is_empty());
+        // Axi C13: both WFCD files say vaulted, the tables drop it. The payload says unvaulted,
+        // its item too, and it has current routes.
+        let c13 = graph.relics().by_base("Axi C13").unwrap();
+        let found = lookup(&graph, &c13.drop_path()).unwrap();
+        assert_eq!(found.relic.as_ref().map(|relic| relic.vaulted), Some(false));
+        assert_eq!(
+            found.item.as_ref().and_then(|item| item.vaulted),
+            Some(false)
+        );
         assert!(!found.sources.is_empty());
+        let json = serde_json::to_value(&found).unwrap();
+        assert_eq!(json["relic"]["vaulted"], false);
+        assert_eq!(json["relic"]["vaulted_by"], "drop_tables");
+        // A part has no relic flag, only its (V) status.
+        let part = lookup(
+            &graph,
+            "/Lotus/Types/Recipes/Weapons/WeaponParts/AkvastoPrimeLink",
+        )
+        .unwrap();
+        assert!(part.relic.is_none());
+        assert_eq!(part.vault_status, VaultStatus::Vaulted);
         assert_eq!(
             DropTablesCache::new(&cache).freshness(1_000).state,
             "degraded"
