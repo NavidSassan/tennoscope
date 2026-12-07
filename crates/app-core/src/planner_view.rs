@@ -15,6 +15,9 @@ use planner_state::{Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sour
 use serde::Serialize;
 use warframe_acquisition::AcquisitionResult;
 
+use mods_planner::ModsView;
+
+use crate::mods_view::{catalog_from_graph, mods_view};
 use crate::plan_sections::{self, FarmRow, RankedRow, RefineRow, SetRow};
 use crate::planner_sync::PendingSync;
 use crate::{AppCore, AppError, BackendHealth, PlanUnavailable};
@@ -104,6 +107,8 @@ pub struct PlannerView {
     routes: source_planner::RoutesView,
     /// F10, from the same plan inputs as every other view; `available: false` until they exist.
     foundry: FoundryView,
+    /// F12: missing mods, equipped mods below max rank and arcane copies, from the same inputs.
+    mods: ModsView,
 }
 
 impl AppCore {
@@ -169,6 +174,7 @@ impl AppCore {
             },
             routes: self.planner_routes(),
             foundry: self.foundry_view(),
+            mods: self.mods_section(),
         })
     }
 
@@ -188,6 +194,19 @@ impl AppCore {
                 self.planner_open_error = Some(error.to_string());
                 Err(error.into())
             }
+        }
+    }
+
+    /// F12 from `plan_inputs()`: the stored sync and F1's graph. Until both exist the section
+    /// says it is not computed. Prices for missing cards are TennoScope's daily table.
+    fn mods_section(&self) -> ModsView {
+        match self.plan_inputs() {
+            Ok(inputs) => mods_view(
+                Some(&catalog_from_graph(&inputs.graph)),
+                Some(&inputs.sync),
+                self.prices.as_deref(),
+            ),
+            Err(_) => ModsView::default(),
         }
     }
 

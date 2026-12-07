@@ -36,6 +36,9 @@ export function MasteryReportPanel({ accessMode, syncedAt }: { accessMode: Acces
   if (report.state === 'no_planner_file') return <section className="progress-report" aria-label="Mastery progress">
     <p className="progress-note" role="status">Mastery progress needs the planner file, which didn't open. Diagnostics says why.</p>
   </section>
+  if (report.state === 'planner_unreadable') return <section className="progress-report" aria-label="Mastery progress">
+    <p className="progress-note" role="status">Mastery progress needs the planner file, which couldn't be read. Restart TennoScope; Diagnostics says why.</p>
+  </section>
   if (report.state === 'no_graph') return <section className="progress-report" aria-label="Mastery progress">
     <p className="progress-note" role="status">Mastery progress waits for the item data, which is still loading.</p>
     <div><button type="button" className="stamp" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arcaneLabel, filterMissing, modsLead, upgradeGaps, walletLabel, type ArcaneProgress, type ModsView } from './mods'
+import { arcaneLabel, filterMissing, modsLead, syncLabel, upgradeCost, upgradeGaps, walletLabel, type ArcaneProgress, type ModsView } from './mods'
 import fixture from './mods.fixture.json'
 
 const view = fixture as ModsView
@@ -53,6 +53,21 @@ describe('upgradeGaps', () => {
   it('names every row the rank-up list could not judge', () => {
     expect(upgradeGaps(view)).toBe('3 equipped mods with an unknown max rank')
     expect(upgradeGaps({ ...view, upgrades_unknown: 0 })).toBeNull()
-    expect(upgradeGaps({ ...view, upgrades_unknown: 0, equipped_unknown: 1 })).toBe('1 mod below max rank whose equipped count is unknown')
+    expect(upgradeGaps({ ...view, upgrades_unknown: 0, equipped_unknown: 1 })).toBe('1 mod whose equipped count is unknown')
+  })
+})
+
+describe('upgradeCost', () => {
+  it('says a partial total is a subtotal, and an all-unknown one is unknown rather than 0', () => {
+    expect(upgradeCost(view)).toBe('1,180 Endo')
+    expect(upgradeCost({ ...view, upgrades_unpriced: 3 })).toBe('1,180 Endo for 7 of them, the rest unknown')
+    expect(upgradeCost({ ...view, upgrades_unpriced: 10, upgrade_total: { endo: 0, credits: 0 } })).toBe('cost unknown')
+  })
+})
+
+describe('syncLabel', () => {
+  it('dates the stored sync the figures come from', () => {
+    expect(syncLabel(1796583274)).toBe('the sync of 6 Dec 2026')
+    expect(syncLabel(null)).toBe('the last sync')
   })
 })

@@ -27,6 +27,50 @@ pub struct ModFacts {
     pub tradable: bool,
 }
 
+/// One catalogue entry as WFCD or F1's item graph spells it.
+pub struct CatalogFields<'a> {
+    pub path: String,
+    pub name: String,
+    /// WFCD's category; only "Mods" and "Arcanes" are cards.
+    pub category: &'a str,
+    pub item_type: String,
+    pub rarity: Option<&'a str>,
+    /// A mod's `fusionLimit`, an arcane's stat rows less one.
+    pub max_rank: Option<u32>,
+    pub excluded_from_codex: bool,
+    pub tradable: bool,
+}
+
+impl ModFacts {
+    /// The card facts for a catalogue entry, or `None` for anything that is not a mod or arcane.
+    /// Rivens' published ranks are placeholders (515, 0), and no card ranks past 10.
+    pub fn from_catalog(fields: CatalogFields<'_>) -> Option<Self> {
+        let kind = match fields.category {
+            "Mods" => CardKind::Mod,
+            "Arcanes" => CardKind::Arcane,
+            _ => return None,
+        };
+        let name = fields.name.trim();
+        if !fields.path.starts_with("/Lotus/") || name.is_empty() {
+            return None;
+        }
+        let mut facts = Self {
+            name: name.to_owned(),
+            path: fields.path,
+            kind,
+            item_type: fields.item_type,
+            rarity: fields.rarity.and_then(Rarity::from_wfcd),
+            max_rank: fields.max_rank.filter(|rank| *rank <= HIGHEST_REAL_RANK),
+            excluded_from_codex: fields.excluded_from_codex,
+            tradable: fields.tradable,
+        };
+        if is_riven(&facts) {
+            facts.max_rank = None;
+        }
+        Some(facts)
+    }
+}
+
 /// One card a player collects, after the catalogue's duplicates are folded into it.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Card {
@@ -236,36 +280,23 @@ const HIGHEST_REAL_RANK: u32 = 10;
 
 impl WfcdItem {
     fn into_facts(self) -> Option<ModFacts> {
-        let kind = match self.category.as_str() {
-            "Mods" => CardKind::Mod,
-            "Arcanes" => CardKind::Arcane,
-            _ => return None,
-        };
-        if !self.unique_name.starts_with("/Lotus/") || self.name.trim().is_empty() {
-            return None;
-        }
         // Arcanes publish no fusion limit; their stat table has one row per rank instead.
-        let max_rank = match kind {
-            CardKind::Mod => self.fusion_limit,
-            CardKind::Arcane => self
+        let max_rank = match self.category.as_str() {
+            "Arcanes" => self
                 .level_stats
                 .as_ref()
                 .and_then(|rows| u32::try_from(rows.len()).ok()?.checked_sub(1)),
-        }
-        .filter(|rank| *rank <= HIGHEST_REAL_RANK);
-        let mut facts = ModFacts {
+            _ => self.fusion_limit,
+        };
+        ModFacts::from_catalog(CatalogFields {
             path: self.unique_name,
-            name: self.name.trim().to_owned(),
-            kind,
+            name: self.name,
+            category: &self.category,
             item_type: self.item_type,
-            rarity: self.rarity.as_deref().and_then(Rarity::from_wfcd),
+            rarity: self.rarity.as_deref(),
             max_rank,
             excluded_from_codex: self.exclude_from_codex,
             tradable: self.tradable,
-        };
-        if is_riven(&facts) {
-            facts.max_rank = None;
-        }
-        Some(facts)
+        })
     }
 }

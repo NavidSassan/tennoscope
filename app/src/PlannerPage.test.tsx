@@ -42,6 +42,7 @@ function unavailable(): PlannerView {
   view.relics = { available: false, relics: [], farm: [] }
   view.refining = { available: false, traces_held: null, traces_planned: 0, relics: [] }
   view.routes = { available: false, items: [], no_source: [], hidden_by_sources: 0 }
+  view.mods = { ...view.mods, available: false, missing: [], upgrades: [], arcanes: [] }
   return view
 }
 
@@ -111,6 +112,18 @@ describe('views', () => {
     expect(button).toHaveTextContent('–Foundry')
     await userEvent.click(button)
     expect(within(screen.getByRole('region', { name: 'Foundry' })).getByRole('heading', { level: 2 })).toHaveTextContent('Foundry plan not computed yet')
+  it('opens the mods view on the augments for your Warframes, counted on its button', async () => {
+    await open()
+    const button = screen.getByRole('button', { name: 'Mods' })
+    expect(button).toHaveTextContent('10Mods')
+    await userEvent.click(button)
+    const missing = screen.getByRole('table', { name: 'Missing mods' })
+    expect(bodyRows(missing)).toHaveLength(PLAN_ROWS)
+    expect(row(missing, 'Antimatter Mine')).toBeDefined()
+    cleanup()
+    await open(unavailable())
+    await userEvent.click(screen.getByRole('button', { name: 'Mods' }))
+    expect(screen.getByRole('heading', { name: 'Mods not computed yet' })).toBeInTheDocument()
   })
 
   it('opens on started sets, each part with its cheapest route', async () => {

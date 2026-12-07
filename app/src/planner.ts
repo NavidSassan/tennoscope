@@ -1,6 +1,7 @@
 import type { FoundryView } from './foundry'
 import { invoke } from '@tauri-apps/api/core'
 import type { BackendHealth } from './backend'
+import type { ModsView } from './mods'
 
 // The Planner tab's view model (F7). The backend assembles it from F3 (goals, settings), F4 (sets),
 // F5 (relics, refining) and F6 (routes); the tab only lays it out. `crates/planner-view` holds
@@ -170,6 +171,8 @@ export interface PlannerView {
   routes: RoutesView
   /** F10, from the same plan inputs; `available: false` until they exist. */
   foundry: FoundryView
+  /** F12, from `crates/mods-planner`; its types are in `mods.ts`. */
+  mods: ModsView
 }
 
 export const getPlannerView = () => invoke<PlannerView>('get_planner_view')

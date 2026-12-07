@@ -17,7 +17,7 @@ export interface NowEntry {
 }
 
 /** Mirrors `app_core::PlanUnavailable`: why the feed has nothing to match against. */
-export type PlanUnavailable = 'no_planner_file' | 'no_sync' | 'no_graph'
+export type PlanUnavailable = 'no_planner_file' | 'no_sync' | 'no_graph' | 'planner_unreadable'
 
 export interface NowFeed {
   entries: NowEntry[]

@@ -5,8 +5,8 @@ mod fake_session;
 mod planner_sync;
 
 pub use planner_sync::account_record;
-pub mod now_inputs;
 mod mastery_report;
+pub mod now_inputs;
 mod plan_inputs;
 mod plan_sections;
 pub mod planner_foundry;
@@ -19,7 +19,7 @@ pub use planner_state;
 pub use planner_view::PlannerView;
 mod mods_view;
 
-pub use mods_view::mods_view;
+pub use mods_view::{catalog_from_graph, mods_view};
 
 pub use economy_view::{
     EconomyFreshness, EconomyInputs, EconomyView, LedgerRow, LedgerSection, NamedLine,

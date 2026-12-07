@@ -7,6 +7,7 @@ import {
   groupLabel,
   isAugment,
   modsLead,
+  syncLabel,
   upgradeGaps,
   walletLabel,
   type CardGroup,
@@ -62,7 +63,7 @@ export function ModsView({ view, rows }: { view: ModsViewModel; rows: number }) 
       </table>}/>}
     {part === 'upgrades' && <>
       <p className="register-line">
-        To finish all: {walletLabel(view.upgrade_total.endo, view.endo, 'Endo')} · {walletLabel(view.upgrade_total.credits, view.credits, 'credits')}
+        To finish all, against what {syncLabel(view.observed_at)} read: {walletLabel(view.upgrade_total.endo, view.endo, 'Endo')} · {walletLabel(view.upgrade_total.credits, view.credits, 'credits')}
         {view.upgrades_unpriced > 0 && ` · ${view.upgrades_unpriced} with an unknown cost left out`}
         {upgradeGaps(view) && ` · not counted: ${upgradeGaps(view)}`}
       </p>

@@ -22,6 +22,8 @@ pub enum MasteryReport {
     NeedsFull,
     /// The planner file didn't open; the Planner freshness row says why.
     NoPlannerFile,
+    /// The planner file is open but couldn't be read; a restart or the next sync may fix it.
+    PlannerUnreadable,
     /// Nothing stored yet: there is nothing to report, which is not zero.
     NoSync,
     /// F1's item graph is still loading, or failed to.
@@ -46,6 +48,7 @@ pub fn report(
     let report = match inputs() {
         Err(PlanUnavailable::NoPlannerFile) => MasteryReport::NoPlannerFile,
         Err(PlanUnavailable::NoSync) => MasteryReport::NoSync,
+        Err(PlanUnavailable::PlannerUnreadable) => MasteryReport::PlannerUnreadable,
         Err(PlanUnavailable::NoGraph) => MasteryReport::NoGraph,
         Ok(inputs) => MasteryReport::Ready {
             observed_at: inputs.sync.info.observed_at,
@@ -114,12 +117,16 @@ mod tests {
         let inventory =
             InventorySnapshot::coherent(vec![InventoryEntry::new(garuda, 1).with_mastered(true)])
                 .unwrap();
-        core.record_planner_sync(
-            &SnapshotMeta::fake("build").unwrap(),
-            &inventory,
-            &AccountRecord::default(),
-        )
-        .unwrap();
+        core.planner_mut()
+            .unwrap()
+            .record_sync(&app_core::planner_state::SyncRecord {
+                sync_id: app_core::planner_state::SyncId::fresh(),
+                audit_rowid: None,
+                meta: &SnapshotMeta::fake("build").unwrap(),
+                inventory: &inventory,
+                account: &AccountRecord::default(),
+            })
+            .unwrap();
         core.set_item_graph(Arc::new(
             ItemGraph::from_exports(Exports {
                 catalog: &fixture("fixture-catalog.json"),

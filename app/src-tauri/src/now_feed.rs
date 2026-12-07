@@ -134,6 +134,7 @@ pub async fn get_now_feed(
                 Some(match reason {
                     PlanUnavailable::NoPlannerFile => "no_planner_file",
                     PlanUnavailable::NoSync => "no_sync",
+                    PlanUnavailable::PlannerUnreadable => "planner_unreadable",
                     PlanUnavailable::NoGraph => "no_graph",
                 }),
             ),

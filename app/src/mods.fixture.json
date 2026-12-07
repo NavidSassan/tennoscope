@@ -432,5 +432,6 @@
    "state": "ready"
   }
  ],
- "equipped_unknown": 0
+ "equipped_unknown": 0,
+ "observed_at": 1796583274
 }

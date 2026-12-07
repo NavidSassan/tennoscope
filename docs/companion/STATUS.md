@@ -1658,3 +1658,76 @@ network host, nothing touches the game or TennoScope's database.
   calling `sync_goals` after a sync) needs a `PlannerState` handle on AppCore and the goal and
   settings Tauri commands, which nobody has wired yet on planner-integration 81d9103; asked the
   coordinator who owns it.
+- **Open:** F3, F4, F5 and F13 types are mirrored locally until those branches merge; on the
+  rebase they become re-exports, and the app wiring (`PlannerView.wishlist`, the "Most value" goal
+  kind in F7's GoalPanel, the fixture sample) follows F7's merge.
+
+## F12: mods and arcanes
+
+2026-12-07, branch `feat/planner-f12-mods` on `feat/planner` 6e73362.
+
+### Done
+
+- `crates/mods-planner`: pure `plan(&ModsInput) -> ModsView`.
+  - Missing cards: augments for held frames first, matched by the frame's
+    `/Lotus/Powersuits/<Frame>/` folder so Primes and Umbras count. Then sorted by daily price.
+  - Equipped mods below max rank, with Endo and credits for every installed copy:
+    base × (2^to − 2^from). Bases per rarity are 10/20/30/40 Endo and 483/966/1,449/1,932
+    credits, checked against the wiki's Fusion tables.
+  - Arcane copies held toward max rank, counting a rank-r arcane as (r+1)(r+2)/2 copies. Each is
+    short, spare, maxed or unknown.
+- Catalog identity is the exact path; a display name never joins two paths.
+  - A Flawed (`/Beginner/`) copy never holds the real card.
+  - Maglev and Quick Thinking exist in WFCD only at their Beginner path and nowhere else by name;
+    they are listed at the plain path the inventory uses, with name and type only. The Flawed
+    ceiling (3) and rarity are not the real card's, so its rank and cost stay unknown unless the
+    inventory row carries them. Reflex Coil, Rifle Aptitude and Sure Shot have Beginner paths too,
+    but are published (and held) at another path, so their Beginner path is just Flawed.
+  - `/Intermediate/XIntermediate` and `/Expert/XExpert` hold the card at `/X` when that path is
+    published with the same name and type. Every other same-named path is its own card.
+- Equipped counts the read did not establish are counted (`equipped_unknown`), never read as 0;
+  the view never says every equipped mod is maxed while any row is unjudged.
+- Arcanes: `ready` (enough copies, not yet fused to max) is kept apart from `maxed`.
+  - Rivens, Focus Ways and codex-hidden entries are not listed.
+- `app-core::mods_view`: reads holdings and `currencies.{endo, credits}` from F3's newest
+  `SyncView`, never from `tennoscope.sqlite3`. It says `available: false` without a catalog or a
+  sync.
+- `app/src/ModsView.tsx` and `mods.ts`: one-sentence lead, Missing / To rank up / Arcanes, and the
+  tab's row cut. Rendered and inspected with F7's styles in planner-integration.
+- Copies worth selling stay TennoScope's Collection filters (spec: already done).
+
+### Checks
+
+fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm check`
+(270 tests): all pass.
+
+### Parity with plan.py on the eyes DB copy
+
+- Missing: 949 cards against plan.py's 940. plan.py dedupes by display name; the 9 extra are
+  same-named cards at unrelated paths (Health Conversion's Tau path, Adaptation, Pressure Point's
+  heavy-kill path, and Intermediate/Expert paths of Reflex Coil, Rifle Aptitude and Sure Shot
+  whose file names don't match the plain path).
+- Augments: 139 against plan.py's 140. Ambush is a sentinel precept that plan.py tags only
+  through a name match; the spec asks for Warframe augments.
+- Price order and arcane copy counts are identical.
+- Upgrades: 128 rows, 787,140 Endo, 5 rows with an unknown max rank (the plain R5 Maglev and
+  Quick Thinking rows store none). plan.py has no equivalent.
+
+### Wiring (branch `feat/planner-f12-wiring`, on integration 0c1671a)
+
+- `PlannerView.mods` is computed from `AppCore::plan_inputs()` only: the stored sync and F1's
+  `ItemGraph` (`catalog_from_graph`, one `ModFacts::from_catalog` rule shared with the WFCD
+  reader). Prices for missing cards come from TennoScope's daily table, which `plan_inputs()`
+  carries only for relic rewards.
+- The Planner tab has a Mods view; its button counts the augments missing for held Warframes.
+- Access modes: like the rest of the tab, the view shows in every mode and plans from the stored
+  sync. Below Full no new sync is written and nothing reads the game; every figure is dated to its
+  sync (`observed_at`), and the tab says it plans from the saved snapshot. The reviewer agreed no
+  hard Full-only gate is needed. Tested with and without a stored sync, and after a downgrade
+  (`crates/app-core/tests/mods_section.rs`).
+
+### Open
+
+- F6's per-card summaries through `source_planner::facts_from_graph`, which is on F6's branch at
+  c1aed33 and not in integration 0c1671a. Until it lands `summary` is `None` and shows "–";
+  with it, a card with no route will say so from F6's `no_source`.

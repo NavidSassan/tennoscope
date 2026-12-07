@@ -6,7 +6,8 @@
 
 use std::collections::BTreeMap;
 
-use mods_planner::{ModCatalog, ModsInput, ModsView, plan};
+use item_graph::ItemGraph;
+use mods_planner::{CatalogFields, ModCatalog, ModFacts, ModsInput, ModsView, plan};
 use planner_state::SyncView;
 use warframe_acquisition::PriceTable;
 use warframe_domain::{CatalogItem, InventoryEntry, ItemId};
@@ -46,11 +47,30 @@ pub fn mods_view(
                 .collect()
         })
         .unwrap_or_default();
-    plan(&ModsInput {
+    let mut view = plan(&ModsInput {
         catalog,
         holdings: &holdings,
         prices: &prices,
         endo: sync.account.currencies.endo,
         credits: sync.account.currencies.credits,
-    })
+    });
+    view.observed_at = Some(sync.info.observed_at);
+    view
+}
+
+/// F1's mods and arcanes as cards. The graph keeps WFCD's paths as they are; the card rules
+/// (Flawed copies, Intermediate and Expert paths, rivens) are `ModCatalog`'s.
+pub fn catalog_from_graph(graph: &ItemGraph) -> ModCatalog {
+    ModCatalog::new(graph.items().filter_map(|item| {
+        ModFacts::from_catalog(CatalogFields {
+            path: item.path.clone(),
+            name: item.name.clone(),
+            category: &item.category,
+            item_type: item.item_type.clone(),
+            rarity: item.rarity.as_deref(),
+            max_rank: item.max_rank,
+            excluded_from_codex: item.exclude_from_codex.unwrap_or(false),
+            tradable: item.tradable.unwrap_or(false),
+        })
+    }))
 }

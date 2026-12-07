@@ -77,7 +77,8 @@ fn core_on(
         },
         ..AccountRecord::default()
     };
-    core.record_planner_sync(
+    record(
+        &mut core,
         &SnapshotMeta::fake("synced").expect("meta"),
         &InventorySnapshot::coherent(entries).expect("coherent"),
         &account,
@@ -214,8 +215,7 @@ fn the_eyes_db_gets_a_goal_specific_feed_that_counts_down_offline() {
     let mut core = AppCore::in_memory().expect("core");
     core.open_planner(dir.path()).expect("planner");
     let (meta, snapshot) = eyes_sync(&eyes.join("tennoscope-copy.sqlite3"));
-    core.record_planner_sync(&meta, &snapshot, &AccountRecord::default())
-        .expect("recorded");
+    record(&mut core, &meta, &snapshot, &AccountRecord::default()).expect("recorded");
     let catalog = std::fs::read(eyes.join("catalog-generation.json")).expect("catalog");
     let relics = std::fs::read(eyes.join("relic-generation.json")).expect("relics");
     core.set_item_graph(Arc::new(
@@ -355,4 +355,23 @@ fn eyes_sync(db: &Path) -> (SnapshotMeta, InventorySnapshot) {
         meta,
         InventorySnapshot::coherent(entries).expect("coherent"),
     )
+}
+
+/// Stores a sync with a chosen account record in the planner file, the row F7's spine writes
+/// after TennoScope's commit, so a test controls the account fields directly.
+fn record(
+    core: &mut AppCore,
+    meta: &SnapshotMeta,
+    inventory: &InventorySnapshot,
+    account: &app_core::planner_state::AccountRecord,
+) -> Result<app_core::planner_state::Recorded, app_core::planner_state::PlannerError> {
+    core.planner_mut()
+        .expect("planner file")
+        .record_sync(&app_core::planner_state::SyncRecord {
+            sync_id: app_core::planner_state::SyncId::fresh(),
+            audit_rowid: None,
+            meta,
+            inventory,
+            account,
+        })
 }

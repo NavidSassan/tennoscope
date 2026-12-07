@@ -10,6 +10,7 @@ const unavailableTitle: Record<PlanUnavailable, string> = {
   no_planner_file: 'The planner file is not open',
   no_sync: 'No inventory synced into the planner yet',
   no_graph: 'Item data is still loading',
+  planner_unreadable: 'The planner file could not be read',
 }
 
 /** What the live worldstate offers for the goal right now (F8). Expiries are absolute, so the

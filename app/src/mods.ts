@@ -47,6 +47,8 @@ export interface ModsView {
   equipped_unknown: number
   endo: number | null
   credits: number | null
+  /** Unix seconds of the stored sync every figure comes from. */
+  observed_at: number | null
   arcanes: ArcaneProgress[]
 }
 
@@ -71,7 +73,7 @@ export function modsLead(view: ModsView): string {
   }
   const ready = view.arcanes.filter(arcane => arcane.state === 'ready').length
   if (ready) parts.push(`${count(ready, 'arcane')} ready to fuse to max rank`)
-  if (view.upgrades.length) parts.push(`${count(view.upgrades.length, 'equipped mod')} below max rank (${number(view.upgrade_total.endo)} Endo)`)
+  if (view.upgrades.length) parts.push(`${count(view.upgrades.length, 'equipped mod')} below max rank (${upgradeCost(view)})`)
   const short = view.arcanes.filter(arcane => arcane.state === 'short').length
   if (short) parts.push(`${count(short, 'arcane')} short of max rank`)
   return `${parts.join('; ')}.`
@@ -81,8 +83,23 @@ export function modsLead(view: ModsView): string {
 export function upgradeGaps(view: ModsView): string | null {
   const gaps: string[] = []
   if (view.upgrades_unknown) gaps.push(`${count(view.upgrades_unknown, 'equipped mod')} with an unknown max rank`)
-  if (view.equipped_unknown) gaps.push(`${count(view.equipped_unknown, 'mod')} below max rank whose equipped count is unknown`)
+  if (view.equipped_unknown) gaps.push(`${count(view.equipped_unknown, 'mod')} whose equipped count is unknown`)
   return gaps.length ? gaps.join(' · ') : null
+}
+
+/** The Endo to finish the list, as a known subtotal when some costs are unknown: never "0 Endo"
+ * for a list whose every cost is unknown. */
+export function upgradeCost(view: ModsView): string {
+  const priced = view.upgrades.length - view.upgrades_unpriced
+  if (priced === 0) return 'cost unknown'
+  const endo = `${number(view.upgrade_total.endo)} Endo`
+  return view.upgrades_unpriced ? `${endo} for ${priced} of them, the rest unknown` : endo
+}
+
+/** "6 Dec 2026": the sync the figures come from. Held values are that sync's, not live. */
+export function syncLabel(observedAt: number | null): string {
+  if (observedAt === null) return 'the last sync'
+  return `the sync of ${new Date(observedAt * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`
 }
 
 export const fusionLabel = (cost: FusionCost | null) => cost ? `${number(cost.endo)} Endo · ${number(cost.credits)} credits` : 'cost unknown'

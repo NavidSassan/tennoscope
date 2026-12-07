@@ -17,7 +17,7 @@ use std::{
 use serde::Serialize;
 use warframe_domain::{Category, InventoryEntry};
 
-pub use catalog::{Card, CardKind, ModCatalog, ModFacts, catalog_path};
+pub use catalog::{Card, CardKind, CatalogFields, ModCatalog, ModFacts, catalog_path};
 pub use fusion::{FusionCost, Rarity, arcane_copies, arcane_rank_from};
 
 pub struct ModsInput<'a> {
@@ -51,6 +51,9 @@ pub struct ModsView {
     pub equipped_unknown: u32,
     pub endo: Option<u64>,
     pub credits: Option<u64>,
+    /// Unix seconds of the sync every figure here comes from, set by the caller that read it.
+    /// Below Full mode no new sync is written, so this is how old the plan is.
+    pub observed_at: Option<i64>,
     /// Every arcane held: short of max rank first, closest first; then spare copies; then maxed.
     pub arcanes: Vec<ArcaneProgress>,
 }
@@ -141,6 +144,7 @@ pub fn plan(input: &ModsInput<'_>) -> ModsView {
         equipped_unknown,
         endo: input.endo,
         credits: input.credits,
+        observed_at: None,
         arcanes: arcanes(input),
     }
 }

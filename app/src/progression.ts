@@ -92,6 +92,7 @@ export type Progression = {
 export type MasteryReport =
   | { state: 'needs_full' }
   | { state: 'no_planner_file' }
+  | { state: 'planner_unreadable' }
   | { state: 'no_sync' }
   | { state: 'no_graph' }
   | { state: 'ready'; observed_at: number; report: Progression }
