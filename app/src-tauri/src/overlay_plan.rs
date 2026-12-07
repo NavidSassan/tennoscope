@@ -82,10 +82,12 @@ impl PlannerPlans {
         let runtime = self.shared.lock().ok()?;
         let inputs = runtime.core.plan_inputs().ok()?;
         let synced = inputs.sync.info.observed_at as f64;
+        // The picker, the best reward and the next relic follow the whole goal list (F17).
+        let steering = inputs.steering();
         let plan = plan_from(&PlannerInput {
             relics: &inputs.relics,
-            plan: &inputs.relic_plan,
-            wants: &inputs.wants,
+            plan: &steering.plan,
+            wants: &steering.wants,
             prices: &inputs.prices,
             synced: Some(synced),
             sets: &inputs.sets.sets,

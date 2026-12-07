@@ -382,6 +382,80 @@ fn goal_next_of_type_takes_the_first_item_of_that_kind_in_f4_order() {
 /// R1: vaulted, its rare is a (V) part; every step gains 0.0008 per trace.
 /// R2: unvaulted uncommon; per trace from Intact: Exceptional 0.0008, Flawless 0.0012,
 /// Radiant 0.0009; Flawless→Radiant 0.0006. R3: a needed common, which refining only lowers.
+/// F17's list in one weighting: a pinned target comes before the completion fallback however
+/// small its chance, and a part both goals name counts once, for the first.
+#[test]
+fn a_goal_list_ranks_for_the_first_goal_before_the_next() {
+    // Lith A1: the pinned Helm as its rare (2 %) and nothing else needed.
+    // Lith B1: two fallback parts as commons (50.66 %) and no pinned part.
+    // Lith C1: the pinned Helm as its rare, plus one fallback common.
+    let a = relic6("Lith A1", false, "NobodyA", "NobodyB", "Helm");
+    let b = relic6("Lith B1", false, "Gun", "NobodyC", "NobodyD");
+    let b = Relic {
+        rewards: {
+            let mut rewards = b.rewards.clone();
+            rewards[1].path = Some(bp("Blade"));
+            rewards
+        },
+        ..b
+    };
+    let c = relic6("Lith C1", false, "Gun", "NobodyE", "Helm");
+    let relics = vec![a.clone(), b.clone(), c.clone()];
+    let needs = vec![
+        item("Frame", "Warframe", false, &["Helm"]),
+        item("Gun", "Primary", false, &["Gun"]),
+        item("Blade", "Melee", false, &["Blade"]),
+    ];
+    let one = |goal: &Goal| Wants::new(&needs, goal, Scoring::Chance, &Prices::new(), &relics);
+    let target = Goal::Target("/Lotus/Items/Frame".to_owned());
+    let stock = held(&[(&a, [1, 0, 0, 0]), (&b, [1, 0, 0, 0]), (&c, [1, 0, 0, 0])]);
+
+    // Completion alone: the two commons win, as F5 always ranked.
+    let alone = plan(
+        &relics,
+        &one(&Goal::Completion),
+        &stock,
+        Some(0),
+        &Prices::new(),
+    );
+    let names = |p: &relic_planner::RelicPlan| -> Vec<String> {
+        p.ranked.iter().map(|r| r.name.clone()).collect()
+    };
+    assert_eq!(names(&alone), ["Lith B1", "Lith C1", "Lith A1"]);
+
+    // The list [Frame, completion]: any chance at the Helm outranks every fallback part, and
+    // between two relics with the same Helm chance the fallback part decides.
+    let list = Wants::in_priority(vec![one(&target), one(&Goal::Completion)]);
+    let listed = plan(&relics, &list, &stock, Some(0), &Prices::new());
+    assert_eq!(names(&listed), ["Lith C1", "Lith A1", "Lith B1"]);
+
+    // What a relic is worth to the player is still its chance of any part on the list.
+    let c_ranked = &listed.ranked[0];
+    assert!(close(c_ranked.chance[0], 0.2733), "{:?}", c_ranked.chance);
+    let b_ranked = &listed.ranked[2];
+    assert!(close(b_ranked.chance[0], 0.5066), "{:?}", b_ranked.chance);
+
+    // Every goal's parts are needs, items are listed once in list order, and the last-part
+    // flag of either goal survives.
+    for part in ["Helm", "Gun", "Blade"] {
+        assert!(list.weight(&bp(part)).is_some(), "{part}");
+        assert!(list.is_last(&bp(part)), "{part}");
+    }
+    assert!(list.weight(&bp("Helm")).unwrap() > 1000.0 * list.weight(&bp("Gun")).unwrap());
+    assert_eq!(
+        list.items().collect::<Vec<_>>(),
+        [
+            "/Lotus/Items/Frame",
+            "/Lotus/Items/Gun",
+            "/Lotus/Items/Blade"
+        ]
+    );
+
+    // A list of one goal is that goal's own weighting, unscaled.
+    let single = Wants::in_priority(vec![one(&Goal::Completion)]);
+    assert_eq!(single.weight(&bp("Helm")), Some(1.0));
+}
+
 fn trace_fixture() -> (Vec<Relic>, Vec<NeededItem>) {
     let r1 = relic6("Axi R1", true, "X1", "X2", "Vaulted");
     let r2 = relic6("Axi R2", false, "Y1", "Open", "Y2");

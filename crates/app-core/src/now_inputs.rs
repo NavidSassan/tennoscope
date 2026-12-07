@@ -27,7 +27,10 @@ pub struct NowInputs {
 
 pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
     let graph = &inputs.graph;
-    let mut needs: Vec<Need> = inputs
+    // The whole goal list when it is one (F17), F5's single goal otherwise.
+    let steering = inputs.steering();
+    let listed = matches!(steering.wants, std::borrow::Cow::Owned(_));
+    let mut needs: Vec<Need> = steering
         .wants
         .iter()
         .map(|(path, weight)| {
@@ -64,7 +67,7 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
 
     // What the goal's builds still lack, summed over its items with the stock subtracted once:
     // an invasion paying Fieldron is only news when Fieldron is short.
-    let in_goal: BTreeSet<&str> = inputs.wants.items().collect();
+    let in_goal: BTreeSet<&str> = steering.wants.items().collect();
     let mut resources: BTreeMap<&str, (&str, u64)> = BTreeMap::new();
     for set in &inputs.sets.sets {
         if !in_goal.contains(set.path.as_str()) {
@@ -91,6 +94,8 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
     // so the item is the need. They belong to completion, or to a goal that names one.
     for path in inputs.sets.whole_items() {
         let wanted = match inputs.goals.first().map(|entry| &entry.goal) {
+            // A list always ends in the completion fallback, which wants them.
+            _ if listed => true,
             None | Some(Goal::Completion | Goal::MaxValue) => true,
             Some(Goal::Target { item }) => item.as_str() == path,
             Some(Goal::NextOfType { .. }) => false,
@@ -100,8 +105,8 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
         }
     }
 
-    let relics = inputs
-        .relic_plan
+    let relics = steering
+        .plan
         .ranked
         .iter()
         .map(|ranked| {

@@ -2002,8 +2002,8 @@ the code afterwards; the others are the audit's and still to verify.
   - ✔ F6/F13 live market (orders fixed below; riven auctions still open): `MarketQuoteCache`
     is only loaded; nothing fetches orders or riven auctions. `routes` passes `live_total: BTreeMap::new()` and `stock: &[]`, so no live
     order and no Baro or Varzia stock reaches a route.
-  - F9/F8: the overlay's picker, best reward and next relic, and the fissure ranking, use F5's
-    single-goal plan even when a G4 or G5 wishlist is active.
+  - ✔ F9/F8 (G5 fixed below; G4 still open): the overlay's picker, best reward and next relic,
+    and the fissure ranking, use F5's single-goal plan even when a G4 or G5 wishlist is active.
   - F9: the reactant row is the fixed text "10 reactant", not a count.
   - ✔ F14: a vendor offer whose affordability is unknown was listed under "Buy now"
     (fixed here: it has its own list, "On sale, balance not known"); the checklist is passed
@@ -2073,3 +2073,23 @@ the code afterwards; the others are the audit's and still to verify.
 - **Open:** riven auctions and the riven catalog are still never fetched. The Mods view's Where
   column gets no live price (its cards are not in the asked set). `buy_verdict` still has no
   caller, so nothing yet says "buy this instead of farming".
+
+## F17/F9/F8: the overlay and the now feed follow the goal list (2026-12-07, local)
+
+- The audit's finding, confirmed in the code: `plan_inputs` planned for `goals.first()`, and F3
+  appends a new goal after the default completion goal, so a pinned target steered neither the
+  overlay's cards nor the fissure ranking. Only the Planner tab's wishlist section saw it.
+- `relic_planner::Wants::in_priority` folds a goal list into one weighting: a part belongs to
+  the first goal naming it (as `wishlist::rank`), and each goal's weights sit a factor of 10^6
+  above the next goal's, so the score orders by the first goal, then the next. A relic's
+  `chance` stays the chance of any part on the list.
+- `PlanInputs::steering` resolves the list as the tab does (`wishlist::resolve`: finished
+  targets dropped, completion last) and returns that weighting with its relic plan, or F5's own
+  when one goal is open. `now_inputs` and the overlay worker (`overlay_plan.rs`) read it.
+- Tests: `relic-planner/tests/plan.rs` (a 2 % chance at the pinned part outranks 50.66 % of
+  fallback parts; equal pinned chance is decided by the fallback; one goal is unscaled) and
+  `app-core/tests/now_inputs.rs` on the fixture graph (Axi A5 before Lith Q3 for completion;
+  Lith Q3 first once Bronco Prime is pinned; both still listed).
+- **Open:** a max-value goal (G4) on the list steers neither the overlay nor the feed; the
+  completion fallback stands in. The Planner tab's Refining and Farm sections still plan for the
+  first stored goal.
