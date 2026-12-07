@@ -2592,6 +2592,14 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            // `--background` starts without mapping the main window: a tiling compositor would
+            // otherwise tile it onto the game's workspace and push the game's window aside.
+            // Starting the app again (single instance, above) shows it.
+            if !std::env::args().any(|arg| arg == "--background")
+                && let Some(window) = app.get_webview_window("main")
+            {
+                let _ = window.show();
+            }
             // The file target keeps debug traces in dev builds and trims to Info in stable
             // releases: per-OCR-attempt debug lines land every 200 ms, and with only 5 MiB
             // per rotated file a stable session of hours would otherwise keep just the last
