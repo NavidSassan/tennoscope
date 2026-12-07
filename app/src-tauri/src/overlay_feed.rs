@@ -332,9 +332,12 @@ mod tests {
     }
 
     /// Steps until the bootstrap finished; returns the first live feed.
+    /// Steps until the restore is done. The clock stands still meanwhile: how many polls a
+    /// restore takes depends on the machine (each poll parses for a few milliseconds of real
+    /// time), so a clock that moved per poll would run the reward hold out on a busy one.
     fn attach(worker: &mut Worker, log: &Path, now: f64) -> Feed {
-        for i in 0..50 {
-            if let Some(feed) = worker.step(Some((1, log)), None, now + f64::from(i)) {
+        for _ in 0..500 {
+            if let Some(feed) = worker.step(Some((1, log)), None, now) {
                 return feed;
             }
         }
