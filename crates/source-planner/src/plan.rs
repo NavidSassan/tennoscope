@@ -10,9 +10,9 @@ use crate::{Availability, Chances, Source};
 
 const DUCATS: &str = "/Lotus/Types/Items/MiscItems/PrimeBucks";
 const AYA: &str = "/Lotus/Types/Items/MiscItems/SchismKey";
-/// Regal Aya is an account counter (`PrimeTokens`), not an inventory row; this stands for it
-/// until F8's `Currency` enum replaces the string on the rebase.
-const REGAL_AYA: &str = "/Lotus/Types/Items/MiscItems/PrimeTokens";
+/// Regal Aya is an account counter (`PrimeTokens`), not an inventory row; this path stands for
+/// it in [`StockOffer::currency`] and in a vendor route.
+pub const REGAL_AYA: &str = "/Lotus/Types/Items/MiscItems/PrimeTokens";
 
 /// Everything one planning pass reads.
 #[derive(Clone, Copy, Debug)]
