@@ -43,6 +43,27 @@ struct SlotInner {
     catalog: Option<Arc<CatalogIndex>>,
 }
 
+/// The game process the monitor confirmed and the EE.log path it resolved for that process, set
+/// together on every poll. `None`: no game. `Some((pid, None))`: a game whose log isn't known.
+/// Never a path from an earlier process.
+#[derive(Clone, Default)]
+pub struct GameLogSlot(Arc<Mutex<Option<GameLog>>>);
+
+/// A game process's pid and the EE.log path resolved for it.
+pub type GameLog = (u32, Option<PathBuf>);
+
+impl GameLogSlot {
+    pub fn set(&self, game: Option<GameLog>) {
+        if let Ok(mut slot) = self.0.lock() {
+            *slot = game;
+        }
+    }
+
+    fn get(&self) -> Option<GameLog> {
+        self.0.lock().ok().and_then(|slot| slot.clone())
+    }
+}
+
 /// The reward card names TennoScope's reward recognition published, for O2. The worker resolves
 /// them to catalog paths, off the monitor's thread.
 #[derive(Clone, Default)]
@@ -134,7 +155,8 @@ fn relic_names(plan: &Plan) -> RelicNameFn {
 struct Worker {
     plans: PlanSource,
     director: Director,
-    follower: Option<Follower>,
+    /// The log followed, with the process it belongs to.
+    follower: Option<(u32, Follower)>,
     names: RelicNameFn,
 }
 
@@ -154,11 +176,11 @@ impl Worker {
         }
     }
 
-    /// One poll. `log`: the running game's EE.log, `None` when no game runs. Returns the feed to
-    /// write, or `None` when nothing is live (the file must go).
+    /// One poll. `game`: the running game's pid and its own EE.log (see [`GameLogSlot`]).
+    /// Returns the feed to write, or `None` when nothing is live (the file must go).
     fn step(
         &mut self,
-        log: Option<&Path>,
+        game: Option<(u32, &Path)>,
         rewards: Option<Vec<RewardCard>>,
         now: f64,
     ) -> Option<Feed> {
@@ -168,22 +190,30 @@ impl Worker {
                 None => self.director.clear_plan(),
             }
             self.names = relic_names(self.director.plan());
-            if let Some(follower) = &mut self.follower {
+            if let Some((_, follower)) = &mut self.follower {
                 follower.set_relic_names(Some(Arc::clone(&self.names)));
             }
         }
-        let Some(log) = log else {
+        let Some((pid, log)) = game else {
             self.detach();
             return None;
         };
-        if self.follower.as_ref().is_some_and(|f| f.path() != log) {
+        if self
+            .follower
+            .as_ref()
+            .is_some_and(|(at, f)| *at != pid || f.path() != log)
+        {
             self.detach(); // another game process, another log
         }
+        // After any detach, and kept through the bootstrap: recognition publishes once per screen.
+        if let Some(cards) = rewards {
+            self.director.set_reward_cards(cards, now);
+        }
         let names = &self.names;
-        let follower = self.follower.get_or_insert_with(|| {
+        let (_, follower) = self.follower.get_or_insert_with(|| {
             let mut f = Follower::new(log);
             f.set_relic_names(Some(Arc::clone(names)));
-            f
+            (pid, f)
         });
         let (status, events) = follower.poll();
         match status {
@@ -199,9 +229,6 @@ impl Worker {
         for event in &events {
             self.director.on_event(event, follower.state(), now);
         }
-        if let Some(cards) = rewards {
-            self.director.set_reward_cards(cards);
-        }
         let card = self.director.card(follower.state(), now);
         Some(Feed::new(follower.state(), card.as_ref(), now))
     }
@@ -215,24 +242,23 @@ impl Worker {
 }
 
 /// The worker body. Returns when the monitor generation ends.
-pub fn run(shared: SharedRuntime, generation: MonitorGeneration, rewards: RewardCardSlot) {
+pub fn run(
+    shared: SharedRuntime,
+    generation: MonitorGeneration,
+    game: GameLogSlot,
+    rewards: RewardCardSlot,
+) {
     let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) else {
         return;
     };
     let mut writer = FeedWriter::new(app_data.join(FEED_FILE), HEARTBEAT_S);
     let mut worker = Worker::new(app_data.join(PLAN_FILE));
     while generation.is_current() {
-        // The monitor resolves the game's EE.log path; reading it takes the lock for a clone. The
-        // path outlives the game, so it counts only while the game runs.
-        let log = shared.lock().ok().and_then(|runtime| {
-            runtime
-                .game_running
-                .then(|| runtime.last_ee_log_path.clone())
-                .flatten()
-        });
-        // Taken every poll, so names from an earlier session never reach the next one.
-        let cards = rewards.take();
-        let result = match worker.step(log.as_deref(), cards, unix_now()) {
+        let game = game.get();
+        let log = game
+            .as_ref()
+            .and_then(|(pid, path)| Some((*pid, path.as_deref()?)));
+        let result = match worker.step(log, rewards.take(), unix_now()) {
             Some(feed) => writer.write(feed).map(drop),
             None => writer.clear(),
         };
@@ -269,7 +295,7 @@ mod tests {
     /// Steps until the bootstrap finished; returns the first live feed.
     fn attach(worker: &mut Worker, log: &Path, now: f64) -> Feed {
         for i in 0..50 {
-            if let Some(feed) = worker.step(Some(log), None, now + f64::from(i)) {
+            if let Some(feed) = worker.step(Some((1, log)), None, now + f64::from(i)) {
                 return feed;
             }
         }
@@ -295,8 +321,8 @@ mod tests {
 
         // The log is unlinked while the game runs: nothing live.
         fs::remove_file(&log).unwrap();
-        assert_eq!(worker.step(Some(&log), None, 1300.0), None);
-        assert_eq!(worker.step(Some(&log), None, 1301.0), None);
+        assert_eq!(worker.step(Some((1, &log)), None, 1300.0), None);
+        assert_eq!(worker.step(Some((1, &log)), None, 1301.0), None);
 
         // A new process with another log: the old session's context doesn't carry over.
         let other = dir.path().join("EE2.log");
@@ -304,6 +330,46 @@ mod tests {
         let feed = attach(&mut worker, &other, 1400.0);
         assert_ne!(feed.context, Context::RewardScreen);
         assert!(feed.card.is_none());
+    }
+
+    /// Recognition publishes once per screen, possibly while a big log is still being read: the
+    /// publication survives the bootstrap and the first live feed carries the TAKE card.
+    #[test]
+    fn a_reward_publication_survives_the_bootstrap() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(
+            dir.path().join(PLAN_FILE),
+            include_str!("../../../crates/overlay-contexts/tests/fixtures/summary_overlay.json"),
+        )
+        .unwrap();
+        let log = dir.path().join("EE.log");
+        let mut text = String::new();
+        while text.len() < 5 << 20 {
+            text.push_str("0.001 Sys [Info]: noise before the session\r\n");
+        }
+        text.push_str(&reward_screen_log());
+        fs::write(&log, text).unwrap();
+        let mut worker = Worker::new(dir.path().join(PLAN_FILE));
+        let cards = vec![RewardCard::resolved(
+            "Kronen Prime Blade",
+            vec!["/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade".to_owned()],
+        )];
+        assert_eq!(worker.step(Some((1, &log)), Some(cards), 1000.0), None);
+        let feed = attach(&mut worker, &log, 1001.0);
+        assert_eq!(feed.context, Context::RewardScreen);
+        let card = feed.card.expect("the TAKE card");
+        assert!(card.rows[0].text.contains("Kronen Prime Blade"), "{card:?}");
+        // Another process: the publication is gone with its session.
+        let other = dir.path().join("EE2.log");
+        fs::write(&other, reward_screen_log()).unwrap();
+        let mut feed = None;
+        for i in 0..50 {
+            feed = worker.step(Some((2, &other)), None, 1100.0 + f64::from(i));
+            if feed.is_some() {
+                break;
+            }
+        }
+        assert!(feed.unwrap().card.is_none());
     }
 
     #[test]

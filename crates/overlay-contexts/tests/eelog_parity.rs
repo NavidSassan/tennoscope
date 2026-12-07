@@ -104,6 +104,18 @@ fn host_dojo_locations_and_contexts() {
 }
 
 #[test]
+fn a_dojo_level_named_by_an_id_is_still_the_dojo() {
+    // The fixture's scrubbed LEVELHASH stands for a real hash: 32 hex characters.
+    let real = HOST_DOJO.replace("LEVELHASH", "0123456789abcdef0123456789abcdef");
+    let (events, ctx) = replay(&real);
+    let (expected, _) = replay(HOST_DOJO);
+    assert_eq!(contexts(&events), contexts(&expected));
+    let dump =
+        serde_json::to_string(&events).unwrap() + &serde_json::to_string(ctx.state()).unwrap();
+    assert!(!dump.contains("0123456789abcdef"), "{dump}");
+}
+
+#[test]
 fn host_dojo_role_and_squad_counts() {
     let (events, ctx) = replay(HOST_DOJO);
     let first_role = events.iter().find_map(|e| match e.kind {

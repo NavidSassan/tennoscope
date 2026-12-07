@@ -35,6 +35,9 @@ pub const MISSION_SHOW: f64 = 10.0;
 pub const NEXT_SHOW: f64 = 12.0;
 /// The planner's snapshot counts as fresh this long after the DB went quiet.
 pub const SYNC_QUIET: f64 = 20.0;
+/// Reward card names published while no reward screen shows are kept this long: recognition can
+/// publish before the log's screen-open line is read. The game's reward screen lasts 15 s.
+pub const REWARD_CARDS_HOLD: f64 = 20.0;
 /// A squad countdown digit counts as live this long (the load follows ~1.2 s after "1").
 pub const COUNTDOWN_HOLD: f64 = 7.0;
 
@@ -62,8 +65,9 @@ pub struct Plan {
     pub parts: BTreeMap<String, PartInfo>,
     pub void_traces: Option<u32>,
     pub traces_to_radiant: Option<u32>,
-    /// F8's ranked entries. Preferred over `today` for the NOW line.
-    pub now: Vec<NowLine>,
+    /// F8's ranked entries. When given (even empty), they are the NOW line; `today` is only for
+    /// a plan that has no `now` at all (the Python planner's).
+    pub now: Option<Vec<NowLine>>,
     /// Pre-formatted world-state lines (the Python planner's `today`).
     pub today: Vec<String>,
     pub ready_now: Vec<String>,
@@ -525,6 +529,8 @@ pub struct Director {
     mission_panel_due: bool,
     next: Option<NextView>,
     reward_cards: Vec<RewardCard>,
+    /// When the reward cards were published.
+    reward_cards_at: Option<f64>,
 }
 
 impl Director {
@@ -563,8 +569,30 @@ impl Director {
     }
 
     /// The reward cards on screen, from TennoScope's reward recognition (O2).
-    pub fn set_reward_cards(&mut self, cards: Vec<RewardCard>) {
+    ///
+    /// One publication per screen: it stays through the follower's bootstrap and until the screen
+    /// closes (or the session resets), and is dropped if no screen shows within
+    /// [`REWARD_CARDS_HOLD`], so it never reaches the next round.
+    pub fn set_reward_cards(&mut self, cards: Vec<RewardCard>, now: f64) {
         self.reward_cards = cards;
+        self.reward_cards_at = Some(now);
+    }
+
+    fn clear_reward_cards(&mut self) {
+        self.reward_cards.clear();
+        self.reward_cards_at = None;
+    }
+
+    /// Drop a publication older than the hold unless its screen is showing.
+    fn expire_reward_cards(&mut self, st: &State, now: f64) {
+        let on_screen = st.context() == Context::RewardScreen;
+        if !on_screen
+            && self
+                .reward_cards_at
+                .is_some_and(|at| now - at > REWARD_CARDS_HOLD)
+        {
+            self.clear_reward_cards();
+        }
     }
 
     /// Does the plan reflect the inventory written after the sync at `sync_at`?
@@ -599,6 +627,10 @@ impl Director {
         self.picker_at = st.picker.as_ref().map(|_| now);
         self.loading_at = (st.location == Location::Loading).then_some(now);
         self.countdown_at = None;
+        if st.context() != Context::RewardScreen {
+            // Its screen closed while the log was read silently.
+            self.clear_reward_cards();
+        }
     }
 
     /// The game started a new log: everything but the relic uses starts over.
@@ -674,7 +706,8 @@ impl Director {
             EventKind::MissionEnd { .. } => self.equip_view = None,
             EventKind::RewardScreenOpen => {
                 self.equip_view = None;
-                self.reward_cards.clear();
+                // A publication can come before this line is read: only an old one goes.
+                self.expire_reward_cards(st, now);
                 // The relic the mission panel showed is spent.
                 if self
                     .timed
@@ -685,7 +718,7 @@ impl Director {
                 }
             }
             EventKind::RewardScreenClose { .. } => {
-                self.reward_cards.clear();
+                self.clear_reward_cards();
                 // O3: the next relic for this fissure, until the picker or a load takes over.
                 let (era, _) = fissure_era(st);
                 self.next = Some(NextView {
@@ -775,6 +808,7 @@ impl Director {
 
     /// The one card to show now, or none.
     pub fn card(&mut self, st: &State, now: f64) -> Option<Card> {
+        self.expire_reward_cards(st, now);
         let ctx = st.context();
         if st.input_filter.as_deref() == Some(CINEMATIC) || ctx == Context::EndOfMission {
             return None;
@@ -1337,6 +1371,7 @@ impl Director {
             .plan
             .now
             .iter()
+            .flatten()
             // F8 leaves `short` empty for entries never meant for the overlay (Regal Aya sales).
             .filter(|e| !e.short.is_empty() && e.expires.is_none_or(|x| (x as f64) > now))
             .take(n)
@@ -1345,7 +1380,7 @@ impl Director {
                 None => e.short.clone(),
             })
             .collect();
-        let lines = if self.plan.now.is_empty() {
+        let lines = if self.plan.now.is_none() {
             self.plan.today.iter().take(n).cloned().collect()
         } else {
             live

@@ -187,29 +187,38 @@ XWayland window (live result on Hyprland 0.49.0; review-notes amendment 6).
     the IP and every 24-hex account/clan id are never captured (the regexes have no group for
     them). Mission blocks are parsed field by field as their lines arrive, never stored raw; any
     value holding a 24-hex id (or over 256 characters) is dropped, fallbacks included (the dojo's
-    clan-id location becomes "dojo"). No raw log line is kept. Pick detection (own reward, vote
+    clan-id location becomes "dojo"). Level paths are cut before their first id-named segment
+    and classified by the kept prefix, so a dojo level named by its hash is still the dojo.
+    Nested block tables keep only "is this the root's missionReward", never their keys. No raw log line is kept. Pick detection (own reward, vote
     ids: F15) is not ported.
   - `follower`: port of `EELogFollower` (silent bootstrap, head+bridge+tail for big logs,
-    rotation by file identity or shrink, partial lines). Every poll reads at most 4 MiB, bootstrap
-    and backlog included: the bootstrap is staged over polls (head, one backward scan of the
+    rotation by file identity or a shrink below the largest size seen, in every phase, partial
+    lines). Every poll reads at most 4 MiB and parses for about 5 ms (64 KiB slices, at least
+    one per poll), bootstrap and backlog included: the bootstrap is staged over polls (head, one backward scan of the
     middle for all marker kinds, the markers' lines in small slices, then the tail). Measured on a
-    64 MiB log: 17 polls, 64 MiB + 282 bytes read in total, at most 25 ms per poll (release).
+    64 MiB log: 17 polls, 64 MiB + 282 bytes read in total. On 56 concatenated client fixtures
+    (6.8 MB, markers all through; release, thread CPU at 4 ms clock ticks): 16–18 polls, at most
+    8–12 ms CPU per poll, about 90 ms in total, 0 ms per idle poll.
   - `cards`: port of `Director` (picker with Omnia = any era and Requiem only, equipped relic's
     rewards, loading, in-mission panel with the reactant line, Orbiter, Foundry, used-relic
     counter until the plan reflects the sync), plus **O2** (`best_reward`: needed > last part of a
     set > platinum > ducats, joined on catalog paths and their `…Component`/`…Blueprint` sibling,
-    never on display names; a name the catalog knows as two parts stays unknown) and **O3**
+    never on display names; a name the catalog knows as two parts stays unknown; one
+    publication per screen, kept through the bootstrap, dropped at the close, on reset or
+    20 s after publishing without its screen) and **O3**
     (next relic for the fissure's era after a reward screen, 12 s, until a picker or a load takes over). With no plan loaded the cards say the needs are
     unknown instead of "nothing you need". The Foundry card ends when the Foundry closes. The
     Orbiter NOW line counts F8 entries down locally in F8's `orbiter_line` format (F8's `Entry`
-    JSON loads as is); the planner's `today` lines show only when no F8 entries were given, so
-    expired entries show nothing.
+    JSON loads as is); the planner's `today` lines show only when the plan has no `now` field
+    at all, so expired or explicitly empty F8 entries show nothing.
   - `feed`: `overlay-feed.json` v1 (context, anonymous squad count and role, mission facts, the
     card as text and Pango markup). Written atomically, on change plus a 5 s heartbeat.
 - **App wiring** (`app/src-tauri/src/overlay_feed.rs`): one worker thread per monitor generation,
   only when the access mode observes EE.log (Overlay and Full). 1 poll/s; never on the UI thread.
   The feed exists only while live: with the game not running, EE.log missing, or the state still
   rebuilding, the file is removed; a new process or log path starts the session's state over.
+  The monitor hands the worker the confirmed process's pid with that process's own resolved log
+  path each poll, never the last path another process left.
   It reads the plan from `overlay-plan.json` in the app data directory (summary.json shape, so the
   Python planner's output works as is) and gets the reward card names from the existing reward
   publication for O2, resolved to catalog paths on the worker's thread with the monitor's

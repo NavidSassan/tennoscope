@@ -1,7 +1,7 @@
 //! The overlay feed: versioned, private, written only on change (plus a heartbeat).
 
 use overlay_contexts::cards::{Director, Plan};
-use overlay_contexts::eelog::LogContext;
+use overlay_contexts::eelog::{Location, LogContext};
 use overlay_contexts::feed::{FEED_VERSION, Feed, FeedWriter};
 
 const CLIENT: &str = include_str!("fixtures/eelog_client_fissure.log");
@@ -110,7 +110,8 @@ fn writer_writes_on_change_and_on_heartbeat_only() {
 
 #[test]
 fn mission_blocks_keep_no_ids_even_incomplete_or_as_fallbacks() {
-    const ID: &str = "0123456789abcdef01234567";
+    // The repo's placeholder ids; any 24-hex value counts as one.
+    const ID: &str = "aaaaaaaaaaaaaaaaaaaa0002";
     let log = format!(
         "100.000 Sys [Info]: Logged in TestTenno (aaaaaaaaaaaaaaaaaaaa0001)\r\n\
          101.000 Script [Info]: ThemedSquadOverlay.lua: Host loading \
@@ -119,6 +120,9 @@ fn mission_blocks_keep_no_ids_even_incomplete_or_as_fallbacks() {
          \x20   missionType=MT_PVP\r\n\
          \x20   faction=FC_OROKIN\r\n\
          \x20   location={ID}\r\n\
+         \x20   {ID}={{\r\n\
+         \x20       members=4\r\n\
+         \x20   }}\r\n\
          }}\r\n\
          \r\n\
          102.000 Script [Info]: ThemedSquadOverlay.lua: Host loading \
@@ -126,7 +130,8 @@ fn mission_blocks_keep_no_ids_even_incomplete_or_as_fallbacks() {
          info={{\r\n\
          \x20   missionType=MT_PVP\r\n\
          \x20   location={ID}\r\n\
-         \x20   clan={ID}\r\n\
+         \x20   {ID}={{\r\n\
+         \x20       clan={ID}\r\n\
          103.000 Game [Info]: FrameworkCmd::OpenLevel - /Lotus/Levels/ClanDojo/{ID}.lp\r\n\
          104.000 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/ClanDojo/{ID}.lp ]===\r\n"
     );
@@ -134,15 +139,19 @@ fn mission_blocks_keep_no_ids_even_incomplete_or_as_fallbacks() {
     assert!(!all.is_empty());
     for json in all {
         assert!(!json.contains(ID), "{json}");
-        assert!(!json.contains("0123456789abcdef"), "{json}");
+        assert!(!json.contains("aaaaaaaaaaaa"), "{json}");
     }
-    // The context still flows: the incomplete block ended at the next timestamped line.
+    // The context still flows: the incomplete block ended at the next timestamped line, and the
+    // dojo is told by its level's prefix once the id-named file is cut.
     let mut ctx = LogContext::new();
     for line in log.split('\n') {
         ctx.feed(line);
     }
     let debug = format!("{:?}", ctx.state());
     assert!(!debug.contains(ID), "{debug}");
-    let mission = ctx.state().mission.as_ref().expect("the block was parsed");
+    let st = ctx.state();
+    assert_eq!(st.location, Location::Dojo);
+    assert_eq!(st.level.as_deref(), Some("/Lotus/Levels/ClanDojo"));
+    let mission = st.mission.as_ref().expect("the block was parsed");
     assert_eq!(mission.node.as_deref(), Some("dojo"));
 }

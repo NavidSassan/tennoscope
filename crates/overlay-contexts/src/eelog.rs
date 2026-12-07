@@ -741,8 +741,9 @@ struct Block {
     header_void_tier: Option<String>,
     /// Lua table (host) or JSON (client), decided by the first line.
     lua: Option<bool>,
-    /// Keys of the nested tables open below the root.
-    open: Vec<String>,
+    /// The nested tables open below the root, outermost first: true for the root's
+    /// `missionReward` table. Only that fact is kept, never a key (keys may be ids).
+    open: Vec<bool>,
     lines: usize,
     fields: BlockFields,
 }
@@ -790,7 +791,8 @@ impl Block {
         };
         let (key, raw) = (&caps[1], caps[2].trim());
         if raw == "{" || raw == "[" {
-            self.open.push(key.to_owned());
+            self.open
+                .push(self.open.is_empty() && key == "missionReward");
             return false;
         }
         let text = || {
@@ -816,7 +818,7 @@ impl Block {
             ([], "descText") => f.desc_text = text(),
             ([], "minEnemyLevel") => f.min_enemy_level = raw.parse().ok(),
             ([], "maxEnemyLevel") => f.max_enemy_level = raw.parse().ok(),
-            ([outer], "randomizedItems") if outer == "missionReward" => {
+            ([true], "randomizedItems") => {
                 f.randomized_items = text();
             }
             _ => {}
@@ -829,6 +831,21 @@ impl Block {
 fn keepable(text: &str) -> Option<String> {
     let text = text.trim();
     (!text.is_empty() && text.len() <= 256 && !HEX24_RE.is_match(text)).then(|| text.to_owned())
+}
+
+/// A level path cut before its first segment that may not be kept (a dojo's level file is named
+/// by an id): `/Lotus/Levels/ClanDojo/<id>.lp` -> `/Lotus/Levels/ClanDojo/`. `None` when no
+/// leading part is keepable.
+fn keepable_path(path: &str) -> Option<String> {
+    let path = path.trim();
+    let mut kept = String::new();
+    for segment in path.split_inclusive('/') {
+        if HEX24_RE.is_match(segment) || kept.len() + segment.len() > 256 {
+            break;
+        }
+        kept.push_str(segment);
+    }
+    keepable(&kept)
 }
 
 enum DialogKind {
@@ -1152,7 +1169,7 @@ impl LogContext {
         let Some(caps) = OPENLEVEL_RE.captures(line) else {
             return;
         };
-        let target = keepable(&caps[1]).unwrap_or_else(|| "level".to_owned());
+        let target = keepable_path(&caps[1]).unwrap_or_else(|| "level".to_owned());
         let target = target.as_str();
         let st = &self.state;
         if st.location == Location::Loading
@@ -1181,7 +1198,8 @@ impl LogContext {
         let Some(caps) = LEVEL_RE.captures(line) else {
             return;
         };
-        let path = keepable(&caps[1]).unwrap_or_else(|| "/level".to_owned());
+        // Classified by its prefix; the private file name is cut before anything is kept.
+        let path = keepable_path(&caps[1]).unwrap_or_else(|| "/level".to_owned());
         let is_hub = self
             .state
             .mission
@@ -1212,7 +1230,7 @@ impl LogContext {
         }
         let level = match path.rfind('/') {
             Some(slash) if path.ends_with(".lp") => path[..slash].to_owned(),
-            _ => path,
+            _ => path.trim_end_matches('/').to_owned(),
         };
         self.state.location = loc;
         self.state.level = Some(level.clone());

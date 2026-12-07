@@ -1347,13 +1347,16 @@ pub(crate) fn run(
     };
     // F9: the overlay feed follows EE.log on its own thread, so this loop's timing is unchanged.
     let reward_cards = overlay_feed::RewardCardSlot::default();
+    // The confirmed process and its own resolved log, set together each poll below.
+    let feed_game = overlay_feed::GameLogSlot::default();
     let feed_worker = policy.observe_ee_log.then(|| {
         let shared = Arc::clone(&shared);
         let generation = generation.clone();
         let reward_cards = reward_cards.clone();
+        let feed_game = feed_game.clone();
         std::thread::Builder::new()
             .name("overlay-feed".to_owned())
-            .spawn(move || overlay_feed::run(shared, generation, reward_cards))
+            .spawn(move || overlay_feed::run(shared, generation, feed_game, reward_cards))
             .ok()
     });
     let mut announced_process = None;
@@ -1520,13 +1523,18 @@ pub(crate) fn run(
             kiosk_session.close(kiosk_view_cell.inner(), &kiosk_hide, &kiosk_retire);
         }
         let (input, log_bytes) = match discovered {
-            Ok(None) => (
-                MonitorInput::absent(now, procfs.launcher_present()),
-                Vec::new(),
-            ),
+            Ok(None) => {
+                feed_game.set(None);
+                (
+                    MonitorInput::absent(now, procfs.launcher_present()),
+                    Vec::new(),
+                )
+            }
             Err(error) => (MonitorInput::error(now, error), Vec::new()),
             Ok(Some(process)) => {
                 let path = inventory_log_path(process.pid());
+                // This process's own resolution, never the last one another process left.
+                feed_game.set(Some((process.pid(), path.clone())));
                 if monitor_path_changed(tracked_resolution.as_ref(), process.pid(), path.as_deref())
                 {
                     log::debug!(

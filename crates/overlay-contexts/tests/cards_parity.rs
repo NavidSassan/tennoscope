@@ -391,6 +391,15 @@ fn orbiter_now_line_counts_f8_entries_down_locally() {
     );
     // Every F8 entry expired: no NOW line, not the older `today` text.
     assert_eq!(d.now_line(400_000.0, 2), None);
+    // F8 gave no entries at all: still nothing; only a plan without `now` reads `today`.
+    let plan: Plan =
+        serde_json::from_str(r#"{"now": [], "today": ["expired legacy fissure"]}"#).unwrap();
+    assert_eq!(Director::new(plan, None).now_line(0.0, 2), None);
+    let plan: Plan = serde_json::from_str(r#"{"today": ["legacy fissure"]}"#).unwrap();
+    assert_eq!(
+        Director::new(plan, None).now_line(0.0, 2).as_deref(),
+        Some("legacy fissure")
+    );
     let d = Director::new(summary(), None);
     assert_eq!(
         d.now_line(0.0, 2).as_deref(),
@@ -495,7 +504,7 @@ fn o2_best_reward_card_for_the_goal() {
     assert_eq!(best_reward(&plan, &cards[..1]), None); // unknown to the plan
 
     let (mut d, st) = replay_with(CLIENT, 1580.0, Director::new(plan, None));
-    d.set_reward_cards(cards);
+    d.set_reward_cards(cards, 1580.0);
     let c = d.card(&st, 1580.0).unwrap();
     assert_eq!(c.kind, CardKind::Reward);
     assert_eq!(c.title, "REWARD · CARD 4 OF 4");
@@ -508,6 +517,56 @@ fn o2_best_reward_card_for_the_goal() {
             .text()
             .contains("Akstiletto Prime Barrel")
     );
+}
+
+/// One publication per reward screen: kept when it comes before the screen's open line is read,
+/// dropped at the close, and never shown on the next screen.
+#[test]
+fn o2_publication_lives_for_its_screen_only() {
+    let plan = o2_plan();
+    let mission = State {
+        location: Location::Mission,
+        ..State::default()
+    };
+    let (_, screen) = replay(CLIENT, 1580.0);
+    assert_eq!(
+        screen.context(),
+        overlay_contexts::eelog::Context::RewardScreen
+    );
+    let mut d = Director::new(plan, None);
+    // Published just before the worker reads the open line.
+    d.set_reward_cards(o2_cards(), 100.0);
+    d.on_event(&ev(EventKind::RewardScreenOpen), &screen, 101.0);
+    assert_eq!(d.card(&screen, 101.5).unwrap().kind, CardKind::Reward);
+    d.on_event(
+        &ev(EventKind::RewardScreenClose {
+            cards: 4,
+            forced: false,
+        }),
+        &mission,
+        110.0,
+    );
+    // The next round's screen, before its own publication: no card from the last round.
+    d.on_event(&ev(EventKind::RewardScreenOpen), &screen, 400.0);
+    assert!(d.card(&screen, 400.5).is_none());
+    // A publication whose screen never showed (or whose close was missed) expires.
+    let mut d = Director::new(o2_plan(), None);
+    d.set_reward_cards(o2_cards(), 100.0);
+    d.card(
+        &mission,
+        100.0 + overlay_contexts::cards::REWARD_CARDS_HOLD + 1.0,
+    );
+    d.on_event(&ev(EventKind::RewardScreenOpen), &screen, 300.0);
+    assert!(d.card(&screen, 300.5).is_none());
+    // The log read silently ends on the screen: the publication made during it stays.
+    let mut d = Director::new(o2_plan(), None);
+    d.set_reward_cards(o2_cards(), 100.0);
+    d.restored(&screen, 102.0);
+    assert_eq!(d.card(&screen, 102.0).unwrap().kind, CardKind::Reward);
+    // ... and ends past it: dropped.
+    d.restored(&mission, 103.0);
+    d.on_event(&ev(EventKind::RewardScreenOpen), &screen, 104.0);
+    assert!(d.card(&screen, 104.0).is_none());
 }
 
 #[test]
