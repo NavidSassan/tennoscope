@@ -759,25 +759,26 @@ impl PlannerState {
     // ---- duo partner (F16) -------------------------------------------------------------------
 
     /// The partner's last imported list, `None` when no partner was imported.
+    ///
+    /// One statement, so one snapshot: separate reads of `duo_partner` and `duo_partner_part`
+    /// could pair one import's time with another import's parts while a second handle writes.
+    /// The LEFT JOIN keeps a partner with no parts (one row, NULL path) apart from no partner.
     pub fn partner_needs(&self) -> Result<Option<PartnerNeeds>, PlannerError> {
-        let imported_at: Option<i64> = self
-            .connection
-            .query_row(
-                "SELECT imported_at FROM duo_partner WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let Some(imported_at) = imported_at else {
+        let mut statement = self.connection.prepare(
+            "SELECT partner.imported_at, part.item_path FROM duo_partner AS partner \
+             LEFT JOIN duo_partner_part AS part ORDER BY part.item_path",
+        )?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((row.get::<_, i64>(0)?, row.get::<_, Option<String>>(1)?))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        let Some(&(imported_at, _)) = rows.first() else {
             return Ok(None);
         };
-        let mut statement = self
-            .connection
-            .prepare("SELECT item_path FROM duo_partner_part ORDER BY item_path")?;
-        let parts = statement
-            .query_map([], |row| row.get::<_, String>(0))?
-            .collect::<Result<Vec<_>, _>>()?
+        let parts = rows
             .into_iter()
+            .filter_map(|(_, path)| path)
             .map(ItemPath::new)
             .collect::<Result<_, _>>()?;
         Ok(Some(PartnerNeeds { parts, imported_at }))
