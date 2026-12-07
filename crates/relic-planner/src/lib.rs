@@ -128,6 +128,15 @@ pub enum Scoring {
     Weighted,
 }
 
+/// How far one goal's weights sit above the next goal's in [`Wants::in_priority`].
+///
+/// It must exceed the largest score a later goal can give a relic divided by the smallest an
+/// earlier goal can. By chance that is 1.0 (every reward needed) over 0.02 (one rare at Intact).
+/// Weighted, a part is worth at most a few thousand (its plat price, ×1.5 started, ×2 last) and
+/// at least 5, so about 3,000 over 0.1. A million clears both, and three goals deep the top
+/// weights are still exact in an f64.
+const PRIORITY_STEP: f64 = 1_000_000.0;
+
 /// The weight of every needed part path, for one goal and scoring.
 #[derive(Debug, Clone, Default)]
 pub struct Wants {
@@ -321,6 +330,40 @@ impl Wants {
         }
         wants.mark_vaulted_only(relics);
         wants
+    }
+
+    /// One weighting for a goal list in priority order (F17), for the consumers that take a
+    /// single [`Wants`]: the overlay and the now feed.
+    ///
+    /// A part belongs to the first goal that names it, as in `wishlist::rank`, and each goal's
+    /// weights are scaled above every later goal's by [`PRIORITY_STEP`], so a relic's score orders
+    /// by the first goal, then the next. A relic's `chance` is unaffected: it stays the chance of
+    /// any part on the list. A list of one goal is that goal's weighting unchanged.
+    pub fn in_priority(list: Vec<Wants>) -> Wants {
+        let goals = list.len();
+        let mut out = Wants::default();
+        let mut items = HashSet::new();
+        let mut groups = HashSet::new();
+        for (index, wants) in list.into_iter().enumerate() {
+            // `goals - 1 - index` is small (a list is a handful of goals), far inside i32.
+            let scale = PRIORITY_STEP.powi((goals - 1 - index) as i32);
+            for (path, weight) in wants.weight {
+                out.weight.entry(path).or_insert(weight * scale);
+            }
+            out.last.extend(wants.last);
+            out.vaulted_only.extend(wants.vaulted_only);
+            for group in wants.groups {
+                if groups.insert(group.clone()) {
+                    out.groups.push(group);
+                }
+            }
+            for item in wants.items {
+                if items.insert(item.clone()) {
+                    out.items.push(item);
+                }
+            }
+        }
+        out
     }
 
     /// Weights for bare part paths, such as a duo partner's export (F16), which carries no
