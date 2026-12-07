@@ -16,11 +16,13 @@
 
 use std::{
     fs,
+    io::Write as _,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+use atomicwrites::{AtomicFile, OverwriteBehavior};
 use overlay_contexts::{
     cards::{Director, Plan, RewardCard},
     eelog::RelicNameFn,
@@ -33,6 +35,11 @@ use super::SharedRuntime;
 use crate::monitor::MonitorGeneration;
 
 pub const PLAN_FILE: &str = "overlay-plan.json";
+/// The relics cracked since the plan's inventory snapshot, beside the feed. The plan's counts
+/// are as old as the last inventory read, so without this file every restart of the app offered
+/// copies that were already spent.
+pub const USES_FILE: &str = "overlay-relic-uses.json";
+const USES_VERSION: u32 = 1;
 const POLL: Duration = Duration::from_secs(1);
 /// Rewrite the feed at least this often so a reader can tell TennoScope stopped.
 const HEARTBEAT_S: f64 = 5.0;
@@ -143,6 +150,56 @@ impl PlanSource {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+struct StoredUses {
+    version: u32,
+    /// When (Unix seconds) and which relic, oldest first.
+    uses: Vec<(f64, String)>,
+}
+
+/// The relic uses on disk, rewritten when the director's change.
+struct UsesFile {
+    path: PathBuf,
+    saved: Vec<(f64, String)>,
+}
+
+impl UsesFile {
+    /// A missing, unreadable or newer-format file reads as no uses: the picker then counts
+    /// what the plan counts, as it did before the file existed.
+    fn load(path: PathBuf) -> Self {
+        let saved = fs::read(&path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<StoredUses>(&bytes).ok())
+            .filter(|stored| stored.version == USES_VERSION)
+            .map(|stored| stored.uses)
+            .unwrap_or_default();
+        Self { path, saved }
+    }
+
+    /// Atomic, so a crash mid-write leaves the previous file. A failed write is not retried
+    /// until the uses change again: once a second into a full disk would only fill the log.
+    fn save(&mut self, uses: &[(f64, String)]) {
+        if self.saved == uses {
+            return;
+        }
+        self.saved = uses.to_vec();
+        let stored = StoredUses {
+            version: USES_VERSION,
+            uses: self.saved.clone(),
+        };
+        let written = serde_json::to_vec(&stored)
+            .map_err(std::io::Error::other)
+            .and_then(|bytes| {
+                AtomicFile::new(&self.path, OverwriteBehavior::AllowOverwrite)
+                    .write(|file| file.write_all(&bytes))
+                    .map_err(std::io::Error::other)
+            });
+        if let Err(error) = written {
+            log::warn!("overlay feed: {USES_FILE} not written: {error}");
+        }
+    }
+}
+
 fn relic_names(plan: &Plan) -> RelicNameFn {
     let names = plan.relic_names.clone();
     Arc::new(move |path: &str| {
@@ -165,6 +222,8 @@ struct Worker {
     /// The log followed, with the process it belongs to.
     follower: Option<(u32, Follower)>,
     names: RelicNameFn,
+    /// Where the relic uses are kept across restarts (the app sets it; most tests don't).
+    uses: Option<UsesFile>,
 }
 
 impl Worker {
@@ -183,7 +242,16 @@ impl Worker {
             names: relic_names(director.plan()),
             director,
             follower: None,
+            uses: None,
         }
+    }
+
+    /// Takes over the relic uses an earlier run left in `path` and keeps the file current.
+    fn keeping_uses(mut self, path: PathBuf) -> Self {
+        let file = UsesFile::load(path);
+        self.director.set_uses(file.saved.clone());
+        self.uses = Some(file);
+        self
     }
 
     /// The planner's plan wins; `overlay-plan.json` stands in while it has none.
@@ -221,6 +289,19 @@ impl Worker {
     /// One poll. `game`: the running game's pid and its own EE.log (see [`GameLogSlot`]).
     /// Returns the feed to write, or `None` when nothing is live (the file must go).
     fn step(
+        &mut self,
+        game: Option<(u32, &Path)>,
+        rewards: Option<Vec<RewardCard>>,
+        now: f64,
+    ) -> Option<Feed> {
+        let feed = self.advance(game, rewards, now);
+        if let Some(file) = &mut self.uses {
+            file.save(self.director.uses());
+        }
+        feed
+    }
+
+    fn advance(
         &mut self,
         game: Option<(u32, &Path)>,
         rewards: Option<Vec<RewardCard>>,
@@ -286,7 +367,7 @@ pub fn run(
         return;
     };
     let mut writer = FeedWriter::new(app_data.join(FEED_FILE), HEARTBEAT_S);
-    let mut worker = Worker::new(app_data.join(PLAN_FILE));
+    let mut worker = Worker::new(app_data.join(PLAN_FILE)).keeping_uses(app_data.join(USES_FILE));
     worker.planner = Some(crate::overlay_plan::PlannerPlans::new(
         Arc::clone(&shared),
         app,
@@ -517,6 +598,48 @@ mod tests {
         use std::io::Write;
         let mut f = fs::OpenOptions::new().append(true).open(path).unwrap();
         f.write_all(text.as_bytes()).unwrap();
+    }
+
+    /// Seen live: the app was restarted during a fissure run and the picker offered the copies
+    /// already cracked. A second worker on the same directory still counts the use.
+    #[test]
+    fn a_cracked_relic_stays_counted_over_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(
+            dir.path().join(PLAN_FILE),
+            include_str!("../../../crates/overlay-contexts/tests/fixtures/summary_overlay.json"),
+        )
+        .unwrap();
+        let log = dir.path().join("EE.log");
+        // Up to just before the first relic is equipped (890.3 s).
+        fs::write(&log, client_between(-1.0, 880.0)).unwrap();
+        let start =
+            || Worker::new(dir.path().join(PLAN_FILE)).keeping_uses(dir.path().join(USES_FILE));
+        let mut worker = start();
+        // The plan's snapshot is from 1000: these uses are after it.
+        attach(&mut worker, &log, 2000.0);
+        assert!(worker.director.uses().is_empty());
+        assert!(!dir.path().join(USES_FILE).exists(), "nothing to keep yet");
+        append_to(&log, &client_between(880.0, 1000.0));
+        worker.step(Some((1, &log)), None, 2001.0).unwrap();
+        let used = worker.director.uses().to_vec();
+        assert_eq!(used, [(2001.0, "Axi K3".to_owned())]);
+
+        // The app is restarted mid-mission; the log is read silently from its start.
+        let mut again = start();
+        assert_eq!(again.director.uses(), used);
+        attach(&mut again, &log, 2100.0);
+        assert_eq!(again.director.uses(), used, "counted once, not again");
+
+        // A file this build can't read counts as no uses and is replaced on the next one.
+        fs::write(dir.path().join(USES_FILE), "not json").unwrap();
+        assert!(start().director.uses().is_empty());
+        fs::write(
+            dir.path().join(USES_FILE),
+            r#"{"version":2,"uses":[[5000.0,"Axi K3"]]}"#,
+        )
+        .unwrap();
+        assert!(start().director.uses().is_empty());
     }
 
     #[test]

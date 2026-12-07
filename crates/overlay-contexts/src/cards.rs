@@ -602,7 +602,32 @@ impl Director {
         self.plan = plan;
         self.plan_at = plan_at;
         self.plan_loaded = true;
+        self.drop_uses_the_plan_counts();
         self.settle_used();
+    }
+
+    /// The relics cracked since the plan's snapshot, with when (the caller's clock): what the
+    /// shell keeps across a restart.
+    pub fn uses(&self) -> &[(f64, String)] {
+        &self.used_log
+    }
+
+    /// Puts back the uses kept from an earlier run of the app.
+    pub fn set_uses(&mut self, uses: Vec<(f64, String)>) {
+        self.used_log = uses;
+        self.drop_uses_the_plan_counts();
+    }
+
+    /// A relic cracked before the plan's inventory snapshot is already missing from the
+    /// plan's count; subtracting it again would hide a copy that is still held.
+    fn drop_uses_the_plan_counts(&mut self) {
+        if let Some(synced) = self.plan.synced {
+            self.used_log.retain(|(t, _)| *t > synced);
+        }
+        self.used.clear();
+        for (_, name) in &self.used_log {
+            *self.used.entry(name.clone()).or_default() += 1;
+        }
     }
 
     /// No plan (none written yet, or unreadable): the cards that need one stay unknown.
