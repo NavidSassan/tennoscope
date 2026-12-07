@@ -604,6 +604,19 @@ async fn get_view(state: State<'_, SharedRuntime>) -> Result<AppView, String> {
 #[tauri::command]
 async fn get_planner_view(state: State<'_, SharedRuntime>) -> Result<PlannerView, String> {
     let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        runtime
+            .core
+            .planner_view()
+            .map_err(|_| "the plan could not be computed".to_owned())
+    })
+    .await
+    .map_err(|_| "planner view task failed".to_owned())?
+}
+
 /// The Orders page's Economy section (F13). Reads the saved collection, cached prices, the quote
 /// cache and this session's trades; never the game and never the network, so it answers in every
 /// access mode.
@@ -619,13 +632,6 @@ async fn get_economy_view(
         let runtime = shared
             .lock()
             .map_err(|_| "application state is unavailable".to_owned())?;
-        runtime
-            .core
-            .planner_view()
-            .map_err(|_| "the plan could not be computed".to_owned())
-    })
-    .await
-    .map_err(|_| "planner view task failed".to_owned())?
         let quotes = economy::MarketQuoteCache::load(&runtime.app_data);
         let now_unix = SystemTime::now()
             .duration_since(UNIX_EPOCH)

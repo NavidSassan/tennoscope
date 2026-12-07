@@ -113,8 +113,10 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 name = "app-core"
 version = "0.14.0"
 dependencies = [
+ "economy",
  "local-store",
  "log",
+ "mods-planner",
  "planner-state",
  "serde",
  "serde_json",
@@ -1361,10 +1363,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
+name = "duo-planner"
+version = "0.14.0"
+dependencies = [
+ "relic-planner",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.19",
+]
+
+[[package]]
 name = "dyn-clone"
 version = "1.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
+
+[[package]]
+name = "economy"
+version = "0.14.0"
+dependencies = [
+ "atomicwrites",
+ "planner-state",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "warframe-acquisition",
+ "warframe-market",
+]
 
 [[package]]
 name = "either"
@@ -3116,6 +3142,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mods-planner"
+version = "0.14.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "warframe-domain",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3776,6 +3811,17 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.19",
+]
+
+[[package]]
+name = "overlay-contexts"
+version = "0.14.0"
+dependencies = [
+ "memchr",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -5911,6 +5957,8 @@ dependencies = [
  "app-core",
  "ashpd",
  "atomicwrites",
+ "completion",
+ "economy",
  "gtk",
  "image",
  "item-graph",
@@ -5919,6 +5967,7 @@ dependencies = [
  "local-store",
  "log",
  "now-feed",
+ "overlay-contexts",
  "pipewire",
  "planner-resets",
  "regex",
