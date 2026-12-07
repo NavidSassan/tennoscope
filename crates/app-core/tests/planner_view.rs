@@ -189,3 +189,273 @@ fn without_the_planner_file_a_goal_change_fails_instead_of_pretending() {
     let goal = serde_json::from_value(serde_json::json!({ "kind": "completion" })).expect("goal");
     assert!(core.add_planner_goal(goal).is_err());
 }
+
+// ---- F6: routes ------------------------------------------------------------------------------
+
+const AXI_A5_RADIANT: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionMagNovaVaultBPlatinum";
+const AKVASTO_PRIME_LINK: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts/AkvastoPrimeLink";
+
+/// F1's cut fixture tables, DE's recipes and the drop tables included.
+fn fixture_graph() -> std::sync::Arc<item_graph::ItemGraph> {
+    let read = |name: &str| {
+        std::fs::read(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../item-graph/tests/fixtures")
+                .join(name),
+        )
+        .expect("fixture")
+    };
+    std::sync::Arc::new(
+        item_graph::ItemGraph::from_exports(item_graph::Exports {
+            catalog: &read("fixture-catalog.json"),
+            relics: &read("fixture-relics.json"),
+            recipes: Some(&read("fixture-recipes.json")),
+            drop_tables: Some(&read("fixture-drop-tables.json")),
+        })
+        .expect("graph"),
+    )
+}
+
+fn relics(radiant_a5: u32) -> InventorySnapshot {
+    InventorySnapshot::coherent(vec![InventoryEntry::new(
+        CatalogItem::new(
+            ItemId::new(AXI_A5_RADIANT).expect("id"),
+            "Axi A5 Radiant",
+            Category::Relic,
+        )
+        .expect("item"),
+        radiant_a5,
+    )])
+    .expect("coherent")
+}
+
+/// A planner file holding one sync with one Radiant Axi A5, and F1's fixture graph.
+fn planned(dir: &std::path::Path) -> AppCore {
+    let mut core = open_planner(dir);
+    let meta = SnapshotMeta::fake("synced").expect("meta");
+    record(
+        &mut core,
+        &meta,
+        &relics(1),
+        &app_core::planner_state::AccountRecord::default(),
+    )
+    .expect("recorded");
+    core.set_item_graph(fixture_graph());
+    core
+}
+
+#[test]
+fn routes_cover_every_need_with_the_fixture_shape() {
+    let dir = tempfile::tempdir().expect("dir");
+    let core = planned(dir.path());
+    let view = view_json(&core);
+    let routes = &view["routes"];
+    assert_eq!(routes["available"], true);
+    assert_eq!(routes["hidden_by_sources"], 0);
+    let listed: std::collections::BTreeSet<&str> = routes["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .chain(routes["no_source"].as_array().expect("no_source"))
+        .map(|item| item["path"].as_str().expect("path"))
+        .collect();
+    // Every part group F4 says is missing and every resource it is short of has a route or is
+    // named as sourceless.
+    let inputs = core.plan_inputs().expect("inputs");
+    let needs: Vec<String> = inputs
+        .sets
+        .needs()
+        .into_iter()
+        .map(|need| need.path)
+        .chain(
+            inputs
+                .sets
+                .resource_shortfall_all()
+                .into_iter()
+                .map(|short| short.path),
+        )
+        .collect();
+    assert!(!needs.is_empty());
+    for path in &needs {
+        assert!(
+            listed.contains(path.as_str()),
+            "{path} is neither routed nor sourceless"
+        );
+    }
+    assert_eq!(listed.len(), needs.len());
+
+    // Each route has the keys of a fixture route of its kind, wherever in the fixture that is
+    // (the shape check pairs an item's routes with the fixture's first item only).
+    let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture parses");
+    let models: Vec<&Value> = fixture["routes"]["items"]
+        .as_array()
+        .expect("fixture items")
+        .iter()
+        .flat_map(|item| item["routes"].as_array().expect("fixture routes"))
+        .collect();
+    let mut kinds = std::collections::BTreeSet::new();
+    for (index, item) in routes["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .enumerate()
+    {
+        for route in item["routes"].as_array().expect("routes") {
+            let model = models
+                .iter()
+                .find(|model| model["kind"] == route["kind"])
+                .unwrap_or_else(|| panic!("the fixture has no {} route", route["kind"]));
+            assert_same_shape(route, model, &format!("routes.items[{index}]"));
+            kinds.insert(route["kind"].as_str().expect("kind").to_owned());
+        }
+        let mut item = item.clone();
+        item["routes"] = Value::Array(Vec::new());
+        assert_same_shape(
+            &item,
+            &fixture["routes"]["items"][0],
+            &format!("routes.items[{index}]"),
+        );
+    }
+    // The fixture graph gives relic, farm, standing and craft routes at least.
+    for kind in ["relic", "farm", "standing", "craft"] {
+        assert!(kinds.contains(kind), "no {kind} route in {kinds:?}");
+    }
+}
+
+#[test]
+fn routes_read_relics_held_from_the_planner_file_not_the_old_store() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = planned(dir.path());
+    // TennoScope's own store says seven; the planner reads only its own file, which says one.
+    core.apply_inventory_snapshot(relics(7), SnapshotMeta::fake("legacy").expect("meta"))
+        .expect("applies");
+    let view = view_json(&core);
+    let link = view["routes"]["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .find(|item| item["path"] == AKVASTO_PRIME_LINK)
+        .expect("Akvasto Prime Link is routed");
+    let relic = link["routes"]
+        .as_array()
+        .expect("routes")
+        .iter()
+        .find(|route| route["kind"] == "relic" && route["relic_name"] == "Axi A5")
+        .expect("an Axi A5 route");
+    assert_eq!(relic["refinement"], "radiant");
+    assert_eq!(relic["held"], 1);
+}
+
+#[test]
+fn the_wiki_row_reports_the_local_cache() {
+    let mut core = AppCore::in_memory().expect("core");
+    assert_eq!(source(&view_json(&core), "wiki")["state"], "idle");
+    let mut cache = source_planner::wiki::WikiCache::default();
+    cache.insert(
+        "Some Item".to_owned(),
+        source_planner::wiki::WikiEntry {
+            text: "Synthetic acquisition text.".to_owned(),
+            url: "https://wiki.warframe.com/w/Some_Item".to_owned(),
+            fetched: 1_796_000_000,
+            version: 1,
+        },
+    );
+    core.set_wiki_cache(cache);
+    let view = view_json(&core);
+    let wiki = source(&view, "wiki");
+    assert_eq!(wiki["state"], "ready");
+    assert_eq!(wiki["last_success"], "1796000000");
+    assert!(
+        wiki["message"]
+            .as_str()
+            .expect("message")
+            .contains("wiki.warframe.com")
+    );
+}
+
+#[test]
+fn standing_comes_from_the_account_fields_in_the_planner_file() {
+    let standing_held = |core: &AppCore| -> Vec<Value> {
+        view_json(core)["routes"]["items"]
+            .as_array()
+            .expect("items")
+            .iter()
+            .flat_map(|item| item["routes"].as_array().expect("routes").clone())
+            .filter(|route| route["kind"] == "standing")
+            .map(|route| route["held_standing"].clone())
+            .collect()
+    };
+    // A sync without the account section: standing is unknown, not zero.
+    let dir = tempfile::tempdir().expect("dir");
+    let core = planned(dir.path());
+    let unknown = standing_held(&core);
+    assert!(!unknown.is_empty());
+    assert!(unknown.iter().all(Value::is_null), "{unknown:?}");
+
+    // The same sync with F2's account fields: every syndicate at 4,321 standing.
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = open_planner(dir.path());
+    let tags = [
+        "SteelMeridianSyndicate",
+        "ArbitersSyndicate",
+        "CephalonSudaSyndicate",
+        "PerrinSyndicate",
+        "RedVeilSyndicate",
+        "NewLokaSyndicate",
+        "LibrarySyndicate",
+        "ConclaveSyndicate",
+        "CetusSyndicate",
+        "QuillsSyndicate",
+        "SolarisSyndicate",
+        "VoxSyndicate",
+        "VentKidsSyndicate",
+        "EntratiSyndicate",
+        "NecraloidSyndicate",
+        "ZarimanSyndicate",
+        "KahlSyndicate",
+        "EntratiLabSyndicate",
+        "HexSyndicate",
+    ];
+    let account = app_core::planner_state::AccountRecord {
+        syndicates: Some(
+            tags.iter()
+                .map(|tag| app_core::planner_state::Standing {
+                    tag: (*tag).to_owned(),
+                    standing: 4_321,
+                    title: Some(2),
+                })
+                .collect(),
+        ),
+        ..Default::default()
+    };
+    record(
+        &mut core,
+        &SnapshotMeta::fake("synced").expect("meta"),
+        &relics(1),
+        &account,
+    )
+    .expect("recorded");
+    core.set_item_graph(fixture_graph());
+    let held = standing_held(&core);
+    assert_eq!(held.len(), unknown.len());
+    assert!(held.iter().all(|s| *s == 4_321), "{held:?}");
+}
+
+/// Stores a sync with a chosen account record in the planner file, the row F7's spine writes
+/// after TennoScope's commit, so a test controls the account fields directly.
+fn record(
+    core: &mut AppCore,
+    meta: &SnapshotMeta,
+    inventory: &InventorySnapshot,
+    account: &app_core::planner_state::AccountRecord,
+) -> Result<app_core::planner_state::Recorded, app_core::planner_state::PlannerError> {
+    core.planner_mut()
+        .expect("planner file")
+        .record_sync(&app_core::planner_state::SyncRecord {
+            sync_id: app_core::planner_state::SyncId::fresh(),
+            audit_rowid: None,
+            meta,
+            inventory,
+            account,
+        })
+}

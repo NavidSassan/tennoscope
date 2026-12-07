@@ -1145,7 +1145,32 @@
      {
       "kind": "craft",
       "blueprint_held": false,
-      "ready": false
+      "ready": false,
+      "build": {
+       "builds": 1,
+       "blueprint": {
+        "path": "/Lotus/Types/Recipes/Weapons/ParacesisBlueprint",
+        "name": "Paracesis Blueprint",
+        "held": 0,
+        "needed": 1
+       },
+       "credits": 25000,
+       "build_secs": 86400,
+       "resources": [
+        {
+         "path": "/Lotus/Types/Items/MiscItems/EidolonShard",
+         "name": "Eidolon Shard",
+         "held": 4,
+         "needed": 5
+        },
+        {
+         "path": "/Lotus/Types/Items/MiscItems/PrimeBucks",
+         "name": "Orokin Ducats",
+         "held": null,
+         "needed": 1000
+        }
+       ]
+      }
      },
      {
       "kind": "market",
@@ -1166,6 +1191,7 @@
      }
     ],
     "build": {
+     "builds": 1,
      "blueprint": {
       "path": "/Lotus/Types/Recipes/Weapons/ParacesisBlueprint",
       "name": "Paracesis Blueprint",

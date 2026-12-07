@@ -124,19 +124,20 @@ export type Route =
   | { kind: 'farm'; source: 'mission' | 'bounty' | 'activity' | 'enemy' | 'other'; place: string; activity: string | null; stage: string | null; rotation: string | null; chance: number; quantity: number; runs: number }
   | { kind: 'buy'; total_live: number | null; unit_daily: number | null; total_daily: number | null }
   | { kind: 'vendor'; vendor: string; currency: string; currency_name: string; cost: number; credits: number | null; units: number; held: number | null; until: number | null; relic: { relic_path: string; relic_name: string; chance: number } | null }
-  | { kind: 'standing'; syndicate: string; vendor: string | null; rank: string; standing: number | null; held_standing: number | null; rank_held: number | null }
+  | { kind: 'standing'; syndicate: string; vendor: string | null; rank: string | null; standing: number | null; held_standing: number | null; rank_held: number | null }
   | { kind: 'market'; credits: number | null; platinum: number | null; units: number }
   | { kind: 'research'; lab: string | null; hours: number | null }
   | { kind: 'event'; event: 'quest' | 'invasion' | 'circuit' | 'nightwave' | 'kuva_lich' | 'sister_of_parvos' | 'technocyte_coda'; name: string | null; cost: number | null }
   | { kind: 'location'; places: string }
-  // `ready`: blueprint, ingredients and credits for every missing copy are known to be held.
-  | { kind: 'craft'; blueprint_held: boolean; ready: boolean }
+  // One per recipe, with what that recipe takes. `ready`: its blueprints, ingredients and credits
+  // for every build are known to be held.
+  | { kind: 'craft'; blueprint_held: boolean; ready: boolean; build: BuildCost }
   | { kind: 'text'; text: string; credit: 'wiki'; url: string }
 
 /** What building an item costs once its parts are in hand, counted once per item, not per route.
  * `credits` covers every missing copy and `build_secs` one build; null when the recipe doesn't say. */
 export interface ResourceUse { path: string; name: string; held: number | null; needed: number }
-export interface BuildCost { blueprint: ResourceUse | null; credits: number | null; build_secs: number | null; resources: ResourceUse[] }
+export interface BuildCost { builds: number; blueprint: ResourceUse | null; credits: number | null; build_secs: number | null; resources: ResourceUse[] }
 
 /** Every route to one missing item, cheapest first, and F6's one-line summary of them. */
 export interface ItemRoutes {
@@ -282,7 +283,7 @@ export function routeLabel(route: Route): string {
       return `${route.vendor}${what} · ${units}${count(route.cost)} ${route.currency_name}${credits}${route.held !== null ? ` (${count(route.held)} held)` : ''}`
     }
     case 'standing':
-      return `${route.syndicate}${route.vendor ? ` (${route.vendor})` : ''} · ${route.rank}${route.standing !== null ? ` · ${count(route.standing)} standing` : ''}`
+      return `${route.syndicate}${route.vendor ? ` (${route.vendor})` : ''}${route.rank !== null ? ` · ${route.rank}` : ''}${route.standing !== null ? ` · ${count(route.standing)} standing` : ''}`
     // Two separate routes: credits buy the blueprint (then build it); platinum buys the finished item.
     case 'market': {
       const units = route.units > 1 ? `${route.units}× ` : ''

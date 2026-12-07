@@ -513,8 +513,9 @@ function RouteLine({ item }: { item: ItemRoutes }) {
     <p className="route-summary">{item.summary}</p>
     <ul className="route-list">
       {item.routes.map((route, index) => <li key={index} data-kind={route.kind}>
-        {/* The build cost belongs to the craft route only: a finished-item purchase builds nothing. */}
-        {route.kind === 'craft' && item.build ? buildLabel(item.build, route.ready) : routeLabel(route)}
+        {/* The build cost belongs to the craft route only: a finished-item purchase builds nothing.
+            Each recipe's craft route carries its own. */}
+        {route.kind === 'craft' ? buildLabel(route.build, route.ready) : routeLabel(route)}
         {/* Wiki text is CC BY-NC-SA: it is fetched on this machine and always shown with its credit. */}
         {route.kind === 'text' && <> <a href={route.url} onClick={event => { event.preventDefault(); void openUrl(route.url) }}>Warframe wiki, CC BY-NC-SA</a></>}
       </li>)}

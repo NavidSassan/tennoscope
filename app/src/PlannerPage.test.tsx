@@ -270,7 +270,9 @@ it('leaves out a build cost the recipe does not state, instead of calling it zer
   const user = userEvent.setup()
   const view = copy()
   const paracesis = view.routes.items.find(item => item.name === 'Paracesis')!
-  paracesis.build = { blueprint: null, credits: null, build_secs: null, resources: [] }
+  const unknown = { builds: 1, blueprint: null, credits: null, build_secs: null, resources: [] }
+  paracesis.build = unknown
+  paracesis.routes = paracesis.routes.map(route => route.kind === 'craft' ? { ...route, build: unknown } : route)
   await open(view)
   await user.click(screen.getByRole('button', { name: /Routes/ }))
   expect(within(screen.getByRole('article', { name: 'Paracesis' })).getByText('Build: cost unknown')).toBeInTheDocument()
@@ -284,6 +286,24 @@ it('says ready to build only when the craft route is ready', async () => {
   await open(view)
   await user.click(screen.getByRole('button', { name: /Routes/ }))
   expect(within(screen.getByRole('article', { name: 'Paracesis' })).getByText(/^Ready to build: Paracesis Blueprint/)).toBeInTheDocument()
+})
+
+it('shows each recipe with its own blueprint and costs', async () => {
+  // Detron is built from DetronBlueprint or from CorpusHandcannonBlueprint, at different costs.
+  const user = userEvent.setup()
+  const view = copy()
+  const paracesis = view.routes.items.find(item => item.name === 'Paracesis')!
+  const craft = paracesis.routes.find(route => route.kind === 'craft')!
+  if (craft.kind !== 'craft') throw new Error('craft route')
+  paracesis.routes.push({
+    ...craft,
+    build: { builds: 1, blueprint: { path: '/Other', name: 'Other Blueprint', held: 1, needed: 1 }, credits: 15000, build_secs: null, resources: [] },
+  })
+  await open(view)
+  await user.click(screen.getByRole('button', { name: /Routes/ }))
+  const article = screen.getByRole('article', { name: 'Paracesis' })
+  expect(within(article).getByText(/^Build: Paracesis Blueprint 0\/1 · 25,000 credits/)).toBeInTheDocument()
+  expect(within(article).getByText('Build: Other Blueprint 1/1 · 15,000 credits')).toBeInTheDocument()
 })
 
 it('counts routed and unrouted items apart, and the total as their sum', async () => {

@@ -9,6 +9,7 @@ mod plan_inputs;
 mod plan_sections;
 pub mod planner_foundry;
 mod planner_view;
+mod routes;
 
 pub use plan_inputs::{PlanInputs, PlanUnavailable};
 pub use planner_state;
@@ -80,6 +81,8 @@ pub struct AppCore {
     item_graph: Option<Arc<item_graph::ItemGraph>>,
     /// A sync TennoScope committed whose planner write failed, kept for a retry under its id.
     pending_planner_sync: Option<planner_sync::PendingSync>,
+    /// F6's wiki acquisition pages, as the shell loaded them from the device's cache.
+    wiki: source_planner::wiki::WikiCache,
 }
 
 /// A snapshot of what mastery marks may say, taken once per overlay publish.
@@ -177,6 +180,7 @@ impl AppCore {
             planner_open_error: None,
             item_graph: None,
             pending_planner_sync: None,
+            wiki: source_planner::wiki::WikiCache::default(),
             mastery_facts: None,
             reads_inventory: false,
         })

@@ -188,16 +188,19 @@ describe('routeLabel', () => {
     // Varzia sells a relic: units are expected relics to crack, rounded up.
     expect(routeLabel({ kind: 'vendor', vendor: 'Varzia', currency: '/a', currency_name: 'Aya', cost: 1, credits: null, units: 3.9, held: 26, until: 1, relic: { relic_path: '/r', relic_name: 'Meso E8', chance: 0.2533 } })).toBe('Varzia (Meso E8, 25%) · 4× 1 Aya (26 held)')
     expect(routeLabel({ kind: 'standing', syndicate: 'Ostron', vendor: 'Hok', rank: 'Kin', standing: 5000, held_standing: null, rank_held: null })).toBe('Ostron (Hok) · Kin · 5,000 standing')
+    // Cephalon Simaris names no rank.
+    expect(routeLabel({ kind: 'standing', syndicate: 'Cephalon Simaris', vendor: null, rank: null, standing: 25000, held_standing: null, rank_held: null })).toBe('Cephalon Simaris · 25,000 standing')
     expect(routeLabel({ kind: 'market', credits: 50000, platinum: null, units: 1 })).toBe('Market blueprint · 50,000 credits, then build')
     expect(routeLabel({ kind: 'market', credits: null, platinum: 75, units: 1 })).toBe('Market · 75p, finished')
     // Prices are per unit; two missing copies say so instead of hiding the multiplier.
     expect(routeLabel({ kind: 'market', credits: 15000, platinum: null, units: 2 })).toBe('Market blueprint · 2× 15,000 credits, then build')
     expect(routeLabel({ kind: 'event', event: 'nightwave', name: null, cost: 50 })).toBe('Nightwave · 50 cred')
     expect(routeLabel({ kind: 'event', event: 'quest', name: 'The Second Dream', cost: null })).toBe('The Second Dream (Quest)')
-    expect(routeLabel({ kind: 'craft', blueprint_held: false, ready: false })).toBe('Craft it from its recipe')
+    const build = { builds: 1, blueprint: null, credits: null, build_secs: null, resources: [] }
+    expect(routeLabel({ kind: 'craft', blueprint_held: false, ready: false, build })).toBe('Craft it from its recipe')
     // Blueprint held but short (or the balance unknown): not ready, the build line shows why.
-    expect(routeLabel({ kind: 'craft', blueprint_held: true, ready: false })).toBe('Blueprint held: build it')
-    expect(routeLabel({ kind: 'craft', blueprint_held: true, ready: true })).toBe('Ready to build')
+    expect(routeLabel({ kind: 'craft', blueprint_held: true, ready: false, build })).toBe('Blueprint held: build it')
+    expect(routeLabel({ kind: 'craft', blueprint_held: true, ready: true, build })).toBe('Ready to build')
     expect(routeLabel({ kind: 'research', lab: 'Tenno Lab', hours: 72 })).toBe('Dojo research (Tenno Lab) · 72 h')
     expect(routeLabel({ kind: 'research', lab: null, hours: null })).toBe('Dojo research')
   })

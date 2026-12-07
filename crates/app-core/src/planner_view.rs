@@ -19,11 +19,6 @@ use crate::plan_sections::{self, FarmRow, RankedRow, RefineRow, SetRow};
 use crate::planner_sync::PendingSync;
 use crate::{AppCore, AppError, BackendHealth, PlanUnavailable};
 
-/// A row type with no values, standing in for an engine's row until that engine is wired in.
-/// An empty list of it is the only thing a section can hold, which is the point.
-#[derive(Clone, Copy, Debug, Serialize)]
-pub enum Pending {}
-
 /// A stored goal's id, or the stand-in for the completion goal shown while F3's file isn't open.
 /// Nothing can send the stand-in back: every control that would is disabled without the file.
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -94,14 +89,6 @@ pub struct RefiningView {
 }
 
 #[derive(Clone, Debug, Serialize)]
-pub struct RoutesView {
-    available: bool,
-    items: Vec<Pending>,
-    no_source: Vec<Pending>,
-    hidden_by_sources: u32,
-}
-
-#[derive(Clone, Debug, Serialize)]
 pub struct PlannerView {
     /// Why the sections are empty, so the tab can name the remedy (sync, wait for the graph).
     plan_unavailable: Option<PlanUnavailable>,
@@ -114,7 +101,7 @@ pub struct PlannerView {
     sets: SetsView,
     relics: RelicsView,
     refining: RefiningView,
-    routes: RoutesView,
+    routes: source_planner::RoutesView,
     /// F10, from the same plan inputs as every other view; `available: false` until they exist.
     foundry: FoundryView,
 }
@@ -180,12 +167,7 @@ impl AppCore {
                     relics: Vec::new(),
                 },
             },
-            routes: RoutesView {
-                available: false,
-                items: Vec::new(),
-                no_source: Vec::new(),
-                hidden_by_sources: 0,
-            },
+            routes: self.planner_routes(),
             foundry: self.foundry_view(),
         })
     }
@@ -356,10 +338,16 @@ impl AppCore {
                 SourceId::Worldstate,
                 BackendHealth::idle("The live worldstate is not read yet", None)?,
             ),
-            row(
-                SourceId::Wiki,
-                BackendHealth::idle("No wiki pages are cached yet", None)?,
-            ),
+            row(SourceId::Wiki, self.wiki_health()?),
         ])
+    }
+
+    /// F6's wiki cache: idle until a page is cached, then when the newest one was fetched.
+    fn wiki_health(&self) -> Result<BackendHealth, AppError> {
+        let health = self.wiki.freshness();
+        match health.last_success {
+            Some(last) => BackendHealth::ready(health.message, Some(last)),
+            None => BackendHealth::idle("No wiki pages are cached yet", None),
+        }
     }
 }
