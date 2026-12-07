@@ -53,6 +53,37 @@ fn a_fresh_core_plans_for_completion_and_marks_every_engine_unavailable() {
     assert_eq!(view["refining"]["traces_held"], Value::Null);
 }
 
+/// The shell owns the caches behind some rows (the worldstate, the item data) and states them
+/// itself; the row keeps its place.
+#[test]
+fn the_shell_can_state_a_source_it_owns() {
+    use app_core::{BackendHealth, SourceId};
+    let core = AppCore::in_memory().expect("in-memory core");
+    let mut view = core.planner_view().expect("planner view");
+    let before = serde_json::to_value(&view).expect("serialises");
+    assert_eq!(source(&before, "worldstate")["state"], "idle");
+
+    view.set_source(
+        SourceId::Worldstate,
+        BackendHealth::ready("Live worldstate", Some("1796596127".to_owned())).expect("health"),
+    );
+    let after = serde_json::to_value(&view).expect("serialises");
+    let row = source(&after, "worldstate");
+    assert_eq!(
+        (&row["state"], &row["last_success"]),
+        (&Value::from("ready"), &Value::from("1796596127"))
+    );
+    let ids = |view: &Value| -> Vec<String> {
+        view["freshness"]
+            .as_array()
+            .expect("rows")
+            .iter()
+            .map(|row| row["source"].to_string())
+            .collect()
+    };
+    assert_eq!(ids(&before), ids(&after));
+}
+
 #[test]
 fn freshness_lists_every_source_once_in_a_fixed_order() {
     let core = AppCore::in_memory().expect("in-memory core");

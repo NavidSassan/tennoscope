@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,7 +11,12 @@ const opener = vi.hoisted(() => ({ openUrl: vi.fn(() => Promise.resolve()) }))
 vi.mock('@tauri-apps/plugin-opener', () => opener)
 const events = vi.hoisted(() => ({ handlers: new Map<string, () => void>() }))
 vi.mock('@tauri-apps/api/event', () => ({
-  listen: vi.fn((name: string, handler: () => void) => { events.handlers.set(name, handler); return Promise.resolve(() => { events.handlers.delete(name) }) }),
+  // Several components may listen for one event (the page and its Now panel): firing it calls each.
+  listen: vi.fn((name: string, handler: () => void) => {
+    const earlier = events.handlers.get(name)
+    events.handlers.set(name, earlier ? () => { earlier(); handler() } : handler)
+    return Promise.resolve(() => { events.handlers.delete(name) })
+  }),
 }))
 // The Now panel has its own test; here it reads an empty feed, and the page's tests count its reads.
 const nowFeed = vi.hoisted(() => ({
@@ -475,6 +480,18 @@ describe('freshness', () => {
     events.handlers.get('planner-inputs-changed')!()
     expect(await screen.findByRole('table', { name: 'Sets' })).toBeInTheDocument()
     expect(api.getPlannerView).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads the plan again when the worldstate is refreshed, so its Data sources row is current', async () => {
+    await open()
+    expect(api.getPlannerView).toHaveBeenCalledTimes(1)
+    const stale = copy()
+    stale.freshness = stale.freshness.map(row => row.source === 'worldstate' ? { ...row, state: 'degraded', message: 'Offline: counting down from the saved worldstate; invasions are hidden' } : row)
+    api.getPlannerView.mockResolvedValue(stale)
+    await waitFor(() => expect(events.handlers.has('now-feed-updated')).toBe(true))
+    act(() => events.handlers.get('now-feed-updated')!())
+    await waitFor(() => expect(api.getPlannerView).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.getByText('Worldstate').closest('li')).toHaveClass('degraded'))
   })
 
   it('reads the plan again when a new sync lands', async () => {

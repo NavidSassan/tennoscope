@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { EmptyState } from './EmptyState'
-import { getNowFeed, liveEntries, NOW_FEED_UPDATED, timeLeft, type NowFeed, type PlanUnavailable } from './nowFeed'
+import { elapsed, getNowFeed, liveEntries, NOW_FEED_UPDATED, timeLeft, type NowFeed, type PlanUnavailable } from './nowFeed'
 
 /** How often the countdowns move. The feed itself is re-read only when the worldstate is. */
 const TICK_MS = 30_000
@@ -44,11 +44,12 @@ export function NowPanel({ snapshotAt, sourcesRevision = '', planRevision = '' }
 
   if (!feed) return null
   const entries = liveEntries(feed, now)
-  const unix = Math.floor(now.getTime() / 1000)
   return <section className="plan-now" aria-labelledby="plan-now-title">
     <h2 id="plan-now-title" className="register-line">Now</h2>
     {feed.state === 'offline' && feed.freshness.fetchedAt !== null &&
-      <p className="prose">Offline: counting down from the worldstate saved {timeLeft(2 * unix - feed.freshness.fetchedAt, now)} ago.</p>}
+      <p className="prose">Offline: counting down from the worldstate saved {elapsed(feed.freshness.fetchedAt, now)} ago. Invasions are hidden until it is live again.</p>}
+    {feed.state === 'lagging' && feed.freshness.dataAt !== null &&
+      <p className="prose">warframestat.us has not updated for {elapsed(feed.freshness.dataAt, now)}: timed offers still count down. Invasions are hidden until it does.</p>}
     {feed.state === 'unavailable'
       ? <EmptyState title="No worldstate yet" detail="The live worldstate has not been fetched once. It is fetched at most every 5 minutes from api.warframestat.us."/>
       : feed.unavailable

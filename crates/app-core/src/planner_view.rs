@@ -117,6 +117,16 @@ pub struct PlannerView {
     wishlist: WishlistView,
 }
 
+impl PlannerView {
+    /// States a source whose cache the shell owns, not the core: the worldstate behind the Now
+    /// feed, DE's Public Export and the official drop tables. The row keeps its place.
+    pub fn set_source(&mut self, source: SourceId, health: BackendHealth) {
+        if let Some(row) = self.freshness.iter_mut().find(|row| row.source == source) {
+            row.health = health;
+        }
+    }
+}
+
 impl AppCore {
     pub fn planner_view(&self) -> Result<PlannerView, AppError> {
         let (goals, settings) = match &self.planner {
@@ -399,12 +409,12 @@ impl AppCore {
             row(SourceId::Inventory, inventory),
             row(SourceId::Planner, self.planner_health()?),
             row(SourceId::Catalog, self.health.catalog.clone()),
+            // The shell states this row, the drop tables' and the worldstate's from its own
+            // caches (`PlannerView::set_source`); these are what a view without a shell shows.
             row(
                 SourceId::PublicExport,
                 BackendHealth::idle("DE's Public Export is not read yet", None)?,
             ),
-            // F1 reads vaulted status and drops from the official drop tables; its
-            // `item_graph_freshness` fills this row and the Public Export one once it merges.
             row(
                 SourceId::DropTables,
                 BackendHealth::idle("The official drop tables are not read yet", None)?,

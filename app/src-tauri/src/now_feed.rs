@@ -10,10 +10,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use app_core::PlanUnavailable;
 use app_core::now_inputs::now_inputs;
+use app_core::{BackendHealth, HealthState, PlanUnavailable};
 use now_feed::{
-    Feed, Holdings, HttpWorldState, Needs, REFRESH_SECS, Snapshot, WorldStateCache, build_feed,
+    Feed, Freshness, FreshnessState, Holdings, HttpWorldState, Needs, REFRESH_SECS, Snapshot,
+    WorldStateCache, build_feed,
 };
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -73,6 +74,44 @@ fn publish(app: &AppHandle, snapshot: Snapshot) {
         *held = Some(snapshot);
     }
     let _ = app.emit(UPDATED_EVENT, ());
+}
+
+impl NowFeedState {
+    /// The Planner tab's Worldstate row, from the same snapshot the feed is built on.
+    pub fn health(&self) -> Option<BackendHealth> {
+        let freshness = self
+            .snapshot
+            .lock()
+            .ok()
+            .and_then(|held| held.as_ref().map(|snapshot| snapshot.freshness.clone()))
+            .unwrap_or_default();
+        worldstate_health(&freshness, now_unix())
+    }
+}
+
+/// One row for the four states the feed can be in. The stamp is when a good worldstate was last
+/// fetched, so the row's age is the cache's age.
+fn worldstate_health(freshness: &Freshness, now: i64) -> Option<BackendHealth> {
+    let (state, message) = match freshness.state(now) {
+        FreshnessState::Live => (
+            HealthState::Ready,
+            "Live worldstate from api.warframestat.us",
+        ),
+        FreshnessState::Lagging => (
+            HealthState::Degraded,
+            "api.warframestat.us has not updated for over an hour; invasions are hidden",
+        ),
+        FreshnessState::Offline => (
+            HealthState::Degraded,
+            "Offline: counting down from the saved worldstate; invasions are hidden",
+        ),
+        FreshnessState::Unavailable => (
+            HealthState::Idle,
+            "The live worldstate has not been fetched yet",
+        ),
+    };
+    let fetched = freshness.fetched_at.map(|at| at.to_string());
+    BackendHealth::new(state, message, fetched).ok()
 }
 
 /// The feed and, when it is empty for want of a plan, why: no planner file, no sync recorded in
@@ -302,5 +341,45 @@ impl now_feed::Catalog for GraphCatalog {
     }
     fn relic(&self, intact_path: &str) -> Option<now_feed::RelicInfo> {
         self.relics.get(intact_path).cloned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(freshness: &Freshness, now: i64) -> serde_json::Value {
+        serde_json::to_value(worldstate_health(freshness, now).expect("health")).expect("json")
+    }
+
+    #[test]
+    fn the_worldstate_row_says_which_of_the_four_states_the_feed_is_in() {
+        let fetched = 1_796_596_127;
+        let good = Freshness {
+            fetched_at: Some(fetched),
+            data_at: Some(fetched - 60),
+            offline: false,
+        };
+        let live = row(&good, fetched + 30);
+        assert_eq!(live["state"], "ready");
+        assert_eq!(live["last_success"], fetched.to_string());
+
+        // warframestat answers but its own data stopped two hours ago.
+        let lagging = row(&good, fetched + 2 * 3_600);
+        assert_eq!(lagging["state"], "degraded");
+        assert!(lagging["message"].as_str().unwrap().contains("not updated"));
+
+        let cut_off = Freshness {
+            offline: true,
+            ..good.clone()
+        };
+        let offline = row(&cut_off, fetched + 2 * 3_600);
+        assert_eq!(offline["state"], "degraded");
+        assert!(offline["message"].as_str().unwrap().starts_with("Offline"));
+        assert_eq!(offline["last_success"], fetched.to_string());
+
+        let never = row(&Freshness::default(), fetched);
+        assert_eq!(never["state"], "idle");
+        assert_eq!(never["last_success"], serde_json::Value::Null);
     }
 }

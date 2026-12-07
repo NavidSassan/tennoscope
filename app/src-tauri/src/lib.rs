@@ -604,16 +604,32 @@ async fn get_view(state: State<'_, SharedRuntime>) -> Result<AppView, String> {
 /// The Planner tab's whole view. It reads the saved snapshot and cached data only, never the game,
 /// so it answers in every access mode.
 #[tauri::command]
-async fn get_planner_view(state: State<'_, SharedRuntime>) -> Result<PlannerView, String> {
+async fn get_planner_view(
+    state: State<'_, SharedRuntime>,
+    item_graph: State<'_, Arc<item_graph::ItemGraphState>>,
+    now_feed: State<'_, now_feed::NowFeedState>,
+) -> Result<PlannerView, String> {
     let shared = Arc::clone(state.inner());
+    let item_graph = Arc::clone(item_graph.inner());
+    // The shell owns these caches, so it states their rows: the core only knows they exist.
+    let worldstate = now_feed.health();
     tauri::async_runtime::spawn_blocking(move || {
-        let runtime = shared
-            .lock()
-            .map_err(|_| "application state is unavailable".to_owned())?;
-        runtime
-            .core
-            .planner_view()
-            .map_err(|_| "the plan could not be computed".to_owned())
+        let mut view = {
+            let runtime = shared
+                .lock()
+                .map_err(|_| "application state is unavailable".to_owned())?;
+            runtime
+                .core
+                .planner_view()
+                .map_err(|_| "the plan could not be computed".to_owned())?
+        };
+        if let Some(health) = worldstate {
+            view.set_source(app_core::SourceId::Worldstate, health);
+        }
+        for (source, health) in item_graph.source_health() {
+            view.set_source(source, health);
+        }
+        Ok(view)
     })
     .await
     .map_err(|_| "planner view task failed".to_owned())?

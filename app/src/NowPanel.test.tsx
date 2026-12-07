@@ -81,8 +81,20 @@ describe('the Now panel', () => {
 
   it('says it is working from the cache when offline', async () => {
     await open(feed({ state: 'offline', freshness: { fetchedAt: NOW - 3 * 3600, dataAt: NOW - 3 * 3600, offline: true } }))
-    expect(screen.getByText(/Offline: counting down from the worldstate saved 3h 0m ago/)).toBeTruthy()
+    expect(screen.getByText(/Offline: counting down from the worldstate saved 3h 0m ago\. Invasions are hidden until it is live again/)).toBeTruthy()
     expect(shown()).toHaveLength(3)
+  })
+
+  it('says when warframestat itself has fallen behind, and that invasions wait for it', async () => {
+    await open(feed({ state: 'lagging', freshness: { fetchedAt: NOW - 30, dataAt: NOW - 2 * 3600 - 300, offline: false } }))
+    expect(screen.getByText(/warframestat\.us has not updated for 2h 5m/)).toBeTruthy()
+    expect(screen.getByText(/Invasions are hidden until it does/)).toBeTruthy()
+    expect(shown()).toHaveLength(3)
+  })
+
+  it('says nothing about freshness while the worldstate is live', async () => {
+    await open(feed({}))
+    expect(screen.queryByText(/Offline|has not updated/)).toBeNull()
   })
 
   it('says why there is nothing to match against, and reads again once item data loads', async () => {
