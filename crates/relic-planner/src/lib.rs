@@ -428,8 +428,9 @@ fn next_of_type<'a>(
     let of_kind = || needs.iter().filter(|i| i.kind == kind);
     of_kind()
         .filter_map(|i| runs_with(&best, i).map(|r| (r, i)))
-        // min_by keeps the first of equal elements: F4's order on ties.
-        .min_by(|a, b| a.0.total_cmp(&b.0))
+        // min_by keeps the first of equal elements: F4's order on ties. The runs are compared on
+        // the order key's grid, so summing the same parts in another order is still a tie.
+        .min_by(|a, b| order_key(a.0).cmp(&order_key(b.0)))
         .map(|(_, i)| i)
         // No item of the kind has an estimate: they all rank last, in F4's order.
         .or_else(|| of_kind().next())
