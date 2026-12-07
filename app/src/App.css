@@ -1680,3 +1680,10 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
   background: var(--well); color: var(--platinum); font: inherit; font-size: .8rem;
 }
 .economy-rate input { width: 7rem; }
+
+/* F16 duo view: the exchange row, then my relics with the cards each player takes. */
+.duo-exchange { display: flex; flex-wrap: wrap; align-items: end; gap: var(--hair) var(--course); }
+.duo-paste { display: grid; gap: var(--hair); flex: 1 1 18rem; }
+.duo-paste textarea { font: inherit; font-size: .85rem; resize: vertical; }
+.duo-cards { display: flex; flex-wrap: wrap; gap: var(--hair) var(--course); margin: 0; padding: 0; list-style: none; font-size: .85rem; }
+.duo-cards em { font-style: normal; color: var(--platinum-deep); }

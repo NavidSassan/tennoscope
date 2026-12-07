@@ -694,7 +694,22 @@ Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet
 - **Checks:** fmt, clippy, `cargo test --workspace` and `pnpm check` pass on the whole workspace.
 - **Branch state:** rebased onto feat/planner 6e73362 (F3 merged) and merged F5's head 481cafa,
   the one dependency the crate compiles against; F5's own branch stays the source for its review.
-- **Open:** Tauri commands (need F1's catalog lookup) and the F7 UI.
+- **App wiring** (branch `feat/planner-f16-wiring`, cut from integration 0c1671a; F1 stays off
+  `feat/planner-f16-duo` while F1 has changes requested): `app-core::duo` reads F7's
+  `plan_inputs()`, so the duo ranking uses the planner tab's wants, relics, held and prices.
+  `duo_export` (my top goal's `Wants` paths, checked against F1's `name_of`), `duo_import`
+  (F1's `name_of` as the catalog check, stored with `set_partner_needs`; a refused file keeps
+  the earlier partner), `duo_clear`, `duo_view` (partner count and time, my held relics ranked
+  by `rank_held`, each with the cards either player needs marked You / Partner / Both). Tauri:
+  `get_duo_view`, `export_duo_needs`, `import_duo_needs`, `clear_duo_partner`. UI: a Duo view in
+  the Planner tab: copy my needs to the clipboard, paste the partner's, forget the partner. No
+  new network host. Tests: app-core `tests/duo.rs` on F1's fixture catalog (export holds only
+  wants paths, import reranks and survives a restart, a handle path is refused without
+  echo, clear, no graph), `DuoPanel.test.tsx` (copy, import, refused file, forget, no sync).
+  Rendered both states in a browser preview with a mocked invoke.
+- **Open:** `order_key` from F5's new head once the integration build has it (F16's private key
+  is identical meanwhile); a duo card on the reward-screen overlay (F9) is not part of F16's
+  spec and is not built.
 
 ## F5: relic and refinement planner
 

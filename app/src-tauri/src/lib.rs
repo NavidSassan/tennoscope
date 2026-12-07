@@ -690,6 +690,49 @@ async fn change_planner(
     .map_err(|_| "planner task failed".to_owned())?
 }
 
+/// Runs one F16 call under the runtime lock. Its errors never repeat the imported file's text.
+async fn duo<T: Send + 'static>(
+    state: State<'_, SharedRuntime>,
+    call: impl FnOnce(&mut AppCore) -> Result<T, app_core::DuoError> + Send + 'static,
+) -> Result<T, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        call(&mut runtime.core).map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|_| "duo task failed".to_owned())?
+}
+
+#[tauri::command]
+async fn get_duo_view(state: State<'_, SharedRuntime>) -> Result<app_core::DuoView, String> {
+    duo(state, |core| core.duo_view()).await
+}
+
+/// My needed parts as the text the player hands their partner: item paths only.
+#[tauri::command]
+async fn export_duo_needs(state: State<'_, SharedRuntime>) -> Result<String, String> {
+    duo(state, |core| core.duo_export()).await
+}
+
+#[tauri::command]
+async fn import_duo_needs(
+    state: State<'_, SharedRuntime>,
+    text: String,
+) -> Result<app_core::DuoView, String> {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs() as i64);
+    duo(state, move |core| core.duo_import(&text, now)).await
+}
+
+#[tauri::command]
+async fn clear_duo_partner(state: State<'_, SharedRuntime>) -> Result<app_core::DuoView, String> {
+    duo(state, |core| core.duo_clear()).await
+}
+
 #[tauri::command]
 async fn add_planner_goal(
     state: State<'_, SharedRuntime>,
@@ -2532,6 +2575,10 @@ pub fn run() {
             set_planner_sources,
             set_planner_scoring,
             set_planner_economy,
+            get_duo_view,
+            export_duo_needs,
+            import_duo_needs,
+            clear_duo_partner,
             get_setup_status,
             get_preferences,
             set_mastery_marks,

@@ -182,6 +182,37 @@ export const movePlannerGoal = (id: number, index: number) => invoke<PlannerView
 export const setPlannerSources = (sources: Sources) => invoke<PlannerView>('set_planner_sources', { sources })
 export const setPlannerScoring = (scoring: Scoring) => invoke<PlannerView>('set_planner_scoring', { scoring })
 
+// ---- F16: duo planner ------------------------------------------------------------------------
+// Two players swap the parts they need as item paths only, and each ranks their own relics by
+// both lists. The partner's paths stay in the planner file; the page sees only their count.
+
+/** A reward someone needs: a card to take. Each player gets their own copy of the card they pick. */
+export interface DuoReward { path: string; name: string; mine: boolean; partner: boolean }
+/** One of my held relics. `refinement` indexes `REFINEMENTS`; `mine` and `partner` are each
+ * player's chance (0–1) of a needed part at it, and `score` is the combined value it is ranked by. */
+export interface DuoRelic {
+  path: string
+  name: string
+  held: PerRefinement
+  refinement: number
+  score: number
+  mine: number
+  partner: number
+  rewards: DuoReward[]
+}
+/** `partner` is null until a file is imported; `relics` is empty without one. */
+export interface DuoView { partner: { parts: number; imported_at: number } | null; relics: DuoRelic[] }
+
+export const getDuoView = () => invoke<DuoView>('get_duo_view')
+export const exportDuoNeeds = () => invoke<string>('export_duo_needs')
+export const importDuoNeeds = (text: string) => invoke<DuoView>('import_duo_needs', { text })
+export const clearDuoPartner = () => invoke<DuoView>('clear_duo_partner')
+
+/** Who a card is for, as the duo table reads it. */
+export function cardFor(reward: DuoReward): 'You' | 'Partner' | 'Both' {
+  return reward.mine && reward.partner ? 'Both' : reward.mine ? 'You' : 'Partner'
+}
+
 const gearNames: Record<GearType, { plural: string; singular: string }> = {
   warframe: { plural: 'Warframes', singular: 'Warframe' },
   primary: { plural: 'Primary', singular: 'primary' },

@@ -114,6 +114,7 @@ name = "app-core"
 version = "0.14.0"
 dependencies = [
  "completion",
+ "duo-planner",
  "economy",
  "foundry",
  "item-graph",

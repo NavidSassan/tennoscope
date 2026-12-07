@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { openUrl } from '@tauri-apps/plugin-opener'
+import { DuoPanel } from './DuoPanel'
 import { EmptyState } from './EmptyState'
 import { FoundryPanel } from './FoundryPanel'
 import { readyBuilds } from './foundry'
@@ -47,13 +48,13 @@ import {
   type SourceId,
 } from './planner'
 
-type PlanView = 'sets' | 'relics' | 'refining' | 'routes' | 'foundry' | 'mods' | 'resets'
+type PlanView = 'sets' | 'relics' | 'refining' | 'routes' | 'foundry' | 'mods' | 'resets' | 'duo'
 
 /** Rows a view shows before "Show all": what fits one screen at the shipped 760px height, so the
  * answer and its runners-up are read in one look, without scrolling. */
 export const PLAN_ROWS = 8
 
-const viewLabel: Record<PlanView, string> = { sets: 'Sets', relics: 'Relics', refining: 'Refining', routes: 'Routes', foundry: 'Foundry', mods: 'Mods', resets: 'Resets' }
+const viewLabel: Record<PlanView, string> = { sets: 'Sets', relics: 'Relics', refining: 'Refining', routes: 'Routes', foundry: 'Foundry', mods: 'Mods', resets: 'Resets', duo: 'Duo' }
 
 const sourceLabel: Record<SourceId, string> = {
   inventory: 'Inventory',
@@ -145,7 +146,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
         <LeadBand plan={plan}/>
         <NowPanel snapshotAt={snapshotAt} sourcesRevision={sourcesRevision}/>
         <div className="shield-strip plan-views" role="group" aria-label="Planner views">
-          {(['sets', 'relics', 'refining', 'routes', 'foundry', 'mods', 'resets'] as const).map(item => <button
+          {(['sets', 'relics', 'refining', 'routes', 'foundry', 'mods', 'resets', 'duo'] as const).map(item => <button
             type="button"
             key={item}
             className="shield"
@@ -158,6 +159,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
         {view === 'refining' && <RefiningPanel plan={plan}/>}
         {view === 'mods' && <ModsView view={plan.mods} rows={PLAN_ROWS}/>}
         {view === 'resets' && <ResetsView/>}
+        {view === 'duo' && <DuoPanel/>}
         {view === 'routes' && <RoutesPanel plan={plan} busy={busy} onSources={sources => change(() => setPlannerSources(sources), 'Could not change the sources.')}/>}
         {view === 'foundry' && <FoundryPanel view={plan.foundry} now={now}/>}
         <FreshnessPanel rows={plan.freshness}/>
@@ -168,6 +170,8 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
 function viewCount(plan: PlannerView, view: PlanView, now: number): string {
   // F14 reads its own report, not the plan; it has no count to show here.
   if (view === 'resets') return '·'
+  // The duo view reads its own state; it has no count until it is opened.
+  if (view === 'duo') return '×2'
   const section = plan[view]
   if (!section.available) return '–'
   if (view === 'sets') return String(filterSets(plan.sets.sets, { group: 'started', gear: 'all', prime: 'all' }).length)

@@ -20,6 +20,7 @@ now-feed = { path = "../now-feed" }
 planner-state = { path = "../planner-state" }
 progression = { path = "../progression" }
 completion = { path = "../completion" }
+duo-planner = { path = "../duo-planner" }
 item-graph = { path = "../item-graph" }
 relic-planner = { path = "../relic-planner" }
 # F10: the Foundry view and the farm routes for what it is short of.

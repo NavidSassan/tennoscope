@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod duo;
 mod economy_view;
 mod fake_session;
 mod planner_sync;
@@ -13,6 +14,7 @@ pub mod planner_foundry;
 mod planner_view;
 mod routes;
 
+pub use duo::{DuoError, DuoPartner, DuoRelicView, DuoReward, DuoView};
 pub use mastery_report::{MasteryInputs, mastery_report};
 pub use plan_inputs::{PlanInputs, PlanUnavailable};
 pub use planner_state;
