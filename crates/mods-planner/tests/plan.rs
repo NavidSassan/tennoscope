@@ -159,6 +159,72 @@ fn a_mod_wfcd_lists_only_at_its_beginner_path_is_held_at_the_plain_path() {
 }
 
 #[test]
+fn a_beginner_only_cards_ceiling_and_rarity_are_not_the_real_cards() {
+    // WFCD gives Maglev only as Flawed Maglev: fusion limit 3, Uncommon. The real card ranks to 5.
+    let catalog = serration_and_maglev();
+    let rank_three =
+        || entry(&format!("{MAGLEV}#3"), "Maglev", Category::Mod, 1).with_equipped(Some(1));
+    // The row stores no ceiling, as TennoScope's do for this path: unknown, not finished.
+    let mut held = rank_three();
+    held.rank = Some(3);
+    let view = view(&catalog, &[held]);
+    assert!(view.upgrades.is_empty());
+    assert_eq!(view.upgrades_unknown, 1);
+    // With the ceiling on the row it is listed, at an unknown cost rather than the Flawed card's.
+    let view = view_with(&catalog, rank_three().with_rank(3, Some(5)));
+    let rows: Vec<_> = view
+        .upgrades
+        .iter()
+        .map(|upgrade| (upgrade.rank, upgrade.max_rank, upgrade.cost))
+        .collect();
+    assert_eq!(rows, [(3, 5, None)]);
+}
+
+fn view_with(catalog: &ModCatalog, held: InventoryEntry) -> ModsView {
+    view(catalog, &[held])
+}
+
+#[test]
+fn same_named_cards_at_unrelated_paths_stay_apart() {
+    let regular = "/Lotus/Upgrades/Mods/Warframe/HealthPickupGivesArmourMod";
+    let tau = "/Lotus/Upgrades/Tau/HealthPickupGivesArmourMax";
+    let catalog = catalog(vec![
+        wfcd_mod(regular, "Health Conversion", "Warframe Mod", "Rare", 5),
+        wfcd_mod(tau, "Health Conversion", "Warframe Mod", "Rare", 5),
+    ]);
+    let missing = view(
+        &catalog,
+        &[entry(tau, "Health Conversion", Category::Mod, 1)],
+    )
+    .missing;
+    let paths: Vec<_> = missing.iter().map(|card| card.path.as_str()).collect();
+    assert_eq!(paths, [regular]);
+}
+
+#[test]
+fn a_flawed_copy_of_a_card_published_at_another_path_lists_no_phantom() {
+    // Reflex Coil: Flawed at a Beginner path whose plain path does not exist; the real card is
+    // published, and held, at another path.
+    let real = "/Lotus/Upgrades/Mods/Melee/WeaponMeleeChargeRateMod";
+    let catalog = catalog(vec![
+        wfcd_mod(
+            "/Lotus/Upgrades/Mods/Melee/Beginner/WeaponMeleeChannelingEfficiencyModBeginner",
+            "Reflex Coil",
+            "Melee Mod",
+            "Uncommon",
+            3,
+        ),
+        wfcd_mod(real, "Reflex Coil", "Melee Mod", "Uncommon", 5),
+    ]);
+    assert_eq!(missing_names(&view(&catalog, &[])), ["Reflex Coil"]);
+    assert!(
+        view(&catalog, &[entry(real, "Reflex Coil", Category::Mod, 9)])
+            .missing
+            .is_empty()
+    );
+}
+
+#[test]
 fn a_primed_card_is_its_own_card() {
     let catalog = catalog(vec![
         wfcd_mod(
@@ -421,7 +487,28 @@ fn equipped_mods_below_max_rank_with_what_finishing_them_costs() {
     );
     assert_eq!(view.upgrades_unpriced, 1);
     assert_eq!(view.upgrades_unknown, 1);
+    // Serration's row never said how many copies are installed: not counted as zero.
+    assert_eq!(view.equipped_unknown, 1);
     assert_eq!((view.endo, view.credits), (Some(5_000), None));
+}
+
+#[test]
+fn an_unestablished_installed_count_is_not_zero() {
+    let catalog = upgrade_catalog();
+    let holdings = [
+        entry(HEATED_CHARGE, "Heated Charge", Category::Mod, 2),
+        // At max rank: nothing to finish whether it is installed or not.
+        entry(
+            &format!("{STORMBRINGER}#5"),
+            "Stormbringer",
+            Category::Mod,
+            1,
+        )
+        .with_rank(5, Some(5)),
+    ];
+    let view = view(&catalog, &holdings);
+    assert!(view.upgrades.is_empty());
+    assert_eq!(view.equipped_unknown, 1);
 }
 
 #[test]
@@ -435,6 +522,7 @@ const MERCILESS: &str = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PrimaryDama
 const MOLT: &str = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/PowerStrengthOnKill";
 const THREE: &str = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/RankThree";
 const UNKNOWN: &str = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/NoStats";
+const LOOSE: &str = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/Loose";
 const SINGLE: &str = "/Lotus/Upgrades/CosmeticEnhancers/Offensive/Single";
 
 #[test]
@@ -445,6 +533,7 @@ fn arcanes_count_copies_toward_max_rank() {
         wfcd_arcane(THREE, "Rank Three", 4),
         wfcd_arcane(UNKNOWN, "No Stats", 0),
         wfcd_arcane(SINGLE, "Single", 6),
+        wfcd_arcane(LOOSE, "Loose", 6),
     ]);
     // The inventory stores no max rank for arcanes; the catalogue's stat table gives it.
     let holdings = [
@@ -454,6 +543,8 @@ fn arcanes_count_copies_toward_max_rank() {
         entry(THREE, "Rank Three", Category::Arcane, 6),
         entry(UNKNOWN, "No Stats", Category::Arcane, 2),
         entry(&format!("{SINGLE}#5"), "Single", Category::Arcane, 1).with_rank(5, None),
+        // Enough copies for rank 5, none fused yet: not the same as a rank-5 copy.
+        entry(LOOSE, "Loose", Category::Arcane, 21),
     ];
     let view = view(&catalog, &holdings);
     let rows: Vec<_> = view
@@ -476,6 +567,7 @@ fn arcanes_count_copies_toward_max_rank() {
             // 6 of 10 is closer than 11 of 21.
             ("Rank Three", 6, Some(10), 0, 2, ArcaneState::Short),
             ("Primary Merciless", 11, Some(21), 0, 3, ArcaneState::Short),
+            ("Loose", 21, Some(21), 0, 5, ArcaneState::Ready),
             // A maxed copy plus an unranked one: one copy to spare.
             ("Molt Augmented", 22, Some(21), 5, 5, ArcaneState::Spare),
             ("Single", 21, Some(21), 5, 5, ArcaneState::Maxed),

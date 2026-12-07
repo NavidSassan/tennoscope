@@ -46,6 +46,9 @@ pub struct ModsView {
     pub upgrades_unpriced: u32,
     /// Equipped mods whose max rank is unknown, so whether they are finished is unknown.
     pub upgrades_unknown: u32,
+    /// Held mod rows below max rank, or of unknown max rank, whose installed count the read did
+    /// not establish. They may be equipped, so the list may be missing them.
+    pub equipped_unknown: u32,
     pub endo: Option<u64>,
     pub credits: Option<u64>,
     /// Every arcane held: short of max rank first, closest first; then spare copies; then maxed.
@@ -99,6 +102,8 @@ pub struct Upgrade {
 #[serde(rename_all = "snake_case")]
 pub enum ArcaneState {
     Short,
+    /// Enough copies for max rank, not yet fused into one: 21 unranked copies, say.
+    Ready,
     Spare,
     Maxed,
     /// The max rank is unknown, so neither is how many copies it needs.
@@ -122,7 +127,7 @@ pub struct ArcaneProgress {
 }
 
 pub fn plan(input: &ModsInput<'_>) -> ModsView {
-    let (upgrades, upgrades_unknown) = upgrades(input);
+    let (upgrades, upgrades_unknown, equipped_unknown) = upgrades(input);
     ModsView {
         available: true,
         missing: missing(input),
@@ -133,6 +138,7 @@ pub fn plan(input: &ModsInput<'_>) -> ModsView {
         upgrades_unpriced: count(upgrades.iter().filter(|upgrade| upgrade.cost.is_none())),
         upgrades,
         upgrades_unknown,
+        equipped_unknown,
         endo: input.endo,
         credits: input.credits,
         arcanes: arcanes(input),
@@ -230,12 +236,12 @@ fn group(card: &Card) -> CardGroup {
     }
 }
 
-fn upgrades(input: &ModsInput<'_>) -> (Vec<Upgrade>, u32) {
+fn upgrades(input: &ModsInput<'_>) -> (Vec<Upgrade>, u32, u32) {
     let mut upgrades = Vec::new();
     let mut unknown = 0;
+    let mut equipped_unknown = 0;
     for entry in input.holdings {
-        let copies = entry.equipped.unwrap_or(0).min(entry.quantity);
-        if entry.item.category != Category::Mod || copies == 0 {
+        if entry.item.category != Category::Mod || !held(entry) {
             continue;
         }
         let id = entry.item.id.as_str();
@@ -244,13 +250,24 @@ fn upgrades(input: &ModsInput<'_>) -> (Vec<Upgrade>, u32) {
             continue;
         }
         let rank = entry.rank.unwrap_or(0);
-        let Some(max_rank) = entry.max_rank.or(facts.and_then(|facts| facts.max_rank)) else {
+        let max_rank = entry.max_rank.or(facts.and_then(|facts| facts.max_rank));
+        if max_rank.is_some_and(|max_rank| rank >= max_rank) {
+            continue;
+        }
+        // `None` is "not established", never zero: counted apart, so the view can say the list
+        // may be incomplete rather than that nothing is left to rank.
+        let Some(equipped) = entry.equipped else {
+            equipped_unknown += 1;
+            continue;
+        };
+        let copies = equipped.min(entry.quantity);
+        if copies == 0 {
+            continue;
+        }
+        let Some(max_rank) = max_rank else {
             unknown += 1;
             continue;
         };
-        if rank >= max_rank {
-            continue;
-        }
         upgrades.push(Upgrade {
             id: id.to_owned(),
             path: catalog_path(id).to_owned(),
@@ -277,7 +294,7 @@ fn upgrades(input: &ModsInput<'_>) -> (Vec<Upgrade>, u32) {
                 &b.id,
             ))
     });
-    (upgrades, unknown)
+    (upgrades, unknown, equipped_unknown)
 }
 
 fn arcanes(input: &ModsInput<'_>) -> Vec<ArcaneProgress> {
@@ -329,11 +346,20 @@ fn arcanes(input: &ModsInput<'_>) -> Vec<ArcaneProgress> {
                 max_rank,
                 rank,
                 reachable_rank: max_rank.map_or(reachable, |max| reachable.min(max)),
-                state: match needed {
-                    None => ArcaneState::Unknown,
-                    Some(needed) if copies < needed => ArcaneState::Short,
-                    Some(needed) if copies > needed => ArcaneState::Spare,
-                    Some(_) => ArcaneState::Maxed,
+                state: match (needed, max_rank) {
+                    (Some(needed), Some(max_rank)) => {
+                        if copies < needed {
+                            ArcaneState::Short
+                        } else if rank < max_rank {
+                            // The copies are there but not yet one max-rank arcane.
+                            ArcaneState::Ready
+                        } else if copies > needed {
+                            ArcaneState::Spare
+                        } else {
+                            ArcaneState::Maxed
+                        }
+                    }
+                    _ => ArcaneState::Unknown,
                 },
             }
         })
@@ -344,7 +370,9 @@ fn arcanes(input: &ModsInput<'_>) -> Vec<ArcaneProgress> {
             (ArcaneState::Short, Some(needed)) => {
                 Reverse(u64::from(arcane.copies) * 1_000_000 / u64::from(needed))
             }
-            (ArcaneState::Spare, Some(needed)) => Reverse(u64::from(arcane.copies - needed)),
+            (ArcaneState::Spare | ArcaneState::Ready, Some(needed)) => {
+                Reverse(u64::from(arcane.copies - needed))
+            }
             _ => Reverse(0),
         };
         (a.state, progress(a), &a.name).cmp(&(b.state, progress(b), &b.name))

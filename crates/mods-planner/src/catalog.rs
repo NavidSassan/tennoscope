@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
@@ -40,24 +40,26 @@ pub struct Card {
     pub listable: bool,
 }
 
-/// The mod and arcane catalogue, with WFCD's duplicates resolved.
+/// The mod and arcane catalogue. A card is its exact path; a display name never joins two paths.
 ///
-/// WFCD publishes several paths under one display name, and the two kinds need opposite
-/// handling:
+/// WFCD publishes several paths under one display name, and only two path relationships are
+/// treated as anything but separate cards:
 ///
 /// - **Flawed copies.** `/Rifle/Beginner/WeaponDamageAmountModBeginner` is Flawed Serration, a
-///   weaker starter card, but WFCD names it "Serration". Holding it must not count as holding
-///   Serration, so it joins no card. Five mods (Maglev, Quick Thinking, Reflex Coil, Rifle
-///   Aptitude, Sure Shot) appear only at their Beginner path, while the inventory holds the real
-///   card at the plain one (`/Warframe/AvatarSlideBoostMod` for Maglev); those facts move to the
-///   plain path, or the player is told to farm a Maglev they own.
-/// - **Same-named variants.** `/Intermediate/…Intermediate`, same-named `/Expert/…Expert` paths and
-///   a few plain duplicates (Adaptation, Pressure Point) are one card in the game's Codex. They
-///   fold into one card, listed under its shortest path, and holding any of them holds it. A
-///   Primed card has its own name ("Primed Pistol Gambit") and stays its own card.
+///   weaker starter card, but WFCD names it "Serration". It joins no card, so holding it never
+///   holds Serration. Maglev and Quick Thinking are published only at their Beginner path while
+///   the inventory holds the real card at the plain one (`/Warframe/AvatarSlideBoostMod`); when no
+///   other path carries the name, the card is listed at that plain path. Only its name, type and
+///   tradability carry over: the Flawed card's rank ceiling (3) and rarity are not the real
+///   card's (5, Rare), so those stay unknown unless the inventory row says.
+/// - **Intermediate and Expert copies** of a published card, same folder plus `/Intermediate/` or
+///   `/Expert/` and the matching suffix, with the same name, kind and type: holding one holds the
+///   card. Their own facts (rank ceiling, rarity) stay on their own path.
+///
+/// Any other same-named paths (two Adaptations, two Health Conversions) stay separate cards.
 #[derive(Clone, Debug, Default)]
 pub struct ModCatalog {
-    /// Per-path facts, which rank costs need: variants of one card differ in max rank.
+    /// Per exact path. Rank costs read these: variants of one card differ in max rank.
     facts: BTreeMap<String, ModFacts>,
     cards: BTreeMap<String, Card>,
     /// Every path that holds a card, to the card's path.
@@ -72,45 +74,59 @@ const UNLISTED_TYPES: &[&str] = &[
     "Peculiar Mod",
 ];
 
+fn same_card(a: &ModFacts, b: &ModFacts) -> bool {
+    a.name == b.name && a.kind == b.kind && a.item_type == b.item_type
+}
+
 impl ModCatalog {
     pub fn new(facts: impl IntoIterator<Item = ModFacts>) -> Self {
-        let facts: Vec<ModFacts> = facts.into_iter().collect();
-        let published: BTreeSet<&str> = facts.iter().map(|fact| fact.path.as_str()).collect();
-        let mut by_path = BTreeMap::new();
-        let mut members: BTreeMap<(String, CardKind, String), Vec<ModFacts>> = BTreeMap::new();
-        for fact in &facts {
-            by_path.insert(fact.path.clone(), fact.clone());
-            let card_fact = match plain_path(&fact.path) {
-                // Flawed: the real card is published at its own path.
-                Some(plain) if published.contains(plain.as_str()) => continue,
-                Some(plain) => {
-                    let moved = ModFacts {
-                        path: plain,
-                        ..fact.clone()
-                    };
-                    by_path.entry(moved.path.clone()).or_insert(moved.clone());
-                    moved
+        let published: BTreeMap<String, ModFacts> = facts
+            .into_iter()
+            .map(|fact| (fact.path.clone(), fact))
+            .collect();
+        let mut by_path = published.clone();
+        // Card path -> the facts of every path that holds it.
+        let mut members: BTreeMap<String, Vec<ModFacts>> = BTreeMap::new();
+        for fact in published.values() {
+            if let Some(plain) = plain_path(&fact.path) {
+                let published_elsewhere = published.values().any(|other| {
+                    other.path != fact.path
+                        && plain_path(&other.path).is_none()
+                        && same_card(other, fact)
+                });
+                // Flawed: the real card is published, at its own path or another one.
+                if published.contains_key(&plain) || published_elsewhere {
+                    continue;
                 }
-                None => fact.clone(),
-            };
-            members
-                .entry((
-                    card_fact.name.clone(),
-                    card_fact.kind,
-                    card_fact.item_type.clone(),
-                ))
-                .or_default()
-                .push(card_fact);
+                let moved = ModFacts {
+                    path: plain.clone(),
+                    rarity: None,
+                    max_rank: None,
+                    ..fact.clone()
+                };
+                by_path.insert(plain.clone(), moved.clone());
+                members.entry(plain).or_default().push(moved);
+                continue;
+            }
+            let card = variant_base(&fact.path)
+                .filter(|base| {
+                    published
+                        .get(base)
+                        .is_some_and(|base| same_card(base, fact))
+                })
+                .unwrap_or_else(|| fact.path.clone());
+            members.entry(card).or_default().push(fact.clone());
         }
 
         let mut cards = BTreeMap::new();
         let mut card_of = BTreeMap::new();
-        for ((name, kind, item_type), group) in members {
-            let Some(path) = group
+        for (path, group) in members {
+            // The card's own facts name it; a variant alone (its base not listable) cannot occur,
+            // because a variant joins only a published base.
+            let Some(own) = group
                 .iter()
-                .map(|fact| fact.path.as_str())
-                .min_by_key(|path| (path.len(), *path))
-                .map(str::to_owned)
+                .find(|fact| fact.path == path)
+                .or(group.first())
             else {
                 continue;
             };
@@ -126,12 +142,12 @@ impl ModCatalog {
             cards.insert(
                 path.clone(),
                 Card {
-                    path,
-                    name,
-                    kind,
-                    item_type,
+                    name: own.name.clone(),
+                    kind: own.kind,
+                    item_type: own.item_type.clone(),
                     tradable: group.iter().any(|fact| fact.tradable),
                     listable,
+                    path,
                 },
             );
         }
@@ -177,6 +193,17 @@ fn plain_path(path: &str) -> Option<String> {
     let folder = path.replace("/Beginner/", "/");
     let plain = folder.strip_suffix("Beginner").unwrap_or(&folder);
     (plain != path).then(|| plain.to_owned())
+}
+
+/// The base path of an Intermediate or Expert copy: `/Rifle/Intermediate/XIntermediate` and
+/// `/Rifle/Expert/XExpert` for `/Rifle/X`. `None` for any other path.
+fn variant_base(path: &str) -> Option<String> {
+    ["Intermediate", "Expert"].iter().find_map(|tier| {
+        let (folder, file) = path.rsplit_once('/')?;
+        let parent = folder.strip_suffix(&format!("/{tier}"))?;
+        let stem = file.strip_suffix(tier).filter(|stem| !stem.is_empty())?;
+        Some(format!("{parent}/{stem}"))
+    })
 }
 
 pub(crate) fn is_riven(fact: &ModFacts) -> bool {
