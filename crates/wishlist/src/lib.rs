@@ -338,3 +338,65 @@ fn refinement_wire<S: serde::Serializer>(
         Refinement::Radiant => "radiant",
     })
 }
+
+// ---- The Planner tab's wishlist section --------------------------------------------------------
+
+/// What the plan reads, all keyed by item path. The app builds these once per view (F7's
+/// `AppCore::plan_inputs`), so the wishlist and F5's single-goal ranking see the same data.
+#[derive(Clone, Copy, Debug)]
+pub struct PlanData<'a> {
+    /// F4's missing items, in F4's order.
+    pub needs: &'a [NeededItem],
+    pub relics: &'a [Relic],
+    pub held: &'a Held,
+    pub prices: &'a Prices,
+    pub ducats: &'a Ducats,
+}
+
+/// The Planner tab's wishlist section.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct WishlistView {
+    /// False until the plan's inputs exist (no planner file, no sync, no catalog).
+    pub available: bool,
+    /// The tab shows this ranking instead of F5's single-goal one: the list has more than G1 alone.
+    pub active: bool,
+    /// Targets that are built or mastered; the next sync removes them from the stored list.
+    pub finished: Vec<GoalId>,
+    /// G1 was added because the stored list lacks it.
+    pub fallback: bool,
+    /// The goals as planned, G1 last; `WishRelic::serves` and `scores` index this.
+    pub goals: Vec<Goal>,
+    pub relics: Vec<WishRelic>,
+}
+
+/// The wishlist section for the stored list and settings: resolve the list, weigh each goal with
+/// F5 under the scoring setting, and rank the held relics, valuing G4 in the economy setting.
+pub fn view(
+    list: &[GoalEntry],
+    settings: &planner_state::Settings,
+    data: &PlanData<'_>,
+    item_state: impl Fn(&str) -> Option<ItemState>,
+) -> WishlistView {
+    let resolved = resolve(list, item_state);
+    let wants = wants(
+        &resolved.goals,
+        data.needs,
+        settings.scoring,
+        data.prices,
+        data.relics,
+    );
+    let values = Values {
+        prices: data.prices,
+        ducats: data.ducats,
+        economy: settings.economy,
+    };
+    WishlistView {
+        available: true,
+        // `resolve` always ends in G1, so one goal means G1 alone: F5's own view is the same plan.
+        active: resolved.goals.len() > 1,
+        relics: rank(data.relics, data.held, &wants, &values),
+        finished: resolved.finished,
+        fallback: resolved.fallback,
+        goals: resolved.goals,
+    }
+}

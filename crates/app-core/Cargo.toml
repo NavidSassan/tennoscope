@@ -30,6 +30,7 @@ warframe-domain = { path = "../warframe-domain" }
 warframe-acquisition = { path = "../warframe-acquisition" }
 warframe-market = { path = "../warframe-market" }
 warframe-status = { path = "../warframe-status" }
+wishlist = { path = "../wishlist" }
 
 [dev-dependencies]
 # Reads the scrubbed eyes DB copy read-only in the ignored parity test.

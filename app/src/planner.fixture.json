@@ -1760,5 +1760,133 @@
   ],
   "equipped_unknown": 0,
   "observed_at": 1796583274
+ "wishlist": {
+  "available": false,
+  "active": false,
+  "finished": [],
+  "fallback": false,
+  "goals": [
+   {
+    "kind": "target",
+    "item": "/Lotus/Weapons/Tenno/Pistols/PrimeAkbolto/PrimeAkBoltoWeapon"
+   },
+   {
+    "kind": "next_of_type",
+    "gear": "primary"
+   },
+   {
+    "kind": "completion"
+   }
+  ],
+  "relics": [
+   {
+    "path": "/Lotus/Types/Game/Projections/T2VoidProjectionWispPrimeABronze",
+    "name": "Meso G5",
+    "vaulted": true,
+    "held": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "serves": 0,
+    "scores": [
+     0.7466,
+     0,
+     0
+    ],
+    "plat": [
+     4.2,
+     4.6,
+     5.1,
+     5.9
+    ],
+    "ducats": [
+     31.5,
+     33.2,
+     35.0,
+     37.4
+    ],
+    "value": [
+     4.2,
+     4.6,
+     5.1,
+     5.9
+    ]
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T3VoidProjectionDBronze",
+    "name": "Neo N2",
+    "vaulted": true,
+    "held": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "serves": 1,
+    "scores": [
+     0,
+     0.2,
+     0
+    ],
+    "plat": [
+     6.85,
+     6.9,
+     7.0,
+     7.2
+    ],
+    "ducats": [
+     22.0,
+     22.5,
+     23.0,
+     24.0
+    ],
+    "value": [
+     6.85,
+     6.9,
+     7.0,
+     7.2
+    ]
+   },
+   {
+    "path": "/Lotus/Types/Game/Projections/T4VoidProjectionInarosPrimeBBronze",
+    "name": "Axi C5",
+    "vaulted": true,
+    "held": [
+     4,
+     0,
+     0,
+     0
+    ],
+    "use": "intact",
+    "serves": 2,
+    "scores": [
+     0,
+     0,
+     0.6366
+    ],
+    "plat": [
+     2.1,
+     2.3,
+     2.6,
+     3.0
+    ],
+    "ducats": [
+     40.0,
+     41.5,
+     43.0,
+     45.0
+    ],
+    "value": [
+     4.0,
+     4.15,
+     4.3,
+     4.5
+    ]
+   }
+  ]
  }
 }

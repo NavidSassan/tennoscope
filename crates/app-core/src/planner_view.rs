@@ -14,6 +14,7 @@ use local_store::SnapshotMeta;
 use planner_state::{Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sources};
 use serde::Serialize;
 use warframe_acquisition::AcquisitionResult;
+use wishlist::{ItemState, WishlistView};
 
 use mods_planner::ModsView;
 
@@ -109,6 +110,8 @@ pub struct PlannerView {
     foundry: FoundryView,
     /// F12: missing mods, equipped mods below max rank and arcane copies, from the same inputs.
     mods: ModsView,
+    /// F17: the ranking for the whole goal list (G5) and for value per run (G4).
+    wishlist: WishlistView,
 }
 
 impl AppCore {
@@ -175,6 +178,8 @@ impl AppCore {
             routes: self.planner_routes(),
             foundry: self.foundry_view(),
             mods: self.mods_section(),
+            // Filled with `wishlist::view` once F7's `plan_inputs` lands.
+            wishlist: WishlistView::default(),
         })
     }
 
@@ -263,6 +268,20 @@ impl AppCore {
         let recorded = pending.record(planner)?;
         self.pending_planner_sync = None;
         Ok(Some(recorded))
+    }
+
+    /// Removes targets that are built or mastered from the stored goal list (F17: a finished
+    /// target leaves the list). Run after a sync, which is the only thing that finishes one;
+    /// the view itself only reads, so it plans without them until then. Without the file this
+    /// is a no-op.
+    pub fn prune_finished_goals(
+        &mut self,
+        item_state: impl Fn(&str) -> Option<ItemState>,
+    ) -> Result<Vec<GoalId>, AppError> {
+        let Some(planner) = self.planner.as_mut() else {
+            return Ok(Vec::new());
+        };
+        Ok(wishlist::sync_goals(planner, item_state)?.finished)
     }
 
     pub fn add_planner_goal(&mut self, goal: Goal) -> Result<PlannerView, AppError> {

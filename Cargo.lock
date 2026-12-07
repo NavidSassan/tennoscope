@@ -135,6 +135,7 @@ dependencies = [
  "warframe-domain",
  "warframe-market",
  "warframe-status",
+ "wishlist",
 ]
 
 [[package]]
