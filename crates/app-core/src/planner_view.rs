@@ -7,6 +7,7 @@
 //! its section says `available: false` and holds no rows, so the tab can say so rather than show
 //! an empty plan as if it were a finished one.
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use foundry::FoundryView;
@@ -14,7 +15,9 @@ use local_store::SnapshotMeta;
 use planner_state::{Economy, Goal, GoalId, PlannerState, Recorded, Scoring, Sources};
 use serde::Serialize;
 use warframe_acquisition::AcquisitionResult;
-use wishlist::{ItemState, WishlistView};
+use wishlist::{ItemState, PlanData, WishlistView};
+
+use crate::PlanInputs;
 
 use mods_planner::ModsView;
 
@@ -178,8 +181,7 @@ impl AppCore {
             routes: self.planner_routes(),
             foundry: self.foundry_view(),
             mods: self.mods_section(),
-            // Filled with `wishlist::view` once F7's `plan_inputs` lands.
-            wishlist: WishlistView::default(),
+            wishlist: self.wishlist_section(),
         })
     }
 
@@ -245,7 +247,14 @@ impl AppCore {
             return Ok(None);
         };
         match pending.record(planner) {
-            Ok(recorded) => Ok(Some(recorded)),
+            Ok(recorded) => {
+                // A sync is what finishes a target (F17), so the finished ones leave the list here. Its
+                // failure only leaves them listed until the next sync; the plan skips them meanwhile.
+                if let Err(error) = self.prune_after_sync() {
+                    log::warn!("finished goals not pruned: {error}");
+                }
+                Ok(Some(recorded))
+            }
             Err(error) => {
                 self.pending_planner_sync = Some(pending);
                 Err(error.into())
@@ -267,6 +276,11 @@ impl AppCore {
         };
         let recorded = pending.record(planner)?;
         self.pending_planner_sync = None;
+        // A sync is what finishes a target (F17), so the finished ones leave the list here. Its
+        // failure only leaves them listed until the next sync; the plan skips them meanwhile.
+        if let Err(error) = self.prune_after_sync() {
+            log::warn!("finished goals not pruned: {error}");
+        }
         Ok(Some(recorded))
     }
 
@@ -282,6 +296,36 @@ impl AppCore {
             return Ok(Vec::new());
         };
         Ok(wishlist::sync_goals(planner, item_state)?.finished)
+    }
+
+    /// Prunes with F4's state per item from the plan's inputs; without them (no graph yet) nothing
+    /// is known to be finished, so nothing is removed.
+    fn prune_after_sync(&mut self) -> Result<Vec<GoalId>, AppError> {
+        let Ok(inputs) = self.plan_inputs() else {
+            return Ok(Vec::new());
+        };
+        let states = item_states(&inputs);
+        drop(inputs);
+        self.prune_finished_goals(|path| states.get(path).copied())
+    }
+
+    /// F17's section: the held relics ranked for the whole goal list, G4 valued in the economy
+    /// setting. Unavailable until the plan has its inputs.
+    fn wishlist_section(&self) -> WishlistView {
+        let Ok(inputs) = self.plan_inputs() else {
+            return WishlistView::default();
+        };
+        let states = item_states(&inputs);
+        let data = PlanData {
+            needs: &inputs.needs,
+            relics: &inputs.relics,
+            held: &inputs.held,
+            prices: &inputs.prices,
+            ducats: &inputs.ducats,
+        };
+        wishlist::view(&inputs.goals, &inputs.settings, &data, |path| {
+            states.get(path).copied()
+        })
     }
 
     pub fn add_planner_goal(&mut self, goal: Goal) -> Result<PlannerView, AppError> {
@@ -388,4 +432,14 @@ impl AppCore {
             None => BackendHealth::idle("No wiki pages are cached yet", None),
         }
     }
+}
+
+/// F4's state per item path, which decides when a target is finished.
+fn item_states(inputs: &PlanInputs) -> HashMap<String, ItemState> {
+    inputs
+        .sets
+        .sets
+        .iter()
+        .map(|set| (set.path.clone(), set.state))
+        .collect()
 }

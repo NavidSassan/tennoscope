@@ -1785,7 +1785,11 @@ fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm
   scoring that calls `set_planner_economy`, and while `wishlist.active` the Relics view, its count
   and the Crack next cell all read `wishlist.relics`, with the planned order in the goal line.
   Checked in the browser against the fixture (band, Relics view, ducats toggle).
-- **Open:** `PlannerView.wishlist` stays `available: false` and `prune_finished_goals` has no
-  call site until F7's `plan_inputs` lands; then `wishlist::view(&inputs.goals, &inputs.settings,
-  &PlanData { .. }, state_of)` fills the section and the sync path calls the pruning with F4's
-  per-item state.
+- **On F7's `plan_inputs`** (eff76a9): `planner_view` fills the section with
+  `wishlist::view` over the shared inputs, using F4's `sets[].state` per item path.
+  `record_planner_sync` prunes finished targets right after storing the sync, so the production
+  sync path (`finish_inventory_refresh`) and the tests go through the same call. Tested on F1's
+  fixture graph: a sync holding a built Bronco Prime removes its target, the pruning survives a
+  reopen, and the wishlist ranks for [G4, G1] with one score per goal; G1 alone keeps F5's view.
+- **Open:** none for F17 beyond review. F7 fills sets, relics and refining in the same
+  `planner_view`; F17's part is the single `wishlist: self.wishlist_section()` line.

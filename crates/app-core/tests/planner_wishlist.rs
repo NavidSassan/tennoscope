@@ -95,3 +95,142 @@ fn pruning_without_the_planner_file_does_nothing() {
             .is_empty()
     );
 }
+
+// ---- On F1's fixture graph, through a recorded sync ----------------------------------------------
+
+mod synced {
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
+
+    use app_core::AppCore;
+    use app_core::planner_state::{Goal, ItemPath};
+    use item_graph::{Exports, ItemGraph};
+    use local_store::SnapshotMeta;
+    use serde_json::Value;
+    use warframe_domain::{CatalogItem, Category, InventoryEntry, InventorySnapshot, ItemId};
+
+    const AXI_A5: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionMagNovaVaultBBronze";
+    const LITH_Q3: &str = "/Lotus/Types/Game/Projections/T1VoidProjectionStyanaxPrimeABronze";
+    const BRONCO_PRIME: &str = "/Lotus/Weapons/Tenno/Pistol/BroncoPrime";
+
+    fn fixture(name: &str) -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../item-graph/tests/fixtures")
+            .join(name)
+    }
+
+    fn graph() -> Arc<ItemGraph> {
+        let catalog = std::fs::read(fixture("fixture-catalog.json")).expect("catalog");
+        let relics = std::fs::read(fixture("fixture-relics.json")).expect("relics");
+        Arc::new(
+            ItemGraph::from_exports(Exports {
+                catalog: &catalog,
+                relics: &relics,
+                recipes: None,
+                drop_tables: None,
+            })
+            .expect("graph"),
+        )
+    }
+
+    fn entry(path: &str, name: &str, category: Category) -> InventoryEntry {
+        InventoryEntry::new(
+            CatalogItem::new(ItemId::new(path).expect("id"), name, category).expect("item"),
+            1,
+        )
+    }
+
+    /// Two relics and a built Bronco Prime.
+    fn inventory() -> InventorySnapshot {
+        InventorySnapshot::coherent(vec![
+            entry(AXI_A5, "Axi A5 Intact", Category::Relic),
+            entry(LITH_Q3, "Lith Q3 Intact", Category::Relic),
+            entry(BRONCO_PRIME, "Bronco Prime", Category::Weapon),
+        ])
+        .expect("coherent")
+    }
+
+    fn view(core: &AppCore) -> Value {
+        serde_json::to_value(core.planner_view().expect("view")).expect("serialises")
+    }
+
+    fn sync(core: &mut AppCore) {
+        let meta = SnapshotMeta::fake("synced").expect("meta");
+        // Through F2's production entry point, which is where finished targets are pruned.
+        let result = warframe_acquisition::AcquisitionResult::new(
+            inventory(),
+            warframe_acquisition::AcquisitionHealth::successful(),
+        )
+        .expect("result");
+        core.record_planner_sync(&result, &meta, 1)
+            .expect("recorded");
+    }
+
+    #[test]
+    fn a_sync_prunes_a_built_target_and_the_wishlist_ranks_for_what_is_left() {
+        let dir = tempfile::tempdir().expect("dir");
+        {
+            let mut core = AppCore::in_memory().expect("core");
+            core.open_planner(dir.path()).expect("planner");
+            core.set_item_graph(graph());
+            let bronco = Goal::Target {
+                item: ItemPath::new(BRONCO_PRIME).expect("path"),
+            };
+            core.add_planner_goal(bronco).expect("pinned");
+            core.add_planner_goal(Goal::MaxValue).expect("G4");
+            // No sync yet: nothing to plan from, so the section says so.
+            assert_eq!(view(&core)["wishlist"]["available"], false);
+
+            // The sync holds a built Bronco Prime: its target is finished and leaves the file.
+            sync(&mut core);
+            let view = view(&core);
+            let kinds: Vec<&str> = view["goals"]
+                .as_array()
+                .expect("goals")
+                .iter()
+                .map(|entry| entry["goal"]["kind"].as_str().expect("kind"))
+                .collect();
+            assert_eq!(kinds, ["completion", "max_value"]);
+
+            let wishlist = &view["wishlist"];
+            assert_eq!(wishlist["available"], true);
+            assert_eq!(wishlist["active"], true);
+            assert_eq!(
+                wishlist["goals"],
+                serde_json::json!([{ "kind": "max_value" }, { "kind": "completion" }])
+            );
+            let relics = wishlist["relics"].as_array().expect("relics");
+            assert!(!relics.is_empty(), "held relics serve G4 or G1");
+            for relic in relics {
+                assert_eq!(relic["scores"].as_array().expect("scores").len(), 2);
+                assert!(relic["serves"].as_u64().expect("serves") < 2);
+            }
+        }
+        // Reopened: the pruned target stays gone.
+        let mut core = AppCore::in_memory().expect("core");
+        core.open_planner(dir.path()).expect("planner");
+        let kinds: Vec<String> = view(&core)["goals"]
+            .as_array()
+            .expect("goals")
+            .iter()
+            .map(|entry| entry["goal"]["kind"].as_str().expect("kind").to_owned())
+            .collect();
+        assert_eq!(kinds, ["completion", "max_value"]);
+    }
+
+    #[test]
+    fn g1_alone_keeps_f5s_ranking_on_screen() {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut core = AppCore::in_memory().expect("core");
+        core.open_planner(dir.path()).expect("planner");
+        core.set_item_graph(graph());
+        sync(&mut core);
+        let wishlist = &view(&core)["wishlist"];
+        assert_eq!(wishlist["available"], true);
+        assert_eq!(wishlist["active"], false);
+        assert_eq!(
+            wishlist["goals"],
+            serde_json::json!([{ "kind": "completion" }])
+        );
+    }
+}
