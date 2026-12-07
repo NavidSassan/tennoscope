@@ -1,0 +1,85 @@
+# SYNTHETIC host-form fixture, NOT from a real log. The user has not hosted a fissure yet, so the
+# host strings come from TennoScope reward_log.rs ('Host got reward info from', 'Host has reward info
+# for all players now') and the dojo's verified 'Host loading ... info={' Lua block shape. The block's
+# fissure keys (voidTier/activeMissionTag/missionReward) are guesses. Replace with a sanitized real
+# excerpt once the user hosts a fissure.
+0.044 Sys [Diag]: Current time: Sun Dec  6 20:00:00 2026 [UTC: Sun Dec  6 19:00:00 2026]
+10.434 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/Proc/PlayerShip/AeAy.lp ]===
+10.981 Sys [Info]: Logged in TestTenno
+13.100 Net [Info]: AddSquadMember: TestTenno, mm=FFFFFFFFFFFFFFFFFFFF0001, squadCount=1
+13.102 Script [Info]: Hub.lua: Inventory sync done
+100.000 Net [Info]: MatchingService::HostSquadSession
+120.000 Game [Info]: HandleSquadMessage from 10.0.0.2:4955 INITIATE_CONNECTION (host: 1)
+120.000 Net [Info]: Num session players: 1
+120.000 Net [Info]: AddSquadMember: SquadmateB, mm=FFFFFFFFFFFFFFFFFFFF0002, squadCount=2
+121.000 Net [Info]: Num session players: 2
+121.000 Net [Info]: AddSquadMember: SquadmateC, mm=FFFFFFFFFFFFFFFFFFFF0003, squadCount=3
+150.000 Script [Info]: ThemedSquadOverlay.lua: Cached mission name=Mot (Void) - Axi Fissure (SolNode409)
+151.000 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+151.100 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+151.102 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+151.200 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+158.000 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi A2 Relic? It will cost 25 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+159.000 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+159.000 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+159.100 Net [Info]: SendSquadVote(1)
+159.101 Script [Info]: ThemedSquadOverlay.lua: OnSquadVote: aaaaaaaaaaaaaaaaaaaa0001, 1
+159.130 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+160.000 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 5
+161.000 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 4
+162.000 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 3
+163.000 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 2
+164.000 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 1
+165.000 Script [Info]: ThemedSquadOverlay.lua: Host loading {"difficulty":"","voidTier":"VoidT4","quest":"","name":"SolNode409_ActiveMission"} with MissionInfo: 
+info={
+    missionType=MT_SURVIVAL
+    faction=FC_OROKIN
+    location=SolNode409
+    missionReward={
+        randomizedItems=/Lotus/Types/Game/MissionDecks/SyntheticRewards/AxiSurvival
+    }
+    minEnemyLevel=40
+    maxEnemyLevel=45
+    activeMissionTag=VoidT4
+    nightmare=false
+}
+
+165.001 Game [Info]: FrameworkCmd::OpenLevel - /Lotus/Levels/Proc/Orokin/OrokinMoonSurvival
+165.002 Game [Info]: ServerFramework:OpenLevel - /Lotus/Levels/Proc/Orokin/OrokinMoonSurvival/LEVELHASH.lp
+170.000 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/Proc/Orokin/OrokinMoonSurvival/LEVELHASH.lp ]===
+171.000 Sys [Info]: ResourceLoader 0x0000000000000001 (/Lotus/Types/Game/Projections/T4VoidProjectionSyntheticASilver) Found 19 items to load (0ms)
+171.100 Sys [Info]: ResourceLoader 0x0000000000000002 (/Lotus/Types/Game/Projections/T4VoidProjectionSyntheticBBronze) Found 18 items to load (0ms)
+171.200 Sys [Info]: ResourceLoader 0x0000000000000003 (/Lotus/Types/Game/Projections/T4VoidProjectionSyntheticCPlatinum) Found 18 items to load (0ms)
+180.000 Net [Info]: GameRulesImpl - changing state from SS_WAITING_FOR_PLAYERS to SS_STARTED
+180.000 Game [Info]: OnStateStarted, mission type=MT_SURVIVAL
+180.004 Script [Info]: MissionIntro.lua: MissionName: MOT
+480.000 Script [Info]: SurvivalMission.lua: Survival: Gave reward tier 1 at 0
+480.000 Script [Info]: SurvivalReward.lua: RewardUtilities: Gave reward tier 0
+490.000 Sys [Info]: VoidProjections: OpenVoidProjectionRewardScreenRMI
+490.005 Script [Info]: ProjectionsCountdown.lua: Initialize timer true	5
+495.000 Script [Info]: ProjectionRewardChoice.lua: Pause countdown done
+495.000 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+495.000 Sys [Info]: VoidProjections: GetVoidProjectionRewards
+495.100 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0002 gets reward /Lotus/StoreItems/Types/Synthetic/PartX
+495.100 Sys [Info]: VoidProjections: Host got reward info from aaaaaaaaaaaaaaaaaaaa0002
+495.200 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0003 gets reward /Lotus/StoreItems/Types/Synthetic/PartY
+495.200 Sys [Info]: VoidProjections: Host got reward info from aaaaaaaaaaaaaaaaaaaa0003
+495.300 Sys [Info]: VoidProjections: aaaaaaaaaaaaaaaaaaaa0001 gets reward /Lotus/StoreItems/Types/Synthetic/PartZ
+495.400 Sys [Info]: VoidProjections: Host has reward info for all players now
+495.400 Script [Info]: ProjectionRewardChoice.lua: Got rewards
+495.401 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+495.402 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+495.403 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+495.404 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+510.404 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+510.404 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+510.404 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+600.000 Script [Info]: ExtractionTimer.lua: EOM: All players extracting
+601.000 Script [Info]: EndOfMatch.lua: Initialize
+601.000 Script [Info]: EndOfMatch.lua: DBG: HudVis 1
+601.000 Script [Info]: EndOfMatch.lua: Mission Succeeded
+601.500 Net [Info]: GameRulesImpl - changing state from SS_STARTED to SS_ENDING
+601.500 Net [Info]: MatchingService::EndSession
+601.600 Game [Info]: FrameworkCmd::OpenLevel - /Lotus/Levels/Proc/PlayerShip
+610.000 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/Proc/PlayerShip/AeAy.lp ]===
+611.000 Script [Info]: Hub.lua: Inventory sync done

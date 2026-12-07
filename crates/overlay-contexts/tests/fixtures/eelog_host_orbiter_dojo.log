@@ -1,0 +1,247 @@
+# Sanitized excerpt of a real EE.log (build 2026.10.28.09.54, 2026-12-06): player names,
+# 24-hex account ids, IPs and level hashes replaced by placeholders; chat lines removed.
+0.043 Sys [Diag]: Build Label: 2026.10.28.09.54 Retail Windows x64 [Stripped]
+0.044 Sys [Diag]: Current time: Sun Dec  6 19:45:49 2026 [UTC: Sun Dec  6 18:45:49 2026]
+3.471 Input [Info]: InitMapping for all devices with bindings  and filter 
+4.794 Input [Info]: InitMapping for all devices with bindings  and filter 
+4.794 Input [Info]: InitMapping for all devices with bindings  and filter 
+5.029 Game [Info]: ServerFramework:OpenLevel - /Lotus/Levels/Proc/PlayerShip/AeAy.lp
+5.105 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/InputFilter
+5.116 Input [Info]: Subscribing for /Lotus/Interface/Progress.swf with input filter /Lotus/Interface/ProgressInputFilter
+5.116 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+5.203 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+9.560 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+10.434 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/Proc/PlayerShip/AeAy.lp ]===
+10.981 Sys [Info]: Logged in TestTenno
+11.918 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+11.920 Input [Info]: Subscribing for /Lotus/Interface/ThemedMainMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+11.920 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+13.026 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/DemonFrame/DemonFrame wepTypes=/Lotus/Weapons/Tenno/Bows/HuntingBow, /Lotus/Weapons/Tenno/Melee/BrassKnuckles/BrassKnuckles, /Lotus/Weapons/Tenno/Melee/Polearms/FlowerPowerPolearm/FlowerPowerPolearmWep, 
+13.034 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/Frumentarius/Frumentarius wepTypes=/Lotus/Weapons/Corpus/Melee/Hammer/CorpusHammerWeapon, /Lotus/Weapons/Infested/Pistols/InfUzi/InfUziWeapon, /Lotus/Weapons/Tenno/LongGuns/TnHeavyShotgun/TnHeavyShotgunGun, 
+13.034 Script [Info]: Background.lua: EliteAlertMission at SolNode94 (Mercury - Apollodorus)
+13.097 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+13.100 Net [Info]: AddSquadMember: TestTenno, mm=FFFFFFFFFFFFFFFFFFFF0001, squadCount=1
+13.102 Script [Info]: Hub.lua: Inventory sync done
+15.264 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+92.758 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+92.764 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+122.983 Script [Info]: EpisodeChallenges.lua: DBG: HudVis 1
+122.997 Input [Info]: Subscribing for /Lotus/Interface/EpisodeChallenges.swf with input filter /EE/Types/Input/MenuInputFilter
+122.997 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+123.217 Script [Info]: EpisodeChallenges.lua: OnSyndicateLevelUp(true, {"AffiliationTag":"RadioLegionIntermission16Syndicate","Level":7,"LevelIncrease":1,"InventoryChanges":{"ShipDecorations":[{"ItemType":"/Lotus/Types/Items/ShipDecos/Nightwave/NightwaveEntertechmentCrate","ItemCount":1}]},"NewEpisodeReward":true})
+129.269 Script [Info]: EpisodeChallenges.lua: DBG: HudVis 0
+129.276 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+129.278 Input [Info]: Subscribing for /Lotus/Interface/ThemedButtonBar.swf with input filter /EE/Types/Input/MenuInputFilter
+129.278 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+129.463 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+130.246 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+130.246 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+132.294 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/Session_Creating, title= leftItem=nil, rightItem=nil)
+132.294 Net [Info]: MatchingService::HostSquadSession
+140.716 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+140.719 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+140.909 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+156.399 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+156.399 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+160.235 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+160.238 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+160.428 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+163.956 Script [Info]: RetroMessenger.lua: DBG: HudVis 1
+163.964 Input [Info]: Subscribing for /Lotus/Interface/1999/RetroMessenger.swf with input filter /EE/Types/Input/MenuInputFilter
+163.964 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+164.253 Script [Info]: RetroMap.lua: DBG: HudVis 2
+166.422 Script [Info]: RetroMap.lua: DBG: HudVis 1
+166.624 Script [Info]: RetroMessenger.lua: DBG: HudVis 0
+166.629 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+166.632 Input [Info]: Subscribing for /Lotus/Interface/InlineLoadout.swf with input filter /EE/Types/Input/MenuInputFilter
+166.632 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+166.673 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+169.387 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+169.387 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+170.262 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+170.264 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+170.455 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+171.420 Input [Info]: Subscribing for /Lotus/Interface/Dialog.swf with input filter /EE/Types/Input/MenuInputFilter
+171.420 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+171.422 Script [Info]: LoadOutRedux.lua: DBG: HudVis 1
+171.426 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+171.485 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+171.487 Input [Info]: Subscribing for /Lotus/Interface/LoadOutRedux.swf with input filter /Lotus/Types/Input/LoadoutReduxInputFilter
+171.487 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/LoadoutReduxInputFilter
+173.068 Script [Info]: LoadOutRedux.lua: DBG: HudVis 0
+173.076 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+173.078 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+173.227 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+173.239 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+173.239 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+178.542 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+178.545 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+178.735 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+184.078 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+184.078 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+185.328 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+185.331 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+185.522 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+186.506 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+186.506 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+193.516 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 INITIATE_CONNECTION (host: 1)
+193.516 Net [Info]: Num session players: 1
+193.516 Net [Info]: AddSquadMember: SquadmateB, mm=FFFFFFFFFFFFFFFFFFFF0002, squadCount=2
+193.517 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 JOIN (host: 1)
+193.526 Script [Info]: ThemedSquadOverlay.lua: _PlayersChanged. 2 member(s) left
+193.531 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 GENERIC_SQUAD_MESSAGE (host: 1)
+194.834 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+194.837 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+195.028 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+195.516 Script [Info]: MapRedux.lua: Duviri: rolled mood Sorrow mood
+195.528 Script [Info]: MapRedux.lua: DBG: HudVis 1
+195.531 Input [Info]: Subscribing for /Lotus/Interface/MapRedux.swf with input filter /EE/Types/Input/MapReduxInputFilter
+195.531 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MapReduxInputFilter
+197.612 Script [Info]: MapRedux.lua: DBG: HudVis 0
+197.612 Script [Info]: MapRedux.lua: Duviri: rolled mood Sorrow mood
+197.614 Script [Info]: MapRedux.lua: DBG: HudVis 1
+210.238 Script [Info]: MapRedux.lua: DBG: HudVis 0
+210.253 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+210.256 Input [Info]: Subscribing for /Lotus/Interface/ThemedButtonBar.swf with input filter /EE/Types/Input/MenuInputFilter
+210.256 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+210.264 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+213.001 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+213.564 Script [Info]: ThemedSyndicates.lua: DBG: HudVis 1
+213.577 Input [Info]: Subscribing for /Lotus/Interface/ThemedSyndicates.swf with input filter /EE/Types/Input/MenuInputFilter
+213.577 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+216.616 Script [Info]: GenericVendor.lua: DBG: HudVis 2
+216.657 Script [Info]: ThemedSyndicates.lua: Queuing new transmission: DOpenRepStore0450CephSuda
+216.663 Sys [Info]: Resloader 0x0000000045E14CD0 (/Lotus/Syndicates/CephalonSudaManifest) starting
+251.697 Script [Info]: GenericVendor.lua: DBG: HudVis 1
+260.509 Script [Info]: GenericVendor.lua: DBG: HudVis 2
+260.549 Script [Info]: ThemedSyndicates.lua: Queuing new transmission: DOpenRepStore0100SteelM
+260.555 Sys [Info]: Resloader 0x00000000457A9BC0 (/Lotus/Syndicates/SteelMeridianManifest) starting
+283.266 Script [Info]: GenericVendor.lua: DBG: HudVis 1
+285.729 Script [Info]: GenericVendor.lua: DBG: HudVis 2
+285.770 Script [Info]: ThemedSyndicates.lua: Queuing new transmission: DOpenRepStore0450CephSuda
+285.776 Sys [Info]: Resloader 0x000000004C437620 (/Lotus/Syndicates/CephalonSudaManifest) starting
+290.804 Script [Info]: GenericVendor.lua: DBG: HudVis 1
+294.206 Script [Info]: GenericVendor.lua: DBG: HudVis 2
+294.218 Script [Info]: ThemedSyndicates.lua: Queuing new transmission: DOpenRepStore0450CephSuda
+294.225 Sys [Info]: Resloader 0x0000000057BC8E70 (/Lotus/Syndicates/CephalonSudaManifest) starting
+299.235 Script [Info]: ThemedDetailedPurchaseDialog.lua: DBG: HudVis 3
+303.363 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/PurchaseInProgress, title= leftItem=nil, rightItem=nil)
+303.547 Script [Info]: ThemedDetailedPurchaseDialog.lua: DBG: HudVis 2
+307.389 Script [Info]: GenericVendor.lua: DBG: HudVis 1
+309.984 Script [Info]: GenericVendor.lua: DBG: HudVis 2
+310.024 Script [Info]: ThemedSyndicates.lua: Queuing new transmission: DOpenRepStore0100SteelM
+310.031 Sys [Info]: Resloader 0x000000004323E4C0 (/Lotus/Syndicates/SteelMeridianManifest) starting
+310.831 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+318.734 Script [Info]: RadialSolarMapLite.lua: Duviri: rolled mood Sorrow mood
+321.720 Script [Info]: GenericVendor.lua: DBG: HudVis 1
+325.128 Script [Info]: ThemedSyndicates.lua: DBG: HudVis 0
+325.134 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+325.136 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+325.136 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+325.140 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+325.142 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+325.323 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+338.028 Input [Info]: Subscribing for /Lotus/Interface/Dialog.swf with input filter /EE/Types/Input/MenuInputFilter
+338.028 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+338.028 Script [Info]: DiegeticFoundry.lua: InitializeGrid()
+338.042 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+338.278 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+338.280 Input [Info]: Subscribing for /Lotus/Interface/DiegeticFoundry.swf with input filter /EE/Types/Input/MenuInputFilter
+338.280 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+395.155 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+395.184 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+395.184 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+400.581 Sys [Info]: Resloader 0x000000004532AD10 (/Lotus/Types/Game/Store/DojoRecipeManifest) starting
+401.562 Script [Info]: ThemedSquadOverlay.lua: Cached mission name=Dojo (DojoHUB)
+401.562 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 MISSION (host: 1)
+404.086 Net [Info]: SendSquadVote(1)
+404.086 Script [Info]: ThemedSquadOverlay.lua: OnSquadVote: aaaaaaaaaaaaaaaaaaaa0001, 1
+404.086 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 5
+404.087 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 5
+404.804 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+404.807 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+404.984 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 4
+404.997 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+405.984 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 3
+406.986 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 2
+407.980 Script [Info]: ThemedSquadOverlay.lua: OnSquadCountdown: 1
+408.986 Input [Info]: Subscribing for /Lotus/Interface/Dialog.swf with input filter /EE/Types/Input/MenuInputFilter
+408.986 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+408.989 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+409.366 Script [Info]: ThemedSquadOverlay.lua: Host loading {"difficulty":"","name":"DojoHUB_HUB","quest":""} with MissionInfo: 
+info={
+    missionType=MT_PVP
+    faction=FC_OROKIN
+    gameRules=/Lotus/Types/GameRules/LotusDojoGameRules
+    location=aaaaaaaaaaaaaaaaaaaa0002
+}
+
+409.367 Game [Info]: FrameworkCmd::OpenLevel - /Lotus/Levels/ClanDojo/ClanDojoProcLevel/LEVELHASH.lp
+409.368 Game [Info]: ServerFramework:OpenLevel - /Lotus/Levels/ClanDojo/ClanDojoProcLevel/LEVELHASH.lp
+409.373 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+409.393 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 MISSION (host: 1)
+409.393 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 COUNTDOWN (host: 1)
+409.441 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 COUNTDOWN (host: 1)
+409.441 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/LoadingInputFilter
+409.841 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 MISSION (host: 1)
+409.841 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 COUNTDOWN (host: 1)
+410.111 Input [Info]: Subscribing for /Lotus/Interface/Progress.swf with input filter /Lotus/Interface/ProgressInputFilter
+410.111 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+415.032 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 GENERIC_SQUAD_MESSAGE (host: 1)
+416.584 Script [Info]: Hub.lua: Hub initialize: squad host=true
+416.602 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+417.456 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/ClanDojo/ClanDojoProcLevel/LEVELHASH.lp ]===
+417.456 Net [Info]: GameRulesImpl - changing state from SS_WAITING_FOR_PLAYERS to SS_STARTED
+417.819 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+417.828 Script [Info]: HudRedux.lua: DBG: HudVis 1
+417.830 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/DemonFrame/DemonFrame wepTypes=/Lotus/Weapons/Tenno/Bows/HuntingBow, /Lotus/Weapons/Tenno/Melee/BrassKnuckles/BrassKnuckles, /Lotus/Weapons/Tenno/Melee/Polearms/FlowerPowerPolearm/FlowerPowerPolearmWep, 
+417.837 Script [Info]: Background.lua: EliteAlert: generated boosts for TestTenno: suitType=/Lotus/Powersuits/Frumentarius/Frumentarius wepTypes=/Lotus/Weapons/Corpus/Melee/Hammer/CorpusHammerWeapon, /Lotus/Weapons/Infested/Pistols/InfUzi/InfUziWeapon, /Lotus/Weapons/Tenno/LongGuns/TnHeavyShotgun/TnHeavyShotgunGun, 
+417.837 Script [Info]: Background.lua: EliteAlertMission at SolNode94 (Mercury - Apollodorus)
+420.069 Script [Info]: HudRedux.lua: DBG: HudVis 0
+420.069 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+425.812 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 GENERIC_SQUAD_MESSAGE (host: 1)
+427.859 Game [Info]: HandleSquadMessage from 10.0.0.1:4955 LOADOUT (host: 1)
+439.740 Input [Info]: Subscribing for /Lotus/Interface/Dialog.swf with input filter /EE/Types/Input/MenuInputFilter
+439.740 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+439.743 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=SquadmateB wants to trade with you. Would you like to join their trading session?, title= leftItem=/Menu/Confirm_Item_Ok, rightItem=/Menu/Confirm_Item_Cancel)
+440.717 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+440.837 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+440.880 Script [Info]: Trade.lua: DBG: HudVis 1
+440.905 Input [Info]: Subscribing for /Lotus/Interface/Dojo/Trade.swf with input filter /EE/Types/Input/MenuInputFilter
+440.905 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+444.130 Script [Info]: InventoryTest.lua: DBG: HudVis 2
+444.138 Sys [Info]: Resloader 0x000000001FE9C350 (/Lotus/Types/Game/Store/ProductsManifest) starting
+452.487 Script [Info]: InventoryTest.lua: DBG: HudVis 1
+471.288 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to accept this trade? You are offering:
+Synoid Heliocor
+
+and will receive from SquadmateB the following:
+Lavos Prime Neuroptics Blueprint
+Styanax Prime Neuroptics Blueprint, title= leftItem=/Menu/Confirm_Item_Ok, rightItem=/Menu/Confirm_Item_Cancel)
+474.615 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+475.453 Script [Info]: Dialog.lua: Dialog::CreateOk(description=The trade was successful!, title= leftItem=/Menu/Confirm_Item_Ok)
+476.437 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+476.562 Script [Info]: Trade.lua: DBG: HudVis 0
+476.570 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+476.572 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+476.754 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+477.197 Script [Info]: HudRedux.lua: DBG: HudVis 1
+477.198 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+477.198 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+478.340 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/ExitDojoConfirm, title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+478.969 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+479.089 Script [Info]: TopMenu.lua: Abort: in hub (1)
+479.089 Net [Info]: GameRulesImpl - changing state from SS_STARTED to SS_ENDING
+479.089 Net [Info]: MatchingService::EndSession
+479.089 Game [Info]: FrameworkCmd::OpenLevel - /Lotus/Levels/Proc/PlayerShip
+479.193 Game [Info]: ServerFramework:OpenLevel - /Lotus/Levels/Proc/PlayerShip/AeAy.lp
+479.197 Script [Info]: HudRedux.lua: DBG: HudVis 0
+479.197 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+479.335 Net [Info]: MatchingService::SquadSessionDeleted
+479.343 Net [Info]: AddSquadMember: TestTenno, mm=FFFFFFFFFFFFFFFFFFFF0001, squadCount=1
+479.384 Input [Info]: Subscribing for /Lotus/Interface/Progress.swf with input filter /Lotus/Interface/ProgressInputFilter
+479.384 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+479.393 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+481.662 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Interface/ProgressInputFilter
+481.666 Script [Info]: Hub.lua: Inventory sync done
+482.824 Sys [Info]: ===[ Game successfully connected to: /Lotus/Levels/Proc/PlayerShip/AeAy.lp ]===

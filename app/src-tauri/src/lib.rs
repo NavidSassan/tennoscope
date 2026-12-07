@@ -44,6 +44,7 @@ pub mod linux_renderer;
 pub mod market_account;
 pub mod monitor;
 mod now_feed;
+mod overlay_feed;
 mod overlay_window;
 mod preferences;
 pub mod report;

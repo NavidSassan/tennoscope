@@ -1,0 +1,399 @@
+# --- EE.log lines 6285-6820 (noise dropped) ---
+765.315 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+765.317 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+765.317 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+765.320 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+767.409 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+767.410 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+767.412 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+767.412 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+767.456 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+767.482 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+767.586 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+769.081 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdCinematicSkipEnd
+769.923 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdCinematicSkipEnd
+780.257 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+780.257 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Refine Axi K3 Relic to RADIANT? It will cost 100., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+781.950 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+781.950 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+782.071 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+782.071 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+782.836 Script [Info]: PrimeVaultTrader.lua: PrimeVaultTrader: no deco found!
+783.066 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+783.130 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+783.142 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+783.248 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+784.119 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+784.121 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+784.121 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+784.290 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+785.589 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdShowPauseMenu
+785.592 Sys [Info]: Created /Lotus/Interface/EpisodeStatus.swf
+785.592 Sys [Info]: Created /Lotus/Interface/TopMenu.swf
+785.594 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+785.594 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+785.855 Script [Info]: TopMenu.lua:  ORIGINAL HEIGHT 	47
+785.855 Script [Info]: TopMenu.lua:  Unfocused height HEIGHT 	40
+785.855 Script [Info]: TopMenu.lua:  Vertical separation 	48.599998474121094
+786.821 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+786.821 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+790.302 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+790.302 Script [Info]: Dialog.lua: Dialog::CreateOk(description=/Lotus/Language/Menu/SocialOverlay_HostUnreachable, title= leftItem=/Menu/Confirm_Item_Ok)
+791.866 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+791.866 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+792.921 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+792.923 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+793.114 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+793.677 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdShowPauseMenu
+793.679 Sys [Info]: Created /Lotus/Interface/EpisodeStatus.swf
+793.679 Sys [Info]: Created /Lotus/Interface/TopMenu.swf
+793.681 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+793.681 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+793.941 Script [Info]: TopMenu.lua:  ORIGINAL HEIGHT 	47
+793.941 Script [Info]: TopMenu.lua:  Unfocused height HEIGHT 	40
+793.941 Script [Info]: TopMenu.lua:  Vertical separation 	48.599998474121094
+794.678 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+794.678 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+798.358 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+798.358 Script [Info]: Dialog.lua: Dialog::CreateOk(description=/Lotus/Language/Menu/SocialOverlay_HostUnreachable, title= leftItem=/Menu/Confirm_Item_Ok)
+799.529 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+799.529 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+800.153 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+800.155 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+800.346 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+800.582 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdShowPauseMenu
+800.584 Sys [Info]: Created /Lotus/Interface/EpisodeStatus.swf
+800.584 Sys [Info]: Created /Lotus/Interface/TopMenu.swf
+800.586 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+800.586 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+800.846 Script [Info]: TopMenu.lua:  ORIGINAL HEIGHT 	47
+800.846 Script [Info]: TopMenu.lua:  Unfocused height HEIGHT 	40
+800.846 Script [Info]: TopMenu.lua:  Vertical separation 	48.599998474121094
+801.110 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+801.110 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+804.564 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+804.564 Script [Info]: Dialog.lua: Dialog::CreateOk(description=/Lotus/Language/Menu/SocialOverlay_HostUnreachable, title= leftItem=/Menu/Confirm_Item_Ok)
+805.474 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+805.474 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+806.856 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+806.858 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+806.858 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+807.049 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+810.345 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdShowPauseMenu
+810.348 Sys [Info]: Created /Lotus/Interface/EpisodeStatus.swf
+810.348 Sys [Info]: Created /Lotus/Interface/TopMenu.swf
+810.349 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+810.349 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+810.610 Script [Info]: TopMenu.lua:  ORIGINAL HEIGHT 	47
+810.610 Script [Info]: TopMenu.lua:  Unfocused height HEIGHT 	40
+810.610 Script [Info]: TopMenu.lua:  Vertical separation 	48.599998474121094
+815.950 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+815.950 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+817.850 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+817.852 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+817.852 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+818.043 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+859.513 Script [Info]: Subtitles.lua: USE SLOW UPDATE TOUCH BUTTONS	false
+859.513 Sys [Info]: Created /Lotus/Interface/Subtitles.swf
+868.575 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdShowPauseMenu
+868.578 Sys [Info]: Created /Lotus/Interface/EpisodeStatus.swf
+868.578 Sys [Info]: Created /Lotus/Interface/TopMenu.swf
+868.579 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+868.579 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+868.840 Script [Info]: TopMenu.lua:  ORIGINAL HEIGHT 	47
+868.840 Script [Info]: TopMenu.lua:  Unfocused height HEIGHT 	40
+868.840 Script [Info]: TopMenu.lua:  Vertical separation 	48.599998474121094
+870.060 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+870.061 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+870.113 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+870.126 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+870.234 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+870.447 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+870.449 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+870.449 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+870.540 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+870.542 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+870.542 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+870.710 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+883.588 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdShowPauseMenu
+883.591 Sys [Info]: Created /Lotus/Interface/EpisodeStatus.swf
+883.591 Sys [Info]: Created /Lotus/Interface/TopMenu.swf
+883.592 Input [Info]: Subscribing for /Lotus/Interface/TopMenu.swf with input filter /EE/Types/Input/MenuInputFilter
+883.592 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+883.853 Script [Info]: TopMenu.lua:  ORIGINAL HEIGHT 	47
+883.853 Script [Info]: TopMenu.lua:  Unfocused height HEIGHT 	40
+883.853 Script [Info]: TopMenu.lua:  Vertical separation 	48.599998474121094
+884.663 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+884.664 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+884.716 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+884.729 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+884.831 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+885.050 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+885.053 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+885.053 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+888.678 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+888.678 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip Axi K3 Relic [RADIANT] for this mission? It will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+890.323 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+890.323 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+890.444 Net [Info]: SendSquadVote(1)
+890.474 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+890.477 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+890.477 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+890.639 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoShipInputFilter
+# --- EE.log lines 8540-8550 (noise dropped) ---
+924.703 Script [Info]: MissionIntro.lua: MissionName: YUVARIUM
+924.704 Sys [Info]: Created /Lotus/Interface/MissionIntro.swf
+924.706 Script [Info]: Progress.lua: Starting Vignette close animation...
+# --- EE.log lines 9560-9690 (noise dropped) ---
+1236.181 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1236.181 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1236.181 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+1236.181 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1236.181 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1236.185 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1236.187 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1236.187 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1236.191 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1236.194 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+1236.194 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1236.212 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+1236.233 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1236.234 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1236.234 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1236.234 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+1236.234 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1236.234 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1236.245 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1236.268 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1236.268 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+1236.281 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1239.673 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1241.383 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1241.383 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi K3 Relic? It will cost 100 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1242.304 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+1242.304 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1242.425 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1242.425 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+1242.551 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1242.552 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1242.557 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1242.591 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1242.594 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1242.774 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1247.176 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item4.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1247.176 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1247.177 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1247.177 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+1247.179 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+1247.181 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1247.181 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1247.181 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1247.675 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1252.267 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1252.267 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1252.267 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+1252.267 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1252.267 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1252.269 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1252.868 Sys [Info]: Created /Lotus/Interface/FocusGainMessage.swf
+# --- EE.log lines 10340-10460 (noise dropped) ---
+1590.621 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1590.621 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1590.621 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+1590.621 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1590.621 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1590.625 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1590.628 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+1590.628 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1590.651 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+1590.672 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1590.672 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1590.672 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1590.672 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+1590.672 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1590.673 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1590.684 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1590.706 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1590.706 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+1590.719 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1593.953 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1595.754 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1595.754 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi K3 Relic? It will cost 100 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1596.123 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1596.571 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+1596.571 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1596.692 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1596.692 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+1596.831 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1596.832 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1596.838 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1596.871 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1596.874 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1599.364 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item4.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1599.364 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1599.365 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1599.365 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+1599.366 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+1599.369 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1599.369 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1599.369 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1599.863 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1604.368 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1604.368 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1604.368 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+1604.368 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1604.368 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1604.371 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+# --- EE.log lines 10850-10985 (noise dropped) ---
+1791.853 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1791.853 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+1791.853 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1791.853 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1791.857 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1791.859 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+1791.859 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+1791.878 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+1791.898 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1791.899 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1791.899 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1791.899 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+1791.899 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1791.900 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1791.910 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1791.931 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1791.931 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+1791.943 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1794.219 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1797.327 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1797.403 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1797.403 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi K3 Relic? It will cost 100 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1798.074 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+1798.074 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1798.195 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1798.195 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+1798.341 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+1798.342 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+1798.348 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+1798.380 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1798.384 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+1799.885 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+1799.885 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip Axi K3 Relic [RADIANT] for this mission? It will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+1800.591 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+1800.591 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+1800.712 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1805.275 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item4.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+1805.275 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1805.276 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+1805.276 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+1805.277 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+1805.281 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+1805.281 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1805.281 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1805.775 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+1808.793 Script [Info]: VoidTear.lua: Bad slot passed to _GetWeapon!
+1810.280 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+1810.280 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+1810.280 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+1810.280 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+1810.280 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+1810.283 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+1810.285 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1810.285 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+1810.291 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+# --- EE.log lines 11570-11685 (noise dropped) ---
+2089.889 Script [Info]: ProjectionRewardChoice.lua: Missing icon data!
+2089.889 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	15
+2104.894 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2104.894 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2104.894 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+2104.894 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2104.894 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2104.898 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2104.901 Input [Info]: Subscribing for /Lotus/Interface/ChatRedux.swf with input filter /EE/Types/Input/MenuInputFilter
+2104.901 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2104.918 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+2104.939 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2104.940 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2104.940 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2104.940 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+2104.940 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2104.940 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2104.951 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+2104.971 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2104.971 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+2104.984 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+2117.446 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2121.715 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+2121.715 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip Axi A1 Relic for this mission? It will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+2122.581 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+2122.581 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+2122.702 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2124.379 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item3.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2124.379 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2124.380 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2124.380 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+2124.381 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+2124.385 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2124.385 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2124.385 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2124.878 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2128.029 Sys [Info]: Executing command: /EE/Editor/ToolMenus/Commands/CmdCinematicSkipEnd
+2129.384 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2129.384 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2129.384 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+2129.384 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2129.384 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2129.386 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2129.389 Input [Info]: Subscribing for /Lotus/Interface/ItemInfoPopup.swf with input filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+2129.389 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Input/ItemInfoPopupInputFilter
+2129.395 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+# --- EE.log lines 12645-12750 (noise dropped) ---
+2752.829 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2752.829 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2752.829 Script [Info]: ProjectionRewardChoice.lua: Selection countdown done
+2752.829 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2752.829 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2752.880 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2752.881 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2752.881 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 3
+2752.881 Sys [Info]: Created /Lotus/Interface/ThemedProjectionManager.swf
+2752.881 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2752.882 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2752.887 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2752.889 Input [Info]: Subscribing for /Lotus/Interface/ThemedProjectionManager.swf with input filter /EE/Types/Input/MenuInputFilter
+2752.889 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2752.897 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+2752.919 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2752.919 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	20
+2752.930 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+2753.032 Sys [Info]: Created /Lotus/Interface/Notifications.swf
+2758.233 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item2.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2769.595 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+2769.595 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to refine and equip Axi C5 Relic? It will cost 50 Void Traces and the relic will be consumed if you seal the Void Fissure and extract., title= leftItem=/Menu/Confirm_Item_Yes, rightItem=/Menu/Confirm_Item_No)
+2770.377 Script [Info]: Dialog.lua: SendResult_MENU_SELECT()
+2770.377 Script [Info]: Dialog.lua: Dialog::SendResult(4)
+2770.498 Sys [Info]: Created /Lotus/Interface/Dialog.swf
+2770.498 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=/Lotus/Language/Menu/NavBar_QuickMatchPleaseWait, title= leftItem=nil, rightItem=nil)
+2770.742 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGrid
+2770.743 Script [Info]: ThemedProjectionManager.lua: PopulateInventoryGridEnd
+2770.750 Script [Info]: ThemedProjectionManager.lua: LoadingComplete
+2770.778 Sys [Error]: SetCallbacks on unknown clip: 'Upgrader.SquadList.Item.TagContainer.Tag1.Bg', movie: '/Lotus/Interface/ThemedProjectionManager.swf'
+2770.781 Script [Info]: ThemedProjectionManager.lua: LoadingCompleteEnd
+2770.798 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2770.799 Sys [Info]: Created /Lotus/Interface/ProjectionsCountdown.swf
+2770.799 Script [Info]: ProjectionsCountdown.lua: Initialize timer false	5
+2770.800 Sys [Info]: Created /Lotus/Interface/ProjectionRewardChoice.swf
+2770.805 Script [Info]: ProjectionRewardChoice.lua: Relic rewards initialized
+2770.805 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2770.805 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2771.305 Script [Info]: ThemedProjectionManager.lua: DBG: HudVis 2
+2771.326 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2771.328 Input [Info]: Subscribing for /Lotus/Interface/ProjectionRewardChoice.swf with input filter /EE/Types/Input/MenuInputFilter
+2771.328 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /EE/Types/Input/MenuInputFilter
+2775.805 Script [Info]: ProjectionsCountdown.lua: Countdown timer expired
+2775.805 Script [Info]: ProjectionsCountdown.lua: Relic timer closed
+2775.805 Script [Info]: ProjectionRewardChoice.lua: Reward choice force closed
+2775.805 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil	0
+2775.805 Script [Info]: ProjectionRewardChoice.lua: Relic reward screen shut down
+2775.807 Input [Info]: InitMapping for all devices with bindings /Configs/EE.cfg/LotusWindows_KeyBindings and filter /Lotus/Types/Player/TennoInputFilter
+2776.890 Sys [Info]: Created /Lotus/Interface/FocusGainMessage.swf

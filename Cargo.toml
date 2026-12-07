@@ -10,6 +10,7 @@ members = [
   "crates/relic-planner",
   "crates/item-graph",
   "crates/local-store",
+  "crates/overlay-contexts",
   "crates/planner-state",
   "crates/source-planner",
   "crates/warframe-acquisition",
