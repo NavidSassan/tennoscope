@@ -274,7 +274,7 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use overlay_contexts::eelog::Context;
+    use overlay_contexts::{cards::CardKind, eelog::Context};
 
     const CLIENT: &str =
         include_str!("../../../crates/overlay-contexts/tests/fixtures/eelog_client_fissure.log");
@@ -370,6 +370,104 @@ mod tests {
             }
         }
         assert!(feed.unwrap().card.is_none());
+    }
+
+    /// The client log's lines with `lo < t <= hi` (untimed lines follow their timed line).
+    fn client_between(lo: f64, hi: f64) -> String {
+        let mut t = 0.0;
+        CLIENT
+            .split_inclusive('\n')
+            .filter(|line| {
+                if let Some(at) = line.split(' ').next().and_then(|h| h.parse::<f64>().ok()) {
+                    t = at;
+                }
+                t > lo && t <= hi
+            })
+            .collect()
+    }
+
+    /// The reward screen opens while a big log is still being restored, and recognition
+    /// publishes during the restore: the open line arrives as a live event after the restore,
+    /// and the TAKE card shows from that one publication. Its close drops it.
+    #[test]
+    fn a_screen_opened_during_the_restore_keeps_its_publication() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(
+            dir.path().join(PLAN_FILE),
+            include_str!("../../../crates/overlay-contexts/tests/fixtures/summary_overlay.json"),
+        )
+        .unwrap();
+        let log = dir.path().join("EE.log");
+        let mut text = String::new();
+        while text.len() < 5 << 20 {
+            text.push_str("0.001 Sys [Info]: noise before the session\r\n");
+        }
+        text.push_str(&client_between(-1.0, 1570.0)); // up to just before the screen opens
+        fs::write(&log, text).unwrap();
+        let mut worker = Worker::new(dir.path().join(PLAN_FILE));
+        assert_eq!(worker.step(Some((1, &log)), None, 1000.0), None);
+        // The screen opens; recognition publishes on the second restore step.
+        append_to(&log, &client_between(1570.0, 1580.0));
+        let cards = vec![RewardCard::resolved(
+            "Kronen Prime Blade",
+            vec!["/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade".to_owned()],
+        )];
+        assert_eq!(worker.step(Some((1, &log)), Some(cards), 1001.0), None);
+        let mut feed = attach(&mut worker, &log, 1002.0);
+        // The restore ended at its starting size; the open line comes as a live line.
+        for i in 0..5 {
+            if feed.context == Context::RewardScreen {
+                break;
+            }
+            feed = worker
+                .step(Some((1, &log)), None, 1060.0 + f64::from(i))
+                .unwrap();
+        }
+        assert_eq!(feed.context, Context::RewardScreen);
+        assert_eq!(feed.card.expect("the TAKE card").kind, CardKind::Reward);
+        // The screen closes: no advice from this publication afterwards.
+        append_to(&log, &client_between(1580.0, 1650.0));
+        for i in 0..5 {
+            let feed = worker
+                .step(Some((1, &log)), None, 1070.0 + f64::from(i))
+                .unwrap();
+            assert_ne!(feed.context, Context::RewardScreen);
+            assert!(feed.card.is_none_or(|c| c.kind != CardKind::Reward));
+        }
+    }
+
+    /// Open and close both land during the restore: caught up live, they leave no advice.
+    #[test]
+    fn a_screen_opened_and_closed_during_the_restore_leaves_no_advice() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("EE.log");
+        let mut text = String::new();
+        while text.len() < 5 << 20 {
+            text.push_str("0.001 Sys [Info]: noise before the session\r\n");
+        }
+        text.push_str(&client_between(-1.0, 1570.0));
+        fs::write(&log, text).unwrap();
+        let mut worker = Worker::new(dir.path().join(PLAN_FILE));
+        assert_eq!(worker.step(Some((1, &log)), None, 1000.0), None);
+        append_to(&log, &client_between(1570.0, 1650.0));
+        let cards = vec![RewardCard::resolved(
+            "Kronen Prime Blade",
+            vec!["/Lotus/Types/Recipes/Weapons/WeaponParts/KronenPrimeBlade".to_owned()],
+        )];
+        worker.step(Some((1, &log)), Some(cards), 1001.0);
+        attach(&mut worker, &log, 1002.0);
+        for i in 0..5 {
+            let feed = worker
+                .step(Some((1, &log)), None, 1060.0 + f64::from(i))
+                .unwrap();
+            assert!(feed.card.is_none_or(|c| c.kind != CardKind::Reward));
+        }
+    }
+
+    fn append_to(path: &Path, text: &str) {
+        use std::io::Write;
+        let mut f = fs::OpenOptions::new().append(true).open(path).unwrap();
+        f.write_all(text.as_bytes()).unwrap();
     }
 
     #[test]

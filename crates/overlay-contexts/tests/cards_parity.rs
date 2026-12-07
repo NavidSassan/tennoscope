@@ -563,10 +563,13 @@ fn o2_publication_lives_for_its_screen_only() {
     d.set_reward_cards(o2_cards(), 100.0);
     d.restored(&screen, 102.0);
     assert_eq!(d.card(&screen, 102.0).unwrap().kind, CardKind::Reward);
-    // ... and ends past it: dropped.
+    // ... or before it, when the screen opens in lines appended during the restore: kept for
+    // the open that arrives live next.
+    let mut d = Director::new(o2_plan(), None);
+    d.set_reward_cards(o2_cards(), 100.0);
     d.restored(&mission, 103.0);
     d.on_event(&ev(EventKind::RewardScreenOpen), &screen, 104.0);
-    assert!(d.card(&screen, 104.0).is_none());
+    assert_eq!(d.card(&screen, 104.0).unwrap().kind, CardKind::Reward);
 }
 
 #[test]
