@@ -4,6 +4,9 @@ mod fake_session;
 mod planner_sync;
 
 pub use planner_sync::account_record;
+mod planner_view;
+
+pub use planner_view::PlannerView;
 
 use std::path::Path;
 use std::sync::Arc;

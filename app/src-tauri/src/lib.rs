@@ -12,7 +12,9 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-use app_core::{AcquisitionPort, AppCore, AppView, InventoryRefreshOutcome, PricingProgress};
+use app_core::{
+    AcquisitionPort, AppCore, AppView, InventoryRefreshOutcome, PlannerView, PricingProgress,
+};
 use atomicwrites::{AtomicFile, OverwriteBehavior};
 use local_store::{SnapshotInstant, SnapshotMeta, StoreError};
 use serde::{Deserialize, Serialize};
@@ -590,6 +592,24 @@ async fn get_view(state: State<'_, SharedRuntime>) -> Result<AppView, String> {
     })
     .await
     .map_err(|_| "application view task failed".to_owned())?
+}
+
+/// The Planner tab's whole view. It reads the saved snapshot and cached data only, never the game,
+/// so it answers in every access mode.
+#[tauri::command]
+async fn get_planner_view(state: State<'_, SharedRuntime>) -> Result<PlannerView, String> {
+    let shared = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        runtime
+            .core
+            .planner_view()
+            .map_err(|_| "the plan could not be computed".to_owned())
+    })
+    .await
+    .map_err(|_| "planner view task failed".to_owned())?
 }
 
 /// Assemble the GitHub-safe report text only (used by "Copy diagnostics").
@@ -2281,6 +2301,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_view,
+            get_planner_view,
             get_setup_status,
             get_preferences,
             set_mastery_marks,
