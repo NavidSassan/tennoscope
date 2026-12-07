@@ -2093,3 +2093,50 @@ the code afterwards; the others are the audit's and still to verify.
 - **Open:** a max-value goal (G4) on the list steers neither the overlay nor the feed; the
   completion fallback stands in. The Planner tab's Refining and Farm sections still plan for the
   first stored goal.
+
+## F9/F5: the picker shows refining and holds vaulted relics back (2026-12-07, local)
+
+- The player's rule, said while playing: a vaulted relic is not run down unrefined, and the
+  relic lines should show the upgrade. The Planner tab's Relics table already had it (chance as
+  held → chance after the trace plan, a "Refine?" column, a Vaulted mark); the overlay's picker
+  and next-relic cards showed the chance as held and nothing else.
+- `overlay_contexts::cards::PlanRelic` now carries `vaulted` and F5's advice for the relic
+  (`Refine`: to which refinement, traces, whether the traces held cover it now, chance after),
+  filled by `adapt::plan_from` from `RelicPlan::refining.advice` (`Refine` verdict first, else
+  `Later`). Both default to absent, so the Python planner's plan reads as before and the parity
+  tests are unchanged.
+- Cards:
+  - A relic line marks a vaulted relic "(V)" and shows "13% → 23%" when refining raises it.
+  - A REFINE row: "Meso V1 to Flawless first: 50 traces (60 held)" for the first listed relic F5
+    refines now; else "Meso V1 is vaulted: keep it for Flawless (50 traces, 20 held)" for a
+    vaulted relic waiting on traces.
+  - `best_relics` puts a vaulted relic that waits on traces behind every relic that can be run
+    now, so the picker and the next-relic card do not tell the player to burn it.
+  - The older TIP ("refine X to Radiant" when 100 traces are held) is dropped for F5's plans:
+    it ignored the trace plan. It still shows for the Python planner's plan.
+- Tests: 2 in `overlay-contexts/tests/adapt.rs`, numbers worked out in the test (Flawless is
+  F5's step for the fixture: 0.20 points a trace against 0.16 and 0.17).
+- Rendered through the Hyprland drawer on a headless compositor: four rows, two wrap, nothing
+  clipped.
+- **Open, the player's call:** F5 refines by the best chance per trace, as relics.py does, which
+  is often Flawless. It never takes a vaulted relic straight to Radiant because traces are
+  plentiful. The fissure ranking in the now feed still values a relic as held.
+
+## Ground rule (under 1 % CPU): the monitor no longer rescans /proc every poll (2026-12-07, local)
+
+- Measured on the player's machine while he played: the `game-monitor` thread made about 10,700
+  read calls and read 3.8 MB a second, 5 to 6 % of a core. Every 100 ms poll ran
+  `LinuxProc::discover` (every process's `comm`, then the game's `maps`) and
+  `inventory_log_path` (the game's `environ`, `exe` and `maps` again). The loop is upstream's
+  (`dc98655`), so the installed 0.14.0 does the same.
+- `monitor.rs`: a discovery is reused for `DISCOVERY_INTERVAL` (2 s), and a found EE.log path is
+  kept for its process; a path not found yet is looked for once per interval. The log tail is
+  still read every poll, so reward timing is unchanged; the game appearing or exiting is seen up
+  to 2 s later.
+- Tests: 2 unit tests in `monitor.rs` (`Paced`, `LogPathCache`).
+- Development load: the four checks and the release build were niced but ran on all 16 threads
+  and pushed the load average to 14 while the player was in a mission. They now run at the
+  lowest priority on eight threads. In the idle scheduling class the suite starved:
+  upstream's `a_size_refused_read_is_not_a_closed_screen` (`tests/reward_recognition.rs`)
+  failed once there and passed three times of three at normal class, so it is timing-sensitive
+  under load, not broken by this change.
