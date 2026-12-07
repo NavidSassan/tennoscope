@@ -62,7 +62,7 @@ fn auth_memory() -> Vec<u8> {
 }
 
 fn inventory() -> Vec<u8> {
-    br#"{"LastInventorySync":1,"Suits":[{"ItemType":"/Lotus/Powersuits/Test/Test"}],"LongGuns":[],"Pistols":[],"Melee":[],"Sentinels":[],"MiscItems":[],"Recipes":[],"PendingRecipes":[],"XPInfo":[],"SpaceSuits":[],"SpaceMelee":[],"SpaceGuns":[],"SentinelWeapons":[],"KubrowPets":[],"OperatorAmps":[],"MechSuits":[]}"#.to_vec()
+    br#"{"LastInventorySync":1,"Suits":[{"ItemType":"/Lotus/Powersuits/Test/Test"}],"LongGuns":[],"Pistols":[],"Melee":[],"Sentinels":[],"MiscItems":[],"Recipes":[],"PendingRecipes":[],"XPInfo":[],"SpaceSuits":[],"SpaceMelee":[],"SpaceGuns":[],"SentinelWeapons":[],"KubrowPets":[],"OperatorAmps":[],"MechSuits":[],"PlayerLevel":12}"#.to_vec()
 }
 
 fn catalog() -> CatalogIndex {
@@ -84,6 +84,9 @@ fn acquires_one_coherent_snapshot_through_all_stages() {
     assert_eq!(result.snapshot().entries().len(), 1);
     assert_eq!(result.snapshot().entries()[0].item.name, "Test Frame");
     assert!(result.health().is_successful());
+    // Read from the same response: nothing else is fetched and no more memory is read.
+    assert_eq!(result.account().mastery_rank, Some(12));
+    assert_eq!(acquirer.transport().calls.get(), 1);
 }
 
 #[test]
