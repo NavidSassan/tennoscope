@@ -1892,3 +1892,37 @@ planner file. The worldstate, Public Export, drop tables and daily prices were f
   its schema-v5 database are not touched. The data directory starts with the eyes copy of the
   inventory and Companion mode. The installed build was started once in the headless session:
   the Planner loads, no error in its log.
+
+## Weekly progress, worldstate for resets, and the run on XWayland (2026-12-07, local)
+
+- **F14's checklist had no account data.** Every weekly row read "unknown" because nothing
+  decoded the week from a sync. `warframe-acquisition/src/weekly.rs` now reads
+  `LastSortieReward`, `LastLiteSortieReward`, the `EntratiVaultCount*` fields, the two
+  Archimedea unlocks, `EndlessXP` and `DescentRewards`. *(verify)* The key shapes come from
+  OpenWF's `inventoryTypes.ts` (spaceninjaserver mirror, fetched 2026-12-07), not from a live
+  sync: the first Full-mode Refresh with the game running settles them.
+- **Planner file schema v5** stores the week as one JSON column on the snapshot. The v4 to v5
+  migration is covered by tests; it has not yet run on a file a player used.
+- **The resets report was passed `world: None`.** It now reads the worldstate the Now feed
+  already caches, so Sortie and Archon Hunt match the live week, Teshin's week shows, and Baro
+  and Varzia reach "Buy now". No new network host.
+- **Run on XWayland**, the path the player's desktop takes: the installed build relaunches
+  itself with `WEBKIT_DISABLE_DMABUF_RENDERER=1`. In Full mode with the game closed, Refresh
+  reports "Warframe is not running" and nothing else.
+- **Synthetic sync through the production path** (the real decoder, then `refresh_from`) into
+  an isolated data dir, checked by screenshot: Resets shows the Sortie done, Circuit progress,
+  the pulses, the standing rows and Varzia's offers; Foundry shows a build ready to claim and
+  one with its remaining time.
+- **Checks:** the four checks and `pnpm build` passed at `61e73a4` (1,725 Rust tests) and at
+  `97ca0f8`.
+- **Open:**
+  - The live Refresh with the game running; Mastery with real data; a Duo import through the
+    window; the reward and kiosk overlays.
+  - `relic_planner::adapt::held` and `prices` are run only by tests, while
+    `app-core/src/plan_inputs.rs` computes held relics and prices itself. One path should
+    serve both.
+  - With a non-prime goal first, the first screen still leads with completion relics.
+  - Manual ticks for the checklist (`reset_mark`) are not built; Kahl's weekly stays manual.
+  - Economy passes G4, rate, ledger and rivens as `None`; the overlay director still reads
+    `overlay-plan.json`; F15 stays gated.
+  - A second reviewer has not read the wiring of F6, F7, F9, F11, F12, F13, F14 and F17.
