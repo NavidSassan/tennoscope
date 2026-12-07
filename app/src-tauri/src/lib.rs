@@ -42,6 +42,7 @@ mod kiosk_view;
 #[cfg(target_os = "linux")]
 pub mod linux_renderer;
 pub mod market_account;
+mod mastery_report;
 pub mod monitor;
 mod now_feed;
 mod overlay_feed;
@@ -2512,6 +2513,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_view,
+            mastery_report::get_mastery_report,
             get_planner_view,
             get_economy_view,
             add_planner_goal,

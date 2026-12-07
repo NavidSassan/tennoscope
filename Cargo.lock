@@ -5978,6 +5978,7 @@ dependencies = [
  "overlay-contexts",
  "pipewire",
  "planner-resets",
+ "progression",
  "regex",
  "rustix 1.1.4",
  "semver",
