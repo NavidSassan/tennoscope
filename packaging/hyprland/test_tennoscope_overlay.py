@@ -64,6 +64,40 @@ class ReadCard(unittest.TestCase):
         self.assertIsNone(overlay.read_card("/nonexistent/overlay-feed.json", NOW))
 
 
+class Poll(unittest.TestCase):
+    """`poll` is everything that touches the disk or the compositor; it runs off the GTK thread."""
+
+    def setUp(self):
+        self.asked = []
+        self.answers = {}
+        self.real = overlay.hypr
+        overlay.hypr = lambda command: self.asked.append(command) or self.answers.get(command)
+
+    def tearDown(self):
+        overlay.hypr = self.real
+
+    def test_no_card_means_nothing_to_draw_and_no_question_to_the_compositor(self):
+        self.assertIsNone(overlay.poll("/nonexistent/overlay-feed.json", False, NOW))
+        self.assertEqual(self.asked, [])
+
+    def test_a_card_is_drawn_only_while_warframe_is_focused(self):
+        path = written(feed())
+        self.answers["activewindow"] = {"class": "kitty"}
+        self.assertIsNone(overlay.poll(path, False, NOW))
+        self.answers["activewindow"] = {"class": overlay.GAME_CLASS}
+        self.answers["clients"] = [{"class": overlay.GAME_CLASS, "monitor": 1}]
+        self.answers["monitors"] = [{"id": 0, "x": 0, "y": 0}, {"id": 1, "x": 2560, "y": 0}]
+        card, origin = overlay.poll(path, False, NOW)
+        self.assertEqual(card["kind"], "picker")
+        self.assertEqual(origin, (2560, 0))
+
+    def test_always_draws_without_asking_the_compositor(self):
+        card, origin = overlay.poll(written(feed()), True, NOW)
+        self.assertEqual(card["kind"], "picker")
+        self.assertIsNone(origin)
+        self.assertEqual(self.asked, [])
+
+
 def rect(slot, width, height, card_w, card_h):
     """The rectangle a card of the given size takes in a slot (x0, y0, x1, y1)."""
     y0 = height - slot["bottom"] - card_h if slot["bottom"] is not None else slot["top"]
