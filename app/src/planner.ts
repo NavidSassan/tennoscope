@@ -10,11 +10,13 @@ import type { ModsView } from './mods'
 
 export type GearType = 'warframe' | 'primary' | 'secondary' | 'melee' | 'archgun' | 'archmelee' | 'archwing' | 'pet' | 'sentinel' | 'misc'
 
-/** G1 game completion, G2 one target item, G3 the next new item of a type. F3's own shape. */
+/** G1 game completion, G2 one target item, G3 the next new item of a type, G4 the most value per
+ * run in the economy setting's currency. F3's own shape. */
 export type Goal =
   | { kind: 'completion' }
   | { kind: 'target'; item: string }
   | { kind: 'next_of_type'; gear: GearType }
+  | { kind: 'max_value' }
 
 /** One goal list entry; the list is in priority order and the first entry is the one planned for.
  * `target_name` is the target item's display name, filled by the backend. */
@@ -158,6 +160,26 @@ export interface RoutesView { available: boolean; items: ItemRoutes[]; no_source
 
 /** Why the engine sections are empty; `null` once the plan is computed. */
 export type PlanUnavailable = 'no_planner_file' | 'no_sync' | 'no_graph' | 'planner_unreadable'
+/** A held relic ranked for the whole goal list (F17). `serves` indexes `WishlistView.goals`, the
+ * first goal it advances; `scores` has one entry per goal. `plat`, `ducats` and `value` are the
+ * expected take per run; `value` is in plat, or in ducats when the economy is ducats. */
+export interface WishRelic {
+  path: string
+  name: string
+  vaulted: boolean
+  held: PerRefinement
+  use: Refinement
+  serves: number
+  scores: number[]
+  plat: PerRefinement
+  ducats: PerRefinement
+  value: PerRefinement
+}
+/** F17's ranking. `goals` is the list as planned: the stored order with G1 moved last, finished
+ * targets left out. `active` means the list is more than G1 alone, so the tab shows this ranking
+ * instead of `relics`. `finished` targets leave the stored list at the next sync. */
+export interface WishlistView { available: boolean; active: boolean; finished: number[]; fallback: boolean; goals: Goal[]; relics: WishRelic[] }
+
 export interface PlannerView {
   plan_unavailable: PlanUnavailable | null
   /** F3's planner file is open; false disables every goal and setting control. */
@@ -173,6 +195,7 @@ export interface PlannerView {
   foundry: FoundryView
   /** F12, from `crates/mods-planner`; its types are in `mods.ts`. */
   mods: ModsView
+  wishlist: WishlistView
 }
 
 export const getPlannerView = () => invoke<PlannerView>('get_planner_view')
@@ -181,6 +204,7 @@ export const removePlannerGoal = (id: number) => invoke<PlannerView>('remove_pla
 export const movePlannerGoal = (id: number, index: number) => invoke<PlannerView>('move_planner_goal', { id, index })
 export const setPlannerSources = (sources: Sources) => invoke<PlannerView>('set_planner_sources', { sources })
 export const setPlannerScoring = (scoring: Scoring) => invoke<PlannerView>('set_planner_scoring', { scoring })
+export const setPlannerEconomy = (economy: Economy) => invoke<PlannerView>('set_planner_economy', { economy })
 
 // ---- F16: duo planner ------------------------------------------------------------------------
 // Two players swap the parts they need as item paths only, and each ranks their own relics by
@@ -245,7 +269,35 @@ export function goalLabel(entry: GoalEntry): string {
   const { goal } = entry
   if (goal.kind === 'completion') return 'Game completion'
   if (goal.kind === 'target') return entry.target_name ?? goal.item
+  if (goal.kind === 'max_value') return 'Most value per run'
   return `Next new ${gearNames[goal.gear].singular}`
+}
+
+/** The same goal: F3 refuses a second copy, so the picker says "Already listed" first. */
+export function sameGoal(left: Goal, right: Goal): boolean {
+  if (left.kind === 'target' && right.kind === 'target') return left.item === right.item
+  if (left.kind === 'next_of_type' && right.kind === 'next_of_type') return left.gear === right.gear
+  return left.kind === right.kind
+}
+
+/** The wishlist ranking is on screen: computed, and the list is more than G1 alone. */
+export const wishlistActive = (plan: PlannerView) => plan.wishlist.available && plan.wishlist.active
+
+/** The label of a planned goal, with the target's name from the stored entry. The planned list can
+ * hold a G1 the stored one lacks (the fallback), so a goal without an entry is labelled alone. */
+export function plannedGoalLabel(plan: PlannerView, goal: Goal): string {
+  return goalLabel(plan.goals.find(entry => sameGoal(entry.goal, goal)) ?? { id: 0, goal, target_name: null })
+}
+
+export const ECONOMIES: Array<[Economy, string]> = [['both', 'Plat or ducats'], ['platinum', 'Plat'], ['ducats', 'Ducats']]
+
+/** A run's expected take at the refinement it is cracked at, in the economy's currency. Both reads
+ * as plat: a ducat part is counted at ducats ÷ 10, the rate where Baro beats the market. */
+export function runValueLabel(relic: WishRelic, economy: Economy): string {
+  const at = REFINEMENTS.indexOf(relic.use)
+  if (economy === 'ducats') return `${Math.round(relic.ducats[at]).toLocaleString('en-US')} ducats`
+  const plat = economy === 'platinum' ? relic.plat[at] : relic.value[at]
+  return `${plat.toFixed(1)}p`
 }
 
 /** A part's name without the set name its row already shows: "Receiver" under Akbolto Prime. */

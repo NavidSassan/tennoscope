@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({
   getPlannerView: vi.fn(), addPlannerGoal: vi.fn(), removePlannerGoal: vi.fn(), movePlannerGoal: vi.fn(),
-  setPlannerSources: vi.fn(), setPlannerScoring: vi.fn(),
+  setPlannerSources: vi.fn(), setPlannerScoring: vi.fn(), setPlannerEconomy: vi.fn(),
 }))
 vi.mock('./planner', async importOriginal => ({ ...await importOriginal<typeof import('./planner')>(), ...api }))
 const opener = vi.hoisted(() => ({ openUrl: vi.fn(() => Promise.resolve()) }))
@@ -485,5 +485,74 @@ describe('freshness', () => {
   it('says the plan comes from the saved snapshot below Full access', async () => {
     await open(copy(), { snapshotOnly: true })
     expect(screen.getByText(/planned from the saved snapshot/)).toBeInTheDocument()
+  })
+})
+
+describe('wishlist (F17)', () => {
+  /** The fixture with G4 added below the target, as the backend sends it once the plan is computed. */
+  function wishlist(): PlannerView {
+    const view = copy()
+    view.goals = [...view.goals, { id: 4, goal: { kind: 'max_value' }, target_name: null }]
+    const [target, nextOfType, completion] = view.wishlist.goals
+    view.wishlist = { ...view.wishlist, available: true, active: true, goals: [target, nextOfType, { kind: 'max_value' }, completion] }
+    const [first, second, third] = view.wishlist.relics
+    view.wishlist.relics = [
+      { ...first, scores: [first.scores[0], 0, 0, 0] },
+      // Neo N2 serves G4: 6.85p per run at Intact in plat, 22 ducats.
+      { ...second, serves: 2, scores: [0, 0, 6.85, 0] },
+      { ...third, serves: 3, scores: [0, 0, 0, third.scores[2]] },
+    ]
+    return view
+  }
+
+  it('keeps F5\'s single-goal ranking while the wishlist is not on', async () => {
+    await open()
+    expect(within(band('crack')).getByText('Axi C5')).toBeInTheDocument()
+  })
+
+  it('answers Crack next and the Relics view from the same wishlist ranking', async () => {
+    await open(wishlist())
+    expect(within(band('crack')).getByText('Meso G5')).toBeInTheDocument()
+    expect(within(band('crack')).getByText('75% for Akbolto Prime')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Relics/ }))
+    const table = screen.getByRole('table', { name: 'Relics for your goals' })
+    expect(bodyRows(table).map(entry => within(entry).getByRole('rowheader').textContent)).toEqual(['Meso G5', 'Neo N2', 'Axi C5'])
+    expect(within(row(table, 'Neo N2')!).getByText('Most value per run')).toBeInTheDocument()
+    expect(within(row(table, 'Axi C5')!).getByText('Game completion')).toBeInTheDocument()
+    expect(document.querySelector('.plan-view .plan-lead')).toHaveTextContent('Crack Meso G5 at Intact next: 75% for Akbolto Prime.')
+    // The F5 table is not shown beside it: one ranking on screen.
+    expect(screen.queryByRole('table', { name: 'Relics to crack' })).not.toBeInTheDocument()
+  })
+
+  it('says the order it plans in: G1 last, whatever the stored order', async () => {
+    await open(wishlist())
+    expect(screen.getByText(/Planning for/)).toHaveTextContent('Planning for Akbolto Prime, then Next new primary, Most value per run, Game completion')
+  })
+
+  it('changes the currency G4 counts in, and shows the run in it', async () => {
+    const ducats = wishlist()
+    ducats.settings = { ...ducats.settings, economy: 'ducats' }
+    api.setPlannerEconomy.mockResolvedValue(ducats)
+    await open(wishlist())
+    await userEvent.click(screen.getByRole('button', { name: /Relics/ }))
+    const table = screen.getByRole('table', { name: 'Relics for your goals' })
+    expect(within(row(table, 'Neo N2')!).getByText('6.8p')).toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole('group', { name: 'Value in' })).getByRole('button', { name: 'Ducats' }))
+    expect(api.setPlannerEconomy).toHaveBeenCalledWith('ducats')
+    expect(await within(row(screen.getByRole('table', { name: 'Relics for your goals' }), 'Neo N2')!).findByText('22 ducats')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Value in' })).getByRole('button', { name: 'Ducats' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('adds G4 from the goal picker, once', async () => {
+    const added = copy()
+    added.goals = [...added.goals, { id: 4, goal: { kind: 'max_value' }, target_name: null }]
+    api.addPlannerGoal.mockResolvedValue(added)
+    await open()
+    await userEvent.click(screen.getByRole('button', { name: 'Edit goals' }))
+    await userEvent.click(within(screen.getByRole('group', { name: 'Goal kind' })).getByRole('button', { name: 'Most value' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(api.addPlannerGoal).toHaveBeenCalledWith({ kind: 'max_value' })
+    expect(await screen.findByRole('button', { name: 'Already listed' })).toBeDisabled()
+    expect(screen.getByRole('list', { name: 'Goals' })).toHaveTextContent('Most value per run')
   })
 })

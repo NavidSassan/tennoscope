@@ -30,8 +30,14 @@ import {
   refinementLabel,
   removePlannerGoal,
   routeLabel,
+  ECONOMIES,
+  plannedGoalLabel,
+  runValueLabel,
+  sameGoal,
+  setPlannerEconomy,
   setPlannerScoring,
   setPlannerSources,
+  wishlistActive,
   type GearType,
   type Goal,
   type GoalEntry,
@@ -46,6 +52,7 @@ import {
   type SetProgress,
   type SourceFreshness,
   type SourceId,
+  type WishRelic,
 } from './planner'
 
 type PlanView = 'sets' | 'relics' | 'refining' | 'routes' | 'foundry' | 'mods' | 'resets' | 'duo'
@@ -155,7 +162,9 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
           ><span className="shield-face"><b aria-hidden="true">{viewCount(plan, item, now)}</b>{viewLabel[item]}</span></button>)}
         </div>
         {view === 'sets' && <SetsPanel plan={plan}/>}
-        {view === 'relics' && <RelicsPanel plan={plan} busy={busy} onScoring={scoring => change(() => setPlannerScoring(scoring), 'Could not change the scoring.')}/>}
+        {view === 'relics' && <RelicsPanel plan={plan} busy={busy}
+          onScoring={scoring => change(() => setPlannerScoring(scoring), 'Could not change the scoring.')}
+          onEconomy={economy => change(() => setPlannerEconomy(economy), 'Could not change the currency.')}/>}
         {view === 'refining' && <RefiningPanel plan={plan}/>}
         {view === 'mods' && <ModsView view={plan.mods} rows={PLAN_ROWS}/>}
         {view === 'resets' && <ResetsView/>}
@@ -175,7 +184,7 @@ function viewCount(plan: PlannerView, view: PlanView, now: number): string {
   const section = plan[view]
   if (!section.available) return '–'
   if (view === 'sets') return String(filterSets(plan.sets.sets, { group: 'started', gear: 'all', prime: 'all' }).length)
-  if (view === 'relics') return String(plan.relics.relics.length)
+  if (view === 'relics') return String(wishlistActive(plan) ? plan.wishlist.relics.length : plan.relics.relics.length)
   if (view === 'refining') return String(refineTotals(plan.refining.relics).copies)
   // Builds ready to claim: the one thing the Foundry view must never leave unsaid.
   if (view === 'foundry') return String(readyBuilds(plan.foundry, now).length)
@@ -200,18 +209,22 @@ function GoalPanel({ plan, busy, onAdd, onRemove, onMove }: { plan: PlannerView;
   const listed = (goal: Goal) => plan.goals.some(entry => sameGoal(entry.goal, goal))
   const candidate: Goal | null = kind === 'completion'
     ? { kind: 'completion' }
+    : kind === 'max_value'
+      ? { kind: 'max_value' }
     : kind === 'target'
       ? target ? { kind: 'target', item: target.path } : null
       : { kind: 'next_of_type', gear }
   const last = plan.goals.length === 1
   const [editing, setEditing] = useState(false)
-  const [first, ...rest] = plan.goals
+  // The wishlist plans in its own order (G1 last, finished targets gone); say that order.
+  const planned = wishlistActive(plan) ? plan.wishlist.goals.map(goal => plannedGoalLabel(plan, goal)) : plan.goals.map(goalLabel)
+  const [first, ...rest] = planned
 
   // One line until the player wants to change it: the goal frames the answers below, and a full
   // editor above them would push the answer band off the first screen.
   return <div className="goal-panel">
     <div className="goal-head">
-      <p className="plan-lead">Planning for <b>{goalLabel(first)}</b>{rest.length > 0 && <>, then {rest.map(goalLabel).join(', ')}</>}</p>
+      <p className="plan-lead">Planning for <b>{first}</b>{rest.length > 0 && <>, then {rest.join(', ')}</>}</p>
       <button type="button" className="stamp" aria-expanded={editing} disabled={!plan.goals_available} aria-describedby={plan.goals_available ? undefined : 'goals-unavailable'} onClick={() => setEditing(value => !value)}><span>{editing ? 'Done' : 'Edit goals'}</span></button>
     </div>
     {!plan.goals_available && <p id="goals-unavailable" className="register-line">Goals can be changed once the planner's own file is part of this build.</p>}
@@ -236,7 +249,7 @@ function GoalPanel({ plan, busy, onAdd, onRemove, onMove }: { plan: PlannerView;
       }
     }}>
       <div className="tally" role="group" aria-label="Goal kind">
-        {([['completion', 'Completion'], ['target', 'One item'], ['next_of_type', 'Next of a type']] as const).map(([value, label]) => <button
+        {([['completion', 'Completion'], ['target', 'One item'], ['next_of_type', 'Next of a type'], ['max_value', 'Most value']] as const).map(([value, label]) => <button
           type="button" key={value} aria-pressed={kind === value} onClick={() => setKind(value)}>{label}</button>)}
       </div>
       {kind === 'target' && <label className="search-slot goal-search">
@@ -256,24 +269,24 @@ function GoalPanel({ plan, busy, onAdd, onRemove, onMove }: { plan: PlannerView;
   </div>
 }
 
-function sameGoal(left: Goal, right: Goal): boolean {
-  if (left.kind === 'target' && right.kind === 'target') return left.item === right.item
-  if (left.kind === 'next_of_type' && right.kind === 'next_of_type') return left.gear === right.gear
-  return left.kind === right.kind
-}
-
 // ---- the answer band ------------------------------------------------------------------------
 
 /** Four answers, one per view, so the band alone says what to do next. */
 function LeadBand({ plan }: { plan: PlannerView }) {
   const relic = plan.relics.relics[0]
+  const wish = wishlistActive(plan) ? plan.wishlist.relics[0] ?? null : undefined
   const set = closestSet(plan.sets.sets)
   const refine = refineTotals(plan.refining.relics)
   const farm = plan.relics.farm[0]
   return <div className="assay-band plan-band">
-    <LeadCell kind="crack" label="Crack next" available={plan.relics.available}
-      value={relic && `${relic.name}${relic.run_refinement === 'intact' ? '' : ` ${refinementLabel(relic.run_refinement)}`}`}
-      note={relic ? `${percent(runChance(relic))} for a part you need${relic.last_part ? ', including a last part' : ''}` : 'No held relic drops a part you need'}/>
+    {/* The band and the Relics view read the same ranking, so they never disagree. */}
+    {wish !== undefined
+      ? <LeadCell kind="crack" label="Crack next" available
+        value={wish ? `${wish.name}${wish.use === 'intact' ? '' : ` ${refinementLabel(wish.use)}`}` : undefined}
+        note={wish ? wishNote(plan, wish) : 'No held relic serves a goal on your list'}/>
+      : <LeadCell kind="crack" label="Crack next" available={plan.relics.available}
+        value={relic && `${relic.name}${relic.run_refinement === 'intact' ? '' : ` ${refinementLabel(relic.run_refinement)}`}`}
+        note={relic ? `${percent(runChance(relic))} for a part you need${relic.last_part ? ', including a last part' : ''}` : 'No held relic drops a part you need'}/>}
     <LeadCell kind="closest" label="Closest set" available={plan.sets.available}
       value={set?.name}
       note={set ? `${partsFraction(set)} parts · missing ${set.missing_parts.map(part => partLabel(part.name, set.name)).join(', ')}` : 'No set is started'}/>
@@ -286,6 +299,16 @@ function LeadBand({ plan }: { plan: PlannerView }) {
       value={farm?.name}
       note={farm ? `${percent(farm.chance)} · ${farm.where ?? 'no drop location known'}` : 'No unvaulted relic drops a part you need'}/>
   </div>
+}
+
+/** Why a wishlist relic is next: the goal it serves, and what it pays when that goal is G4. */
+function wishNote(plan: PlannerView, relic: WishRelic): string {
+  const goal = plan.wishlist.goals[relic.serves]
+  if (goal.kind === 'max_value') return `${runValueLabel(relic, plan.settings.economy)} per run`
+  const label = plannedGoalLabel(plan, goal)
+  // Under chance scoring a goal's score is the chance of one of its parts; weighted, it is not a
+  // chance at all, so only the goal is named.
+  return plan.settings.scoring === 'chance' ? `${percent(relic.scores[relic.serves])} for ${label}` : `Best for ${label}`
 }
 
 function LeadCell({ kind, label, available, value, note }: { kind: string; label: string; available: boolean; value: string | undefined; note: string }) {
@@ -400,7 +423,7 @@ function SetRow({ set, routes }: { set: SetProgress; routes: Map<string, ItemRou
   </tr>
 }
 
-function RelicsPanel({ plan, busy, onScoring }: { plan: PlannerView; busy: boolean; onScoring: (scoring: PlannerView['settings']['scoring']) => void }) {
+function RelicsPanel({ plan, busy, onScoring, onEconomy }: { plan: PlannerView; busy: boolean; onScoring: (scoring: PlannerView['settings']['scoring']) => void; onEconomy: (economy: PlannerView['settings']['economy']) => void }) {
   const { shown, more } = useCut(plan.relics.relics)
   // F5 gives one row per held stack, so a relic can have several; the cell shows the one that acts.
   const advice = useMemo(() => {
@@ -412,17 +435,23 @@ function RelicsPanel({ plan, busy, onScoring }: { plan: PlannerView; busy: boole
     }
     return byRelic
   }, [plan.refining.relics])
+  const settings = <div className="register-filters">
+    <div className="tally" role="group" aria-label="Scoring">
+      {([['chance', 'By chance'], ['weighted', 'Weighted by plat']] as const).map(([scoring, label]) => <button type="button" key={scoring} disabled={busy || !plan.goals_available} aria-pressed={plan.settings.scoring === scoring} onClick={() => onScoring(scoring)}>{label}</button>)}
+    </div>
+    {/* G4's currency; F13's sell list reads the same setting. */}
+    <div className="tally" role="group" aria-label="Value in">
+      {ECONOMIES.map(([economy, label]) => <button type="button" key={economy} disabled={busy || !plan.goals_available} aria-pressed={plan.settings.economy === economy} onClick={() => onEconomy(economy)}>{label}</button>)}
+    </div>
+  </div>
+  if (wishlistActive(plan)) return <WishlistRelics plan={plan} settings={settings}/>
   if (!plan.relics.available) return <Unavailable what="Relics" reason={plan.plan_unavailable}/>
   const top = plan.relics.relics[0]
   return <div className="register plan-view">
     <p className="plan-lead">{top
       ? <>Crack <b>{top.name}</b> at {refinementLabel(top.run_refinement)} next: {percent(runChance(top))} for a part you need{top.run_refinement !== top.use && ', after refining'}.</>
       : 'None of your relics drops a part you need.'}</p>
-    <div className="register-filters">
-      <div className="tally" role="group" aria-label="Scoring">
-        {([['chance', 'By chance'], ['weighted', 'Weighted by plat']] as const).map(([scoring, label]) => <button type="button" key={scoring} disabled={busy || !plan.goals_available} aria-pressed={plan.settings.scoring === scoring} onClick={() => onScoring(scoring)}>{label}</button>)}
-      </div>
-    </div>
+    {settings}
     {plan.relics.relics.length > 0 && <>
       {/* Navid's relics.py columns, in his order. */}
       <table className="plan-table" aria-label="Relics to crack">
@@ -450,6 +479,35 @@ function RelicsPanel({ plan, busy, onScoring }: { plan: PlannerView; busy: boole
         {plan.relics.farm.slice(0, 5).map(farm => <li key={farm.path}><b>{farm.name}</b> {percent(farm.chance)} <em>{farm.where ?? 'no drop location known'}</em></li>)}
       </ul>
     </div>}
+  </div>
+}
+
+/** F17: the held relics ranked across the whole goal list, each with the goal it serves first. */
+function WishlistRelics({ plan, settings }: { plan: PlannerView; settings: React.ReactNode }) {
+  const { relics } = plan.wishlist
+  const { shown, more } = useCut(relics)
+  const top = relics[0]
+  return <div className="register plan-view">
+    <p className="plan-lead">{top
+      ? <>Crack <b>{top.name}</b> at {refinementLabel(top.use)} next: {wishNote(plan, top)}.</>
+      : 'None of your relics serves a goal on your list.'}</p>
+    {settings}
+    {relics.length > 0 && <>
+      <table className="plan-table" aria-label="Relics for your goals">
+        <thead><tr><th scope="col">Relic</th><th scope="col">Owned</th><th scope="col">Vaulted</th><th scope="col">Crack at</th><th scope="col">Serves</th><th scope="col">Per run</th></tr></thead>
+        <tbody>
+          {shown.map(relic => <tr key={relic.path}>
+            <th scope="row">{relic.name}</th>
+            <td className="plan-held">{relic.held.map((copies, index) => copies ? `${copies} ${refinementLabel(REFINEMENTS[index])}` : null).filter(Boolean).join(' · ')}</td>
+            <td>{relic.vaulted ? <span className="hallmark doubt">Vaulted</span> : '–'}</td>
+            <td>{refinementLabel(relic.use)}</td>
+            <td>{plannedGoalLabel(plan, plan.wishlist.goals[relic.serves])}</td>
+            <td className="plan-figure">{runValueLabel(relic, plan.settings.economy)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+      {more}
+    </>}
   </div>
 }
 

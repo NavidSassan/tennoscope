@@ -1773,3 +1773,19 @@ fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm
 - F6's per-card summaries through `source_planner::facts_from_graph`, which is on F6's branch at
   c1aed33 and not in integration 0c1671a. Until it lands `summary` is `None` and shows "–";
   with it, a card with no route will say so from F6's `no_source`.
+- **App wiring** (stacked branch `feat/planner-f17-wiring` on planner-integration 5c5a9c3, which
+  has F7's spine): the crate now uses F4's `State`, F5's relic table and `Wants`, and F13's
+  `DUCATS_PER_PLAT`; no mirrors are left. `wants` maps the planned goals to one F5 `Wants` each
+  under the scoring setting, so weighted scoring stays an option within every goal, G1 included.
+  `wishlist::view` gives `PlannerView.wishlist` (`available`, `active`, `finished`, `fallback`,
+  `goals`, `relics`). `AppCore::prune_finished_goals` removes finished targets from the planner
+  file; `planner_view` is `&self`, so pruning cannot happen inside it, and a target only finishes
+  through a sync, so its call site is the sync path. The tab: a "Most value" goal kind,
+  `max_value` in `goalLabel`/`sameGoal`, a "Value in" toggle (plat or ducats, plat, ducats) next to
+  scoring that calls `set_planner_economy`, and while `wishlist.active` the Relics view, its count
+  and the Crack next cell all read `wishlist.relics`, with the planned order in the goal line.
+  Checked in the browser against the fixture (band, Relics view, ducats toggle).
+- **Open:** `PlannerView.wishlist` stays `available: false` and `prune_finished_goals` has no
+  call site until F7's `plan_inputs` lands; then `wishlist::view(&inputs.goals, &inputs.settings,
+  &PlanData { .. }, state_of)` fills the section and the sync path calls the pruning with F4's
+  per-item state.

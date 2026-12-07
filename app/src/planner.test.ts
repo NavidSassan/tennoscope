@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fixture from './planner.fixture.json'
-import { closestSet, durationLabel, filterSets, goalLabel, partLabel, partsFraction, percent, refineTotals, routeLabel, sourcesRevision, targetChoices, type PlannerView, type RefineAdvice, type SetProgress } from './planner'
+import { closestSet, durationLabel, filterSets, goalLabel, plannedGoalLabel, runValueLabel, sameGoal, wishlistActive, type WishRelic, partLabel, partsFraction, percent, refineTotals, routeLabel, sourcesRevision, targetChoices, type PlannerView, type RefineAdvice, type SetProgress } from './planner'
 
 // The payload the backend's shape test (crates/app-core/tests/planner_view.rs) pins, cut from the
 // real account the Python planner was run on.
@@ -203,5 +203,39 @@ describe('routeLabel', () => {
     expect(routeLabel({ kind: 'craft', blueprint_held: true, ready: true, build })).toBe('Ready to build')
     expect(routeLabel({ kind: 'research', lab: 'Tenno Lab', hours: 72 })).toBe('Dojo research (Tenno Lab) · 72 h')
     expect(routeLabel({ kind: 'research', lab: null, hours: null })).toBe('Dojo research')
+  })
+})
+
+describe('wishlist (F17)', () => {
+  const relic: WishRelic = {
+    path: '/R', name: 'Axi R1', vaulted: false, held: [0, 0, 1, 0], use: 'flawless', serves: 0, scores: [0.2],
+    plat: [1, 2, 3.04, 4], ducats: [10, 20, 34.6, 40], value: [1, 2, 3.46, 4],
+  }
+
+  it('labels G4 and treats a second copy of it as the same goal', () => {
+    expect(goalLabel({ id: 9, goal: { kind: 'max_value' }, target_name: null })).toBe('Most value per run')
+    expect(sameGoal({ kind: 'max_value' }, { kind: 'max_value' })).toBe(true)
+    expect(sameGoal({ kind: 'max_value' }, { kind: 'completion' })).toBe(false)
+    expect(sameGoal({ kind: 'target', item: '/A' }, { kind: 'target', item: '/B' })).toBe(false)
+  })
+
+  it('reads a run at the refinement it is cracked at, in the chosen currency', () => {
+    // Flawless is index 2: 3.04p, 34.6 ducats, 3.46p when ducats count at ÷ 10.
+    expect(runValueLabel(relic, 'platinum')).toBe('3.0p')
+    expect(runValueLabel(relic, 'ducats')).toBe('35 ducats')
+    expect(runValueLabel(relic, 'both')).toBe('3.5p')
+  })
+
+  it("names a planned goal by its stored entry, and the fallback G1 alone", () => {
+    const target = view.goals.find(entry => entry.goal.kind === 'target')!
+    expect(plannedGoalLabel(view, target.goal)).toBe(target.target_name)
+    const noG1 = { ...view, goals: view.goals.filter(entry => entry.goal.kind !== 'completion') }
+    expect(plannedGoalLabel(noG1, { kind: 'completion' })).toBe('Game completion')
+  })
+
+  it('is on screen only when computed and more than G1 alone', () => {
+    expect(wishlistActive(view)).toBe(false)
+    expect(wishlistActive({ ...view, wishlist: { ...view.wishlist, available: true, active: true } })).toBe(true)
+    expect(wishlistActive({ ...view, wishlist: { ...view.wishlist, available: true, active: false } })).toBe(false)
   })
 })
