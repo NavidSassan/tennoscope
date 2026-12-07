@@ -36,7 +36,11 @@ const APPLICATION_ID: i32 = 0x5453_504C;
 /// One entry per schema version: `MIGRATIONS[n]` takes the file from version `n` to `n + 1`.
 /// A later version is one new SQL file appended here plus a migration test; version 2 (F2's
 /// account fields) is the worked example.
-const MIGRATIONS: &[&str] = &[include_str!("schema_v1.sql"), include_str!("schema_v2.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("schema_v1.sql"),
+    include_str!("schema_v2.sql"),
+    include_str!("schema_v3.sql"),
+];
 
 /// Snapshots kept, as history.py's `KEEP`: 300 syncs of ~2,300 rows is a few MB, and at one sync
 /// per return to the orbiter that is weeks of play.
@@ -333,6 +337,13 @@ impl CorrectionValue {
             ))),
         }
     }
+}
+
+/// A duo partner's needed parts (F16): item paths only, and when they were imported.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct PartnerNeeds {
+    pub parts: BTreeSet<ItemPath>,
+    pub imported_at: i64,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -743,6 +754,65 @@ impl PlannerState {
             "DELETE FROM hidden_item WHERE item_path = ?1",
             [item.as_str()],
         )? > 0)
+    }
+
+    // ---- duo partner (F16) -------------------------------------------------------------------
+
+    /// The partner's last imported list, `None` when no partner was imported.
+    pub fn partner_needs(&self) -> Result<Option<PartnerNeeds>, PlannerError> {
+        let imported_at: Option<i64> = self
+            .connection
+            .query_row(
+                "SELECT imported_at FROM duo_partner WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(imported_at) = imported_at else {
+            return Ok(None);
+        };
+        let mut statement = self
+            .connection
+            .prepare("SELECT item_path FROM duo_partner_part ORDER BY item_path")?;
+        let parts = statement
+            .query_map([], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .map(ItemPath::new)
+            .collect::<Result<_, _>>()?;
+        Ok(Some(PartnerNeeds { parts, imported_at }))
+    }
+
+    /// Replaces the partner's list as a whole, in one transaction.
+    pub fn set_partner_needs(
+        &mut self,
+        parts: &BTreeSet<ItemPath>,
+        imported_at: i64,
+    ) -> Result<(), PlannerError> {
+        let transaction = self.connection.transaction()?;
+        transaction.execute("DELETE FROM duo_partner_part", [])?;
+        {
+            let mut insert =
+                transaction.prepare("INSERT INTO duo_partner_part (item_path) VALUES (?1)")?;
+            for part in parts {
+                insert.execute([part.as_str()])?;
+            }
+        }
+        transaction.execute(
+            "INSERT OR REPLACE INTO duo_partner (id, imported_at) VALUES (1, ?1)",
+            [imported_at],
+        )?;
+        transaction.commit()?;
+        Ok(())
+    }
+
+    /// Forgets the partner. `Ok(false)` when there was none.
+    pub fn clear_partner_needs(&mut self) -> Result<bool, PlannerError> {
+        let transaction = self.connection.transaction()?;
+        transaction.execute("DELETE FROM duo_partner_part", [])?;
+        let removed = transaction.execute("DELETE FROM duo_partner", [])? > 0;
+        transaction.commit()?;
+        Ok(removed)
     }
 
     // ---- corrections -----------------------------------------------------------------------
@@ -1841,6 +1911,35 @@ mod tests {
             })
             .unwrap();
         assert_eq!(state.latest_sync().unwrap().unwrap().account, account);
+    }
+
+    #[test]
+    fn a_version_2_file_migrates_to_version_3_with_no_partner() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = path_in(directory.path());
+        let mut connection = Connection::open(&path).unwrap();
+        migrate(&mut connection, 0, &MIGRATIONS[..2]).unwrap();
+        connection
+            .execute_batch("UPDATE settings SET scoring = 'weighted';")
+            .unwrap();
+        drop(connection);
+
+        let mut state = PlannerState::open(&path).unwrap();
+        let version: i64 = state
+            .connection
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, 3);
+        assert_eq!(state.settings().unwrap().scoring, Scoring::Weighted);
+        assert_eq!(state.partner_needs().unwrap(), None);
+        let part = ItemPath::new(KUVA).unwrap();
+        state
+            .set_partner_needs(&BTreeSet::from([part.clone()]), 1_796_583_000)
+            .unwrap();
+        assert_eq!(
+            state.partner_needs().unwrap().unwrap().parts,
+            BTreeSet::from([part])
+        );
     }
 
     #[test]
