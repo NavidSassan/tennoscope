@@ -5,6 +5,7 @@ members = [
   "crates/completion",
   "crates/item-graph",
   "crates/local-store",
+  "crates/now-feed",
   "crates/planner-state",
   "crates/relic-planner",
   "crates/item-graph",

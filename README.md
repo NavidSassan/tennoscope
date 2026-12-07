@@ -88,6 +88,10 @@ no longer permits before the switch completes.
 
 ![The one-time setup screen, with Companion, Overlay and Full as the three access levels, Full selected, and the list of what Full adds](docs/screenshots/warframe-access.png)
 
+The Now feed reads the live worldstate (fissures, Baro, Varzia, invasions and the weekly
+rotations) from `api.warframestat.us` at most every 5 minutes, in every access mode, and keeps
+the last copy for offline use. It never contacts the game.
+
 > [!IMPORTANT]
 > **Choose the access you want before TennoScope observes Warframe.** First run
 > preselects Full and starts no running-game access until you confirm one. Full reads an

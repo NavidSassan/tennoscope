@@ -1,0 +1,4956 @@
+{
+ "timestamp": "2026-12-06T22:27:47.000Z",
+ "fissures": [
+  {
+   "id": "6b15ce76b72f7a632a6ed5e4",
+   "activation": "2026-12-06T21:07:02.346Z",
+   "expiry": "2026-12-06T22:43:11.491Z",
+   "node": "Monolith (Phobos)",
+   "missionType": "Rescue",
+   "missionTypeKey": "Rescue",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Monolith (Phobos)",
+   "tier": "Meso",
+   "tierNum": 2,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15ce76b72f7a632a6ed5e5",
+   "activation": "2026-12-06T21:07:02.346Z",
+   "expiry": "2026-12-06T22:39:25.756Z",
+   "node": "Nuovo (Ceres)",
+   "missionType": "Rescue",
+   "missionTypeKey": "Rescue",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Nuovo (Ceres)",
+   "tier": "Meso",
+   "tierNum": 2,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15d272479cd64e76dc0ac1",
+   "activation": "2026-12-06T21:24:02.545Z",
+   "expiry": "2026-12-06T22:56:55.417Z",
+   "node": "Belenus (Void)",
+   "missionType": "Defense",
+   "missionTypeKey": "Defense",
+   "enemy": "Orokin",
+   "enemyKey": "Orokin",
+   "nodeKey": "Belenus (Void)",
+   "tier": "Neo",
+   "tierNum": 3,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15d3264a2cf5bdce07c898",
+   "activation": "2026-12-06T21:27:02.876Z",
+   "expiry": "2026-12-06T23:20:56.449Z",
+   "node": "Cambire (Deimos)",
+   "missionType": "Alchemy",
+   "missionTypeKey": "Alchemy",
+   "enemy": "The Murmur",
+   "enemyKey": "The Murmur",
+   "nodeKey": "Cambire (Deimos)",
+   "tier": "Omnia",
+   "tierNum": 6,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15d3264a2cf5bdce07c899",
+   "activation": "2026-12-06T21:27:02.876Z",
+   "expiry": "2026-12-06T22:36:28.523Z",
+   "node": "Yuvarium (Lua)",
+   "missionType": "Survival",
+   "missionTypeKey": "Survival",
+   "enemy": "Orokin",
+   "enemyKey": "Orokin",
+   "nodeKey": "Yuvarium (Lua)",
+   "tier": "Omnia",
+   "tierNum": 6,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15d3264a2cf5bdce07c89a",
+   "activation": "2026-12-06T21:27:02.876Z",
+   "expiry": "2026-12-06T22:36:27.923Z",
+   "node": "Tuvul Commons (Zariman)",
+   "missionType": "Void Cascade",
+   "missionTypeKey": "Void Cascade",
+   "enemy": "Crossfire",
+   "enemyKey": "Crossfire",
+   "nodeKey": "Tuvul Commons (Zariman)",
+   "tier": "Omnia",
+   "tierNum": 6,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15d48e4a743a2a1811fcd0",
+   "activation": "2026-12-06T21:33:02.528Z",
+   "expiry": "2026-12-06T23:10:35.539Z",
+   "node": "Taveuni (Kuva Fortress)",
+   "missionType": "Survival",
+   "missionTypeKey": "Survival",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Taveuni (Kuva Fortress)",
+   "tier": "Requiem",
+   "tierNum": 5,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15d48e4a743a2a1811fcd1",
+   "activation": "2026-12-06T21:33:02.528Z",
+   "expiry": "2026-12-06T23:18:14.785Z",
+   "node": "Tamu (Kuva Fortress)",
+   "missionType": "Disruption",
+   "missionTypeKey": "Disruption",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Tamu (Kuva Fortress)",
+   "tier": "Requiem",
+   "tierNum": 5,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15d48e4a743a2a1811fcd2",
+   "activation": "2026-12-06T21:33:02.528Z",
+   "expiry": "2026-12-06T23:28:24.468Z",
+   "node": "Rotuma (Kuva Fortress)",
+   "missionType": "Mobile Defense",
+   "missionTypeKey": "Mobile Defense",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Rotuma (Kuva Fortress)",
+   "tier": "Requiem",
+   "tierNum": 5,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15d543b678b370fadd855e",
+   "activation": "2026-12-06T21:36:03.011Z",
+   "expiry": "2026-12-06T23:25:35.251Z",
+   "node": "Regna (Pluto)",
+   "missionType": "Rescue",
+   "missionTypeKey": "Rescue",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Regna (Pluto)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15d543b678b370fadd855f",
+   "activation": "2026-12-06T21:36:03.011Z",
+   "expiry": "2026-12-06T22:54:33.266Z",
+   "node": "Xini (Eris)",
+   "missionType": "Interception",
+   "missionTypeKey": "Interception",
+   "enemy": "Infested",
+   "enemyKey": "Infested",
+   "nodeKey": "Xini (Eris)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15d543b678b370fadd8560",
+   "activation": "2026-12-06T21:36:03.011Z",
+   "expiry": "2026-12-06T23:11:10.639Z",
+   "node": "Kappa (Sedna)",
+   "missionType": "Disruption",
+   "missionTypeKey": "Disruption",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Kappa (Sedna)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15d90261dd0319d11ceb92",
+   "activation": "2026-12-06T21:52:02.277Z",
+   "expiry": "2026-12-06T23:32:41.321Z",
+   "node": "Everview Arc (Zariman)",
+   "missionType": "Void Flood",
+   "missionTypeKey": "Void Flood",
+   "enemy": "Crossfire",
+   "enemyKey": "Crossfire",
+   "nodeKey": "Everview Arc (Zariman)",
+   "tier": "Omnia",
+   "tierNum": 6,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15d90261dd0319d11ceb93",
+   "activation": "2026-12-06T21:52:02.277Z",
+   "expiry": "2026-12-06T22:56:51.765Z",
+   "node": "Circulus (Lua)",
+   "missionType": "Survival",
+   "missionTypeKey": "Survival",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Circulus (Lua)",
+   "tier": "Omnia",
+   "tierNum": 6,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15d9b699aac36665dd7838",
+   "activation": "2026-12-06T21:55:02.880Z",
+   "expiry": "2026-12-06T22:57:37.017Z",
+   "node": "Elara (Jupiter)",
+   "missionType": "Survival",
+   "missionTypeKey": "Survival",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Elara (Jupiter)",
+   "tier": "Meso",
+   "tierNum": 2,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15d9b699aac36665dd7839",
+   "activation": "2026-12-06T21:55:02.880Z",
+   "expiry": "2026-12-06T23:47:44.274Z",
+   "node": "Gulliver (Phobos)",
+   "missionType": "Defense",
+   "missionTypeKey": "Defense",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Gulliver (Phobos)",
+   "tier": "Meso",
+   "tierNum": 2,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15dae26be6eb4bf275adea",
+   "activation": "2026-12-06T22:00:02.849Z",
+   "expiry": "2026-12-06T23:37:25.954Z",
+   "node": "Kiliken (Venus)",
+   "missionType": "Excavation",
+   "missionTypeKey": "Excavation",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Kiliken (Venus)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15dae26be6eb4bf275adeb",
+   "activation": "2026-12-06T22:00:02.849Z",
+   "expiry": "2026-12-06T23:51:03.674Z",
+   "node": "Mariana (Earth)",
+   "missionType": "Extermination",
+   "missionTypeKey": "Extermination",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Mariana (Earth)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15dc862ec059a3ef4a996a",
+   "activation": "2026-12-06T22:07:02.307Z",
+   "expiry": "2026-12-06T23:26:50.831Z",
+   "node": "Umbriel (Uranus)",
+   "missionType": "Interception",
+   "missionTypeKey": "Interception",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Umbriel (Uranus)",
+   "tier": "Neo",
+   "tierNum": 3,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15dc862ec059a3ef4a996b",
+   "activation": "2026-12-06T22:07:02.307Z",
+   "expiry": "2026-12-06T23:19:18.666Z",
+   "node": "Aten (Void)",
+   "missionType": "Mobile Defense",
+   "missionTypeKey": "Mobile Defense",
+   "enemy": "Orokin",
+   "enemyKey": "Orokin",
+   "nodeKey": "Aten (Void)",
+   "tier": "Neo",
+   "tierNum": 3,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15dcc216977b1505739e28",
+   "activation": "2026-12-06T22:08:02.553Z",
+   "expiry": "2026-12-06T23:18:34.567Z",
+   "node": "Dakata (Kuva Fortress)",
+   "missionType": "Extermination",
+   "missionTypeKey": "Extermination",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Dakata (Kuva Fortress)",
+   "tier": "Requiem",
+   "tierNum": 5,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15dcc216977b1505739e29",
+   "activation": "2026-12-06T22:08:02.553Z",
+   "expiry": "2026-12-06T23:25:39.123Z",
+   "node": "Nabuk (Kuva Fortress)",
+   "missionType": "Defense",
+   "missionTypeKey": "Defense",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Nabuk (Kuva Fortress)",
+   "tier": "Requiem",
+   "tierNum": 5,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15ddb225567e663b64c6b5",
+   "activation": "2026-12-06T22:12:02.679Z",
+   "expiry": "2026-12-06T23:18:31.407Z",
+   "node": "Kelpie (Sedna)",
+   "missionType": "Spy",
+   "missionTypeKey": "Spy",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Kelpie (Sedna)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15ddb225567e663b64c6b6",
+   "activation": "2026-12-06T22:12:02.679Z",
+   "expiry": "2026-12-07T00:05:36.633Z",
+   "node": "Acheron (Pluto)",
+   "missionType": "Extermination",
+   "missionTypeKey": "Extermination",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Acheron (Pluto)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": false,
+   "isHard": true
+  },
+  {
+   "id": "6b15df1a65789e37c29a876a",
+   "activation": "2026-12-06T22:18:02.182Z",
+   "expiry": "2026-12-06T23:57:12.182Z",
+   "node": "E Gate (Venus)",
+   "missionType": "Extermination",
+   "missionTypeKey": "Extermination",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "E Gate (Venus)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15df1a65789e37c29a876b",
+   "activation": "2026-12-06T22:18:02.182Z",
+   "expiry": "2026-12-06T23:36:33.692Z",
+   "node": "Everest (Earth)",
+   "missionType": "Excavation",
+   "missionTypeKey": "Excavation",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Everest (Earth)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15df1a65789e37c29a876c",
+   "activation": "2026-12-06T22:18:02.182Z",
+   "expiry": "2026-12-06T23:52:08.119Z",
+   "node": "Ultor (Mars)",
+   "missionType": "Extermination",
+   "missionTypeKey": "Extermination",
+   "enemy": "Crossfire",
+   "enemyKey": "Crossfire",
+   "nodeKey": "Ultor (Mars)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": false,
+   "isHard": false
+  },
+  {
+   "id": "6b15c823754c13cb6ab583cb",
+   "activation": "2026-12-06T21:20:03.351Z",
+   "expiry": "2026-12-06T22:50:03.351Z",
+   "node": "Korm's Belt (Earth)",
+   "missionType": "Skirmish",
+   "missionTypeKey": "Skirmish",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Korm's Belt (Earth)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15c823754c13cb6ab583ce",
+   "activation": "2026-12-06T21:20:03.356Z",
+   "expiry": "2026-12-06T22:50:03.356Z",
+   "node": "Brom Cluster (Neptune)",
+   "missionType": "Spy",
+   "missionTypeKey": "Spy",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Brom Cluster (Neptune)",
+   "tier": "Neo",
+   "tierNum": 3,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15c823754c13cb6ab583cf",
+   "activation": "2026-12-06T21:20:03.358Z",
+   "expiry": "2026-12-06T22:50:03.358Z",
+   "node": "Seven Sirens (Pluto)",
+   "missionType": "Extermination",
+   "missionTypeKey": "Extermination",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Seven Sirens (Pluto)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15c823754c13cb6ab583d0",
+   "activation": "2026-12-06T21:20:03.360Z",
+   "expiry": "2026-12-06T22:50:03.360Z",
+   "node": "Numina (Veil)",
+   "missionType": "Volatile",
+   "missionTypeKey": "Volatile",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Numina (Veil)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15c823754c13cb6ab583cc",
+   "activation": "2026-12-06T21:20:03.353Z",
+   "expiry": "2026-12-06T22:50:03.353Z",
+   "node": "Beacon Shield Ring (Venus)",
+   "missionType": "Volatile",
+   "missionTypeKey": "Volatile",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Beacon Shield Ring (Venus)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15c823754c13cb6ab583cd",
+   "activation": "2026-12-06T21:20:03.355Z",
+   "expiry": "2026-12-06T22:50:03.355Z",
+   "node": "Kasio's Rest (Saturn)",
+   "missionType": "Skirmish",
+   "missionTypeKey": "Skirmish",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Kasio's Rest (Saturn)",
+   "tier": "Meso",
+   "tierNum": 2,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15d6330ab57b84ea91af17",
+   "activation": "2026-12-06T22:20:03.355Z",
+   "expiry": "2026-12-06T23:50:03.355Z",
+   "node": "Mordo Cluster (Saturn)",
+   "missionType": "Skirmish",
+   "missionTypeKey": "Skirmish",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Mordo Cluster (Saturn)",
+   "tier": "Meso",
+   "tierNum": 2,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15d6330ab57b84ea91af16",
+   "activation": "2026-12-06T22:20:03.353Z",
+   "expiry": "2026-12-06T23:50:03.353Z",
+   "node": "Orvin-Haarc (Venus)",
+   "missionType": "Spy",
+   "missionTypeKey": "Spy",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Orvin-Haarc (Venus)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15d6330ab57b84ea91af15",
+   "activation": "2026-12-06T22:20:03.351Z",
+   "expiry": "2026-12-06T23:50:03.351Z",
+   "node": "Bendar Cluster (Earth)",
+   "missionType": "Skirmish",
+   "missionTypeKey": "Skirmish",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "Bendar Cluster (Earth)",
+   "tier": "Lith",
+   "tierNum": 1,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15d6330ab57b84ea91af19",
+   "activation": "2026-12-06T22:20:03.358Z",
+   "expiry": "2026-12-06T23:50:03.358Z",
+   "node": "Fenton's Field (Pluto)",
+   "missionType": "Survival",
+   "missionTypeKey": "Survival",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Fenton's Field (Pluto)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15d6330ab57b84ea91af18",
+   "activation": "2026-12-06T22:20:03.356Z",
+   "expiry": "2026-12-06T23:50:03.356Z",
+   "node": "Sovereign Grasp (Neptune)",
+   "missionType": "Volatile",
+   "missionTypeKey": "Volatile",
+   "enemy": "Corpus",
+   "enemyKey": "Corpus",
+   "nodeKey": "Sovereign Grasp (Neptune)",
+   "tier": "Neo",
+   "tierNum": 3,
+   "isStorm": true,
+   "isHard": false
+  },
+  {
+   "id": "6b15d6330ab57b84ea91af1a",
+   "activation": "2026-12-06T22:20:03.360Z",
+   "expiry": "2026-12-06T23:50:03.360Z",
+   "node": "R-9 Cloud (Veil)",
+   "missionType": "Skirmish",
+   "missionTypeKey": "Skirmish",
+   "enemy": "Grineer",
+   "enemyKey": "Grineer",
+   "nodeKey": "R-9 Cloud (Veil)",
+   "tier": "Axi",
+   "tierNum": 4,
+   "isStorm": true,
+   "isHard": false
+  }
+ ],
+ "invasions": [
+  {
+   "id": "6b1410af8d4d898b047f2767",
+   "activation": "2026-12-05T13:38:03.380Z",
+   "node": "Selkie (Sedna)",
+   "nodeKey": "Selkie (Sedna)",
+   "desc": "Corpus Siege",
+   "attacker": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/DeraVandalReceiver",
+       "type": "Dera Vandal Receiver",
+       "key": "Dera Vandal Receiver",
+       "count": 1
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/dera-vandal.png",
+     "color": 6052435
+    },
+    "faction": "Corpus",
+    "factionKey": "Corpus"
+   },
+   "defender": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/GrineerCombatKnifeHilt",
+       "type": "Sheev Hilt",
+       "key": "Sheev Hilt",
+       "count": 1
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "",
+     "color": 5198940
+    },
+    "faction": "Grineer",
+    "factionKey": "Grineer"
+   },
+   "vsInfestation": false,
+   "count": 38036,
+   "requiredRuns": 38000,
+   "completion": 100.04736842105264,
+   "completed": true,
+   "rewardTypes": [
+    "vandal",
+    "other"
+   ]
+  },
+  {
+   "id": "6b156de7071506ac212b3f80",
+   "activation": "2026-12-06T14:31:47.311Z",
+   "node": "Adaro (Sedna)",
+   "nodeKey": "Adaro (Sedna)",
+   "desc": "Corpus Siege",
+   "attacker": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/Research/EnergyComponent",
+       "type": "Fieldron",
+       "key": "Fieldron",
+       "count": 3
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/fieldron.png",
+     "color": 5068118
+    },
+    "faction": "Corpus",
+    "factionKey": "Corpus"
+   },
+   "defender": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/Research/ChemComponent",
+       "type": "Detonite Injector",
+       "key": "Detonite Injector",
+       "count": 3
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/detonite-injector.png",
+     "color": 5068118
+    },
+    "faction": "Grineer",
+    "factionKey": "Grineer"
+   },
+   "vsInfestation": false,
+   "count": 5716,
+   "requiredRuns": 41000,
+   "completion": 56.97073170731708,
+   "completed": false,
+   "rewardTypes": [
+    "fieldron",
+    "detonite"
+   ]
+  },
+  {
+   "id": "6b128df6e1ba3f155de921c4",
+   "activation": "2026-12-05T03:05:07.163Z",
+   "node": "Sorath (Europa)",
+   "nodeKey": "Sorath (Europa)",
+   "desc": "Grineer Offensive",
+   "attacker": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/Research/ChemComponent",
+       "type": "Detonite Injector",
+       "key": "Detonite Injector",
+       "count": 3
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/detonite-injector.png",
+     "color": 5068118
+    },
+    "faction": "Grineer",
+    "factionKey": "Grineer"
+   },
+   "defender": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/Research/EnergyComponent",
+       "type": "Fieldron",
+       "key": "Fieldron",
+       "count": 3
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/fieldron.png",
+     "color": 5068118
+    },
+    "faction": "Corpus",
+    "factionKey": "Corpus"
+   },
+   "vsInfestation": false,
+   "count": -28532,
+   "requiredRuns": 48000,
+   "completion": 20.279166666666665,
+   "completed": false,
+   "rewardTypes": [
+    "detonite",
+    "fieldron"
+   ]
+  },
+  {
+   "id": "6b13eb2e3a5873b3e11013d3",
+   "activation": "2026-12-05T10:45:02.203Z",
+   "node": "Psamathe (Neptune)",
+   "nodeKey": "Psamathe (Neptune)",
+   "desc": "Phorid Manifestation",
+   "attacker": {
+    "faction": "Infested",
+    "factionKey": "Infested"
+   },
+   "defender": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/MiscItems/InfestedAladCoordinate",
+       "type": "Mutalist Alad V Nav Coordinate",
+       "key": "Mutalist Alad V Nav Coordinate",
+       "count": 1
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/mutalist-alad-v-nav-coordinate.png",
+     "color": 158519
+    },
+    "faction": "Corpus",
+    "factionKey": "Corpus"
+   },
+   "vsInfestation": true,
+   "count": -30026,
+   "requiredRuns": 30000,
+   "completion": -0.08666666666665712,
+   "completed": true,
+   "rewardTypes": [
+    "mutalist"
+   ]
+  },
+  {
+   "id": "6b15127fe110541afd7ad538",
+   "activation": "2026-12-06T09:02:45.948Z",
+   "node": "Venera (Venus)",
+   "nodeKey": "Venera (Venus)",
+   "desc": "Infested Outbreak",
+   "attacker": {
+    "faction": "Infested",
+    "factionKey": "Infested"
+   },
+   "defender": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/Research/EnergyComponent",
+       "type": "Fieldron",
+       "key": "Fieldron",
+       "count": 3
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/fieldron.png",
+     "color": 5068118
+    },
+    "faction": "Corpus",
+    "factionKey": "Corpus"
+   },
+   "vsInfestation": true,
+   "count": -38269,
+   "requiredRuns": 38000,
+   "completion": -0.7078947368420963,
+   "completed": true,
+   "rewardTypes": [
+    "fieldron"
+   ]
+  },
+  {
+   "id": "6b15799f35515512b4c8dcb7",
+   "activation": "2026-12-06T16:12:25.358Z",
+   "node": "Venera (Venus)",
+   "nodeKey": "Venera (Venus)",
+   "desc": "Infested Outbreak",
+   "attacker": {
+    "faction": "Infested",
+    "factionKey": "Infested"
+   },
+   "defender": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/Research/BioComponent",
+       "type": "Mutagen Mass",
+       "key": "Mutagen Mass",
+       "count": 1
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/mutagen-mass.png",
+     "color": 5068118
+    },
+    "faction": "Corpus",
+    "factionKey": "Corpus"
+   },
+   "vsInfestation": true,
+   "count": -40325,
+   "requiredRuns": 40000,
+   "completion": -0.8124999999999938,
+   "completed": true,
+   "rewardTypes": [
+    "mutagen"
+   ]
+  },
+  {
+   "id": "6b1587aeb729a29faf3b5fef",
+   "activation": "2026-12-06T17:30:25.861Z",
+   "node": "Shklovsky (Phobos)",
+   "nodeKey": "Shklovsky (Phobos)",
+   "desc": "Infested Outbreak",
+   "attacker": {
+    "faction": "Infested",
+    "factionKey": "Infested"
+   },
+   "defender": {
+    "reward": {
+     "items": [],
+     "countedItems": [
+      {
+       "uniqueName": "/Lotus/Types/Items/Research/BioComponent",
+       "type": "Mutagen Mass",
+       "key": "Mutagen Mass",
+       "count": 2
+      }
+     ],
+     "credits": 0,
+     "thumbnail": "https://cdn.warframestat.us/img/mutagen-mass.png",
+     "color": 5068118
+    },
+    "faction": "Corpus",
+    "factionKey": "Corpus"
+   },
+   "vsInfestation": true,
+   "count": -39171,
+   "requiredRuns": 39000,
+   "completion": -0.4384615384615431,
+   "completed": true,
+   "rewardTypes": [
+    "mutagen"
+   ]
+  }
+ ],
+ "voidTrader": {
+  "id": "5d1e07a0a38e4a4fdd7cefca",
+  "activation": "2026-12-11T14:00:00.000Z",
+  "expiry": "2026-12-13T14:00:00.000Z",
+  "character": "Baro Ki'Teer",
+  "location": "Larunda Relay (Mercury)",
+  "inventory": [],
+  "psId": "5d1e07a0a38e4a4fdd7cefca0",
+  "initialStart": "1970-01-01T00:00:00.000Z",
+  "schedule": []
+ },
+ "vaultTrader": {
+  "id": "631f8c4ac36af423770eaa97",
+  "activation": "2026-11-26T19:00:00.000Z",
+  "expiry": "2027-01-07T19:20:00.000Z",
+  "character": "Varzia",
+  "location": "Maroo's Bazaar (Mars)",
+  "inventory": [
+   {
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVSevagothPrimeSinglePack",
+    "item": "M P V Sevagoth Prime Single Pack",
+    "ducats": 6,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVSevagothHydroidPrimeDualPack",
+    "item": "M P V Sevagoth Hydroid Prime Dual Pack",
+    "ducats": 10,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVHydroidPrimeSinglePack",
+    "item": "M P V Hydroid Prime Single Pack",
+    "ducats": 6,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Powersuits/Wraith/SevagothPrime",
+    "item": "Sevagoth Prime",
+    "ducats": 3,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Weapons/Tenno/Pistols/PrimeEpitaph/PrimeEpitaphSidearmWeapon",
+    "item": "Prime Epitaph Sidearm Weapon",
+    "ducats": 2,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Sentinels/SentinelPowersuits/NautilusPrimeSentinelPowerSuit",
+    "item": "Nautilus Prime Sentinel Power Suit",
+    "ducats": 2,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Upgrades/Skins/Crowns/PrimeSevagothHaloCrown",
+    "item": "Prime Sevagoth Halo Crown",
+    "ducats": 2,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNavicPrimeSentAccessories",
+    "item": "M P V Navic Prime Sent Accessories",
+    "ducats": 1,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Items/ShipDecos/HydroidPrimeBobbleHead",
+    "item": "Hydroid Prime Bobble Head",
+    "ducats": 1,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Items/ShipDecos/SevagothPrimeBobbleHead",
+    "item": "Sevagoth Prime Bobble Head",
+    "ducats": 1,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Powersuits/Pirate/HydroidPrime",
+    "item": "Hydroid Prime",
+    "ducats": 3,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVSpritsailPrimeArmorSet",
+    "item": "M P V Spritsail Prime Armor Set",
+    "ducats": 2,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/PrimeDangleEMeleeDangle",
+    "item": "Prime Dangle E Melee Dangle",
+    "ducats": 1,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Weapons/Tenno/Melee/Swords/PrimeNamiSkyla/PrimeNamiSkyla",
+    "item": "Prime Nami Skyla",
+    "ducats": 2,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Weapons/Tenno/Pistols/PrimeBallistica/PrimeBallistica",
+    "item": "Prime Ballistica",
+    "ducats": 2,
+    "credits": null
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Game/Projections/T1VoidProjectionSevagothHydroidVaultABronze",
+    "item": "T1 Void Projection Sevagoth Hydroid Vault A Bronze",
+    "ducats": null,
+    "credits": 1
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Game/Projections/T2VoidProjectionSevagothHydroidVaultABronze",
+    "item": "T2 Void Projection Sevagoth Hydroid Vault A Bronze",
+    "ducats": null,
+    "credits": 1
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Game/Projections/T3VoidProjectionSevagothHydroidVaultABronze",
+    "item": "T3 Void Projection Sevagoth Hydroid Vault A Bronze",
+    "ducats": null,
+    "credits": 1
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Game/Projections/T3VoidProjectionSevagothHydroidVaultBBronze",
+    "item": "T3 Void Projection Sevagoth Hydroid Vault B Bronze",
+    "ducats": null,
+    "credits": 1
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Game/Projections/T4VoidProjectionSevagothHydroidVaultABronze",
+    "item": "T4 Void Projection Sevagoth Hydroid Vault A Bronze",
+    "ducats": null,
+    "credits": 1
+   },
+   {
+    "uniqueName": "/Lotus/StoreItems/Types/Game/Projections/T4VoidProjectionSevagothHydroidVaultBBronze",
+    "item": "T4 Void Projection Sevagoth Hydroid Vault B Bronze",
+    "ducats": null,
+    "credits": 1
+   }
+  ],
+  "psId": "631f8c4ac36af423770eaa9721",
+  "initialStart": "2022-09-09T15:42:24.266Z",
+  "schedule": [
+   {
+    "expiry": "2022-11-03T18:00:00.000Z",
+    "item": "M P V Equinox Wukong Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVEquinoxWukongPrimeDualPack"
+   },
+   {
+    "expiry": "2022-12-01T19:00:00.000Z",
+    "item": "M P V Valkyr Saryn Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVValkyrSarynPrimeDualPack"
+   },
+   {
+    "expiry": "2023-01-05T19:00:00.000Z",
+    "item": "M P V Oberon Prime Single Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVOberonPrimeSinglePack"
+   },
+   {
+    "expiry": "2023-02-02T19:00:00.000Z",
+    "item": "M P V Volt Loki Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVVoltLokiPrimeDualPack"
+   },
+   {
+    "expiry": "2023-03-02T19:00:00.000Z",
+    "item": "M P V Atlas Vauban Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVAtlasVaubanPrimeDualPack"
+   },
+   {
+    "expiry": "2023-04-06T18:00:00.000Z",
+    "item": "M P V Nekros Oberon Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNekrosOberonPrimeDualPack"
+   },
+   {
+    "expiry": "2023-05-04T18:00:00.000Z",
+    "item": "M P V Mag Rhino Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVMagRhinoPrimeDualPack"
+   },
+   {
+    "expiry": "2023-06-02T15:00:00.000Z",
+    "item": "M P V Nekros Oberon Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNekrosOberonPrimeDualPack"
+   },
+   {
+    "expiry": "2023-07-06T18:00:00.000Z",
+    "item": "M P V Inaros Ash Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVInarosAshPrimeDualPack"
+   },
+   {
+    "expiry": "2023-08-03T18:00:00.000Z",
+    "item": "M P V Banshee Mirage Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVBansheeMiragePrimeDualPack"
+   },
+   {
+    "expiry": "2023-09-07T18:00:00.000Z",
+    "item": "M P V Frost Mag Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVFrostMagPrimeDualPack"
+   },
+   {
+    "expiry": "2023-10-05T18:00:00.000Z",
+    "item": "M P V Equinox Wukong Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVEquinoxWukongPrimeDualPack"
+   },
+   {
+    "expiry": "2023-11-02T18:00:00.000Z",
+    "item": "M P V Zephyr Chroma Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVZephyrChromaPrimeDualPack"
+   },
+   {
+    "expiry": "2023-12-21T19:00:00.000Z",
+    "item": "Nezha & Octavia Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNezhaOctaviaPrimeDualPack"
+   },
+   {
+    "expiry": "2024-01-04T19:00:00.000Z",
+    "item": "Last Chance Item C",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemC"
+   },
+   {
+    "expiry": "2024-01-18T19:00:00.000Z",
+    "item": "Last Chance Item C",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemC"
+   },
+   {
+    "expiry": "2024-02-01T19:00:00.000Z",
+    "item": "Last Chance Item C",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemC"
+   },
+   {
+    "expiry": "2024-02-15T19:00:00.000Z",
+    "item": "Last Chance Item C",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemC"
+   },
+   {
+    "expiry": "2024-03-14T18:00:00.000Z",
+    "item": "M P V Banshee Mirage Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVBansheeMiragePrimeDualPack"
+   },
+   {
+    "expiry": "2024-04-11T18:00:00.000Z",
+    "item": "M P V Titania Gara Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVTitaniaGaraPrimeDualPack"
+   },
+   {
+    "expiry": "2024-05-09T18:00:00.000Z",
+    "item": "M P V Inaros Ash Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVInarosAshPrimeDualPack"
+   },
+   {
+    "expiry": "2024-06-06T18:00:00.000Z",
+    "item": "M P V Equinox Wukong Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVEquinoxWukongPrimeDualPack"
+   },
+   {
+    "expiry": "2024-07-04T18:00:00.000Z",
+    "item": "M P V Zephyr Chroma Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVZephyrChromaPrimeDualPack"
+   },
+   {
+    "expiry": "2024-08-01T18:00:00.000Z",
+    "item": "M P V Harrow Nekros Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVHarrowNekrosPrimeDualPack"
+   },
+   {
+    "expiry": "2024-08-29T18:00:00.000Z",
+    "item": "M P V Mesa Limbo Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVMesaLimboPrimeDualPack"
+   },
+   {
+    "expiry": "2024-09-26T18:00:00.000Z",
+    "item": "Nezha & Octavia Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNezhaOctaviaPrimeDualPack"
+   },
+   {
+    "expiry": "2024-10-24T18:00:00.000Z",
+    "item": "M P V Nova Trinity Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNovaTrinityPrimeDualPack"
+   },
+   {
+    "expiry": "2024-11-21T19:00:00.000Z",
+    "item": "M P V Garuda Khora Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVGarudaKhoraPrimeDualPack"
+   },
+   {
+    "expiry": "2024-12-12T19:00:00.000Z",
+    "item": "M P V Ivara Oberon Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVIvaraOberonPrimeDualPack"
+   },
+   {
+    "expiry": "2025-01-09T19:00:00.000Z",
+    "item": "Last Chance Item C",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemC"
+   },
+   {
+    "expiry": "2025-02-06T19:00:00.000Z",
+    "item": "Last Chance Item B",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemB"
+   },
+   {
+    "expiry": "2025-02-13T19:00:00.000Z",
+    "item": "Last Chance Item A",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemA"
+   },
+   {
+    "expiry": "2025-03-13T18:00:00.000Z",
+    "item": "M P V Inaros Ash Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVInarosAshPrimeDualPack"
+   },
+   {
+    "expiry": "2025-04-10T18:00:00.000Z",
+    "item": "M P V Nidus Saryn Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNidusSarynPrimeDualPack"
+   },
+   {
+    "expiry": "2025-05-08T18:00:00.000Z",
+    "item": "M P V Banshee Mirage Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVBansheeMiragePrimeDualPack"
+   },
+   {
+    "expiry": "2025-06-05T18:00:00.000Z",
+    "item": "M P V Nekros Oberon Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNekrosOberonPrimeDualPack"
+   },
+   {
+    "expiry": "2025-07-03T18:00:00.000Z",
+    "item": "M P V Revenant Baruuk Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVRevenantBaruukPrimeDualPack"
+   },
+   {
+    "expiry": "2025-07-31T18:00:00.000Z",
+    "item": "M P V Titania Gara Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVTitaniaGaraPrimeDualPack"
+   },
+   {
+    "expiry": "2025-08-28T18:00:00.000Z",
+    "item": "M P V Equinox Wukong Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVEquinoxWukongPrimeDualPack"
+   },
+   {
+    "expiry": "2025-09-25T18:00:00.000Z",
+    "item": "M P V Zephyr Chroma Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVZephyrChromaPrimeDualPack"
+   },
+   {
+    "expiry": "2025-10-23T18:00:00.000Z",
+    "item": "Mag & Nova Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVMagNovaPrimeDualPack"
+   },
+   {
+    "expiry": "2025-11-20T19:00:00.000Z",
+    "item": "Nezha & Octavia Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNezhaOctaviaPrimeDualPack"
+   },
+   {
+    "expiry": "2025-12-18T19:00:00.000Z",
+    "item": "Wisp & Hildryn Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVWispHildrynPrimeDualPack"
+   },
+   {
+    "expiry": "2026-01-15T19:00:00.000Z",
+    "item": "Last Chance Item C",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemC"
+   },
+   {
+    "expiry": "2026-02-12T19:00:00.000Z",
+    "item": "Last Chance Item B",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemB"
+   },
+   {
+    "expiry": "2026-02-19T19:00:00.000Z",
+    "item": "Last Chance Item A",
+    "uniqueName": "/Lotus/StoreItems/Types/StoreItems/Packages/MegaPrimeVault/LastChanceItemA"
+   },
+   {
+    "expiry": "2026-03-19T18:00:00.000Z",
+    "item": "M P V Atlas Vauban Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVAtlasVaubanPrimeDualPack"
+   },
+   {
+    "expiry": "2026-04-16T18:00:00.000Z",
+    "item": "M P V Nova Trinity Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNovaTrinityPrimeDualPack"
+   },
+   {
+    "expiry": "2026-05-14T18:00:00.000Z",
+    "item": "M P V Gauss Grendel Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVGaussGrendelPrimeDualPack"
+   },
+   {
+    "expiry": "2026-06-11T18:00:00.000Z",
+    "item": "M P V Rhino Nyx Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVRhinoNyxPrimeDualPack"
+   },
+   {
+    "expiry": "2026-07-09T18:00:00.000Z",
+    "item": "M P V Equinox Wukong Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVEquinoxWukongPrimeDualPack"
+   },
+   {
+    "expiry": "2026-08-06T18:00:00.000Z",
+    "item": "M P V Titania Gara Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVTitaniaGaraPrimeDualPack"
+   },
+   {
+    "expiry": "2026-09-03T18:00:00.000Z",
+    "item": "M P V Revenant Baruuk Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVRevenantBaruukPrimeDualPack"
+   },
+   {
+    "expiry": "2026-10-01T18:00:00.000Z",
+    "item": "M P V Banshee Mirage Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVBansheeMiragePrimeDualPack"
+   },
+   {
+    "expiry": "2026-10-29T18:00:00.000Z",
+    "item": "M P V Protea Ivara Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVProteaIvaraPrimeDualPack"
+   },
+   {
+    "expiry": "2026-11-26T19:00:00.000Z",
+    "item": "M P V Nidus Saryn Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVNidusSarynPrimeDualPack"
+   },
+   {
+    "expiry": "2027-01-07T19:20:00.000Z",
+    "item": "M P V Sevagoth Hydroid Prime Dual Pack",
+    "uniqueName": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVSevagothHydroidPrimeDualPack"
+   },
+   {
+    "expiry": "2027-02-04T19:00:00.000Z"
+   }
+  ]
+ },
+ "dailyDeals": [
+  {
+   "id": "CatbrowGeneticSignature1796677200000",
+   "activation": "2026-12-06T19:00:00.000Z",
+   "expiry": "2026-12-07T21:00:00.000Z",
+   "item": "Kavat Genetic Code",
+   "uniqueName": "/Lotus/StoreItems/Types/Game/CatbrowPet/CatbrowGeneticSignature",
+   "originalPrice": 5,
+   "salePrice": 3,
+   "total": 415,
+   "sold": 227,
+   "discount": 30
+  }
+ ],
+ "duviriCycle": {
+  "id": "duviriCyclejoy1796601600000",
+  "activation": "2026-12-06T22:00:00.000Z",
+  "expiry": "2026-12-07T00:00:00.000Z",
+  "state": "joy",
+  "choices": [
+   {
+    "category": "normal",
+    "categoryKey": "EXC_NORMAL",
+    "choices": [
+     "Excalibur",
+     "Trinity",
+     "Ember"
+    ]
+   },
+   {
+    "category": "hard",
+    "categoryKey": "EXC_HARD",
+    "choices": [
+     "Torid",
+     "DualToxocyst",
+     "DualIchor",
+     "Miter",
+     "Atomos"
+    ]
+   }
+  ]
+ },
+ "steelPath": {
+  "currentReward": {
+   "name": "3x Forma",
+   "cost": 75
+  },
+  "activation": "2026-11-30T00:00:00.000Z",
+  "expiry": "2026-12-06T23:59:59.000Z",
+  "remaining": "1h 31m 58s",
+  "rotation": [
+   {
+    "name": "Umbra Forma Blueprint",
+    "cost": 150
+   },
+   {
+    "name": "50,000 Kuva",
+    "cost": 55
+   },
+   {
+    "name": "Kitgun Riven Mod",
+    "cost": 75
+   },
+   {
+    "name": "3x Forma",
+    "cost": 75
+   },
+   {
+    "name": "Zaw Riven Mod",
+    "cost": 75
+   },
+   {
+    "name": "30,000 Endo",
+    "cost": 150
+   },
+   {
+    "name": "Rifle Riven Mod",
+    "cost": 75
+   },
+   {
+    "name": "Shotgun Riven Mod",
+    "cost": 75
+   }
+  ],
+  "evergreens": [
+   {
+    "name": "Veiled Riven Cipher",
+    "cost": 20
+   },
+   {
+    "name": "Bishamo Pauldrons Blueprint",
+    "cost": 15
+   },
+   {
+    "name": "Bishamo Cuirass Blueprint",
+    "cost": 25
+   },
+   {
+    "name": "Bishamo Helmet Blueprint",
+    "cost": 20
+   },
+   {
+    "name": "Bishamo Greaves Blueprint",
+    "cost": 25
+   },
+   {
+    "name": "10k Kuva",
+    "cost": 15
+   },
+   {
+    "name": "Primary Arcane Adapter",
+    "cost": 15
+   },
+   {
+    "name": "Secondary Arcane Adapter",
+    "cost": 15
+   },
+   {
+    "name": "Relic Pack",
+    "cost": 15
+   },
+   {
+    "name": "Stance Forma Blueprint",
+    "cost": 10
+   },
+   {
+    "name": "Trio Orbit Ephermera",
+    "cost": 3
+   },
+   {
+    "name": "Crania Ephemera",
+    "cost": 85
+   },
+   {
+    "name": "Counterbalance",
+    "cost": 35
+   },
+   {
+    "name": "Noggle Statue - Teshin",
+    "cost": 35
+   },
+   {
+    "name": "Gauss in Action Glyph",
+    "cost": 15
+   },
+   {
+    "name": "Grendel in Action Glyph",
+    "cost": 15
+   },
+   {
+    "name": "Protea in Action Glyph",
+    "cost": 15
+   },
+   {
+    "name": "Orokin Tea Set",
+    "cost": 15
+   },
+   {
+    "name": "Xaku in Action Glyph",
+    "cost": 15
+   }
+  ],
+  "incursions": {
+   "id": "spi:1796515200000",
+   "activation": "2026-12-06T00:00:00.000Z",
+   "expiry": "2026-12-06T23:59:59.000Z"
+  }
+ },
+ "archonHunt": {
+  "id": "6b0cb8fe4dece2c53492ee67",
+  "activation": "2026-11-30T00:00:00.000Z",
+  "expiry": "2026-12-07T00:00:00.000Z",
+  "rewardPool": "Archon Sortie Rewards",
+  "variants": [],
+  "missions": [
+   {
+    "node": "Ara (Mars)",
+    "nodeKey": "Ara (Mars)",
+    "type": "Extermination",
+    "typeKey": "Extermination",
+    "nightmare": false,
+    "archwingRequired": false,
+    "isSharkwing": false,
+    "advancedSpawners": [],
+    "requiredItems": [],
+    "requiredItemUniqueNames": [],
+    "levelAuras": []
+   },
+   {
+    "node": "Hellas (Mars)",
+    "nodeKey": "Hellas (Mars)",
+    "type": "Defense",
+    "typeKey": "Defense",
+    "nightmare": false,
+    "archwingRequired": false,
+    "isSharkwing": false,
+    "advancedSpawners": [],
+    "requiredItems": [],
+    "requiredItemUniqueNames": [],
+    "levelAuras": []
+   },
+   {
+    "node": "War (Mars)",
+    "nodeKey": "War (Mars)",
+    "type": "Assassination",
+    "typeKey": "Assassination",
+    "nightmare": false,
+    "archwingRequired": false,
+    "isSharkwing": false,
+    "advancedSpawners": [],
+    "requiredItems": [],
+    "requiredItemUniqueNames": [],
+    "levelAuras": []
+   }
+  ],
+  "boss": "Archon Amar",
+  "faction": "Narmer",
+  "factionKey": "Narmer"
+ },
+ "sortie": {
+  "id": "6b15910ebac70c5cebd7dccf",
+  "activation": "2026-12-06T17:00:00.000Z",
+  "expiry": "2026-12-07T17:00:00.000Z",
+  "rewardPool": "Sortie Rewards",
+  "variants": [
+   {
+    "missionType": "Rescue",
+    "missionTypeKey": "Rescue",
+    "modifier": "Enemy Physical Enhancement: Slash",
+    "modifierDescription": "Enemies can deal enhanced slash damage. Finishing damage is not resisted.",
+    "node": "Paimon (Europa)",
+    "nodeKey": "Paimon (Europa)"
+   },
+   {
+    "missionType": "Interception",
+    "missionTypeKey": "Interception",
+    "modifier": "Enemy Elemental Enhancement: Viral",
+    "modifierDescription": "Enemies deal increased Viral damage and also have increased Immunity to said damage type.",
+    "node": "Amalthea (Jupiter)",
+    "nodeKey": "Amalthea (Jupiter)"
+   },
+   {
+    "missionType": "Spy",
+    "missionTypeKey": "Spy",
+    "modifier": "Enhanced Enemy Shields",
+    "modifierDescription": "Enemies have vastly Improved Shields. Magnetic Procs are advised.",
+    "node": "Outer Terminus (Pluto)",
+    "nodeKey": "Outer Terminus (Pluto)"
+   }
+  ],
+  "missions": [],
+  "boss": "Raptor",
+  "faction": "Corpus",
+  "factionKey": "Corpus"
+ },
+ "arbitration": {
+  "id": "00585e073437d864ee23b57f467c6890d6726025c4f6ad09f9a86e7f86544e4a",
+  "node": "SolNode000",
+  "nodeKey": "SolNode000",
+  "activation": "1970-01-01T00:00:00.000Z",
+  "expiry": "+275760-09-13T00:00:00.000Z",
+  "enemy": "Tenno",
+  "type": "Unknown",
+  "typeKey": "Unknown",
+  "archwing": false,
+  "sharkwing": false,
+  "expired": true
+ },
+ "nightwave": {
+  "id": "nightwave1804464000000",
+  "activation": "2026-08-12T15:30:00.000Z",
+  "expiry": "2027-03-08T00:00:00.000Z",
+  "season": 18,
+  "tag": "Radio Legion Intermission16 Syndicate",
+  "phase": 0,
+  "params": {},
+  "possibleChallenges": [],
+  "activeChallenges": [
+   {
+    "id": "1796601600000seasondailykillenemieswithradiation",
+    "activation": "2026-12-04T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": true,
+    "isElite": false,
+    "desc": "Kill 150 Enemies with a Radiation Damage",
+    "title": "Reactor",
+    "reputation": 1000,
+    "isPermanent": false
+   },
+   {
+    "id": "1796688000000seasondailykillenemieswithelectricity",
+    "activation": "2026-12-05T00:00:00.000Z",
+    "expiry": "2026-12-08T00:00:00.000Z",
+    "isDaily": true,
+    "isElite": false,
+    "desc": "Kill 150 Enemies with Electricity Damage",
+    "title": "Short Circuit",
+    "reputation": 1000,
+    "isPermanent": false
+   },
+   {
+    "id": "1796774400000seasondailydeployairsupport",
+    "activation": "2026-12-06T00:00:00.000Z",
+    "expiry": "2026-12-09T00:00:00.000Z",
+    "isDaily": true,
+    "isElite": false,
+    "desc": "Deploy an Air Support Charge in a Mission",
+    "title": "Air It Out",
+    "reputation": 1000,
+    "isPermanent": false
+   },
+   {
+    "id": "1796601600000seasonweeklypermanentcompletemissions17",
+    "activation": "2026-11-30T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": false,
+    "isElite": false,
+    "desc": "Complete any 15 missions",
+    "title": "Mission Complete XVII",
+    "reputation": 4500,
+    "isPermanent": false
+   },
+   {
+    "id": "1796601600000seasonweeklypermanentkilleximus17",
+    "activation": "2026-11-30T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": false,
+    "isElite": false,
+    "desc": "Kill 30 Eximus",
+    "title": "Eximus Eliminator XVII",
+    "reputation": 4500,
+    "isPermanent": false
+   },
+   {
+    "id": "1796601600000seasonweeklypermanentkillenemies17",
+    "activation": "2026-11-30T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": false,
+    "isElite": false,
+    "desc": "Kill 500 Enemies",
+    "title": "Not a Warning Shot XVII",
+    "reputation": 4500,
+    "isPermanent": false
+   },
+   {
+    "id": "1796601600000seasonweeklycompletecapture",
+    "activation": "2026-11-30T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": false,
+    "isElite": false,
+    "desc": "Complete 3 Capture missions",
+    "title": "Jailer",
+    "reputation": 4500,
+    "isPermanent": false
+   },
+   {
+    "id": "1796601600000seasonweeklyshotgunoffense",
+    "activation": "2026-11-30T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": false,
+    "isElite": false,
+    "desc": "[PH] Season Weekly Shotgun Offense Desc",
+    "title": "Season Weekly Shotgun Offense",
+    "reputation": 4500,
+    "isPermanent": false
+   },
+   {
+    "id": "1796601600000seasonweeklyhardantiquarian",
+    "activation": "2026-11-30T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": false,
+    "isElite": true,
+    "desc": "Open one of each era/tier of Relic (Lith, Meso, Neo, Axi)",
+    "title": "Antiquarian",
+    "reputation": 7000,
+    "isPermanent": false
+   },
+   {
+    "id": "1796601600000seasonweeklyhardelementarymydear",
+    "activation": "2026-11-30T00:00:00.000Z",
+    "expiry": "2026-12-07T00:00:00.000Z",
+    "isDaily": false,
+    "isElite": true,
+    "desc": "[PH] Season Weekly Hard Elementary My Dear Desc",
+    "title": "Season Weekly Hard Elementary My Dear",
+    "reputation": 7000,
+    "isPermanent": false
+   }
+  ]
+ },
+ "archimedeas": [
+  {
+   "id": "15ce42a5526b7e87f1e8573fd3d7fdaa",
+   "activation": "2026-11-30T00:00:00.000Z",
+   "expiry": "2026-12-07T00:00:00.000Z",
+   "type": "C T_ L A B",
+   "typeKey": "C T_ L A B",
+   "missions": [
+    {
+     "faction": "Man in the Wall",
+     "factionKey": "Man in the Wall",
+     "missionType": "Extermination",
+     "missionTypeKey": "Extermination",
+     "deviation": {
+      "key": "GrowingIncursion",
+      "name": "Fissure Cascade",
+      "description": "Fissures rip into the mission, causing the Enemy Level to go up by 1 every 10s. Destroy them to stop the level from increasing further."
+     }
+    },
+    {
+     "faction": "Man in the Wall",
+     "factionKey": "Man in the Wall",
+     "missionType": "Disruption",
+     "missionTypeKey": "Disruption",
+     "deviation": {
+      "key": "FragileNodes",
+      "name": "Unified Purpose",
+      "description": "Enemies can target and destroy Conduits."
+     }
+    },
+    {
+     "faction": "Man in the Wall",
+     "factionKey": "Man in the Wall",
+     "missionType": "Alchemy",
+     "missionTypeKey": "Alchemy",
+     "deviation": {
+      "key": "AlchemicalShields",
+      "name": "Alchemical Invulnerability",
+      "description": "10% of enemies are equipped with an impervious Elemental Barrier that can only be destroyed by an Amphor of the corresponding element."
+     }
+    }
+   ],
+   "personalModifiers": [
+    {
+     "key": "OperatorLockout",
+     "name": "Transference Distortion",
+     "description": "Transference into Operator and Drifter is blocked."
+    },
+    {
+     "key": "AoeDebuff",
+     "name": "Aoe Debuff",
+     "description": "[PH] Aoe Debuff Desc"
+    },
+    {
+     "key": "TimeDilation",
+     "name": "Abbreviated Abilities",
+     "description": "Ability durations reduced by 50%."
+    },
+    {
+     "key": "ContactDamage",
+     "name": "Secondary Wounds",
+     "description": "Gain 1 Puncture Status Effect every time you take damage."
+    }
+   ]
+  },
+  {
+   "id": "2b59ce480012a1b84b34477c9c965c70",
+   "activation": "2026-11-30T00:00:00.000Z",
+   "expiry": "2026-12-07T00:00:00.000Z",
+   "type": "C T_ H E X",
+   "typeKey": "C T_ H E X",
+   "missions": [
+    {
+     "faction": "Scaldra",
+     "factionKey": "Scaldra",
+     "missionType": "Survival",
+     "missionTypeKey": "Survival",
+     "deviation": {
+      "key": "GestatingTumors",
+      "name": "Sporogenesis",
+      "description": "Techrot Tumors appear near Hell-Scrubbers, increasing the rate of life support decay with each active tumor."
+     }
+    },
+    {
+     "faction": "Techrot",
+     "factionKey": "Techrot",
+     "missionType": "Legacyte Harvest",
+     "missionTypeKey": "Legacyte Harvest",
+     "deviation": {
+      "key": "MutatedEnemies",
+      "name": "Parallel Evolution",
+      "description": "As the Legacyte evolves other enemies present also gain new abilities."
+     }
+    },
+    {
+     "faction": "Techrot",
+     "factionKey": "Techrot",
+     "missionType": "Extermination",
+     "missionTypeKey": "Extermination",
+     "deviation": {
+      "key": "EscalateImmediately",
+      "name": "Cache Crash",
+      "description": "Consequences of opening a Supply Cache are active from the start and will intensify if the Supply Cache is opened. Failure to open a Supply Cache doubles the kill count required to finish the mission."
+     }
+    }
+   ],
+   "personalModifiers": [
+    {
+     "key": "OperatorLockout",
+     "name": "Transference Distortion",
+     "description": "Transference into Operator and Drifter is blocked."
+    },
+    {
+     "key": "ChannelDrain",
+     "name": "Channeled Greed",
+     "description": "While a Channeled Ability is active, maximum shields and overshields are reduced each second. 10s cooldown to fully recover."
+    },
+    {
+     "key": "DecayingFlesh",
+     "name": "Permanent Injury",
+     "description": "Max health reduced each time health damage is taken"
+    },
+    {
+     "key": "Knifestep",
+     "name": "Knifestep Syndrome",
+     "description": "Lose 2 Health when moving. Jumping pauses the effect."
+    }
+   ]
+  }
+ ],
+ "descendia": {
+  "id": "dd5697e6a98f6d094e2885ead90aca52",
+  "activation": "2026-11-30T00:00:00.000Z",
+  "expiry": "2026-12-07T00:00:00.000Z",
+  "seed": 286441621
+ },
+ "syndicateMissions": [
+  {
+   "id": "1796600058619CetusSyndicate",
+   "activation": "2026-12-06T21:04:19.746Z",
+   "expiry": "2026-12-06T23:34:18.619Z",
+   "syndicate": "Ostrons",
+   "syndicateKey": "Ostrons",
+   "nodes": [],
+   "jobs": [
+    {
+     "id": "AttritionBountySab1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/EidolonJobMissionRewards/TierATableCRewards",
+     "rewardPool": [
+      "Vitality",
+      "200X Plastids",
+      "1,500 Credits Cache",
+      "50 Endo",
+      "15X Nistlepod",
+      "Vitality",
+      "200X Plastids",
+      "1,500 Credits Cache",
+      "50 Endo",
+      "15X Nistlepod",
+      "Gara Chassis Blueprint",
+      "Point Blank",
+      "Intensify",
+      "Vitality",
+      "200X Plastids",
+      "1,500 Credits Cache",
+      "50 Endo",
+      "15X Nistlepod",
+      "Gara Chassis Blueprint",
+      "Point Blank",
+      "Intensify",
+      "2X Gallium",
+      "Gara Chassis Blueprint",
+      "Point Blank",
+      "Intensify",
+      "2X Gallium"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Vitality",
+       "rarity": "Uncommon",
+       "chance": 20,
+       "count": 1
+      },
+      {
+       "item": "Plastids",
+       "rarity": "Uncommon",
+       "chance": 20,
+       "count": 200
+      },
+      {
+       "item": "1,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 20,
+       "count": 1
+      },
+      {
+       "item": "50 Endo",
+       "rarity": "Uncommon",
+       "chance": 20,
+       "count": 1
+      },
+      {
+       "item": "Nistlepod",
+       "rarity": "Uncommon",
+       "chance": 20,
+       "count": 15
+      },
+      {
+       "item": "Vitality",
+       "rarity": "Uncommon",
+       "chance": 15.49,
+       "count": 1
+      },
+      {
+       "item": "Plastids",
+       "rarity": "Uncommon",
+       "chance": 15.49,
+       "count": 200
+      },
+      {
+       "item": "1,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 15.49,
+       "count": 1
+      },
+      {
+       "item": "50 Endo",
+       "rarity": "Uncommon",
+       "chance": 15.49,
+       "count": 1
+      },
+      {
+       "item": "Nistlepod",
+       "rarity": "Uncommon",
+       "chance": 15.49,
+       "count": 15
+      },
+      {
+       "item": "Gara Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 7.52,
+       "count": 1
+      },
+      {
+       "item": "Point Blank",
+       "rarity": "Rare",
+       "chance": 7.52,
+       "count": 1
+      },
+      {
+       "item": "Intensify",
+       "rarity": "Rare",
+       "chance": 7.52,
+       "count": 1
+      },
+      {
+       "item": "Vitality",
+       "rarity": "Uncommon",
+       "chance": 15.18,
+       "count": 1
+      },
+      {
+       "item": "Plastids",
+       "rarity": "Uncommon",
+       "chance": 15.18,
+       "count": 200
+      },
+      {
+       "item": "1,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 15.18,
+       "count": 1
+      },
+      {
+       "item": "50 Endo",
+       "rarity": "Uncommon",
+       "chance": 15.18,
+       "count": 1
+      },
+      {
+       "item": "Nistlepod",
+       "rarity": "Uncommon",
+       "chance": 15.18,
+       "count": 15
+      },
+      {
+       "item": "Gara Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 7.37,
+       "count": 1
+      },
+      {
+       "item": "Point Blank",
+       "rarity": "Rare",
+       "chance": 7.37,
+       "count": 1
+      },
+      {
+       "item": "Intensify",
+       "rarity": "Rare",
+       "chance": 7.37,
+       "count": 1
+      },
+      {
+       "item": "Gallium",
+       "rarity": "Rare",
+       "chance": 2.01,
+       "count": 2
+      },
+      {
+       "item": "Gara Chassis Blueprint",
+       "rarity": "Uncommon",
+       "chance": 30.56,
+       "count": 1
+      },
+      {
+       "item": "Point Blank",
+       "rarity": "Uncommon",
+       "chance": 30.56,
+       "count": 1
+      },
+      {
+       "item": "Intensify",
+       "rarity": "Uncommon",
+       "chance": 30.56,
+       "count": 1
+      },
+      {
+       "item": "Gallium",
+       "rarity": "Rare",
+       "chance": 8.33,
+       "count": 2
+      }
+     ],
+     "type": "Sabotage the Enemy Supply Lines",
+     "enemyLevels": [
+      5,
+      15
+     ],
+     "standingStages": [
+      480,
+      480,
+      480
+     ],
+     "minMR": 0
+    },
+    {
+     "id": "ReclamationBountyCap1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/EidolonJobMissionRewards/TierBTableCRewards",
+     "rewardPool": [
+      "Point Strike",
+      "300X Circuits",
+      "2,500 Credits Cache",
+      "100 Endo",
+      "Point Strike",
+      "300X Circuits",
+      "2,500 Credits Cache",
+      "100 Endo",
+      "Gara Systems Blueprint",
+      "Enhanced Durability",
+      "Grim Fury",
+      "Aya",
+      "Point Strike",
+      "300X Circuits",
+      "2,500 Credits Cache",
+      "100 Endo",
+      "Gara Systems Blueprint",
+      "Enhanced Durability",
+      "Grim Fury",
+      "Aya",
+      "2X Orokin Cell",
+      "Gara Systems Blueprint",
+      "Enhanced Durability",
+      "Grim Fury",
+      "Aya",
+      "2X Orokin Cell"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Point Strike",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Circuits",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 300
+      },
+      {
+       "item": "2,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "100 Endo",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Point Strike",
+       "rarity": "Uncommon",
+       "chance": 15.97,
+       "count": 1
+      },
+      {
+       "item": "Circuits",
+       "rarity": "Uncommon",
+       "chance": 15.97,
+       "count": 300
+      },
+      {
+       "item": "2,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 15.97,
+       "count": 1
+      },
+      {
+       "item": "100 Endo",
+       "rarity": "Uncommon",
+       "chance": 15.97,
+       "count": 1
+      },
+      {
+       "item": "Gara Systems Blueprint",
+       "rarity": "Uncommon",
+       "chance": 10.08,
+       "count": 1
+      },
+      {
+       "item": "Enhanced Durability",
+       "rarity": "Uncommon",
+       "chance": 10.08,
+       "count": 1
+      },
+      {
+       "item": "Grim Fury",
+       "rarity": "Uncommon",
+       "chance": 10.08,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 5.88,
+       "count": 1
+      },
+      {
+       "item": "Point Strike",
+       "rarity": "Uncommon",
+       "chance": 15.32,
+       "count": 1
+      },
+      {
+       "item": "Circuits",
+       "rarity": "Uncommon",
+       "chance": 15.32,
+       "count": 300
+      },
+      {
+       "item": "2,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 15.32,
+       "count": 1
+      },
+      {
+       "item": "100 Endo",
+       "rarity": "Uncommon",
+       "chance": 15.32,
+       "count": 1
+      },
+      {
+       "item": "Gara Systems Blueprint",
+       "rarity": "Rare",
+       "chance": 9.68,
+       "count": 1
+      },
+      {
+       "item": "Enhanced Durability",
+       "rarity": "Rare",
+       "chance": 9.68,
+       "count": 1
+      },
+      {
+       "item": "Grim Fury",
+       "rarity": "Rare",
+       "chance": 9.68,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 5.65,
+       "count": 1
+      },
+      {
+       "item": "Orokin Cell",
+       "rarity": "Rare",
+       "chance": 4.03,
+       "count": 2
+      },
+      {
+       "item": "Gara Systems Blueprint",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Enhanced Durability",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Grim Fury",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 14.58,
+       "count": 1
+      },
+      {
+       "item": "Orokin Cell",
+       "rarity": "Uncommon",
+       "chance": 10.42,
+       "count": 2
+      }
+     ],
+     "type": "Capture the Grineer Agent",
+     "enemyLevels": [
+      10,
+      30
+     ],
+     "standingStages": [
+      610,
+      610,
+      610
+     ],
+     "minMR": 1
+    },
+    {
+     "id": "AttritionBountyCap1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/EidolonJobMissionRewards/TierCTableCRewards",
+     "rewardPool": [
+      "Augur Pact",
+      "Naramon Lens",
+      "Zenurik Lens",
+      "200 Endo",
+      "Augur Pact",
+      "Naramon Lens",
+      "Zenurik Lens",
+      "200 Endo",
+      "Gara Neuroptics Blueprint",
+      "Vigilante Fervor",
+      "Revenant Systems Blueprint",
+      "Aya",
+      "Augur Pact",
+      "Naramon Lens",
+      "Zenurik Lens",
+      "200 Endo",
+      "Gara Neuroptics Blueprint",
+      "Vigilante Fervor",
+      "Revenant Systems Blueprint",
+      "Aya",
+      "Gladiator Vice",
+      "Gara Neuroptics Blueprint",
+      "Vigilante Fervor",
+      "Revenant Systems Blueprint",
+      "Aya",
+      "Gladiator Vice"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Augur Pact",
+       "rarity": "Common",
+       "chance": 35.19,
+       "count": 1
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Uncommon",
+       "chance": 14.81,
+       "count": 1
+      },
+      {
+       "item": "Zenurik Lens",
+       "rarity": "Uncommon",
+       "chance": 14.81,
+       "count": 1
+      },
+      {
+       "item": "200 Endo",
+       "rarity": "Common",
+       "chance": 35.19,
+       "count": 1
+      },
+      {
+       "item": "Augur Pact",
+       "rarity": "Uncommon",
+       "chance": 21.97,
+       "count": 1
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Rare",
+       "chance": 9.25,
+       "count": 1
+      },
+      {
+       "item": "Zenurik Lens",
+       "rarity": "Rare",
+       "chance": 9.25,
+       "count": 1
+      },
+      {
+       "item": "200 Endo",
+       "rarity": "Uncommon",
+       "chance": 21.97,
+       "count": 1
+      },
+      {
+       "item": "Gara Neuroptics Blueprint",
+       "rarity": "Uncommon",
+       "chance": 10.4,
+       "count": 1
+      },
+      {
+       "item": "Vigilante Fervor",
+       "rarity": "Rare",
+       "chance": 9.25,
+       "count": 1
+      },
+      {
+       "item": "Revenant Systems Blueprint",
+       "rarity": "Rare",
+       "chance": 9.25,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 8.67,
+       "count": 1
+      },
+      {
+       "item": "Augur Pact",
+       "rarity": "Uncommon",
+       "chance": 21.47,
+       "count": 1
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Rare",
+       "chance": 9.04,
+       "count": 1
+      },
+      {
+       "item": "Zenurik Lens",
+       "rarity": "Rare",
+       "chance": 9.04,
+       "count": 1
+      },
+      {
+       "item": "200 Endo",
+       "rarity": "Uncommon",
+       "chance": 21.47,
+       "count": 1
+      },
+      {
+       "item": "Gara Neuroptics Blueprint",
+       "rarity": "Uncommon",
+       "chance": 10.17,
+       "count": 1
+      },
+      {
+       "item": "Vigilante Fervor",
+       "rarity": "Rare",
+       "chance": 9.04,
+       "count": 1
+      },
+      {
+       "item": "Revenant Systems Blueprint",
+       "rarity": "Rare",
+       "chance": 9.04,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 8.47,
+       "count": 1
+      },
+      {
+       "item": "Gladiator Vice",
+       "rarity": "Rare",
+       "chance": 2.26,
+       "count": 1
+      },
+      {
+       "item": "Gara Neuroptics Blueprint",
+       "rarity": "Uncommon",
+       "chance": 26.09,
+       "count": 1
+      },
+      {
+       "item": "Vigilante Fervor",
+       "rarity": "Uncommon",
+       "chance": 23.19,
+       "count": 1
+      },
+      {
+       "item": "Revenant Systems Blueprint",
+       "rarity": "Uncommon",
+       "chance": 23.19,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 21.74,
+       "count": 1
+      },
+      {
+       "item": "Gladiator Vice",
+       "rarity": "Rare",
+       "chance": 5.8,
+       "count": 1
+      }
+     ],
+     "type": "Capture Their Leader",
+     "enemyLevels": [
+      20,
+      40
+     ],
+     "standingStages": [
+      600,
+      600,
+      600,
+      890
+     ],
+     "minMR": 2
+    },
+    {
+     "id": "CaptureBountyCapOne1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/EidolonJobMissionRewards/TierDTableCRewards",
+     "rewardPool": [
+      "Augur Message",
+      "100X Kuva",
+      "Naramon Lens",
+      "300 Endo",
+      "Augur Message",
+      "100X Kuva",
+      "Naramon Lens",
+      "300 Endo",
+      "Cetus Wisp",
+      "Vigilante Pursuit",
+      "Revenant Chassis Blueprint",
+      "Aya",
+      "Augur Message",
+      "100X Kuva",
+      "Naramon Lens",
+      "300 Endo",
+      "Cetus Wisp",
+      "Vigilante Pursuit",
+      "Revenant Chassis Blueprint",
+      "Aya",
+      "Gladiator Finesse",
+      "Cetus Wisp",
+      "Vigilante Pursuit",
+      "Revenant Chassis Blueprint",
+      "Aya",
+      "Gladiator Finesse"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Augur Message",
+       "rarity": "Uncommon",
+       "chance": 29.31,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Uncommon",
+       "chance": 27.59,
+       "count": 100
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Uncommon",
+       "chance": 13.79,
+       "count": 1
+      },
+      {
+       "item": "300 Endo",
+       "rarity": "Uncommon",
+       "chance": 29.31,
+       "count": 1
+      },
+      {
+       "item": "Augur Message",
+       "rarity": "Uncommon",
+       "chance": 18.48,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Uncommon",
+       "chance": 17.39,
+       "count": 100
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Rare",
+       "chance": 8.7,
+       "count": 1
+      },
+      {
+       "item": "300 Endo",
+       "rarity": "Uncommon",
+       "chance": 18.48,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Rare",
+       "chance": 8.7,
+       "count": 1
+      },
+      {
+       "item": "Vigilante Pursuit",
+       "rarity": "Rare",
+       "chance": 8.7,
+       "count": 1
+      },
+      {
+       "item": "Revenant Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 8.7,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 10.87,
+       "count": 1
+      },
+      {
+       "item": "Augur Message",
+       "rarity": "Uncommon",
+       "chance": 18.09,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Uncommon",
+       "chance": 17.02,
+       "count": 100
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Rare",
+       "chance": 8.51,
+       "count": 1
+      },
+      {
+       "item": "300 Endo",
+       "rarity": "Uncommon",
+       "chance": 18.09,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Rare",
+       "chance": 8.51,
+       "count": 1
+      },
+      {
+       "item": "Vigilante Pursuit",
+       "rarity": "Rare",
+       "chance": 8.51,
+       "count": 1
+      },
+      {
+       "item": "Revenant Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 8.51,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 10.64,
+       "count": 1
+      },
+      {
+       "item": "Gladiator Finesse",
+       "rarity": "Rare",
+       "chance": 2.13,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Vigilante Pursuit",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Revenant Chassis Blueprint",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 27.78,
+       "count": 1
+      },
+      {
+       "item": "Gladiator Finesse",
+       "rarity": "Rare",
+       "chance": 5.56,
+       "count": 1
+      }
+     ],
+     "type": "Capture the Grineer Commander",
+     "enemyLevels": [
+      30,
+      50
+     ],
+     "standingStages": [
+      620,
+      620,
+      620,
+      620,
+      1210
+     ],
+     "minMR": 3
+    },
+    {
+     "id": "SabotageBountySab1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/EidolonJobMissionRewards/TierETableCRewards",
+     "rewardPool": [
+      "5X Breath Of The Eidolon",
+      "400 Endo",
+      "5X Breath Of The Eidolon",
+      "400 Endo",
+      "2X Cetus Wisp",
+      "300X Kuva",
+      "Aya",
+      "5X Breath Of The Eidolon",
+      "400 Endo",
+      "2X Cetus Wisp",
+      "300X Kuva",
+      "Aya",
+      "Furax Wraith Blueprint",
+      "Twirling Spire",
+      "Eidolon Lens Blueprint",
+      "Revenant Neuroptics Blueprint",
+      "2X Cetus Wisp",
+      "300X Kuva",
+      "Aya",
+      "Furax Wraith Blueprint",
+      "Twirling Spire",
+      "Eidolon Lens Blueprint",
+      "Revenant Neuroptics Blueprint"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Breath Of The Eidolon",
+       "rarity": "Common",
+       "chance": 50,
+       "count": 5
+      },
+      {
+       "item": "400 Endo",
+       "rarity": "Common",
+       "chance": 50,
+       "count": 1
+      },
+      {
+       "item": "Breath Of The Eidolon",
+       "rarity": "Uncommon",
+       "chance": 21.74,
+       "count": 5
+      },
+      {
+       "item": "400 Endo",
+       "rarity": "Uncommon",
+       "chance": 21.74,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Uncommon",
+       "chance": 17.39,
+       "count": 2
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 6.09,
+       "count": 300
+      },
+      {
+       "item": "Aya",
+       "rarity": "Common",
+       "chance": 33.04,
+       "count": 1
+      },
+      {
+       "item": "Breath Of The Eidolon",
+       "rarity": "Uncommon",
+       "chance": 16.89,
+       "count": 5
+      },
+      {
+       "item": "400 Endo",
+       "rarity": "Uncommon",
+       "chance": 16.89,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Uncommon",
+       "chance": 13.51,
+       "count": 2
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 4.73,
+       "count": 300
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 25.68,
+       "count": 1
+      },
+      {
+       "item": "Furax Wraith Blueprint",
+       "rarity": "Rare",
+       "chance": 5.41,
+       "count": 1
+      },
+      {
+       "item": "Twirling Spire",
+       "rarity": "Rare",
+       "chance": 5.41,
+       "count": 1
+      },
+      {
+       "item": "Eidolon Lens Blueprint",
+       "rarity": "Rare",
+       "chance": 4.73,
+       "count": 1
+      },
+      {
+       "item": "Revenant Neuroptics Blueprint",
+       "rarity": "Rare",
+       "chance": 6.76,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Uncommon",
+       "chance": 20.41,
+       "count": 2
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 7.14,
+       "count": 300
+      },
+      {
+       "item": "Aya",
+       "rarity": "Common",
+       "chance": 38.78,
+       "count": 1
+      },
+      {
+       "item": "Furax Wraith Blueprint",
+       "rarity": "Rare",
+       "chance": 8.16,
+       "count": 1
+      },
+      {
+       "item": "Twirling Spire",
+       "rarity": "Rare",
+       "chance": 8.16,
+       "count": 1
+      },
+      {
+       "item": "Eidolon Lens Blueprint",
+       "rarity": "Rare",
+       "chance": 7.14,
+       "count": 1
+      },
+      {
+       "item": "Revenant Neuroptics Blueprint",
+       "rarity": "Uncommon",
+       "chance": 10.2,
+       "count": 1
+      }
+     ],
+     "type": "Sabotage Bounty",
+     "enemyLevels": [
+      40,
+      60
+     ],
+     "standingStages": [
+      750,
+      750,
+      750,
+      750,
+      1470
+     ],
+     "minMR": 5
+    },
+    {
+     "id": "CaptureBountyCapTwo1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/EidolonJobMissionRewards/TierETableCRewards",
+     "rewardPool": [
+      "5X Breath Of The Eidolon",
+      "400 Endo",
+      "5X Breath Of The Eidolon",
+      "400 Endo",
+      "2X Cetus Wisp",
+      "300X Kuva",
+      "Aya",
+      "5X Breath Of The Eidolon",
+      "400 Endo",
+      "2X Cetus Wisp",
+      "300X Kuva",
+      "Aya",
+      "Furax Wraith Blueprint",
+      "Twirling Spire",
+      "Eidolon Lens Blueprint",
+      "Revenant Neuroptics Blueprint",
+      "2X Cetus Wisp",
+      "300X Kuva",
+      "Aya",
+      "Furax Wraith Blueprint",
+      "Twirling Spire",
+      "Eidolon Lens Blueprint",
+      "Revenant Neuroptics Blueprint"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Breath Of The Eidolon",
+       "rarity": "Common",
+       "chance": 50,
+       "count": 5
+      },
+      {
+       "item": "400 Endo",
+       "rarity": "Common",
+       "chance": 50,
+       "count": 1
+      },
+      {
+       "item": "Breath Of The Eidolon",
+       "rarity": "Uncommon",
+       "chance": 21.74,
+       "count": 5
+      },
+      {
+       "item": "400 Endo",
+       "rarity": "Uncommon",
+       "chance": 21.74,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Uncommon",
+       "chance": 17.39,
+       "count": 2
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 6.09,
+       "count": 300
+      },
+      {
+       "item": "Aya",
+       "rarity": "Common",
+       "chance": 33.04,
+       "count": 1
+      },
+      {
+       "item": "Breath Of The Eidolon",
+       "rarity": "Uncommon",
+       "chance": 16.89,
+       "count": 5
+      },
+      {
+       "item": "400 Endo",
+       "rarity": "Uncommon",
+       "chance": 16.89,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Uncommon",
+       "chance": 13.51,
+       "count": 2
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 4.73,
+       "count": 300
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 25.68,
+       "count": 1
+      },
+      {
+       "item": "Furax Wraith Blueprint",
+       "rarity": "Rare",
+       "chance": 5.41,
+       "count": 1
+      },
+      {
+       "item": "Twirling Spire",
+       "rarity": "Rare",
+       "chance": 5.41,
+       "count": 1
+      },
+      {
+       "item": "Eidolon Lens Blueprint",
+       "rarity": "Rare",
+       "chance": 4.73,
+       "count": 1
+      },
+      {
+       "item": "Revenant Neuroptics Blueprint",
+       "rarity": "Rare",
+       "chance": 6.76,
+       "count": 1
+      },
+      {
+       "item": "Cetus Wisp",
+       "rarity": "Uncommon",
+       "chance": 20.41,
+       "count": 2
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 7.14,
+       "count": 300
+      },
+      {
+       "item": "Aya",
+       "rarity": "Common",
+       "chance": 38.78,
+       "count": 1
+      },
+      {
+       "item": "Furax Wraith Blueprint",
+       "rarity": "Rare",
+       "chance": 8.16,
+       "count": 1
+      },
+      {
+       "item": "Twirling Spire",
+       "rarity": "Rare",
+       "chance": 8.16,
+       "count": 1
+      },
+      {
+       "item": "Eidolon Lens Blueprint",
+       "rarity": "Rare",
+       "chance": 7.14,
+       "count": 1
+      },
+      {
+       "item": "Revenant Neuroptics Blueprint",
+       "rarity": "Uncommon",
+       "chance": 10.2,
+       "count": 1
+      }
+     ],
+     "type": "Spy Catcher",
+     "enemyLevels": [
+      100,
+      100
+     ],
+     "standingStages": [
+      840,
+      840,
+      840,
+      840,
+      1660
+     ],
+     "minMR": 10
+    },
+    {
+     "id": "AttritionBountyLib1796600058619",
+     "expiry": "2026-12-06T22:44:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/EidolonJobMissionRewards/NarmerTableCRewards",
+     "rewardPool": [
+      "Nira's Anguish",
+      "Narmer Isoplast",
+      "600 Endo",
+      "Nira's Anguish",
+      "Narmer Isoplast",
+      "600 Endo",
+      "Caliban Neuroptics Blueprint",
+      "Amar's Hatred",
+      "2X Narmer Isoplast",
+      "900 Endo",
+      "Nira's Anguish",
+      "Narmer Isoplast",
+      "600 Endo",
+      "Caliban Neuroptics Blueprint",
+      "Amar's Hatred",
+      "2X Narmer Isoplast",
+      "900 Endo",
+      "Boreal's Contempt",
+      "Korumm Blueprint",
+      "3X Narmer Isoplast",
+      "1200 Endo",
+      "Caliban Neuroptics Blueprint",
+      "Amar's Hatred",
+      "2X Narmer Isoplast",
+      "900 Endo",
+      "Boreal's Contempt",
+      "Korumm Blueprint",
+      "3X Narmer Isoplast",
+      "1200 Endo"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Nira's Anguish",
+       "rarity": "Uncommon",
+       "chance": 20,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Common",
+       "chance": 33.33,
+       "count": 1
+      },
+      {
+       "item": "600 Endo",
+       "rarity": "Common",
+       "chance": 46.67,
+       "count": 1
+      },
+      {
+       "item": "Nira's Anguish",
+       "rarity": "Rare",
+       "chance": 8.11,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Uncommon",
+       "chance": 13.51,
+       "count": 1
+      },
+      {
+       "item": "600 Endo",
+       "rarity": "Uncommon",
+       "chance": 18.92,
+       "count": 1
+      },
+      {
+       "item": "Caliban Neuroptics Blueprint",
+       "rarity": "Rare",
+       "chance": 8.11,
+       "count": 1
+      },
+      {
+       "item": "Amar's Hatred",
+       "rarity": "Uncommon",
+       "chance": 13.51,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Uncommon",
+       "chance": 18.92,
+       "count": 2
+      },
+      {
+       "item": "900 Endo",
+       "rarity": "Uncommon",
+       "chance": 18.92,
+       "count": 1
+      },
+      {
+       "item": "Nira's Anguish",
+       "rarity": "Rare",
+       "chance": 5.45,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Rare",
+       "chance": 9.09,
+       "count": 1
+      },
+      {
+       "item": "600 Endo",
+       "rarity": "Uncommon",
+       "chance": 12.73,
+       "count": 1
+      },
+      {
+       "item": "Caliban Neuroptics Blueprint",
+       "rarity": "Rare",
+       "chance": 5.45,
+       "count": 1
+      },
+      {
+       "item": "Amar's Hatred",
+       "rarity": "Rare",
+       "chance": 9.09,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Uncommon",
+       "chance": 12.73,
+       "count": 2
+      },
+      {
+       "item": "900 Endo",
+       "rarity": "Uncommon",
+       "chance": 12.73,
+       "count": 1
+      },
+      {
+       "item": "Boreal's Contempt",
+       "rarity": "Rare",
+       "chance": 5.45,
+       "count": 1
+      },
+      {
+       "item": "Korumm Blueprint",
+       "rarity": "Rare",
+       "chance": 5.45,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Rare",
+       "chance": 9.09,
+       "count": 3
+      },
+      {
+       "item": "1200 Endo",
+       "rarity": "Uncommon",
+       "chance": 12.73,
+       "count": 1
+      },
+      {
+       "item": "Caliban Neuroptics Blueprint",
+       "rarity": "Rare",
+       "chance": 7.5,
+       "count": 1
+      },
+      {
+       "item": "Amar's Hatred",
+       "rarity": "Uncommon",
+       "chance": 12.5,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Uncommon",
+       "chance": 17.5,
+       "count": 2
+      },
+      {
+       "item": "900 Endo",
+       "rarity": "Uncommon",
+       "chance": 17.5,
+       "count": 1
+      },
+      {
+       "item": "Boreal's Contempt",
+       "rarity": "Rare",
+       "chance": 7.5,
+       "count": 1
+      },
+      {
+       "item": "Korumm Blueprint",
+       "rarity": "Rare",
+       "chance": 7.5,
+       "count": 1
+      },
+      {
+       "item": "Narmer Isoplast",
+       "rarity": "Uncommon",
+       "chance": 12.5,
+       "count": 3
+      },
+      {
+       "item": "1200 Endo",
+       "rarity": "Uncommon",
+       "chance": 17.5,
+       "count": 1
+      }
+     ],
+     "type": "Bring Them Home (Narmer)",
+     "enemyLevels": [
+      50,
+      70
+     ],
+     "standingStages": [
+      820,
+      820,
+      820,
+      820,
+      1610
+     ],
+     "minMR": 0,
+     "timeBound": "day"
+    }
+   ]
+  },
+  {
+   "id": "1796600058619EntratiSyndicate",
+   "activation": "2026-12-06T21:04:19.746Z",
+   "expiry": "2026-12-06T23:34:18.619Z",
+   "syndicate": "Entrati",
+   "syndicateKey": "Entrati",
+   "nodes": [],
+   "jobs": [
+    {
+     "id": "DeimosPurifyBounty1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierATableCRewards",
+     "rewardPool": [
+      "3X 1,500 Credits Cache",
+      "150 Endo",
+      "15X Lucent Teroglobe",
+      "3X 1,500 Credits Cache",
+      "150 Endo",
+      "15X Lucent Teroglobe",
+      "2X 3,000 Credits Cache",
+      "2X 3,000 Credits Cache",
+      "250 Endo",
+      "250 Endo",
+      "Aya",
+      "3X 1,500 Credits Cache",
+      "150 Endo",
+      "15X Lucent Teroglobe",
+      "2X 3,000 Credits Cache",
+      "2X 3,000 Credits Cache",
+      "250 Endo",
+      "250 Endo",
+      "Aya",
+      "Scintillant",
+      "2X 3,000 Credits Cache",
+      "2X 3,000 Credits Cache",
+      "250 Endo",
+      "250 Endo",
+      "Aya",
+      "Scintillant"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "1,500 Credits Cache",
+       "rarity": "Common",
+       "chance": 33.33,
+       "count": 3
+      },
+      {
+       "item": "150 Endo",
+       "rarity": "Common",
+       "chance": 33.33,
+       "count": 1
+      },
+      {
+       "item": "Lucent Teroglobe",
+       "rarity": "Common",
+       "chance": 33.33,
+       "count": 15
+      },
+      {
+       "item": "1,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 25.81,
+       "count": 3
+      },
+      {
+       "item": "150 Endo",
+       "rarity": "Uncommon",
+       "chance": 25.81,
+       "count": 1
+      },
+      {
+       "item": "Lucent Teroglobe",
+       "rarity": "Uncommon",
+       "chance": 25.81,
+       "count": 15
+      },
+      {
+       "item": "3,000 Credits Cache",
+       "rarity": "Rare",
+       "chance": 4.51,
+       "count": 2
+      },
+      {
+       "item": "3,000 Credits Cache",
+       "rarity": "Rare",
+       "chance": 4.51,
+       "count": 2
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Rare",
+       "chance": 4.51,
+       "count": 1
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Rare",
+       "chance": 4.51,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 4.51,
+       "count": 1
+      },
+      {
+       "item": "1,500 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 25.29,
+       "count": 3
+      },
+      {
+       "item": "150 Endo",
+       "rarity": "Uncommon",
+       "chance": 25.29,
+       "count": 1
+      },
+      {
+       "item": "Lucent Teroglobe",
+       "rarity": "Uncommon",
+       "chance": 25.29,
+       "count": 15
+      },
+      {
+       "item": "3,000 Credits Cache",
+       "rarity": "Rare",
+       "chance": 4.42,
+       "count": 2
+      },
+      {
+       "item": "3,000 Credits Cache",
+       "rarity": "Rare",
+       "chance": 4.42,
+       "count": 2
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Rare",
+       "chance": 4.42,
+       "count": 1
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Rare",
+       "chance": 4.42,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 4.42,
+       "count": 1
+      },
+      {
+       "item": "Scintillant",
+       "rarity": "Rare",
+       "chance": 2.01,
+       "count": 1
+      },
+      {
+       "item": "3,000 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 18.33,
+       "count": 2
+      },
+      {
+       "item": "3,000 Credits Cache",
+       "rarity": "Uncommon",
+       "chance": 18.33,
+       "count": 2
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Uncommon",
+       "chance": 18.33,
+       "count": 1
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Uncommon",
+       "chance": 18.33,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 18.33,
+       "count": 1
+      },
+      {
+       "item": "Scintillant",
+       "rarity": "Rare",
+       "chance": 8.33,
+       "count": 1
+      }
+     ],
+     "type": "Anomaly Retrieval",
+     "enemyLevels": [
+      5,
+      15
+     ],
+     "standingStages": [
+      5,
+      5,
+      5
+     ],
+     "minMR": 0
+    },
+    {
+     "id": "DeimosExcavateBounty1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierCTableCRewards",
+     "rewardPool": [
+      "600 Endo",
+      "Naramon Lens",
+      "Zenurik Lens",
+      "Body Count",
+      "Scintillant",
+      "600 Endo",
+      "Naramon Lens",
+      "Zenurik Lens",
+      "Body Count",
+      "Scintillant",
+      "Aya",
+      "Xaku Neuroptics Blueprint",
+      "Spring-Loaded Chamber",
+      "Repeater Clip",
+      "600 Endo",
+      "Naramon Lens",
+      "Zenurik Lens",
+      "Body Count",
+      "Scintillant",
+      "Aya",
+      "Xaku Neuroptics Blueprint",
+      "Spring-Loaded Chamber",
+      "Repeater Clip",
+      "Pressurized Magazine",
+      "Aya",
+      "Xaku Neuroptics Blueprint",
+      "Spring-Loaded Chamber",
+      "Repeater Clip",
+      "Pressurized Magazine"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "600 Endo",
+       "rarity": "Uncommon",
+       "chance": 31.58,
+       "count": 1
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Uncommon",
+       "chance": 18.42,
+       "count": 1
+      },
+      {
+       "item": "Zenurik Lens",
+       "rarity": "Uncommon",
+       "chance": 18.42,
+       "count": 1
+      },
+      {
+       "item": "Body Count",
+       "rarity": "Uncommon",
+       "chance": 13.16,
+       "count": 1
+      },
+      {
+       "item": "Scintillant",
+       "rarity": "Uncommon",
+       "chance": 18.42,
+       "count": 1
+      },
+      {
+       "item": "600 Endo",
+       "rarity": "Uncommon",
+       "chance": 17.65,
+       "count": 1
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Uncommon",
+       "chance": 10.29,
+       "count": 1
+      },
+      {
+       "item": "Zenurik Lens",
+       "rarity": "Uncommon",
+       "chance": 10.29,
+       "count": 1
+      },
+      {
+       "item": "Body Count",
+       "rarity": "Rare",
+       "chance": 7.35,
+       "count": 1
+      },
+      {
+       "item": "Scintillant",
+       "rarity": "Uncommon",
+       "chance": 10.29,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 14.71,
+       "count": 1
+      },
+      {
+       "item": "Xaku Neuroptics Blueprint",
+       "rarity": "Rare",
+       "chance": 8.82,
+       "count": 1
+      },
+      {
+       "item": "Spring-Loaded Chamber",
+       "rarity": "Uncommon",
+       "chance": 10.29,
+       "count": 1
+      },
+      {
+       "item": "Repeater Clip",
+       "rarity": "Uncommon",
+       "chance": 10.29,
+       "count": 1
+      },
+      {
+       "item": "600 Endo",
+       "rarity": "Uncommon",
+       "chance": 13.64,
+       "count": 1
+      },
+      {
+       "item": "Naramon Lens",
+       "rarity": "Rare",
+       "chance": 7.95,
+       "count": 1
+      },
+      {
+       "item": "Zenurik Lens",
+       "rarity": "Rare",
+       "chance": 7.95,
+       "count": 1
+      },
+      {
+       "item": "Body Count",
+       "rarity": "Rare",
+       "chance": 5.68,
+       "count": 1
+      },
+      {
+       "item": "Scintillant",
+       "rarity": "Rare",
+       "chance": 7.95,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 11.36,
+       "count": 1
+      },
+      {
+       "item": "Xaku Neuroptics Blueprint",
+       "rarity": "Rare",
+       "chance": 6.82,
+       "count": 1
+      },
+      {
+       "item": "Spring-Loaded Chamber",
+       "rarity": "Rare",
+       "chance": 7.95,
+       "count": 1
+      },
+      {
+       "item": "Repeater Clip",
+       "rarity": "Rare",
+       "chance": 7.95,
+       "count": 1
+      },
+      {
+       "item": "Pressurized Magazine",
+       "rarity": "Uncommon",
+       "chance": 22.73,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 20,
+       "count": 1
+      },
+      {
+       "item": "Xaku Neuroptics Blueprint",
+       "rarity": "Uncommon",
+       "chance": 12,
+       "count": 1
+      },
+      {
+       "item": "Spring-Loaded Chamber",
+       "rarity": "Uncommon",
+       "chance": 14,
+       "count": 1
+      },
+      {
+       "item": "Repeater Clip",
+       "rarity": "Uncommon",
+       "chance": 14,
+       "count": 1
+      },
+      {
+       "item": "Pressurized Magazine",
+       "rarity": "Common",
+       "chance": 40,
+       "count": 1
+      }
+     ],
+     "type": "Core Samples",
+     "enemyLevels": [
+      15,
+      25
+     ],
+     "standingStages": [
+      10,
+      10,
+      10
+     ],
+     "minMR": 1
+    },
+    {
+     "id": "DeimosEndlessPurifyBounty1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierBTableARewards",
+     "rewardPool": [
+      "Ayatan Amber Star",
+      "250 Endo",
+      "Carnis Mandible",
+      "Jugulus Barbs",
+      "Saxum Thorax",
+      "Ayatan Amber Star",
+      "250 Endo",
+      "Carnis Mandible",
+      "Jugulus Barbs",
+      "Saxum Thorax",
+      "Ayatan Amber Star",
+      "500 Endo",
+      "Aya",
+      "Carnis Carapace",
+      "Jugulus Carapace",
+      "Saxum Carapace",
+      "Ayatan Amber Star",
+      "250 Endo",
+      "Carnis Mandible",
+      "Jugulus Barbs",
+      "Saxum Thorax",
+      "Ayatan Amber Star",
+      "500 Endo",
+      "Aya",
+      "Carnis Carapace",
+      "Jugulus Carapace",
+      "Saxum Carapace",
+      "Ayatan Amber Star",
+      "750 Endo",
+      "Aya",
+      "Carnis Stinger",
+      "Jugulus Spines",
+      "Saxum Spittle",
+      "Ayatan Amber Star",
+      "500 Endo",
+      "Aya",
+      "Carnis Carapace",
+      "Jugulus Carapace",
+      "Saxum Carapace",
+      "Ayatan Amber Star",
+      "750 Endo",
+      "Aya",
+      "Carnis Stinger",
+      "Jugulus Spines",
+      "Saxum Spittle"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Common",
+       "chance": 55.56,
+       "count": 1
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Uncommon",
+       "chance": 27.78,
+       "count": 1
+      },
+      {
+       "item": "Carnis Mandible",
+       "rarity": "Rare",
+       "chance": 5.56,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Barbs",
+       "rarity": "Rare",
+       "chance": 5.56,
+       "count": 1
+      },
+      {
+       "item": "Saxum Thorax",
+       "rarity": "Rare",
+       "chance": 5.56,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 26.67,
+       "count": 1
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Uncommon",
+       "chance": 13.33,
+       "count": 1
+      },
+      {
+       "item": "Carnis Mandible",
+       "rarity": "Rare",
+       "chance": 2.67,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Barbs",
+       "rarity": "Rare",
+       "chance": 2.67,
+       "count": 1
+      },
+      {
+       "item": "Saxum Thorax",
+       "rarity": "Rare",
+       "chance": 2.67,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 26.67,
+       "count": 1
+      },
+      {
+       "item": "500 Endo",
+       "rarity": "Uncommon",
+       "chance": 13.33,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 4,
+       "count": 1
+      },
+      {
+       "item": "Carnis Carapace",
+       "rarity": "Rare",
+       "chance": 2.67,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Carapace",
+       "rarity": "Rare",
+       "chance": 2.67,
+       "count": 1
+      },
+      {
+       "item": "Saxum Carapace",
+       "rarity": "Rare",
+       "chance": 2.67,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 17.54,
+       "count": 1
+      },
+      {
+       "item": "250 Endo",
+       "rarity": "Rare",
+       "chance": 8.77,
+       "count": 1
+      },
+      {
+       "item": "Carnis Mandible",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Barbs",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Saxum Thorax",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 17.54,
+       "count": 1
+      },
+      {
+       "item": "500 Endo",
+       "rarity": "Rare",
+       "chance": 8.77,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 2.63,
+       "count": 1
+      },
+      {
+       "item": "Carnis Carapace",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Carapace",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Saxum Carapace",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 17.54,
+       "count": 1
+      },
+      {
+       "item": "750 Endo",
+       "rarity": "Rare",
+       "chance": 8.77,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 2.63,
+       "count": 1
+      },
+      {
+       "item": "Carnis Stinger",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Spines",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Saxum Spittle",
+       "rarity": "Rare",
+       "chance": 1.75,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 25.64,
+       "count": 1
+      },
+      {
+       "item": "500 Endo",
+       "rarity": "Uncommon",
+       "chance": 12.82,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 3.85,
+       "count": 1
+      },
+      {
+       "item": "Carnis Carapace",
+       "rarity": "Rare",
+       "chance": 2.56,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Carapace",
+       "rarity": "Rare",
+       "chance": 2.56,
+       "count": 1
+      },
+      {
+       "item": "Saxum Carapace",
+       "rarity": "Rare",
+       "chance": 2.56,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 25.64,
+       "count": 1
+      },
+      {
+       "item": "750 Endo",
+       "rarity": "Uncommon",
+       "chance": 12.82,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Rare",
+       "chance": 3.85,
+       "count": 1
+      },
+      {
+       "item": "Carnis Stinger",
+       "rarity": "Rare",
+       "chance": 2.56,
+       "count": 1
+      },
+      {
+       "item": "Jugulus Spines",
+       "rarity": "Rare",
+       "chance": 2.56,
+       "count": 1
+      },
+      {
+       "item": "Saxum Spittle",
+       "rarity": "Rare",
+       "chance": 2.56,
+       "count": 1
+      }
+     ],
+     "type": "Anomaly Retrieval (Endless)",
+     "enemyLevels": [
+      25,
+      30
+     ],
+     "standingStages": [
+      14,
+      14,
+      14
+     ],
+     "minMR": 5
+    },
+    {
+     "id": "DeimosKeyPiecesBounty1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierDTableARewards",
+     "rewardPool": [
+      "750 Endo",
+      "Unairu Lens",
+      "Madurai Lens",
+      "Hydraulic Crosshairs",
+      "5X Fass Residue",
+      "750 Endo",
+      "Unairu Lens",
+      "Madurai Lens",
+      "Hydraulic Crosshairs",
+      "5X Fass Residue",
+      "Aya",
+      "Xaku Systems Blueprint",
+      "Laser Sight",
+      "Blood Rush",
+      "750 Endo",
+      "Unairu Lens",
+      "Madurai Lens",
+      "Hydraulic Crosshairs",
+      "5X Fass Residue",
+      "Aya",
+      "Xaku Systems Blueprint",
+      "Laser Sight",
+      "Blood Rush",
+      "Argon Scope",
+      "Aya",
+      "Xaku Systems Blueprint",
+      "Laser Sight",
+      "Blood Rush",
+      "Argon Scope"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "750 Endo",
+       "rarity": "Common",
+       "chance": 45,
+       "count": 1
+      },
+      {
+       "item": "Unairu Lens",
+       "rarity": "Uncommon",
+       "chance": 17.5,
+       "count": 1
+      },
+      {
+       "item": "Madurai Lens",
+       "rarity": "Uncommon",
+       "chance": 17.5,
+       "count": 1
+      },
+      {
+       "item": "Hydraulic Crosshairs",
+       "rarity": "Uncommon",
+       "chance": 12.5,
+       "count": 1
+      },
+      {
+       "item": "Fass Residue",
+       "rarity": "Rare",
+       "chance": 7.5,
+       "count": 5
+      },
+      {
+       "item": "750 Endo",
+       "rarity": "Uncommon",
+       "chance": 24.66,
+       "count": 1
+      },
+      {
+       "item": "Unairu Lens",
+       "rarity": "Rare",
+       "chance": 9.59,
+       "count": 1
+      },
+      {
+       "item": "Madurai Lens",
+       "rarity": "Rare",
+       "chance": 9.59,
+       "count": 1
+      },
+      {
+       "item": "Hydraulic Crosshairs",
+       "rarity": "Rare",
+       "chance": 6.85,
+       "count": 1
+      },
+      {
+       "item": "Fass Residue",
+       "rarity": "Rare",
+       "chance": 4.11,
+       "count": 5
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 17.81,
+       "count": 1
+      },
+      {
+       "item": "Xaku Systems Blueprint",
+       "rarity": "Rare",
+       "chance": 8.22,
+       "count": 1
+      },
+      {
+       "item": "Laser Sight",
+       "rarity": "Rare",
+       "chance": 9.59,
+       "count": 1
+      },
+      {
+       "item": "Blood Rush",
+       "rarity": "Rare",
+       "chance": 9.59,
+       "count": 1
+      },
+      {
+       "item": "750 Endo",
+       "rarity": "Uncommon",
+       "chance": 19.35,
+       "count": 1
+      },
+      {
+       "item": "Unairu Lens",
+       "rarity": "Rare",
+       "chance": 7.53,
+       "count": 1
+      },
+      {
+       "item": "Madurai Lens",
+       "rarity": "Rare",
+       "chance": 7.53,
+       "count": 1
+      },
+      {
+       "item": "Hydraulic Crosshairs",
+       "rarity": "Rare",
+       "chance": 5.38,
+       "count": 1
+      },
+      {
+       "item": "Fass Residue",
+       "rarity": "Rare",
+       "chance": 3.23,
+       "count": 5
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 13.98,
+       "count": 1
+      },
+      {
+       "item": "Xaku Systems Blueprint",
+       "rarity": "Rare",
+       "chance": 6.45,
+       "count": 1
+      },
+      {
+       "item": "Laser Sight",
+       "rarity": "Rare",
+       "chance": 7.53,
+       "count": 1
+      },
+      {
+       "item": "Blood Rush",
+       "rarity": "Rare",
+       "chance": 7.53,
+       "count": 1
+      },
+      {
+       "item": "Argon Scope",
+       "rarity": "Uncommon",
+       "chance": 21.51,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 24.53,
+       "count": 1
+      },
+      {
+       "item": "Xaku Systems Blueprint",
+       "rarity": "Uncommon",
+       "chance": 11.32,
+       "count": 1
+      },
+      {
+       "item": "Laser Sight",
+       "rarity": "Uncommon",
+       "chance": 13.21,
+       "count": 1
+      },
+      {
+       "item": "Blood Rush",
+       "rarity": "Uncommon",
+       "chance": 13.21,
+       "count": 1
+      },
+      {
+       "item": "Argon Scope",
+       "rarity": "Common",
+       "chance": 37.74,
+       "count": 1
+      }
+     ],
+     "type": "Salvage",
+     "enemyLevels": [
+      30,
+      40
+     ],
+     "standingStages": [
+      18,
+      18,
+      18,
+      27
+     ],
+     "minMR": 2
+    },
+    {
+     "id": "DeimosCrpSurvivorBounty1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierETableARewards",
+     "rewardPool": [
+      "Ayatan Amber Star",
+      "1000 Endo",
+      "750X Kuva",
+      "Ayatan Amber Star",
+      "1000 Endo",
+      "750X Kuva",
+      "Aya",
+      "Xaku Chassis Blueprint",
+      "Ayatan Amber Star",
+      "1000 Endo",
+      "750X Kuva",
+      "Aya",
+      "Xaku Chassis Blueprint",
+      "Quassus Blueprint",
+      "Aya",
+      "Xaku Chassis Blueprint",
+      "Quassus Blueprint"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Common",
+       "chance": 45.45,
+       "count": 1
+      },
+      {
+       "item": "1000 Endo",
+       "rarity": "Common",
+       "chance": 45.45,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 9.09,
+       "count": 750
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 28.57,
+       "count": 1
+      },
+      {
+       "item": "1000 Endo",
+       "rarity": "Uncommon",
+       "chance": 28.57,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 5.71,
+       "count": 750
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 28.57,
+       "count": 1
+      },
+      {
+       "item": "Xaku Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 8.57,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "1000 Endo",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 4.44,
+       "count": 750
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Xaku Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 6.67,
+       "count": 1
+      },
+      {
+       "item": "Quassus Blueprint",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Common",
+       "chance": 43.48,
+       "count": 1
+      },
+      {
+       "item": "Xaku Chassis Blueprint",
+       "rarity": "Uncommon",
+       "chance": 13.04,
+       "count": 1
+      },
+      {
+       "item": "Quassus Blueprint",
+       "rarity": "Common",
+       "chance": 43.48,
+       "count": 1
+      }
+     ],
+     "type": "For Science!",
+     "enemyLevels": [
+      40,
+      60
+     ],
+     "standingStages": [
+      20,
+      20,
+      20,
+      20,
+      38
+     ],
+     "minMR": 3
+    },
+    {
+     "id": "DeimosAssassinateBounty1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierETableARewards",
+     "rewardPool": [
+      "Ayatan Amber Star",
+      "1000 Endo",
+      "750X Kuva",
+      "Ayatan Amber Star",
+      "1000 Endo",
+      "750X Kuva",
+      "Aya",
+      "Xaku Chassis Blueprint",
+      "Ayatan Amber Star",
+      "1000 Endo",
+      "750X Kuva",
+      "Aya",
+      "Xaku Chassis Blueprint",
+      "Quassus Blueprint",
+      "Aya",
+      "Xaku Chassis Blueprint",
+      "Quassus Blueprint"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Common",
+       "chance": 45.45,
+       "count": 1
+      },
+      {
+       "item": "1000 Endo",
+       "rarity": "Common",
+       "chance": 45.45,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 9.09,
+       "count": 750
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 28.57,
+       "count": 1
+      },
+      {
+       "item": "1000 Endo",
+       "rarity": "Uncommon",
+       "chance": 28.57,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 5.71,
+       "count": 750
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 28.57,
+       "count": 1
+      },
+      {
+       "item": "Xaku Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 8.57,
+       "count": 1
+      },
+      {
+       "item": "Ayatan Amber Star",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "1000 Endo",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Kuva",
+       "rarity": "Rare",
+       "chance": 4.44,
+       "count": 750
+      },
+      {
+       "item": "Aya",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Xaku Chassis Blueprint",
+       "rarity": "Rare",
+       "chance": 6.67,
+       "count": 1
+      },
+      {
+       "item": "Quassus Blueprint",
+       "rarity": "Uncommon",
+       "chance": 22.22,
+       "count": 1
+      },
+      {
+       "item": "Aya",
+       "rarity": "Common",
+       "chance": 43.48,
+       "count": 1
+      },
+      {
+       "item": "Xaku Chassis Blueprint",
+       "rarity": "Uncommon",
+       "chance": 13.04,
+       "count": 1
+      },
+      {
+       "item": "Quassus Blueprint",
+       "rarity": "Common",
+       "chance": 43.48,
+       "count": 1
+      }
+     ],
+     "type": "Cleanse the Land",
+     "enemyLevels": [
+      100,
+      100
+     ],
+     "standingStages": [
+      25,
+      25,
+      25,
+      25,
+      50
+     ],
+     "minMR": 10
+    },
+    {
+     "id": "1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/VaultBountyTierATableARewards",
+     "rewardPool": [
+      "Residual Boils",
+      "Necramech Redirection",
+      "2X Orokin Orientation Matrix",
+      "Meso D8 Relic",
+      "Residual Shock",
+      "Necramech Steel Fiber",
+      "2X Orokin Ballistics Matrix",
+      "Neo C7 Relic",
+      "Neo A16 Relic",
+      "Theorem Contagion",
+      "Necramech Thrusters",
+      "Damaged Necramech Weapon Barrel",
+      "3X Scintillant",
+      "2X Orokin Animus Matrix",
+      "Axi S21 Relic"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Residual Boils",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Necramech Redirection",
+       "rarity": "Uncommon",
+       "chance": 12.5,
+       "count": 1
+      },
+      {
+       "item": "Orokin Orientation Matrix",
+       "rarity": "Rare",
+       "chance": 6.25,
+       "count": 2
+      },
+      {
+       "item": "Meso D8 Relic",
+       "rarity": "Rare",
+       "chance": 6.25,
+       "count": 1
+      },
+      {
+       "item": "Residual Shock",
+       "rarity": "Uncommon",
+       "chance": 15,
+       "count": 1
+      },
+      {
+       "item": "Necramech Steel Fiber",
+       "rarity": "Rare",
+       "chance": 7.5,
+       "count": 1
+      },
+      {
+       "item": "Orokin Ballistics Matrix",
+       "rarity": "Rare",
+       "chance": 3.75,
+       "count": 2
+      },
+      {
+       "item": "Neo C7 Relic",
+       "rarity": "Rare",
+       "chance": 1.88,
+       "count": 1
+      },
+      {
+       "item": "Neo A16 Relic",
+       "rarity": "Rare",
+       "chance": 1.88,
+       "count": 1
+      },
+      {
+       "item": "Theorem Contagion",
+       "rarity": "Uncommon",
+       "chance": 10,
+       "count": 1
+      },
+      {
+       "item": "Necramech Thrusters",
+       "rarity": "Rare",
+       "chance": 4,
+       "count": 1
+      },
+      {
+       "item": "Damaged Necramech Weapon Barrel",
+       "rarity": "Rare",
+       "chance": 3,
+       "count": 1
+      },
+      {
+       "item": "Scintillant",
+       "rarity": "Rare",
+       "chance": 2,
+       "count": 3
+      },
+      {
+       "item": "Orokin Animus Matrix",
+       "rarity": "Legendary",
+       "chance": 0.5,
+       "count": 2
+      },
+      {
+       "item": "Axi S21 Relic",
+       "rarity": "Legendary",
+       "chance": 0.5,
+       "count": 1
+      }
+     ],
+     "type": "Isolation Vault Chamber B",
+     "enemyLevels": [
+      30,
+      40
+     ],
+     "standingStages": [
+      2,
+      2,
+      2,
+      4
+     ],
+     "minMR": 5,
+     "isVault": true,
+     "locationTag": "ChamberB"
+    },
+    {
+     "id": "1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/VaultBountyTierBTableARewards",
+     "rewardPool": [
+      "Residual Boils",
+      "Necramech Blitz",
+      "Arum Spinosa Blueprint",
+      "3X Orokin Orientation Matrix",
+      "Neo C7 Relic",
+      "Residual Shock",
+      "Necramech Slipstream",
+      "Arum Spinosa Guard",
+      "3X Orokin Ballistics Matrix",
+      "Neo A16 Relic",
+      "Neo C11 Relic",
+      "Theorem Contagion",
+      "Necramech Seismic Wave",
+      "Damaged Necramech Weapon Barrel",
+      "Arum Spinosa Rivet",
+      "3X Orokin Animus Matrix",
+      "Neo K10 Relic"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Residual Boils",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Necramech Blitz",
+       "rarity": "Uncommon",
+       "chance": 12.5,
+       "count": 1
+      },
+      {
+       "item": "Arum Spinosa Blueprint",
+       "rarity": "Rare",
+       "chance": 6.25,
+       "count": 1
+      },
+      {
+       "item": "Orokin Orientation Matrix",
+       "rarity": "Rare",
+       "chance": 3.13,
+       "count": 3
+      },
+      {
+       "item": "Neo C7 Relic",
+       "rarity": "Rare",
+       "chance": 3.13,
+       "count": 1
+      },
+      {
+       "item": "Residual Shock",
+       "rarity": "Uncommon",
+       "chance": 15,
+       "count": 1
+      },
+      {
+       "item": "Necramech Slipstream",
+       "rarity": "Rare",
+       "chance": 7.5,
+       "count": 1
+      },
+      {
+       "item": "Arum Spinosa Guard",
+       "rarity": "Rare",
+       "chance": 3.75,
+       "count": 1
+      },
+      {
+       "item": "Orokin Ballistics Matrix",
+       "rarity": "Rare",
+       "chance": 1.88,
+       "count": 3
+      },
+      {
+       "item": "Neo A16 Relic",
+       "rarity": "Legendary",
+       "chance": 0.94,
+       "count": 1
+      },
+      {
+       "item": "Neo C11 Relic",
+       "rarity": "Legendary",
+       "chance": 0.94,
+       "count": 1
+      },
+      {
+       "item": "Theorem Contagion",
+       "rarity": "Uncommon",
+       "chance": 10,
+       "count": 1
+      },
+      {
+       "item": "Necramech Seismic Wave",
+       "rarity": "Rare",
+       "chance": 4,
+       "count": 1
+      },
+      {
+       "item": "Damaged Necramech Weapon Barrel",
+       "rarity": "Rare",
+       "chance": 3,
+       "count": 1
+      },
+      {
+       "item": "Arum Spinosa Rivet",
+       "rarity": "Rare",
+       "chance": 2,
+       "count": 1
+      },
+      {
+       "item": "Orokin Animus Matrix",
+       "rarity": "Legendary",
+       "chance": 0.5,
+       "count": 3
+      },
+      {
+       "item": "Neo K10 Relic",
+       "rarity": "Legendary",
+       "chance": 0.5,
+       "count": 1
+      }
+     ],
+     "type": "Isolation Vault Chamber A",
+     "enemyLevels": [
+      40,
+      50
+     ],
+     "standingStages": [
+      4,
+      4,
+      4,
+      5
+     ],
+     "minMR": 5,
+     "isVault": true,
+     "locationTag": "ChamberA"
+    },
+    {
+     "id": "1796600058619",
+     "expiry": "2026-12-06T23:34:18.619Z",
+     "uniqueName": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/VaultBountyTierCTableARewards",
+     "rewardPool": [
+      "Residual Boils",
+      "Necramech Fury",
+      "Sporothrix Blueprint",
+      "4X Orokin Orientation Matrix",
+      "Meso C11 Relic",
+      "Residual Shock",
+      "Necramech Stretch",
+      "Sporothrix Barrel",
+      "4X Orokin Ballistics Matrix",
+      "Neo C7 Relic",
+      "Neo A16 Relic",
+      "Theorem Contagion",
+      "Necramech Streamline",
+      "Damaged Necramech Weapon Barrel",
+      "4X Orokin Animus Matrix",
+      "Axi A21 Relic"
+     ],
+     "rewardPoolDrops": [
+      {
+       "item": "Residual Boils",
+       "rarity": "Uncommon",
+       "chance": 25,
+       "count": 1
+      },
+      {
+       "item": "Necramech Fury",
+       "rarity": "Uncommon",
+       "chance": 12.5,
+       "count": 1
+      },
+      {
+       "item": "Sporothrix Blueprint",
+       "rarity": "Rare",
+       "chance": 6.25,
+       "count": 1
+      },
+      {
+       "item": "Orokin Orientation Matrix",
+       "rarity": "Rare",
+       "chance": 3.13,
+       "count": 4
+      },
+      {
+       "item": "Meso C11 Relic",
+       "rarity": "Rare",
+       "chance": 3.13,
+       "count": 1
+      },
+      {
+       "item": "Residual Shock",
+       "rarity": "Uncommon",
+       "chance": 15,
+       "count": 1
+      },
+      {
+       "item": "Necramech Stretch",
+       "rarity": "Rare",
+       "chance": 7.5,
+       "count": 1
+      },
+      {
+       "item": "Sporothrix Barrel",
+       "rarity": "Rare",
+       "chance": 3.75,
+       "count": 1
+      },
+      {
+       "item": "Orokin Ballistics Matrix",
+       "rarity": "Rare",
+       "chance": 1.88,
+       "count": 4
+      },
+      {
+       "item": "Neo C7 Relic",
+       "rarity": "Legendary",
+       "chance": 0.94,
+       "count": 1
+      },
+      {
+       "item": "Neo A16 Relic",
+       "rarity": "Legendary",
+       "chance": 0.94,
+       "count": 1
+      },
+      {
+       "item": "Theorem Contagion",
+       "rarity": "Uncommon",
+       "chance": 10,
+       "count": 1
+      },
+      {
+       "item": "Necramech Streamline",
+       "rarity": "Rare",
+       "chance": 4,
+       "count": 1
+      },
+      {
+       "item": "Damaged Necramech Weapon Barrel",
+       "rarity": "Rare",
+       "chance": 3,
+       "count": 1
+      },
+      {
+       "item": "Orokin Animus Matrix",
+       "rarity": "Rare",
+       "chance": 1.5,
+       "count": 4
+      },
+      {
+       "item": "Axi A21 Relic",
+       "rarity": "Rare",
+       "chance": 1.5,
+       "count": 1
+      }
+     ],
+     "type": "Isolation Vault Chamber C",
+     "enemyLevels": [
+      50,
+      60
+     ],
+     "standingStages": [
+      5,
+      5,
+      5,
+      7
+     ],
+     "minMR": 5,
+     "isVault": true,
+     "locationTag": "ChamberC"
+    }
+   ]
+  }
+ ]
+}

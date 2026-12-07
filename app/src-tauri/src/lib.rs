@@ -43,6 +43,7 @@ mod kiosk_view;
 pub mod linux_renderer;
 pub mod market_account;
 pub mod monitor;
+mod now_feed;
 mod overlay_window;
 mod preferences;
 pub mod report;
@@ -996,6 +997,7 @@ async fn set_access_mode(
     let shared = Arc::clone(state.inner());
     let worker_shared = Arc::clone(&shared);
     let item_graph = Arc::clone(item_graph.inner());
+    let handle = app.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
         transition_monitor(&worker_shared, app, access_mode)
     })
@@ -1003,6 +1005,9 @@ async fn set_access_mode(
     .map_err(|_| "setup task failed".to_owned())?;
     if result.is_ok() {
         start_item_graph(&item_graph, &shared);
+        if let Some(app_data) = shared.lock().ok().map(|runtime| runtime.app_data.clone()) {
+            now_feed::start(&handle, app_data);
+        }
         start_collection_prices(shared);
     }
     result
@@ -2264,9 +2269,13 @@ pub fn run() {
             app.manage(kiosk_view::KioskState::default());
             let item_graph_state = Arc::new(item_graph::ItemGraphState::default());
             app.manage(Arc::clone(&item_graph_state));
+            app.manage(now_feed::NowFeedState::default());
             if let Some(access_mode) = startup.access_mode {
                 start_item_graph(&item_graph_state, app.state::<SharedRuntime>().inner());
                 start_collection_prices(Arc::clone(app.state::<SharedRuntime>().inner()));
+                if let Ok(app_data) = app.path().app_data_dir() {
+                    now_feed::start(app.handle(), app_data);
+                }
                 // The stored mode is installed here without a transition, so the switch a
                 // transition would throw is thrown here.
                 {
@@ -2314,6 +2323,7 @@ pub fn run() {
             hide_reward_overlay,
             get_reward_overlay_visibility,
             get_kiosk_view,
+            now_feed::get_now_feed,
             market_status,
             market_sign_in,
             market_link_token,

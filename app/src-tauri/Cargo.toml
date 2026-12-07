@@ -29,6 +29,7 @@ tauri-plugin-clipboard-manager = "2"
 app-core = { path = "../../crates/app-core" }
 item-graph = { path = "../../crates/item-graph" }
 local-store = { path = "../../crates/local-store" }
+now-feed = { path = "../../crates/now-feed" }
 warframe-acquisition = { path = "../../crates/warframe-acquisition" }
 warframe-domain = { path = "../../crates/warframe-domain" }
 tauri-plugin-single-instance = "2"

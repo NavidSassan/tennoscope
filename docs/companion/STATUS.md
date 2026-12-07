@@ -937,3 +937,60 @@ with each thread; every section says `available: false` until its engine merges.
   Navid's scripts retire after a week of use (the spec's done criterion).
 - **Checks:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`, `cd app && pnpm check`; results in the commit's review message.
+## F8: "Now" feed from the worldstate
+
+2026-12-06, branch `feat/planner-f8-now-feed`. Crate `crates/now-feed`, Tauri module
+`app/src-tauri/src/now_feed.rs`, frontend contract `app/src/nowFeed.ts`.
+
+**Done**
+- `WorldState`: a lenient typed parse of `api.warframestat.us/pc`. Every section is optional and
+  bad elements drop alone. Sections: fissures (Void Storms and Steel Path included), invasions,
+  Baro, Varzia, Darvo, the Circuit, Teshin (rotation and evergreens), Archon Hunt, sortie,
+  arbitration, Nightwave, bounties, Archimedea and Descendia. Times are unix seconds.
+  Fixture: a real 2026-12-06 capture, cut to these sections and two syndicates.
+- `WorldStateCache`: `worldstate.json` in the app data dir (a data-source cache, not planner
+  state; F3 agreed). It stores the typed `WorldState`, never the HTTP body: warframestat's
+  `darkSectors` carry player names (`deployerName`, `battlePaySetBy`, `taxChangedBy`), so only
+  the allowlisted model reaches disk (test with a `SquadmateB` sentinel). At most one fetch every 300 s, written atomically, served offline. A non-
+  worldstate response keeps the cache. `Freshness` gives `live`/`lagging`/`offline`/`unavailable`
+  and tells warframestat's own lag apart from our network failing (Python's three causes).
+- `build_feed`: entries that serve the goal only, each with an absolute `expires_at`, so views
+  count down locally (`Feed::orbiter_line`, `nowFeed.ts` `timeLeft`/`liveEntries`). Improvements
+  over `worldstate.py`, each covered by a test that fails on Python's behaviour:
+  - Fissures ranked by relic value for the goal ÷ minutes per run, not by crack-list position
+    then speed. Omnia wins ties, then normal over Steel Path, then ground over a storm. Void
+    Storms and Steel Path are included. Requiem fissures take only Requiem relics, and Omnia
+    takes Lith to Axi but not Requiem (DE, Dante Unbound dev workshop:
+    https://forums.warframe.com/topic/1387467-dante-unbound-dev-workshop-general-quality-of-life/).
+    Fissures not yet open are skipped.
+  - Varzia relics ranked by value for the goal, not by the count of needed parts.
+  - Weekly entries (sortie, Archon Hunt, arbitration, Teshin) shown only when they give
+    something the goal needs. Python always listed Teshin's offer and the Archon Hunt.
+    Nightwave matches only Nora's permanent offerings (`NIGHTWAVE_EVERGREENS`: Nitain, Kuva,
+    Orokin Catalyst and Reactor, Vauban's parts; paths checked in the WFCD catalog) while a
+    season runs, expiring with the season. The rotating offerings are not in the worldstate.
+  - Invasions are matched by path whatever their reward type (Python's gear-type gate hid a
+    needed Fieldron), and say "N% done, end unknown": the feed gives no end time.
+  - Names from name-only feeds (bounties, the Circuit, Teshin) are used only when they resolve to
+    exactly one catalog path; Intensify (normal, Beginner, Expert) is left out.
+  - Bounties (new): per syndicate, the live job with the best chance at a needed part.
+  - Circuit Incarnon choices (new): unspaced names (`DualToxocyst`) resolved to the Genesis path.
+    The Circuit holds until the weekly reset after the data was read, not the Duviri mood cycle.
+  - Stale data hides invasions only; everything with an expiry is checked against the local clock.
+- `offers(world, now)` for F6 (vendors present now, Varzia relics by base path) and
+  `live_sources` / `nightwave_source` filling F1's Baro, Varzia, invasion, Circuit and Nightwave
+  source variants (coordinator decision A).
+- Tauri: a `worldstate` thread starts once an access mode is confirmed (every mode: it never
+  observes the game), publishes the cache at once, then refreshes every 300 s and emits
+  `now-feed-updated`; command `get_now_feed`. No desktop notifications (amendment 2).
+- Host: `api.warframestat.us` (already used for the catalog) is named in the README for the
+  feed. Per the coordinator, the access-screen list belongs to F1; F8 appends its row at rebase.
+
+**Open, waiting on other features**
+- Inputs: `get_now_feed` passes empty needs until F3 (`latest_sync()` for Aya, ducats, Regal Aya,
+  relic counts), F5 (`Wants::iter` for part needs, `RankedRelic` for `RelicValue`), F4 (whole
+  items lacked) and F1 (`Catalog`: `paths_named` over items plus `part_name` components,
+  `relics()`; `Source::Activity` for Sortie/Arbitration/Archon) land. So the app shows no entries
+  yet. Every matcher is tested with synthetic needs.
+- Nora's rotating offerings are not in the worldstate; only the permanent ones are matched.
+- Map `LiveSource` onto F1's `Source` variants after the rebase.
