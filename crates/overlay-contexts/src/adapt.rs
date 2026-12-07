@@ -3,9 +3,10 @@
 
 use std::collections::{BTreeMap, HashMap};
 
+use completion::{SetProgress, State};
 use relic_planner::{Rarity, Refinement, Relic, RelicPlan, Wants};
 
-use crate::cards::{PartInfo, Plan, PlanRelic, RewardRow};
+use crate::cards::{Closest, PartInfo, Plan, PlanRelic, RewardRow};
 use crate::eelog::ProjectedRelic;
 
 /// What [`plan_from`] reads, borrowed from F7's `PlanInputs`.
@@ -18,6 +19,8 @@ pub struct PlannerInput<'a> {
     pub prices: &'a HashMap<String, f64>,
     /// Unix seconds of the sync the plan was computed from.
     pub synced: Option<f64>,
+    /// F4's sets in the report's order (closest to done first).
+    pub sets: &'a [SetProgress],
 }
 
 fn refinement_name(r: Refinement) -> &'static str {
@@ -37,8 +40,81 @@ fn rarity_name(r: Rarity) -> &'static str {
     }
 }
 
-/// The overlay's plan from F5's. Holdings of parts are unknown here (`have: None`); the NOW line
-/// (`now`) is the caller's to set.
+/// The Closest row shows this many sets, as plan.py's summary does.
+const CLOSEST_SETS: usize = 3;
+
+/// Whether a set with every part held still waits for resources or credits.
+fn resources_short(set: &SetProgress) -> bool {
+    set.build_resources.iter().any(|r| r.held < r.needed)
+        || set.credits_short.is_some_and(|credits| credits > 0)
+}
+
+/// Where a missing part comes from: a relic you hold, else one that still drops, else a trade
+/// (plan.py's `via`).
+fn via(part: &str, input: &PlannerInput<'_>) -> Option<String> {
+    let drops = |relic: &&Relic| relic.rewards.iter().any(|reward| reward.name == part);
+    let held = input
+        .plan
+        .ranked
+        .iter()
+        .find(|ranked| ranked.rewards.iter().any(|reward| reward.name == part))
+        .map(|ranked| ranked.name.clone());
+    held.or_else(|| {
+        input
+            .relics
+            .iter()
+            .filter(|relic| !relic.vaulted)
+            .find(drops)
+            .map(|relic| relic.name.clone())
+    })
+    .or_else(|| Some("trade".to_owned()))
+}
+
+/// The Foundry rows from F4's sets: what can be built now, what waits for resources, what to
+/// level, and the started sets closest to done.
+fn fill_builds(plan: &mut Plan, input: &PlannerInput<'_>) {
+    for set in input.sets {
+        match set.state {
+            State::AllParts if resources_short(set) => plan.ready_blocked.push(set.name.clone()),
+            State::AllParts => plan.ready_now.push(set.name.clone()),
+            State::Built => plan.level.push(set.name.clone()),
+            _ => {}
+        }
+    }
+    plan.ready_now.sort();
+    plan.ready_blocked.sort();
+    plan.level.sort();
+    plan.closest = input
+        .sets
+        .iter()
+        .filter(|set| set.state == State::SomeParts)
+        .take(CLOSEST_SETS)
+        .map(|set| Closest {
+            name: set.name.clone(),
+            missing: set
+                .missing_leaves
+                .iter()
+                .map(|part| {
+                    // "Kronen Prime Blade" under "Kronen Prime" reads "Blade".
+                    part.name
+                        .strip_prefix(set.name.as_str())
+                        .map(str::trim)
+                        .filter(|short| !short.is_empty())
+                        .unwrap_or(&part.name)
+                        .to_owned()
+                })
+                .collect(),
+            via: set
+                .missing_leaves
+                .iter()
+                .map(|part| via(&part.name, input))
+                .collect(),
+        })
+        .collect();
+}
+
+/// The overlay's plan from F5's and F4's. Holdings of parts are unknown here (`have: None`); the
+/// NOW line (`now`) is the caller's to set.
 pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
     let mut plan = Plan {
         synced: input.synced,
@@ -115,5 +191,6 @@ pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
             }
         }
     }
+    fill_builds(&mut plan, input);
     plan
 }
