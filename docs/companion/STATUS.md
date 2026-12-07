@@ -2191,3 +2191,12 @@ the code afterwards; the others are the audit's and still to verify.
   the log re-read from its start, still counts the use once).
 - **Open:** the counts start from the plan's inventory snapshot; until a Full-mode Refresh,
   uses from before this build are not known.
+
+## Start in the background (2026-12-07, local)
+
+- Seen live on Hyprland: restarting the app mapped its main window, which tiled onto the game's
+  workspace and pushed the floating Warframe window 330 px above the screen.
+- The main window now starts hidden; `run()`'s setup shows it unless the app was started with
+  `--background`. A second start (single instance) still shows it. The NVIDIA relaunch keeps
+  the arguments, so the flag survives it.
+- Checked: the four checks. The restart path itself is not yet seen live.
