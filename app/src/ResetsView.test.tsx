@@ -65,7 +65,10 @@ describe('ResetsView', () => {
       { ...row, path: '/c', name: 'Tenet Livia', held: null, affordable: null },
     ] })}/>)
     const buy = screen.getByRole('region', { name: 'Buy now with what you hold' })
-    expect(within(buy).getAllByRole('listitem').map(item => item.textContent)).toEqual([expect.stringMatching(/^Tenet Exec /), expect.stringMatching(/^Tenet Livia /)])
+    expect(within(buy).getAllByRole('listitem').map(item => item.textContent)).toEqual([expect.stringMatching(/^Tenet Exec /)])
+    // A balance the last sync did not carry is not "what you hold".
+    const unknown = screen.getByRole('region', { name: 'On sale, balance not known' })
+    expect(within(unknown).getByRole('listitem')).toHaveTextContent(/^Tenet Livia /)
     const short = screen.getByRole('region', { name: 'On sale, not enough held' })
     expect(within(short).getByRole('listitem')).toHaveTextContent(/^Tenet Agendus .*40 Corrupted Holokeys · you hold 0/)
   })
