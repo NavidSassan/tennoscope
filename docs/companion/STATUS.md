@@ -1878,3 +1878,17 @@ planner file. The worldstate, Public Export, drop tables and daily prices were f
 - **Checks** on the fixes: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --
   -D warnings`, `cargo test --workspace` (1,719 passed, 0 failed, 21 ignored) and `pnpm check`
   (404 Vitest, 7 Node) all pass.
+
+## Release build and local install (2026-12-07, local)
+
+- **The release build was broken.** `pnpm build` runs `tsc -b`, which type-checks `src` with the
+  app's tsconfig; `pnpm check` runs `tsc --noEmit` on the root tsconfig, whose `files` is empty,
+  so it checks nothing. Three test files of this branch failed `tsc -b`: `node:fs` without Node
+  types in `AccessSelector.test.tsx`, and two fixture casts. Fixed; `pnpm tauri build
+  --no-bundle` now builds. Run `pnpm build` next to the four checks until `check` type-checks.
+- **Installed for the player, without root:** the binary in `~/.local/lib/tennoscope-planner/`,
+  a launcher `~/.local/bin/tennoscope-planner` and a desktop entry "TennoScope Planner". The
+  launcher sets `XDG_DATA_HOME=~/.local/share/tennoscope-planner`, so the installed 0.14.0 and
+  its schema-v5 database are not touched. The data directory starts with the eyes copy of the
+  inventory and Companion mode. The installed build was started once in the headless session:
+  the Planner loads, no error in its log.

@@ -1,3 +1,6 @@
+// The README test reads a file outside Vite's root, so it needs Node; the app's tsconfig has no
+// Node types and `tsc -b` (the release build) checks this file too.
+/// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { cleanup, render, screen, within } from '@testing-library/react'

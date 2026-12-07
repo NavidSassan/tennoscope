@@ -28,7 +28,7 @@ import fixture from './planner.fixture.json'
 import { PLAN_ROWS, PlannerPage } from './PlannerPage'
 import type { PlannerView, SetProgress } from './planner'
 
-const real = fixture as PlannerView
+const real = fixture as unknown as PlannerView
 const copy = (): PlannerView => structuredClone(real)
 
 /** The fixture with its sets list padded past one screen, so the cut and "Show all" are exercised. */
