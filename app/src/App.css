@@ -1664,6 +1664,12 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
 .reset-list > li.buy-row { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1fr) auto; }
 .vendor-note { margin-top: var(--step); }
 .reset-list > li.standing-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.standing-daily { display: grid; text-align: right; }
+.reset-list.with-marks > li { grid-template-columns: 5.5rem minmax(0, 1fr) auto 5.5rem; }
+.reset-mark { text-align: right; }
+.glast-rerolls { margin-top: var(--tight); }
+.glast-rerolls summary { cursor: pointer; color: var(--gold); }
+.glast-rerolls .progress-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 .reset-list small { color: var(--platinum-deep); }
 .reset-status { font-family: var(--face-register); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--platinum-deep); }
 .reset-task.done .reset-status, .reset-task.ticked .reset-status { color: var(--gold); }
@@ -1678,6 +1684,14 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
 .provenance { margin-left: .4em; padding: 0 .35em; border: 1px solid var(--rule); font-family: var(--face-register); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--platinum-deep); }
 .reset-sources { margin-top: var(--course); color: var(--platinum-deep); font-size: .74rem; }
 .reset-sources p { margin: 0 0 var(--hair); }
+.planner-item-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--step); }
+.planner-item-form label { display: grid; gap: var(--hair); font-size: .8rem; }
+.planner-item-form input, .planner-item-form select {
+  background: var(--paper); color: var(--platinum); border: 1px solid var(--rule); padding: var(--tight);
+}
+.planner-item-form input[type='search'] { width: min(100%, 20rem); }
+.planner-item-form input[type='number'] { width: 6rem; }
+.planner-item-settings .progress-list li { overflow-wrap: anywhere; }
 .economy-settings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--course); }
 .economy-settings .dial-slot { flex: 0 0 auto; align-items: center; gap: var(--tight); font-size: .8rem; color: var(--platinum-dim); }
 .economy-rate { display: flex; align-items: center; gap: var(--step); }

@@ -97,3 +97,34 @@ fn an_inventory_refresh_reads_back_as_the_mastery_report() {
     };
     assert_eq!((xp(GARA), xp(BRONCO_PRIME)), (6_000, 3_000));
 }
+
+#[test]
+fn the_mastery_report_keeps_stored_helminth_resources_when_subsumption_is_unknown() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut core = AppCore::in_memory().unwrap();
+    core.open_planner(dir.path()).unwrap();
+    core.set_item_graph(fixture_graph());
+    let path = "/Lotus/Types/Items/InfestedFoundry/HelminthBile";
+    let inventory = InventorySnapshot::coherent(vec![gear(GARA, "Gara", Category::Frame)]).unwrap();
+    let refresh = AcquisitionResult::new(inventory, AcquisitionHealth::successful())
+        .unwrap()
+        .with_account(warframe_domain::AccountProgress {
+            helminth: Some(warframe_domain::Helminth {
+                resources: Some([(path.to_owned(), 0)].into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+    core.finish_inventory_refresh(Ok((refresh, SnapshotMeta::fake("synced").unwrap())), None)
+        .unwrap();
+
+    let report = mastery_report(&core.mastery_inputs().unwrap());
+    assert!(report.helminth.is_none());
+    let resources = report.helminth_resources.unwrap();
+    assert_eq!(resources.len(), 1);
+    let bile = &resources[0];
+    assert_eq!(
+        (bile.path.as_str(), bile.name.as_str(), bile.amount),
+        (path, "Bile", 0)
+    );
+}

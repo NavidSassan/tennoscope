@@ -1,5 +1,5 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ResetsReport } from './backend'
 import { ResetsContent } from './ResetsView'
 import { timeLeft, utcDay } from './resets'
@@ -28,7 +28,7 @@ function report(over: Partial<ResetsReport> = {}): ResetsReport {
         { starts: MONDAY, normal: [{ name: 'Cid', wanted: true }], normal_provenance: 'live', steel_path: [], steel_path_provenance: 'unknown' },
         { starts: MONDAY + 604_800, normal: [{ name: 'Ana', wanted: false }], normal_provenance: 'derived', steel_path: [], steel_path_provenance: 'unknown' },
       ],
-      glast: { items: [{ path: '/Lotus/Weapons/Test/Blade', name: 'Blade', cost: 40, currency: 'Corrupted Holokeys', wanted: false }], next_reroll: NOW + 3600, provenance: 'derived' },
+      glast: { items: [{ path: '/Lotus/Weapons/Test/Blade', name: 'Blade', cost: 40, currency: 'Corrupted Holokeys', wanted: false }], next_reroll: NOW + 3600, rerolls: [NOW + 3600, NOW + 3600 + 4 * 86400], provenance: 'derived' },
     },
     buy_now: [],
     sources: { account_synced_at: null, world: { fetched_at: NOW - 120, offline: false }, peplus: { fetched_at: null, offline: false }, peplus_version: '0.6.13', wiki: { fetched_at: NOW - 7200, offline: true } },
@@ -56,6 +56,29 @@ describe('ResetsView', () => {
     ])
   })
 
+  it('marks only the selected task period and allows undoing a manual mark', () => {
+    const onMark = vi.fn()
+    const initial = report()
+    const [sortie, ...rest] = initial.checklist
+    const { rerender } = render(<ResetsContent report={initial} onMark={onMark}/>)
+    screen.getByRole('button', { name: 'Mark Sortie done' }).click()
+    expect(onMark).toHaveBeenLastCalledWith(sortie, true)
+    expect(screen.queryByRole('button', { name: 'Mark The Circuit done' })).toBeNull()
+    const ticked = { ...sortie, status: { state: 'ticked' } } satisfies typeof sortie
+    rerender(<ResetsContent report={{ ...initial, checklist: [ticked, ...rest] }} onMark={onMark}/>)
+    screen.getByRole('button', { name: 'Undo Sortie mark' }).click()
+    expect(onMark).toHaveBeenLastCalledWith(ticked, false)
+  })
+
+  it('shows opposed standing with its shared daily cap, without treating unknown as zero', () => {
+    const standing = { tag: 'RedVeilSyndicate', name: 'Red Veil', rank: -1, standing: -20_000, rank_max: -5_000, room: 15_000, daily_key: 'DailyAffiliation', daily_left: 26_000, daily_earned: 0, daily_cap: 26_000, waste: null, spend: [] }
+    const { rerender } = render(<ResetsContent report={report({ standing: [standing] })}/>)
+    expect(screen.getByText(/rank -1 · opposed/)).toBeInTheDocument()
+    expect(screen.getByText('0 / 26,000 earned today')).toBeInTheDocument()
+    rerender(<ResetsContent report={report({ standing: [{ ...standing, daily_earned: null, daily_left: null }] })}/>)
+    expect(screen.getByText('Earned today: unknown · cap 26,000')).toBeInTheDocument()
+  })
+
   // Seen in the running app: five Tenet weapons under "Buy now with what you hold", holding 0 Holokeys.
   it('lists under Buy now only what the held currency covers', () => {
     const row = { vendor: 'Ergo Glast', cost: 40, currency: 'holokeys', until: null, provenance: 'derived' as const }
@@ -79,6 +102,9 @@ describe('ResetsView', () => {
     expect(rows[0]).toHaveTextContent('30 NovThree 30 SE Cid unknown')
     expect(rows[1]).toHaveTextContent('7 DecFour 40 SE forecastAna forecast unknown')
     expect(screen.getByText(/Ergo Glast/)).toHaveTextContent('Ergo Glast forecast: Blade, 40 Corrupted Holokeys each. Bonuses reroll in 1h 0m')
+    screen.getByText('Glast rerolls, next 9 weeks (UTC)').click()
+    const dates = screen.getByRole('list', { name: 'Forecast reroll dates' })
+    expect(within(dates).getAllByRole('listitem').map(item => item.textContent)).toEqual(['6 Dec, 23:29', '10 Dec, 23:29'])
   })
 
   it('shows each source’s age and the credits', () => {

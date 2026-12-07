@@ -25,6 +25,7 @@ const empty: Progression = {
   intrinsics: [],
   intrinsic_points: null,
   helminth: null,
+  helminth_resources: null,
   incarnon: [],
   nemesis_weapons: [],
   progenitors: [],
@@ -80,6 +81,18 @@ describe('MasteryReportPanel', () => {
     expect(within(level).queryByText('Ember')).toBeNull()
     expect(within(level).getByText(/1 more item can't be read/)).toBeInTheDocument()
     expect(screen.getByText("The inventory hasn't reported what the Helminth has subsumed.")).toBeInTheDocument()
+    expect(screen.getByText("The inventory hasn't reported stored Helminth resources.")).toBeInTheDocument()
+  })
+
+  it('names subsumed frames and distinguishes stored zero from unknown resources', async () => {
+    await show({ state: 'ready', observed_at: 1, report: {
+      ...empty,
+      helminth: { subsumed: [{ path: '/Lotus/Powersuits/Ember/Ember', name: 'Ember' }], feed_next: [], keep: [], subsumable: 2 },
+      helminth_resources: [{ path: '/Lotus/Types/Items/InfestedFoundry/HelminthBile', name: 'Bile', amount: 0 }],
+    } })
+    const panel = (await screen.findByText('Helminth')).closest('details')!
+    expect(within(panel).getByText(/Subsumed/).parentElement).toHaveTextContent('1 of 2 · Ember')
+    expect(within(panel).getByText('Bile').parentElement).toHaveTextContent('Bile: 0')
   })
 
   it('drops a report still loading when the mode drops below Full', async () => {

@@ -17,8 +17,8 @@ use planner_state::{AccountRecord, SyncView};
 use serde::{Deserialize, Deserializer, Serialize};
 
 pub use collection::{
-    ArchonShardLine, Element, Evolution, Family, FrameRef, HelminthReport, IncarnonLine,
-    NemesisLine, ProgenitorFrame, ProgenitorLine, QuestLine, nemesis_bonus_pct,
+    ArchonShardLine, Element, Evolution, Family, FrameRef, HelminthReport, HelminthResource,
+    IncarnonLine, NemesisLine, ProgenitorFrame, ProgenitorLine, QuestLine, nemesis_bonus_pct,
 };
 pub use gear::{item_mastery_xp, rank_from_affinity};
 // The planner file's record types, so a stored sync feeds the report without a copy.
@@ -138,6 +138,7 @@ pub struct Account {
     /// `LPS_*` ranks and `LPP_*` unspent points, keyed as the inventory names them.
     pub intrinsics: Option<BTreeMap<String, u32>>,
     pub helminth_subsumed: Option<Vec<String>>,
+    pub helminth_resources: Option<BTreeMap<String, u64>>,
     /// Quest key path → completed, `None` when the row doesn't say.
     pub quests: Option<BTreeMap<String, Option<bool>>>,
     pub nemesis_weapons: Option<Vec<NemesisWeapon>>,
@@ -296,6 +297,7 @@ pub struct Progression {
     pub intrinsics: Vec<IntrinsicLine>,
     pub intrinsic_points: Option<IntrinsicPoints>,
     pub helminth: Option<HelminthReport>,
+    pub helminth_resources: Option<Vec<HelminthResource>>,
     pub incarnon: Vec<IncarnonLine>,
     pub nemesis_weapons: Vec<NemesisLine>,
     pub progenitors: Vec<ProgenitorLine>,
@@ -367,6 +369,10 @@ impl From<&AccountRecord> for Account {
                 .helminth
                 .as_ref()
                 .and_then(|helminth| helminth.subsumed.clone()),
+            helminth_resources: record
+                .helminth
+                .as_ref()
+                .and_then(|helminth| helminth.resources.clone()),
             quests: record.quests.clone(),
             nemesis_weapons: record.nemesis_weapons.clone(),
             incarnon_evolution: record.incarnon_evolution.clone(),
@@ -422,6 +428,7 @@ pub fn progression(catalog: &Catalog, rows: &[HeldRow], account: &Account) -> Pr
         rank,
         sources,
         helminth: collection::helminth(catalog, &holdings, account),
+        helminth_resources: collection::helminth_resources(catalog, account),
         incarnon: collection::incarnon(catalog, &holdings, account),
         nemesis_weapons: collection::nemesis_weapons(&gear, account),
         progenitors: collection::progenitors(catalog, &holdings),

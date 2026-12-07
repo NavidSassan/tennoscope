@@ -42,6 +42,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("schema_v3.sql"),
     include_str!("schema_v4.sql"),
     include_str!("schema_v5.sql"),
+    include_str!("schema_v6.sql"),
 ];
 
 /// Snapshots kept, as history.py's `KEEP`: 300 syncs of ~2,300 rows is a few MB, and at one sync
@@ -777,6 +778,30 @@ impl PlannerState {
             "DELETE FROM hidden_item WHERE item_path = ?1",
             [item.as_str()],
         )? > 0)
+    }
+
+    pub fn reset_marks(&self) -> Result<BTreeSet<(i64, String)>, PlannerError> {
+        let mut query = self
+            .connection
+            .prepare("SELECT period_start, task FROM reset_mark")?;
+        Ok(query
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<Result<_, _>>()?)
+    }
+
+    pub fn set_reset_mark(
+        &mut self,
+        period_start: i64,
+        task: &str,
+        marked: bool,
+    ) -> Result<(), PlannerError> {
+        let sql = if marked {
+            "INSERT OR IGNORE INTO reset_mark (period_start, task) VALUES (?1, ?2)"
+        } else {
+            "DELETE FROM reset_mark WHERE period_start = ?1 AND task = ?2"
+        };
+        self.connection.execute(sql, params![period_start, task])?;
+        Ok(())
     }
 
     // ---- duo partner (F16) -------------------------------------------------------------------
@@ -2043,6 +2068,28 @@ mod tests {
     }
 
     #[test]
+    fn an_existing_planner_keeps_manual_marks_by_period_and_task_after_reopen() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = path_in(directory.path());
+        let mut connection = Connection::open(&path).unwrap();
+        migrate(&mut connection, 0, &MIGRATIONS[..5]).unwrap();
+        drop(connection);
+
+        let mut state = PlannerState::open(&path).unwrap();
+        assert!(state.reset_marks().unwrap().is_empty());
+        state.set_reset_mark(100, "sortie", true).unwrap();
+        state.set_reset_mark(200, "sortie", true).unwrap();
+        state.set_reset_mark(100, "kahl", true).unwrap();
+        state.set_reset_mark(100, "sortie", false).unwrap();
+        drop(state);
+        let state = PlannerState::open(&path).unwrap();
+        assert_eq!(
+            state.reset_marks().unwrap(),
+            BTreeSet::from([(100, "kahl".into()), (200, "sortie".into())])
+        );
+    }
+
+    #[test]
     fn a_version_4_file_migrates_to_version_5_and_its_snapshots_have_an_unknown_week() {
         let directory = tempfile::tempdir().unwrap();
         let path = path_in(directory.path());
@@ -2066,7 +2113,7 @@ mod tests {
             .connection
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 5);
+        assert_eq!(version, MIGRATIONS.len() as i64);
         let account = state
             .latest_sync()
             .unwrap()

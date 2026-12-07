@@ -9,6 +9,7 @@
 use std::collections::BTreeMap;
 
 use serde::Serialize;
+use warframe_domain::AccountProgress;
 
 use crate::input::{Account, Needs, item_key};
 use crate::time::daily_reset_start;
@@ -101,7 +102,7 @@ pub struct Spend {
 pub struct SyndicateReport {
     pub tag: String,
     pub name: String,
-    /// `None` when the inventory's title was unreadable: then nothing below is computed.
+    /// `None` when the inventory's title was unreadable. Daily cap progress is independent.
     pub rank: Option<i32>,
     pub standing: i64,
     pub rank_max: Option<i64>,
@@ -114,6 +115,8 @@ pub struct SyndicateReport {
     /// Standing left today on that key; `None` when unknown, uncapped, or synced before today's
     /// reset (the bin has refilled since).
     pub daily_left: Option<i64>,
+    pub daily_earned: Option<i64>,
+    pub daily_cap: Option<i64>,
     /// Standing a full day's earning would lose to the rank cap.
     pub waste: Option<i64>,
     pub spend: Vec<Spend>,
@@ -121,9 +124,8 @@ pub struct SyndicateReport {
 
 const MAX_SPEND: usize = 5;
 
-/// One report per syndicate the account has standing with, wasting ones first. Opposed
-/// syndicates (negative rank) and mission-count syndicates are left out: they have nothing to
-/// spend.
+/// One report per standing syndicate, wasting ones first. Opposed factions are shown for
+/// recovery and daily progress, but cannot spend standing.
 pub fn standing_report(
     account: &Account,
     metas: &BTreeMap<String, SyndicateMeta>,
@@ -137,31 +139,46 @@ pub fn standing_report(
     let synced_today = account
         .synced_at
         .is_some_and(|t| t >= daily_reset_start(now));
+    let progress = AccountProgress {
+        mastery_rank: account.mastery_rank,
+        daily_standing_left: account.daily_standing_left.clone(),
+        ..AccountProgress::default()
+    };
     let mut out = Vec::new();
     for s in syndicates {
-        let Some(meta) = metas.get(&s.tag) else {
-            continue;
-        };
-        if meta.counts_missions || s.title.is_some_and(|r| r < 0) || s.standing < 0 {
+        let meta = metas.get(&s.tag);
+        let daily_key = warframe_domain::daily_limit_bin(&s.tag)
+            .or_else(|| meta.and_then(|m| m.daily_key.as_deref()));
+        if daily_key == Some("DailyAffiliationKahl") || meta.is_some_and(|m| m.counts_missions) {
             continue;
         }
         let rank = s.title;
-        let rank_max = rank.and_then(|r| meta.rank_max(r));
+        let opposed = rank.is_some_and(|r| r < 0) || s.standing < 0;
+        let rank_max = rank.and_then(|r| meta?.rank_max(r));
         let room = rank_max.map(|max| (max - s.standing).max(0));
-        let spendable = rank
-            .and_then(|r| meta.rank_floor(r))
-            .map(|floor| (s.standing - floor).max(0));
-        let daily_left = meta
-            .daily_key
-            .as_ref()
+        let spendable = if opposed {
+            Some(0)
+        } else {
+            rank.and_then(|r| meta?.rank_floor(r))
+                .map(|floor| (s.standing - floor).max(0))
+        };
+        let daily_left = daily_key
             .filter(|_| synced_today)
             .and_then(|key| account.daily_standing_left.as_ref()?.get(key).copied());
+        let daily_cap = daily_key.and_then(|_| progress.daily_standing_cap());
+        let daily_earned = if synced_today {
+            progress.standing_earned_today(&s.tag)
+        } else {
+            None
+        };
         let waste = match (room, daily_left) {
-            (Some(room), Some(left)) if left > room => Some(left - room),
+            (Some(room), Some(left)) if !opposed && left > room => Some(left - room),
             _ => None,
         };
-        let spend = match (rank, spendable) {
-            (Some(r), Some(budget)) if waste.is_some() || room == Some(0) => {
+        let spend = match (meta, rank, spendable) {
+            (Some(meta), Some(r), Some(budget))
+                if !opposed && (waste.is_some() || room == Some(0)) =>
+            {
                 spend_options(account, meta, r, budget, needs, names)
             }
             _ => Vec::new(),
@@ -174,8 +191,10 @@ pub fn standing_report(
             rank_max,
             room,
             spendable,
-            daily_key: meta.daily_key.clone(),
+            daily_key: daily_key.map(str::to_owned),
             daily_left,
+            daily_earned,
+            daily_cap,
             waste,
             spend,
         });
@@ -406,9 +425,10 @@ mod tests {
             20_000,
         );
         let r = standing_report(&a, &metas(), &needs_stock(), &BTreeMap::new(), NOW);
-        assert_eq!(r.len(), 2, "the opposed syndicate is left out");
+        assert_eq!(r.len(), 3);
         let sm = &r[0];
         assert_eq!(sm.tag, "SteelMeridianSyndicate");
+        assert_eq!((sm.daily_earned, sm.daily_cap), (Some(6_000), Some(26_000)));
         assert_eq!(
             (sm.room, sm.spendable, sm.daily_left, sm.waste),
             (Some(12_000), Some(120_000), Some(20_000), Some(8_000))
@@ -442,6 +462,14 @@ mod tests {
         let nl = &r[1];
         assert_eq!((nl.room, nl.waste), (Some(41_000), None));
         assert!(nl.spend.is_empty(), "nothing to spend while the day fits");
+        let veil = &r[2];
+        assert_eq!((veil.rank, veil.standing), (Some(-1), -20_000));
+        assert_eq!((veil.spendable, veil.waste), (Some(0), None));
+        assert!(veil.spend.is_empty());
+        assert_eq!(
+            (veil.daily_earned, veil.daily_cap),
+            (Some(6_000), Some(26_000))
+        );
     }
 
     #[test]
@@ -505,6 +533,7 @@ mod tests {
             (r[0].daily_left, r[0].waste, r[0].room),
             (None, None, Some(12_000))
         );
+        assert_eq!((r[0].daily_earned, r[0].daily_cap), (None, Some(26_000)));
     }
 
     #[test]
@@ -518,6 +547,25 @@ mod tests {
                 NOW
             )
             .is_empty()
+        );
+    }
+
+    #[test]
+    fn the_account_can_show_standing_even_without_vendor_reference_data() {
+        let a = account(
+            vec![standing("RedVeilSyndicate", -20_000, Some(-1))],
+            21_000,
+        );
+        let r = standing_report(
+            &a,
+            &BTreeMap::new(),
+            &Needs::default(),
+            &BTreeMap::new(),
+            NOW,
+        );
+        assert_eq!(
+            (r[0].daily_earned, r[0].daily_cap, r[0].rank_max),
+            (Some(5_000), Some(26_000), None)
         );
     }
 

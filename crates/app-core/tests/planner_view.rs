@@ -159,6 +159,43 @@ fn open_planner(dir: &std::path::Path) -> AppCore {
 }
 
 #[test]
+fn planner_item_edits_survive_restart_and_can_be_removed_independently() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = "/Lotus/Weapons/Test/Blade";
+    let mut core = open_planner(dir.path());
+    let mut edit = |json| {
+        core.edit_planner_item(serde_json::from_value(json).unwrap(), 100)
+            .unwrap();
+    };
+    edit(serde_json::json!({"kind":"visibility", "path":path, "hidden":true}));
+    edit(serde_json::json!({"kind":"count", "path":path, "field":"owned", "count":0}));
+    edit(serde_json::json!({"kind":"count", "path":path, "field":"building", "count":2}));
+    drop(core);
+
+    let mut core = open_planner(dir.path());
+    let settings =
+        |core: &AppCore| serde_json::to_value(core.planner_item_settings().unwrap()).unwrap();
+    assert_eq!(settings(&core)["hidden"], serde_json::json!([path]));
+    assert_eq!(
+        settings(&core)["corrections"],
+        serde_json::json!([
+            {"path":path, "field":"building", "count":2}, {"path":path, "field":"owned", "count":0}
+        ])
+    );
+    core.edit_planner_item(
+        serde_json::from_value(
+            serde_json::json!({"kind":"count", "path":path, "field":"owned", "count":null}),
+        )
+        .unwrap(),
+        101,
+    )
+    .unwrap();
+    assert_eq!(settings(&core)["corrections"].as_array().unwrap().len(), 1);
+    assert_eq!(settings(&core)["hidden"], serde_json::json!([path]));
+    assert!(!dir.path().join("tennoscope.sqlite3").exists());
+}
+
+#[test]
 fn a_goal_added_through_the_tab_survives_reopening_the_planner_file() {
     let dir = tempfile::tempdir().expect("temp dir");
     {

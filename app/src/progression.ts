@@ -81,6 +81,7 @@ export type Progression = {
   intrinsics: IntrinsicLine[]
   intrinsic_points: { railjack: number; drifter: number } | null
   helminth: HelminthReport | null
+  helminth_resources: { path: string; name: string; amount: number }[] | null
   incarnon: IncarnonLine[]
   nemesis_weapons: NemesisLine[]
   progenitors: ProgenitorLine[]

@@ -980,10 +980,10 @@ fn planner_error(error: app_core::AppError) -> String {
 }
 
 /// Runs one planner write under the runtime lock and returns the fresh view.
-async fn change_planner(
+async fn change_planner<T: Send + 'static>(
     state: State<'_, SharedRuntime>,
-    change: impl FnOnce(&mut AppCore) -> Result<PlannerView, app_core::AppError> + Send + 'static,
-) -> Result<PlannerView, String> {
+    change: impl FnOnce(&mut AppCore) -> Result<T, app_core::AppError> + Send + 'static,
+) -> Result<T, String> {
     let shared = Arc::clone(state.inner());
     tauri::async_runtime::spawn_blocking(move || {
         let mut runtime = shared
@@ -1085,6 +1085,24 @@ async fn set_planner_economy(
     economy: app_core::planner_state::Economy,
 ) -> Result<PlannerView, String> {
     change_planner(state, move |core| core.set_planner_economy(economy)).await
+}
+
+#[tauri::command]
+async fn get_planner_item_settings(
+    state: State<'_, SharedRuntime>,
+) -> Result<app_core::PlannerItemSettings, String> {
+    change_planner(state, |core| core.planner_item_settings()).await
+}
+
+#[tauri::command]
+async fn edit_planner_item(
+    state: State<'_, SharedRuntime>,
+    edit: app_core::PlannerItemEdit,
+) -> Result<app_core::PlannerItemSettings, String> {
+    change_planner(state, move |core| {
+        core.edit_planner_item(edit, planner_resets::sources::now_unix())
+    })
+    .await
 }
 
 /// Assemble the GitHub-safe report text only (used by "Copy diagnostics").
@@ -2658,7 +2676,7 @@ async fn get_resets_report(
     // The worldstate the Now feed already holds; this command fetches nothing.
     let world = now_feed.resets_world();
     tauri::async_runtime::spawn_blocking(move || {
-        let (app_data, account, needs) = {
+        let (app_data, account, needs, ticks) = {
             let runtime = shared
                 .lock()
                 .map_err(|_| "application state is unavailable".to_owned())?;
@@ -2673,14 +2691,29 @@ async fn get_resets_report(
                         planner_resets::state::needs(&plan.goals, &plan.settings.hidden, needed),
                     )
                 }
+                // Daily standing and checklist progress don't need recipes or relic tables.
+                Err(app_core::PlanUnavailable::NoGraph) => {
+                    let account = runtime
+                        .core
+                        .planner()
+                        .and_then(|planner| planner.latest_sync().ok().flatten())
+                        .map(|sync| planner_resets::state::account(&sync));
+                    (account, planner_resets::Needs::default())
+                }
                 Err(_) => (None, planner_resets::Needs::default()),
             };
-            (runtime.app_data.clone(), account, needs)
+            let ticks = runtime
+                .core
+                .planner()
+                .map(|planner| planner.reset_marks())
+                .transpose()
+                .map_err(|_| "checklist marks could not be read".to_owned())?
+                .unwrap_or_default();
+            (runtime.app_data.clone(), account, needs, ticks)
         };
         let now = planner_resets::sources::now_unix();
         let cache = planner_resets::sources::SourceCache::new(app_data.join("planner-cache"));
         let refs = planner_resets::report::RefData::load(&cache, now);
-        let empty = std::collections::BTreeSet::new();
         let input = planner_resets::report::Inputs {
             account_synced_at: account.as_ref().and_then(|a| a.synced_at),
             account: account.as_ref(),
@@ -2691,7 +2724,7 @@ async fn get_resets_report(
                 .unwrap_or_default(),
             needs: &needs,
             refs: &refs,
-            ticks: &empty,
+            ticks: &ticks,
             now,
         };
         // Names come from the WFCD catalogue the inventory refresh already keeps; until one has
@@ -2712,6 +2745,48 @@ async fn get_resets_report(
     })
     .await
     .map_err(|_| "resets report task failed".to_owned())?
+}
+
+#[tauri::command]
+async fn set_reset_mark(
+    state: State<'_, SharedRuntime>,
+    now_feed: State<'_, now_feed::NowFeedState>,
+    task: String,
+    period_start: i64,
+    marked: bool,
+) -> Result<(), String> {
+    let shared = Arc::clone(state.inner());
+    let world = now_feed
+        .resets_world()
+        .map(|(world, _)| world)
+        .unwrap_or_default();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut runtime = shared
+            .lock()
+            .map_err(|_| "application state is unavailable".to_owned())?;
+        let tasks = planner_resets::checklist::checklist(
+            &planner_resets::Account::default(),
+            &world,
+            &std::collections::BTreeSet::new(),
+            planner_resets::sources::now_unix(),
+        );
+        if !tasks
+            .iter()
+            .any(|row| row.id == task && row.period_start == period_start)
+        {
+            return Err(
+                "This reset period changed. Reopen Resets to see the current checklist.".to_owned(),
+            );
+        }
+        runtime
+            .core
+            .planner_mut()
+            .ok_or_else(|| "the planner file is not open".to_owned())?
+            .set_reset_mark(period_start, &task, marked)
+            .map_err(|_| "checklist mark could not be saved".to_owned())
+    })
+    .await
+    .map_err(|_| "checklist task failed".to_owned())?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -2898,6 +2973,8 @@ pub fn run() {
             set_planner_sources,
             set_planner_scoring,
             set_planner_economy,
+            get_planner_item_settings,
+            edit_planner_item,
             get_duo_view,
             export_duo_needs,
             import_duo_needs,
@@ -2916,6 +2993,7 @@ pub fn run() {
             get_kiosk_view,
             now_feed::get_now_feed,
             get_resets_report,
+            set_reset_mark,
             market_status,
             market_sign_in,
             market_link_token,

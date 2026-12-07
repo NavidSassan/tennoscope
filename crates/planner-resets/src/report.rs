@@ -174,10 +174,13 @@ pub fn build_report(input: &Inputs<'_>, names: &BTreeMap<String, String>) -> Res
     let account = input.account.unwrap_or(&empty_account);
     let world = input.world.unwrap_or(&empty_world);
     let refs = input.refs;
-    let standing = match &refs.syndicates {
-        Some(metas) => standing_report(account, metas, input.needs, names, input.now),
-        None => Vec::new(),
-    };
+    let standing = standing_report(
+        account,
+        refs.syndicates.as_ref().unwrap_or(&BTreeMap::new()),
+        input.needs,
+        names,
+        input.now,
+    );
     let wants_choice = circuit_matcher(input.needs, names);
     let glast_items = refs
         .glast

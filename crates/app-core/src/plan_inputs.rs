@@ -138,12 +138,20 @@ impl AppCore {
             .latest_sync()
             .map_err(unreadable)?
             .ok_or(PlanUnavailable::NoSync)?;
-        let goals = planner.goals().map_err(unreadable)?;
         let settings = planner.settings().map_err(unreadable)?;
+        let mut goals = planner.goals().map_err(unreadable)?;
+        goals.retain(
+            |entry| !matches!(&entry.goal, Goal::Target { item } if settings.hidden.contains(item)),
+        );
         let corrections = planner.corrections().map_err(unreadable)?;
 
         let holdings = holdings(&sync, &corrections, &graph);
-        let mut sets = completion::sets(&graph, &holdings);
+        let hidden: std::collections::BTreeSet<_> = settings
+            .hidden
+            .iter()
+            .map(|item| item.as_str().to_owned())
+            .collect();
+        let mut sets = completion::sets_excluding(&graph, &holdings, hidden.clone());
         // F4 leaves the shortfall unknown; F2's wallet from the same sync settles it. Each set
         // is measured against the whole balance, as sets.py does.
         if let Some(balance) = sync.account.currencies.credits {
@@ -151,7 +159,15 @@ impl AppCore {
                 set.credits_short = Some(set.credits_needed.saturating_sub(balance));
             }
         }
-        let needs = adapt::needs(&sets);
+        let mut needs = adapt::needs(&sets);
+        if !hidden.is_empty() {
+            for item in &mut needs {
+                item.missing.retain(|part| {
+                    !hidden.contains(&part.path)
+                        && part.held_as.iter().all(|path| !hidden.contains(path))
+                });
+            }
+        }
         let relics = adapt::relics(&graph);
         let held = held(&relics, &holdings);
         // Known when the sync carries the row or the player stated the count (Owned(0) included).

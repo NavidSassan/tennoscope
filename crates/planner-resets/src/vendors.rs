@@ -92,6 +92,8 @@ pub struct CircuitWeek {
 pub struct GlastStock {
     pub items: Vec<VendorItem>,
     pub next_reroll: Option<i64>,
+    /// Forecast times through nine weeks from now; the resulting bonuses are unknown.
+    pub rerolls: Option<Vec<i64>>,
     /// Always derived: the live feed doesn't carry Glast.
     pub provenance: Provenance,
 }
@@ -225,12 +227,17 @@ pub fn glast_stock(
     if items.is_empty() {
         return None;
     }
-    let next_reroll = timer
-        .filter(|t| t.period > 0)
-        .map(|t| next_on_cycle(t.anchor, t.period, now + 1));
+    let timer = timer.filter(|t| t.period > 0);
+    let next_reroll = timer.map(|t| next_on_cycle(t.anchor, t.period, now + 1));
+    let rerolls = next_reroll.zip(timer).map(|(first, timer)| {
+        std::iter::successors(Some(first), |last| last.checked_add(timer.period))
+            .take_while(|&at| at <= now + FORECAST_WEEKS as i64 * WEEK)
+            .collect()
+    });
     Some(GlastStock {
         items,
         next_reroll,
+        rerolls,
         provenance: Provenance::Derived,
     })
 }
@@ -438,7 +445,7 @@ mod tests {
     }
 
     #[test]
-    fn glast_is_always_derived_with_the_next_reroll() {
+    fn glast_forecasts_reroll_dates_but_not_bonuses() {
         let item = VendorItem {
             path: "/Lotus/Weapons/Test/Blade".into(),
             name: "Blade".into(),
@@ -454,6 +461,16 @@ mod tests {
         assert_eq!(
             (g.provenance, g.next_reroll),
             (Provenance::Derived, Some(1_000_000_000 + 3 * 86_400))
+        );
+        let rerolls = g.rerolls.as_ref().unwrap();
+        assert_eq!(rerolls.len(), 21);
+        assert_eq!(rerolls[1], 1_000_000_000 + 6 * 86_400);
+        assert_eq!(rerolls[20], 1_000_000_000 + 63 * 86_400);
+        assert!(
+            glast_stock(g.items.clone(), None, NOW)
+                .unwrap()
+                .rerolls
+                .is_none()
         );
         // Exactly on a reroll, the next one is a whole period later.
         let g = glast_stock(g.items, Some(&timer), 1_000_000_000 + 3 * 86_400).unwrap();
