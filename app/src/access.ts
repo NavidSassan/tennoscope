@@ -48,3 +48,24 @@ export function accessGrantedBetween(from: AccessMode, to: AccessMode): readonly
   const fromLevel = accessLevel(from)
   return ACCESS_MODES.slice(fromLevel + 1, accessLevel(to) + 1).flatMap(mode => mode.added)
 }
+
+export interface NetworkHost {
+  host: string
+  purpose: string
+  feature: string
+}
+
+/**
+ * Every host TennoScope contacts, in one list: the access screen renders it and the README
+ * mirrors it. A feature that adds a host adds its row here.
+ */
+export const NETWORK_HOSTS: readonly NetworkHost[] = [
+  { host: 'mobile.warframe.com', purpose: 'Your inventory, with the account ID and nonce read from the game (Full only)', feature: 'Inventory sync' },
+  { host: 'api.warframestat.us', purpose: 'WFCD item catalog', feature: 'Collection' },
+  { host: 'raw.githubusercontent.com', purpose: 'WFCD relic table and item images', feature: 'Collection, reward overlay' },
+  { host: 'relics.run', purpose: 'Daily warframe.market price summary', feature: 'Prices' },
+  { host: 'api.warframe.market', purpose: 'Live orders, and your listings once you link an account', feature: 'warframe.market' },
+  { host: 'github.com', purpose: 'Update checks', feature: 'Updates' },
+  { host: 'content.warframe.com', purpose: "DE's public recipe export: credits and build times, at most daily", feature: 'Item graph' },
+  { host: 'drops.warframestat.us', purpose: 'Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily', feature: 'Item graph' },
+] as const

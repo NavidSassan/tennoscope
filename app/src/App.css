@@ -834,6 +834,12 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
 .access-always-off h3 { margin: 0; color: var(--platinum-deep); }
 .access-always-off ul { display: grid; grid-template-columns: repeat(5, minmax(0, auto)); justify-content: space-between; gap: var(--tight) var(--step); margin: 0; padding: 0; list-style: none; }
 .access-always-off li { font-size: .64rem; line-height: 1.4; }
+.access-network-hosts { padding: var(--tight) var(--step); border: 1px solid var(--rule); border-top: 0; color: var(--platinum-deep); }
+.access-network-hosts h3 { margin: 0 0 var(--tight); font-family: var(--face-register); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--platinum-deep); }
+.access-network-hosts table { width: 100%; border-collapse: collapse; font-size: .64rem; line-height: 1.4; }
+.access-network-hosts th { text-align: left; font-weight: 600; padding: 0 var(--step) 2px 0; }
+.access-network-hosts td { vertical-align: baseline; padding: 1px var(--step) 1px 0; }
+.access-network-hosts code { white-space: nowrap; }
 .prohibition-note { max-width: 58ch; margin: var(--tight) 0 0; color: var(--gold); font-size: .72rem; line-height: 1.5; }
 .prohibited-control { display: grid; justify-items: start; gap: var(--tight); }
 .stamp:disabled, .seal:disabled { cursor: not-allowed; opacity: .48; }
@@ -881,6 +887,7 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
   }
   .certificate:has(.access-selector) .access-detail-body { border-top: 0; }
   .certificate:has(.access-selector) .access-always-off { grid-column: 1 / -1; }
+  .certificate:has(.access-selector) .access-network-hosts { grid-column: 1 / -1; }
   .certificate:has(.access-selector) .access-detail .access-observation ul { max-width: 62ch; }
   .certificate:has(.access-selector) .error-banner { flex: 1 1 100%; }
 }
@@ -1005,6 +1012,11 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
   .access-detail-body { flex-direction: column; }
   .access-detail-body .stamp { width: 100%; }
   .access-always-off { grid-template-columns: 1fr; }
+  .access-network-hosts thead { display: none; }
+  .access-network-hosts tr { display: grid; grid-template-columns: 1fr; padding: 2px 0; }
+  .access-network-hosts td { padding: 0; }
+  .access-network-hosts td:last-child { color: var(--platinum-deep); opacity: .75; }
+  .access-network-hosts code { white-space: normal; overflow-wrap: anywhere; }
   .access-always-off ul { grid-template-columns: 1fr; justify-content: start; }
   .certificate-sheet { padding-inline: var(--step); }
   .certificate:has(.access-selector) h1 { font-size: clamp(2.4rem, 12vw, 4.5rem); }
