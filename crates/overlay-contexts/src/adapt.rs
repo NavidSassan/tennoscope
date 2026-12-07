@@ -4,9 +4,9 @@
 use std::collections::{BTreeMap, HashMap};
 
 use completion::{SetProgress, State};
-use relic_planner::{Rarity, Refinement, Relic, RelicPlan, Wants};
+use relic_planner::{Rarity, Refinement, Relic, RelicPlan, Verdict, Wants};
 
-use crate::cards::{Closest, PartInfo, Plan, PlanRelic, RewardRow};
+use crate::cards::{Closest, PartInfo, Plan, PlanRelic, Refine, RewardRow};
 use crate::eelog::ProjectedRelic;
 
 /// What [`plan_from`] reads, borrowed from F7's `PlanInputs`.
@@ -113,6 +113,29 @@ fn fill_builds(plan: &mut Plan, input: &PlannerInput<'_>) {
         .collect();
 }
 
+/// F5's advice for one relic: the stack to refine now if there is one, else one worth refining
+/// once the traces allow. F5 gives a row per held stack, so a relic can have several.
+fn refine_for(plan: &RelicPlan, relic_path: &str) -> Option<Refine> {
+    let rows = || {
+        plan.refining
+            .advice
+            .iter()
+            .filter(move |advice| advice.path == relic_path)
+    };
+    let pick = |verdict: Verdict| {
+        rows().find_map(|advice| {
+            let to = advice.to.filter(|_| advice.verdict == verdict)?;
+            Some(Refine {
+                to: refinement_name(to).to_owned(),
+                traces: advice.traces,
+                now: verdict == Verdict::Refine,
+                p: advice.chance_after * 100.0,
+            })
+        })
+    };
+    pick(Verdict::Refine).or_else(|| pick(Verdict::Later))
+}
+
 /// The overlay's plan from F5's and F4's. Holdings of parts are unknown here (`have: None`); the
 /// NOW line (`now`) is the caller's to set.
 pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
@@ -120,6 +143,7 @@ pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
         synced: input.synced,
         void_traces: input.plan.refining.traces_held,
         traces_to_radiant: Some(Refinement::Radiant.traces_from_intact()),
+        refine_known: true,
         ..Plan::default()
     };
     plan.relics = input
@@ -148,6 +172,8 @@ pub fn plan_from(input: &PlannerInput<'_>) -> Plan {
                 p: r.chance[r.use_refinement.index()] * 100.0,
                 p_rad: r.chance[Refinement::Radiant.index()] * 100.0,
                 last: r.last_part,
+                vaulted: r.vaulted,
+                refine: refine_for(input.plan, &r.path),
                 rewards: r
                     .rewards
                     .iter()
