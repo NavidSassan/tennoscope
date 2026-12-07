@@ -411,7 +411,12 @@ mod tests {
                 break;
             }
         }
-        assert!(feed.unwrap().card.is_none());
+        // No pick from the other session's cards; the screen may still name the next relic.
+        assert!(
+            feed.unwrap()
+                .card
+                .is_none_or(|card| card.kind != CardKind::Reward)
+        );
     }
 
     /// The client log's lines with `lo < t <= hi` (untimed lines follow their timed line).
@@ -461,8 +466,10 @@ mod tests {
             if feed.context == Context::RewardScreen {
                 break;
             }
+            // Seconds after the read, while the screen it read is still up: a minute later the
+            // card would rightly have moved on to the next relic.
             feed = worker
-                .step(Some((1, &log)), None, 1060.0 + f64::from(i))
+                .step(Some((1, &log)), None, 1003.0 + f64::from(i))
                 .unwrap();
         }
         assert_eq!(feed.context, Context::RewardScreen);
