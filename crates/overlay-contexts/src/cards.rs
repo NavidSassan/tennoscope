@@ -627,10 +627,10 @@ impl Director {
         self.picker_at = st.picker.as_ref().map(|_| now);
         self.loading_at = (st.location == Location::Loading).then_some(now);
         self.countdown_at = None;
-        if st.context() != Context::RewardScreen {
-            // Its screen closed while the log was read silently.
-            self.clear_reward_cards();
-        }
+        // A publication is kept even when the restored state shows no reward screen: the
+        // restore ends at the log's size when it started, and the screen may open in lines
+        // appended since, which arrive as live events next. Its close, a reset or the hold
+        // still drop it.
     }
 
     /// The game started a new log: everything but the relic uses starts over.
