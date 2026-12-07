@@ -2133,7 +2133,12 @@ the code afterwards; the others are the audit's and still to verify.
   kept for its process; a path not found yet is looked for once per interval. The log tail is
   still read every poll, so reward timing is unchanged; the game appearing or exiting is seen up
   to 2 s later.
-- Tests: 2 unit tests in `monitor.rs` (`Paced`, `LogPathCache`).
+- That took the thread from 10,700 reads a second to about 450, and from 5 to 6 % of a core to
+  about 3 %. The rest was `record_log_monitor_ready` on every poll: it answers with
+  `current_view()`, which loads the collection from the database, and the monitor discards the
+  answer (also upstream's). `LogHealthPacer` now writes an unchanged state once per 5 s and a
+  change at once.
+- Tests: 3 unit tests in `monitor.rs` (`Paced`, `LogPathCache`, `LogHealthPacer`).
 - Development load: the four checks and the release build were niced but ran on all 16 threads
   and pushed the load average to 14 while the player was in a mission. They now run at the
   lowest priority on eight threads. In the idle scheduling class the suite starved:
