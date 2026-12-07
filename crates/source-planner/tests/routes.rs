@@ -1700,3 +1700,29 @@ fn every_recipe_is_a_craft_route_and_the_held_one_leads() {
     );
     assert_eq!(item.build.as_ref().unwrap().credits, Some(15_000));
 }
+
+#[test]
+fn unknown_blueprint_stock_buys_the_blueprints_the_builds_take() {
+    // 21 missing at 20 a build from one kept blueprint: at most one blueprint to buy.
+    let mut case = alloy_case(21, Some(false), &[], 2_000);
+    case.holdings.counts = None;
+    let alloy = case.facts.get_mut(ALLOY).unwrap();
+    alloy.sources = vec![Source::Market {
+        platinum: None,
+        blueprint_credits: Some(1_000),
+    }];
+    let item = &case.run().items[0];
+    assert!(
+        item.routes.contains(&Route::Market {
+            credits: Some(1_000),
+            platinum: None,
+            units: 1.0,
+        }),
+        "{:?}",
+        item.routes
+    );
+    assert_eq!(
+        item.summary,
+        "21× 1 Market blueprint 1,000cr · build 2,000cr"
+    );
+}

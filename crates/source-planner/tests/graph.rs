@@ -263,3 +263,69 @@ fn a_wiki_entry_two_items_share_a_name_with_is_attached_to_neither() {
     assert_eq!(facts[original].wiki, None);
     assert_eq!(facts[doppelganger].wiki, None);
 }
+
+/// Cut from the real catalog (2026-12-06): two Boot Trophies whose blueprints are both "Boot
+/// Trophy Blueprint", and Pride, whose two blades are both "Pride Blade".
+const COLLIDING: &str = r#"[
+ {"uniqueName": "/Lotus/Types/Items/ShipDecos/BothRareBootTrophy", "name": "Boot Trophy", "category": "Skins", "type": "Ship Decoration",
+  "components": [{"uniqueName": "/Lotus/Types/Items/Fish/Eidolon/TrophyBlueprints/BothRareBootTrophyBlueprint", "name": "Blueprint", "itemCount": 1}]},
+ {"uniqueName": "/Lotus/Types/Items/ShipDecos/Venus/CrewmanBootTrophy", "name": "Boot Trophy", "category": "Skins", "type": "Ship Decoration",
+  "components": [{"uniqueName": "/Lotus/Types/Items/Fish/Solaris/TrophyBlueprints/CrewmanBootTrophyBlueprint", "name": "Blueprint", "itemCount": 1}]},
+ {"uniqueName": "/Lotus/Weapons/Tenno/Melee/HeavyScythe/TnOrionSiriusScythe/TnSiriusScytheWeapon", "name": "Pride", "category": "Melee", "type": "Melee",
+  "components": [
+   {"uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/SiriusScytheBlade", "name": "Blade", "itemCount": 1},
+   {"uniqueName": "/Lotus/Types/Recipes/Weapons/SiriusScytheBlueprint", "name": "Blueprint", "itemCount": 1},
+   {"uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/SiriusScytheHandle", "name": "Handle", "itemCount": 1},
+   {"uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/OrionScytheBlade", "name": "Blade", "itemCount": 1}]}
+]"#;
+
+fn wiki_entry(page: &str) -> WikiEntry {
+    WikiEntry {
+        text: "Synthetic acquisition text.".to_owned(),
+        url: format!("https://wiki.warframe.com/w/{page}"),
+        fetched: 1_796_000_000,
+        version: 1,
+    }
+}
+
+#[test]
+fn a_component_sharing_its_name_gets_no_wiki_text_even_asked_for_alone() {
+    let graph = ItemGraph::from_exports(Exports {
+        catalog: COLLIDING.as_bytes(),
+        relics: b"[]",
+        recipes: None,
+        drop_tables: None,
+    })
+    .unwrap();
+    let mut cache = WikiCache::default();
+    for name in ["Boot Trophy Blueprint", "Pride Blade", "Pride Handle"] {
+        cache.insert(name.to_owned(), wiki_entry(name));
+    }
+    for (path, name) in [
+        (
+            "/Lotus/Types/Items/Fish/Eidolon/TrophyBlueprints/BothRareBootTrophyBlueprint",
+            "Boot Trophy Blueprint",
+        ),
+        (
+            "/Lotus/Types/Items/Fish/Solaris/TrophyBlueprints/CrewmanBootTrophyBlueprint",
+            "Boot Trophy Blueprint",
+        ),
+        (
+            "/Lotus/Types/Recipes/Weapons/WeaponParts/SiriusScytheBlade",
+            "Pride Blade",
+        ),
+        (
+            "/Lotus/Types/Recipes/Weapons/WeaponParts/OrionScytheBlade",
+            "Pride Blade",
+        ),
+    ] {
+        let facts = facts_from_graph(&graph, [path], Some(&cache));
+        assert_eq!(facts[path].name, name);
+        assert_eq!(facts[path].wiki, None, "{path}");
+    }
+    // A name one path holds alone keeps its text.
+    let handle = "/Lotus/Types/Recipes/Weapons/WeaponParts/SiriusScytheHandle";
+    let facts = facts_from_graph(&graph, [handle], Some(&cache));
+    assert_eq!(facts[handle].name, "Pride Handle");
+    assert!(facts[handle].wiki.is_some());
+}

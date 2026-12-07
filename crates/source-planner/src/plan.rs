@@ -132,6 +132,12 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
     // Blueprints still to get for the preferred recipe: `None` while it names none or the
     // inventory is unknown.
     let blueprint_short = crafts.first().and_then(|craft| craft.blueprint_short);
+    // What the preferred recipe's builds take in blueprints, held or not: the most a Market
+    // blueprint route buys while stock is unknown.
+    let blueprints_needed = crafts.first().and_then(|craft| match &craft.route {
+        Route::Craft { build, .. } => build.blueprint.as_ref().map(|bp| bp.needed),
+        _ => None,
+    });
     for source in facts.sources.iter().chain(&from_wiki) {
         match source {
             Source::Relic {
@@ -269,7 +275,9 @@ fn routes_for(input: &PlanInput<'_>, need: &Need, facts: &ItemFacts) -> Vec<Rout
                     routes.push(Route::Market {
                         credits: *blueprint_credits,
                         platinum: None,
-                        units: blueprint_short.map_or(count, |short| short as f64),
+                        units: blueprint_short
+                            .or(blueprints_needed)
+                            .map_or(count, |short| short as f64),
                     });
                 }
                 if platinum.is_some() {
