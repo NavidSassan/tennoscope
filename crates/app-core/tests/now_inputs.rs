@@ -20,6 +20,7 @@ const BRONCO_BLUEPRINT: &str = "/Lotus/Types/Recipes/Weapons/BroncoPrimeBlueprin
 const BRONCO_BARREL: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts/BroncoPrimeBarrel";
 /// Built from two Bronco Primes; mastered here, so a second Bronco is not needed.
 const AKBRONCO: &str = "/Lotus/Weapons/Tenno/Akimbo/PrimeAkimboShotGun";
+const AKVASTO_LINK: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts/AkvastoPrimeLink";
 const SHEEV: &str = "/Lotus/Weapons/Grineer/Melee/GrineerCombatKnife/GrineerCombatKnife";
 const SHEEV_BLADE: &str = "/Lotus/Types/Recipes/Weapons/WeaponParts/GrineerCombatKnifeBlade";
 /// Drops only Bronco Prime's barrel.
@@ -170,6 +171,62 @@ fn a_sync_becomes_the_feeds_needs_relic_values_and_holdings() {
             .iter()
             .any(|reward| reward.path == BRONCO_BARREL)
     );
+}
+
+/// Drops Vasto Prime's and Akvasto Prime's parts, five rewards in all, and nothing of Bronco's.
+const AXI_A5: &str = "/Lotus/Types/Game/Projections/T4VoidProjectionMagNovaVaultB";
+
+/// Found by the audit: the feed and the overlay planned for the first stored goal only, so a
+/// target added to the list (stored after the default completion goal) steered neither.
+#[test]
+fn a_target_on_the_goal_list_steers_the_relics_before_the_completion_fallback() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut core = core(
+        dir.path(),
+        vec![
+            entry(&format!("{AXI_A5}Bronze"), Category::Relic, 1),
+            entry(&format!("{LITH_Q3}Bronze"), Category::Relic, 1),
+        ],
+        None,
+    );
+    let order = |core: &AppCore| -> Vec<String> {
+        now_inputs(&core.plan_inputs().expect("plan"))
+            .relics
+            .iter()
+            .map(|relic| relic.name.clone())
+            .collect()
+    };
+    // Completion alone: Axi A5 has several needed parts, Lith Q3 one common.
+    assert_eq!(order(&core), ["Axi A5", "Lith Q3"]);
+
+    core.add_planner_goal(app_core::planner_state::Goal::Target {
+        item: app_core::planner_state::ItemPath::new(BRONCO).expect("path"),
+    })
+    .expect("goal added");
+    let plan = core.plan_inputs().expect("plan");
+    let inputs = now_inputs(&plan);
+    // Bronco Prime is pinned: the relic with its blueprint comes first, and the completion
+    // fallback still lists the other.
+    let names: Vec<&str> = inputs.relics.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(names, ["Lith Q3", "Axi A5"]);
+    // The chance shown is still the chance of a part on the list, not a scaled score.
+    assert!((inputs.relics[0].chance - 0.2533).abs() < 1e-9);
+    // The pinned part outweighs every fallback part, and both stay needs.
+    let weight = |path: &str| inputs.needs.get(path).expect("needed").weight;
+    assert!(weight(BRONCO_BLUEPRINT) > 1000.0 * weight(AKVASTO_LINK));
+
+    // The overlay's plan follows the same list.
+    let steering = plan.steering();
+    assert_eq!(
+        steering
+            .plan
+            .ranked
+            .iter()
+            .map(|r| r.name.as_str())
+            .collect::<Vec<_>>(),
+        ["Lith Q3", "Axi A5"]
+    );
+    assert!(steering.wants.weight(AKVASTO_LINK).is_some());
 }
 
 /// An invasion paying Fieldron is only news when the feed knows Fieldron is short, so what the

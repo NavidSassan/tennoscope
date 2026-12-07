@@ -57,6 +57,69 @@ pub struct PlanInputs {
     pub relic_plan: RelicPlan,
 }
 
+/// The one weighting and relic plan the overlay and the now feed follow.
+pub struct Steering<'a> {
+    pub wants: std::borrow::Cow<'a, Wants>,
+    pub plan: std::borrow::Cow<'a, RelicPlan>,
+}
+
+impl PlanInputs {
+    /// What steers the overlay's cards and the now feed: the whole goal list in priority order
+    /// when it holds more than one open goal (F17, as the Planner tab's wishlist ranks), and
+    /// F5's plan for the single goal otherwise.
+    ///
+    /// The list is resolved as the tab resolves it: finished targets dropped, completion last
+    /// as the fallback. A max-value goal names no part, so it steers nothing here; the
+    /// completion fallback covers what it would.
+    pub fn steering(&self) -> Steering<'_> {
+        use std::borrow::Cow;
+        let resolved = wishlist::resolve(&self.goals, |path| {
+            self.sets
+                .sets
+                .iter()
+                .find(|set| set.path == path)
+                .map(|set| set.state)
+        });
+        if resolved.goals.len() < 2 {
+            return Steering {
+                wants: Cow::Borrowed(&self.wants),
+                plan: Cow::Borrowed(&self.relic_plan),
+            };
+        }
+        let scoring = match self.settings.scoring {
+            planner_state::Scoring::Chance => relic_planner::Scoring::Chance,
+            planner_state::Scoring::Weighted => relic_planner::Scoring::Weighted,
+        };
+        let wants = Wants::in_priority(
+            resolved
+                .goals
+                .iter()
+                .filter(|goal| **goal != Goal::MaxValue)
+                .map(|goal| {
+                    Wants::new(
+                        &self.needs,
+                        &relic_goal(goal),
+                        scoring,
+                        &self.prices,
+                        &self.relics,
+                    )
+                })
+                .collect(),
+        );
+        let plan = relic_planner::plan(
+            &self.relics,
+            &wants,
+            &self.held,
+            self.void_traces,
+            &self.prices,
+        );
+        Steering {
+            wants: Cow::Owned(wants),
+            plan: Cow::Owned(plan),
+        }
+    }
+}
+
 impl AppCore {
     /// F1's graph, once its loader has built it. Replaces any earlier one.
     pub fn set_item_graph(&mut self, graph: Arc<ItemGraph>) {
