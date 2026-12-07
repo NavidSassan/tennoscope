@@ -3,8 +3,8 @@
 //! (best reward card) and O3 (next relic) cards.
 
 use overlay_contexts::cards::{
-    CardKind, Director, EQUIP_VIEW, FOUNDRY_SHOW, MISSION_SHOW, NEXT_SHOW, ORBITER_SHOW,
-    ORBITER_WAIT, PartInfo, Plan, RewardCard, Surface, best_reward,
+    CardKind, Director, EQUIP_VIEW, FOUNDRY_SHOW, MISSION_SHOW, ORBITER_SHOW, ORBITER_WAIT,
+    PartInfo, Plan, RewardCard, Surface, best_reward,
 };
 use overlay_contexts::eelog::{
     Era, Event, EventKind, Location, LogContext, Mission, MissionKind, PendingMission, Picker,
@@ -94,7 +94,7 @@ fn picker_close() -> Event {
 fn omnia_mission_picker_offers_any_era_and_squad_line() {
     let (mut d, st) = replay(CLIENT, 2117.5);
     let c = d.card(&st, 2117.5).unwrap();
-    assert_eq!((c.kind, c.surface), (CardKind::Picker, Surface::Top));
+    assert_eq!((c.kind, c.surface), (CardKind::Picker, Surface::Right));
     assert!(c.title.contains("OMNIA"), "{}", c.title);
     let crack = c
         .rows
@@ -670,11 +670,87 @@ fn o3_next_relic_after_the_reward_screen() {
     let next = c.row("NEXT").unwrap().text();
     assert!(next.starts_with("Axi C5"), "{next}");
     assert!(!c.text().contains("Neo N2")); // same era only
-    assert!(d.card(&st, close_t + NEXT_SHOW + 1.0).is_none());
+    let (mut d, st) = replay(HOST_SYN, 602.0);
+    assert!(d.card(&st, 602.0).is_none()); // extraction ends the handoff without a picker
     // In endless the picker reopens 0.1 s after the screen (1236.181 -> 1236.281): its card,
     // which ranks the next relic too, takes over at once.
     let (mut d, st) = replay(CLIENT, 1236.5);
     assert_eq!(d.card(&st, 1236.5).unwrap().kind, CardKind::Picker);
+}
+
+#[test]
+fn endless_next_relic_stays_at_the_picker_edge_until_equip() {
+    // Replay one client's real reward, picker and equip lines on the overlay clock. Retiming
+    // their arrival (not their embedded timestamps) models buffered EE.log writes. Use the
+    // fixture's interim results screen as one possible intermediate context, not as a claim
+    // about what happened in the reported live run.
+    for (results, picker_at) in [(true, 17), (false, 29)] {
+        let mut log = LogContext::new();
+        let mut d = Director::new(o2_plan(), None);
+        for line in CLIENT.lines().take_while(|l| !l.starts_with("1570.296 ")) {
+            for event in log.feed(line) {
+                d.on_event(&event, log.state(), 4900.0);
+            }
+        }
+        let mut samples = Vec::new();
+        for second in 0..=picker_at + 9 {
+            let now = 5000.0 + f64::from(second);
+            let lines: &[&str] = match second {
+                0 => &["1570.296 "], // reward opens, OCR has not read it yet
+                9 if results => &[
+                    "1590.621 ",
+                    "1477.709 Script [Info]: EndOfMatch.lua: Initialize",
+                ],
+                9 => &["1590.621 "],
+                s if s == picker_at => &["1590.672 "],
+                s if s == picker_at + 9 => &["1595.754 ", "1596.571 "],
+                _ => &[],
+            };
+            for line in CLIENT
+                .lines()
+                .filter(|l| lines.iter().any(|p| l.starts_with(p)))
+            {
+                for event in log.feed(line) {
+                    d.on_event(&event, log.state(), now);
+                }
+            }
+            samples.push(d.card(log.state(), now));
+            if second == 8 {
+                // The old card changed slots just after eight seconds, before the gap.
+                assert_eq!(
+                    d.card(log.state(), now + 0.5).unwrap().surface,
+                    Surface::Right
+                );
+            }
+        }
+        let missing: Vec<_> = samples[..picker_at as usize + 9]
+            .iter()
+            .enumerate()
+            .filter_map(|(second, card)| card.is_none().then_some(second))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "results={results}: missing at seconds {missing:?}"
+        );
+        for (second, card) in samples[..picker_at as usize + 9].iter().enumerate() {
+            let card = card.as_ref().unwrap();
+            assert_eq!(card.surface, Surface::Right, "second {second}");
+            let label = if second < picker_at as usize {
+                "NEXT"
+            } else {
+                "CRACK"
+            };
+            assert!(
+                card.row(label).unwrap().text().starts_with("Axi C5"),
+                "second {second}: {}",
+                card.text()
+            );
+        }
+        assert_eq!(
+            samples.last().unwrap().as_ref().unwrap().kind,
+            CardKind::Equipped
+        );
+    }
 }
 
 #[test]

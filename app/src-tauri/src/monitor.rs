@@ -1276,6 +1276,11 @@ impl RewardSession {
         let published = update
             .recognized
             .and_then(|recognized| self.publish(recognized, shared, app, now, generation));
+        if unreadable {
+            // Disappearance from capture can beat the log's shutdown line. The planner feed
+            // drops TAKE on this signal independently of the built-in reward strip.
+            self.feed_cards.set(Vec::new());
+        }
         self.present(shared, app, published.as_deref(), unreadable, failure);
         if let Some(failure) = update.failure {
             let (reason, streak) = if self.degraded_reason.as_deref() == Some(&failure.reason) {

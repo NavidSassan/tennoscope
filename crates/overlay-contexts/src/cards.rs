@@ -31,23 +31,11 @@ pub const ORBITER_SHOW: f64 = 12.0;
 pub const ORBITER_WAIT: f64 = 90.0;
 pub const FOUNDRY_SHOW: f64 = 20.0;
 pub const MISSION_SHOW: f64 = 10.0;
-/// O3: the next relic, after a reward screen closes.
-pub const NEXT_SHOW: f64 = 12.0;
 /// The planner's snapshot counts as fresh this long after the DB went quiet.
 pub const SYNC_QUIET: f64 = 20.0;
 /// Reward card names published while no reward screen shows are kept this long: recognition can
 /// publish before the log's screen-open line is read. The game's reward screen lasts 15 s.
 pub const REWARD_CARDS_HOLD: f64 = 20.0;
-/// How long after the reward cards were read off the screen the reward screen is still up.
-///
-/// The read comes two to five seconds into the screen and the screen lasts fifteen, so twelve
-/// seconds after it the screen is over. EE.log says so several seconds later still (the picker
-/// card came five seconds before the player's choice in a live endless fissure, 2026-12-07),
-/// and in between the game shows the relic picker.
-pub const REWARD_ON_SCREEN: f64 = 12.0;
-/// The same for a screen whose cards were not read, counted from when the log's open line was
-/// read, which is itself late by the log's delay.
-pub const REWARD_UNREAD_ON_SCREEN: f64 = 8.0;
 /// A squad countdown digit counts as live this long (the load follows ~1.2 s after "1").
 pub const COUNTDOWN_HOLD: f64 = 7.0;
 
@@ -538,12 +526,6 @@ struct Timed {
 const HOME: &[Location] = &[Location::Orbiter, Location::Dojo, Location::Relay];
 const IN_MISSION: &[Location] = &[Location::Mission];
 
-#[derive(Clone, Debug)]
-struct NextView {
-    until: f64,
-    era: Option<Era>,
-}
-
 /// Picks the one card to show. Feed it every event with the state after it, then ask [`card`].
 ///
 /// [`card`]: Director::card
@@ -570,14 +552,11 @@ pub struct Director {
     sync_at: Option<f64>,
     orbiter_until: Option<f64>,
     mission_panel_due: bool,
-    next: Option<NextView>,
+    /// The reward-to-picker handoff can straddle a buffered log write or an interim results UI.
+    awaiting_picker: bool,
     reward_cards: Vec<RewardCard>,
     /// When the reward cards were published.
     reward_cards_at: Option<f64>,
-    /// When this director learned the reward screen was open, on its own clock. The screen's
-    /// `since` is the log's clock (seconds since the game started) and cannot be compared
-    /// with `now`.
-    reward_open_at: Option<f64>,
 }
 
 impl Director {
@@ -642,10 +621,12 @@ impl Director {
 
     /// The reward cards on screen, from TennoScope's reward recognition (O2).
     ///
-    /// One publication per screen: it stays through the follower's bootstrap and until the screen
-    /// closes (or the session resets), and is dropped if no screen shows within
-    /// [`REWARD_CARDS_HOLD`], so it never reaches the next round.
+    /// Empty means a previously read screen became unreadable. Drop TAKE but keep NEXT: OCR
+    /// can see the screen disappear before EE.log, and can read it again after a false miss.
     pub fn set_reward_cards(&mut self, cards: Vec<RewardCard>, now: f64) {
+        if cards.is_empty() && self.reward_cards_at.is_none() {
+            return;
+        }
         self.reward_cards = cards;
         self.reward_cards_at = Some(now);
     }
@@ -698,7 +679,6 @@ impl Director {
     pub fn restored(&mut self, st: &State, now: f64) {
         self.picker_at = st.picker.as_ref().map(|_| now);
         self.loading_at = (st.location == Location::Loading).then_some(now);
-        self.reward_open_at = st.reward_screen.as_ref().map(|_| now);
         self.countdown_at = None;
         // A publication is kept even when the restored state shows no reward screen: the
         // restore ends at the log's size when it started, and the screen may open in lines
@@ -738,11 +718,13 @@ impl Director {
                 self.choice = None;
                 self.choice_at = None;
                 self.equip_view = None;
-                self.next = None;
+                self.awaiting_picker = false;
+                self.clear_reward_cards();
             }
             EventKind::RelicEquipped {
                 name, refinement, ..
             } => {
+                self.awaiting_picker = false;
                 self.choice = Some(Choice {
                     name: name.clone(),
                     refinement: *refinement,
@@ -758,13 +740,17 @@ impl Director {
                     self.mission_panel_due = true;
                 }
             }
-            EventKind::Loading { .. }
-            | EventKind::Countdown { .. }
-            | EventKind::MissionLoading { .. } => {
+            EventKind::Loading { .. } | EventKind::MissionLoading { .. } => {
                 self.loading_at.get_or_insert(now);
                 self.equip_view = None;
-                self.next = None;
-                self.countdown_at = matches!(ev.kind, EventKind::Countdown { .. }).then_some(now);
+                self.awaiting_picker = false;
+                self.clear_reward_cards();
+                self.countdown_at = None;
+            }
+            EventKind::Countdown { .. } => {
+                self.loading_at.get_or_insert(now);
+                self.equip_view = None;
+                self.countdown_at = Some(now);
             }
             EventKind::CountdownCancel { .. } => {
                 self.countdown_at = None;
@@ -775,13 +761,16 @@ impl Director {
             EventKind::Location { .. } => {
                 self.equip_view = None;
                 self.countdown_at = None;
+                self.awaiting_picker = false;
+                self.clear_reward_cards();
             }
-            EventKind::MissionEnd { .. } => self.equip_view = None,
-            EventKind::RewardScreenOpen => {
-                self.reward_open_at = Some(now);
+            EventKind::MissionEnd { .. } => {
                 self.equip_view = None;
-                // A publication can come before this line is read: only an old one goes.
-                self.expire_reward_cards(st, now);
+                self.awaiting_picker = false;
+                self.clear_reward_cards();
+            }
+            EventKind::RewardScreenOpen => {
+                self.equip_view = None;
                 // The relic the mission panel showed is spent.
                 if self
                     .timed
@@ -792,14 +781,8 @@ impl Director {
                 }
             }
             EventKind::RewardScreenClose { .. } => {
-                self.reward_open_at = None;
                 self.clear_reward_cards();
-                // O3: the next relic for this fissure, until the picker or a load takes over.
-                let (era, _) = fissure_era(st);
-                self.next = Some(NextView {
-                    until: now + NEXT_SHOW,
-                    era,
-                });
+                self.awaiting_picker = true;
             }
             EventKind::Context { to, .. } => {
                 if *to != Context::Loading && st.countdown.is_none() {
@@ -885,30 +868,6 @@ impl Director {
     pub fn card(&mut self, st: &State, now: f64) -> Option<Card> {
         self.expire_reward_cards(st, now);
         let ctx = st.context();
-        if st.input_filter.as_deref() == Some(CINEMATIC) || ctx == Context::EndOfMission {
-            return None;
-        }
-        if ctx == Context::RewardScreen {
-            // EE.log names the picker seconds after it opens, so the relic to crack next is
-            // said here, on the screen before it, and alone when the cards were not read.
-            let (era, _) = fissure_era(st);
-            let over = match (self.reward_cards_at, self.reward_open_at) {
-                (Some(read_at), _) if !self.reward_cards.is_empty() => {
-                    now - read_at > REWARD_ON_SCREEN
-                }
-                (_, Some(open_at)) => now - open_at > REWARD_UNREAD_ON_SCREEN,
-                // Neither a read nor an open line seen by this director: nothing to time by.
-                _ => false,
-            };
-            if over {
-                // The game is on the relic picker by now and the log has not said so yet.
-                return self.next_card(era).map(|card| Card {
-                    surface: Surface::Right,
-                    ..card
-                });
-            }
-            return self.reward_card(era).or_else(|| self.next_card(era));
-        }
         if ctx == Context::RelicPicker {
             if self.picker_at.is_some_and(|at| now - at > PICKER_MAX) {
                 return None;
@@ -920,6 +879,23 @@ impl Director {
                 return Some(self.relic_card(&choice.name, choice.refinement));
             }
             return Some(self.picker_card(st));
+        }
+        let active_mission = st.location == Location::Mission
+            && st.mission.as_ref().is_none_or(|mission| !mission.ended);
+        let ocr_screen = active_mission && self.reward_cards_at.is_some();
+        if ctx == Context::RewardScreen || ocr_screen {
+            self.awaiting_picker = true;
+            let (era, _) = fissure_era(st);
+            return self.reward_card(era).or_else(|| self.next_card(era));
+        }
+        // A transient results screen or input filter isn't the end of the mission. Don't let
+        // either hide the advice while EE.log still hasn't delivered the picker line.
+        if self.awaiting_picker && active_mission {
+            let (era, _) = fissure_era(st);
+            return self.next_card(era);
+        }
+        if st.input_filter.as_deref() == Some(CINEMATIC) || ctx == Context::EndOfMission {
+            return None;
         }
         if let Some(view) = &self.equip_view {
             if now < view.until && st.location == view.at {
@@ -946,15 +922,6 @@ impl Director {
             };
             if card.is_some() {
                 return card;
-            }
-        }
-        if let Some(next) = &self.next {
-            if now < next.until && matches!(st.location, Location::Mission | Location::Orbiter) {
-                if let Some(card) = self.next_card(next.era) {
-                    return Some(card);
-                }
-            } else {
-                self.next = None;
             }
         }
         if let Some(sync_at) = self.sync_at
@@ -1141,7 +1108,7 @@ impl Director {
             rows.push(tip.row("TIP"));
         }
         Card {
-            surface: Surface::Top,
+            surface: Surface::Right,
             kind: CardKind::Picker,
             title: format!("RELIC · {label}"),
             rows,
@@ -1484,7 +1451,7 @@ impl Director {
             );
         }
         Some(Card {
-            surface: Surface::Top,
+            surface: Surface::Right,
             kind: CardKind::Reward,
             title: format!("REWARD · CARD {} OF {}", best + 1, self.reward_cards.len()),
             rows,
@@ -1505,7 +1472,7 @@ impl Director {
             })
             .collect();
         Some(Card {
-            surface: Surface::Top,
+            surface: Surface::Right,
             kind: CardKind::Next,
             title: format!(
                 "NEXT RELIC · {}",

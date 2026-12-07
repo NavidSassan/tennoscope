@@ -2200,3 +2200,36 @@ the code afterwards; the others are the audit's and still to verify.
   `--background`. A second start (single instance) still shows it. The NVIDIA relaunch keeps
   the arguments, so the flag survives it.
 - Checked: the four checks. The restart path itself is not yet seen live.
+## F9: NEXT stays at the right edge through the picker (2026-12-07, local)
+
+- Replayed the client fixture with the reported overlay timing. Before the fix, NEXT moved
+  right just after 8 s and disappeared at seconds 9–16 when a simulated interim results
+  context suppressed the card. The replay reproduces the gap, but the live context is unknown.
+  A second replay delays the picker beyond the old 12 s post-close timeout.
+- The reward, NEXT, and picker cards now share the right-edge slot. The first reward signal
+  (EE.log open or OCR read) starts NEXT. A successful OCR read adds TAKE, even if EE.log has
+  not caught up. The transition to the picker keeps the same relic recommendation as CRACK.
+  The equip event ends the recommendation. Extraction or loading also ends it if no picker
+  follows.
+- The OCR worker already reports two unreadable reads after a successful read. The planner
+  feed now uses that signal to remove TAKE while NEXT stays visible; a recovered read restores
+  TAKE. The signal does not identify the selected reward. In the fixture, the log's selection
+  countdown and shutdown have the same timestamp. Neither gives an earlier pickup signal.
+- **Checked:** all 85 overlay-context tests, scoped Clippy, and all 16 drawer tests passed.
+  `cargo fmt --all --check` and `pnpm check` passed. Workspace Clippy and workspace tests
+  both stopped before building the app because `pkg-config` could not find `gdk-3.0`.
+  The orb also lacks the Python GTK bindings for native rendering. On a Debian build host,
+  the workspace checks and the drawer need:
+
+  ```sh
+  sudo apt-get install --no-install-recommends build-essential libwebkit2gtk-4.1-dev \
+    libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev \
+    libpipewire-0.3-dev libclang-dev libgbm-dev libegl-dev libwayland-dev libxcb1-dev \
+    tesseract-ocr tesseract-ocr-eng python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1
+  ```
+
+- **Open:** confirm the timing over a live game. The card cannot appear until one of the two
+  reward signals arrives. Tracking parts already taken needs a signal that identifies the
+  selected card. `gets reward` is the local roll, not that signal: in all six client fixture
+  rounds it precedes selection completion by about 15 s (1575.601 versus 1590.621 in the replayed
+  round). The OCR reader uses that path to check whether the read includes the local roll.

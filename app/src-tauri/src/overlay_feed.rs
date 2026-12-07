@@ -72,7 +72,8 @@ impl GameLogSlot {
 }
 
 /// The reward card names TennoScope's reward recognition published, for O2. The worker resolves
-/// them to catalog paths, off the monitor's thread.
+/// them to catalog paths, off the monitor's thread. An empty publication means the card area
+/// became unreadable, not that EE.log confirmed a reward selection.
 #[derive(Clone, Default)]
 pub struct RewardCardSlot(Arc<Mutex<SlotInner>>);
 
@@ -482,6 +483,14 @@ mod tests {
         assert_eq!(feed.context, Context::RewardScreen);
         let card = feed.card.expect("the TAKE card");
         assert!(card.rows[0].text.contains("Kronen Prime Blade"), "{card:?}");
+        // Recognition sees the screen disappear before EE.log's close line reaches the worker.
+        let slot = RewardCardSlot::default();
+        slot.set(Vec::new());
+        let feed = worker.step(Some((1, &log)), slot.take(), 1002.0).unwrap();
+        assert_eq!(feed.context, Context::RewardScreen);
+        let card = feed.card.expect("the NEXT card");
+        assert_eq!(card.kind, CardKind::Next);
+        assert_eq!(card.surface, overlay_contexts::cards::Surface::Right);
         // Another process: the publication is gone with its session.
         let other = dir.path().join("EE2.log");
         fs::write(&other, reward_screen_log()).unwrap();
@@ -547,8 +556,6 @@ mod tests {
             if feed.context == Context::RewardScreen {
                 break;
             }
-            // Seconds after the read, while the screen it read is still up: a minute later the
-            // card would rightly have moved on to the next relic.
             feed = worker
                 .step(Some((1, &log)), None, 1003.0 + f64::from(i))
                 .unwrap();
