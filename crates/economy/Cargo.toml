@@ -1,0 +1,21 @@
+[package]
+name = "economy"
+version.workspace = true
+description = "Planner economy: sell list, buy verdict, liquidity, trade ledger and riven prices"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+atomicwrites = "0.4"
+planner-state = { path = "../planner-state" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = "1"
+warframe-acquisition = { path = "../warframe-acquisition" }
+warframe-market = { path = "../warframe-market" }
+
+[dev-dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+tempfile = "3"

@@ -393,6 +393,14 @@ impl CatalogIndex {
             .collect()
     }
 
+    /// Every catalogued path with its display name, for a caller that has to look names up in a
+    /// way `paths_for_name` does not (the trade dialog prints them in capitals).
+    pub fn names(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.items
+            .iter()
+            .map(|(path, metadata)| (path.as_str(), metadata.name()))
+    }
+
     pub fn paths_for_name(&self, name: &str) -> Vec<String> {
         self.items
             .iter()

@@ -650,6 +650,51 @@ F7 (`SetProgress`), F10 (`build_resources`, `credits_needed`, `to_build`, `bluep
 
 **Checks:** fmt, clippy `-D warnings`, `cargo test --workspace` and `pnpm check` all pass (see
 the commit). **Open:** none for F4 itself; credits shortfall waits on F2's wallet.
+
+## F16: duo planner
+
+Branch `feat/planner-f16-duo`. New crate `crates/duo-planner`; no app wiring yet.
+
+- **Needs file, version 1.** `{"format":"tennoscope-duo-needs","version":1,"parts":[...]}`, parts
+  sorted and unique. Only item paths: no names, account IDs, weights or timestamps. A path is
+  `/Lotus/` plus non-empty `[A-Za-z0-9_]` segments, at most 256 bytes (every `/Lotus/` path in the
+  eyes catalog, 20,361 of them, has that shape).
+- **Import treats the file as untrusted.** Checked in this order: at most 4 MiB before parsing,
+  JSON (serde_json's depth limit), the `format` marker, no repeated top-level field (decoded as an
+  ordered field list, since `serde_json::Value` keeps only the last of two equal keys), the version
+  (a newer version is reported as such even with fields this build doesn't know), then exactly the
+  three fields, at most 8192 paths, each a valid path and an item the caller's catalog knows, no
+  duplicates. The catalog check runs on export too, so a well-formed path that is no item (a
+  handle written as `/Lotus/TestTenno`) never enters a list. The app passes F1's lookup. Unknown fields (`name`, `accountId`, ...) are refused,
+  not ignored. Error messages give positions only and never repeat file content (a newer version's number
+  stays in the error value for the UI, not in the message). The file is decoded once.
+- **Ranking** (`rank`): my held relics, valued as my score plus my partner's at each refinement.
+  Both players see both rolls and each takes a copy of the card they pick, so the values add.
+  F5's rule on that sum: the held refinement with the best combined score (cheaper on a tie),
+  relics neither player needs dropped, sorted by score, chance, name (F5 dropped copies held as a
+  tie-break). With no partner it's F5's order with no trace plan (`void_traces: None`). Squad relics never enter it (review note 3).
+- **Card proposal** (`propose_picks`): each player takes the card worth most to them; both may
+  take the same card. Who rolled which card isn't used, since that needs other players' names.
+- **Agreed with F5:** `Wants::iter()` gives the export paths (every `held_as` path of each missing
+  part); `Wants::from_paths(paths, scoring, prices, relics)` builds the partner's wants (Weighted:
+  price rule without x1.5/x2, since flags aren't exported); `relic_value` gives the per-refinement
+  values `rank` takes. Since the rebase, duo-planner uses F5's `RelicValue`. Scores and chances
+  compare on a fixed 1e-9 grid (a pairwise tolerance isn't transitive and made the order depend
+  on input order; F5 asked to adopt the same key), and `rank_held(relics, mine, partner, held)` values each held relic with F5's
+  `relic_value`. Parity test: with an empty partner it equals `plan(.., None, ..).ranked`
+  (order, refinement, score, chance) under Chance and Weighted on F5's DB-copy fixtures.
+- **Planner file v3** (agreed with F3): `schema_v3.sql` adds `duo_partner` (one row, `imported_at`)
+  and `duo_partner_part` (item paths). `PlannerState::partner_needs`, `set_partner_needs` (replaces
+  the whole list in one transaction) and `clear_partner_needs`. No row means no partner; a row with
+  no parts means a partner who needs nothing. `partner_needs` reads both tables in one LEFT JOIN
+  statement, so a second handle's write can't pair one import's time with another's parts
+  (reproduced with a two-handle stress run, kept in `.amp/in/orb-backup/scratch_torn.rs`). Migration test from a v2 file. If F13's migration
+  merges first, this one renumbers (a version is only its position in `MIGRATIONS`).
+- **Checks:** fmt, clippy, `cargo test --workspace` and `pnpm check` pass on the whole workspace.
+- **Branch state:** rebased onto feat/planner 6e73362 (F3 merged) and merged F5's head 481cafa,
+  the one dependency the crate compiles against; F5's own branch stays the source for its review.
+- **Open:** Tauri commands (need F1's catalog lookup) and the F7 UI.
+
 ## F5: relic and refinement planner
 
 2026-12-06, branch `feat/planner-f5-relics`. Crate `crates/relic-planner`: pure functions, no I/O,
@@ -771,6 +816,11 @@ weighted scores by input order. duo-planner uses the same key.
 
 **Open**
 - F7 and F9 wire `adapt::plan_from` into the Planner tab and the overlay (their crates).
+**Open**
+- Rebase onto F1 and wire `item-graph` and F4 (`completion::sets`), then run both parities through
+  the real adapters and audit the deltas. The review's final approval waits on this.
+- After the rebase: take vaulted flags from F1 (the rule above) and rerun this audit through it;
+  key the integrated parity by part path.
 
 **Checks**: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace` and `pnpm check`, run on the whole workspace including the app crate
@@ -1300,3 +1350,109 @@ fmt, clippy `-D warnings`, `cargo test --workspace` (82 suites, 0 failed), `pnpm
 - F6's per-card summaries through `source_planner::facts_from_graph`, which is on F6's branch at
   c1aed33 and not yet in planner-integration. Until then `summary` is `None` and shows "–".
 - Building `ModCatalog` from F1's `ItemGraph` instead of reading WFCD JSON directly.
+## F13 Economy
+
+Branch `feat/planner-f13-economy`, crate `crates/economy`, view `app_core::economy_view` and the
+Orders page's Economy section. In progress: wired into the app with the reserved map and the
+planner file as explicit inputs, which this branch does not have yet (see the wiring branch below).
+
+- **Sell list** (`economy::sell_list`): port of plan.py:753-783 and the verdict at :1303. Spare =
+  held − F4's `SetsReport::reserved()` (agreed with F4), by path only. Parity: plan.py's 144 rows and
+  1,637p on the eyes DB copy, captured by wrapping `allocate_needs`/`write_html` read-only
+  (`tests/fixtures/sell_plan_py.json`).
+- **Scope guard, from F4's review:** `reserved()` covers part reservations only. A held weapon that
+  a pending set uses as an ingredient (Vasto Prime for Akvasto Prime) is counted as held but is not
+  in the map. The sell list only lists `prime_part` rows, so it is unaffected. If F13 ever
+  recommends selling weapons, it must exclude ingredients itself, using
+  `SetProgress.missing_parts[].held` for that path.
+- **G4 selectable** (`economy::EconomyMode` re-exports F3's stored `planner_state::Economy`; `DUCATS_PER_PLAT = 10.0`): Both is plan.py's rule,
+  Platinum sells anything priced, Ducats trades in anything with ducats. Stored by F3 as
+  `Settings.economy`; F17's G4 scoring reuses the enum.
+- **Buy list**: per F7, not a second list. `economy::buy_verdict` decides buy against farm
+  (runs × the player's plat-per-run) and F6's Routes view calls it. Only an executable price can
+  win against farming: `executable_cost` takes the least the live lots charge for the count in
+  whole lots (6 for 18p never sells one for 3p), bounded by the stock each order declares. An order with no
+  quantity, zero, or less than one lot offers nothing. The daily price is marked `estimate` and only
+  stands in where trading is the only route. Live lots come from `economy::live_offers`
+  (v2 `/orders/itemId/{id}/top`, path → id via `MarketItems` gameRef)
+  through the existing `MarketTransport`, which paces on the shared 3 req/s `RequestPacer`. A 429
+  becomes `MarketError::RateLimited` and stops the batch.
+- **Liquidity**: open orders and in-game owners from v2 `/orders/itemId/{id}`, read on request,
+  plus monthly trades from the daily dump's `trade_rate`.
+- **Rivens**: owned rivens from F2/F3 (`Riven{path, compat, level, rerolls, buffs, curses}`,
+  approved by the coordinator, fork-only), priced against v1 `/auctions/search?type=riven`
+  (deprecated; direct sales only, 4 s apart for the contract-search limit, claimed and sent under one
+  process-wide lock so concurrent searches cannot slip under it). Owner names and ids
+  have no field in the parse structs. Veiled rivens keep the daily-dump price.
+
+- **Offline cache** (`economy::MarketQuoteCache`): live lots, riven auctions and the riven catalog
+  in `economy-quotes.json` next to the collection-price cache, not the F3 file, so a planner reset
+  keeps it (F3's rule). Each answer carries its age; past an hour it is still shown, marked stale,
+  and asked again when online. A missing, corrupt or other-schema file reads as empty. Only parsed
+  fields are written; a test checks no seller name or id reaches the file.
+
+### Trade ledger *(verify)*: settled, source is EE.log
+
+- warframe.market v2 has no history of the player's trades: `/orders/my` lists open orders, and
+  `POST /order/{id}/close` returns one Transaction with no list endpoint
+  (docs.warframe.market/docs/api/orders, checked 2026-12-06). v1's `/profile/{user}/statistics` is
+  deprecated, is per user name, and only covers orders closed on the site.
+- An inventory diff sees counts move but not which trade moved them, or for how much plat.
+- EE.log writes the trade confirmation with both sides' items and platinum quantities, followed by
+  "The trade was successful!", "The trade failed" or "The trade was cancelled by …". Seen in plan.py's
+  sanitized fixture `eelog_host_orbiter_dojo.log:206-224` and documented at wiki.warframe.com/w/Chat.
+  `economy::TradeLog` parses it and fails closed. Each dialog line is resolved as it is read to a
+  catalog path or to platinum; the first line that does not resolve ends the dialog, so no raw
+  dialog text is held past the call that read it. It needs exactly one exact separator line (the
+  partner's line, matched and dropped), the game's own result dialog (not any line quoting it) and
+  the session header read first. The key is
+  the session's UTC start plus the dialog's log offset. A read that starts mid-file yields nothing,
+  and a full replay yields the same keys, so restarts dedupe.
+- Coordinator rule (accepted 2026-12-06): only item names, quantities, plat and the time are
+  parsed. The counterpart's name and any id are discarded as the line is read and never stored,
+  logged or used in a test; fixtures use `SquadmateB`. `a_stored_trade_has_no_counterpart_field`
+  pins the stored shape to `key, observed_unix, offered, platinum_delta, received`.
+
+### F13 checks and open items
+
+- Checks on 256b84a and after: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
+  -- -D warnings`, `cargo test --workspace` and `cd app && pnpm check` all pass. 31 tests in
+  `crates/economy`.
+- Review: the library (rounds 1-3) is accepted by the reviewer at 05683b7. Feature approval waits
+  on the integrated F3/F4/F6 wiring, the Orders-page UI with selectable G4, the stored-row privacy
+  test, offline freshness shown in the UI, and F13's hosts on F1's access-screen list.
+- **Planner state v4** (F13's migration, after F16's v3 duo tables): `settings.buy_plat_per_run` (REAL,
+  nullable, with `buy_plat_per_run`/`set_buy_plat_per_run`) and the ledger tables `trade`
+  (UNIQUE `trade_key`, `INSERT OR IGNORE` via `record_trade`) and `trade_line` (path and quantity
+  per side). No column exists for a counterpart. Tests: `a_version_3_file_migrates_to_version_4…`,
+  and `economy/tests/ledger_store.rs`, which runs the dojo fixture through `TradeLog` into the
+  file twice and asserts the stored columns, one row, and no `SquadmateB` in any value or in the
+  file's bytes. Deleting the planner file (the reset) clears the ledger too, by F3's design.
+- **App wiring on this branch**: the monitor builds an `economy::TradeLog` when it resolves
+  EE.log (session start read from the log head, catalog names via `economy::NameIndex`, which
+  refuses ambiguous names) and feeds it the bytes it already reads when `observe_ee_log` is on, so
+  there is no extra file read. Session trades are deduped by key into the runtime. The Tauri
+  command `get_economy_view` reads the collection, the daily prices, the quote cache and those
+  trades. It never touches the network or the game, so it answers in every access mode.
+  The G4 setting, the plat-per-run rate, the stored ledger and the rivens are passed as `None`
+  here, so the view labels the mode "default, not saved" and marks the session's trades "not saved
+  yet". `reserved` is wired (below).
+- **Orders-page UI** (`EconomySection`, under the order list and shown while unlinked): the G4
+  mode with whether it is saved, the daily-dump age and the quote-cache age (stale past an hour,
+  said in words), the sell list with verdict, spare, plat, ducats and time to sell, the trade
+  ledger newest first with its plat delta, and rivens with all-sales and same-roll medians. Six
+  vitest cases in `EconomySection.test.tsx`. Checked rendered in both states with a throwaway Vite
+  entry.
+- Open: the wiring branch `feat/planner-f13-wiring` (from `planner-integration`, then F7's spine)
+  passes the real `reserved()`, reads and writes the G4 setting, the rate, the ledger
+  (`record_trade` for session trades) and the rivens through the planner file, and makes the G4
+  selector editable.
+- Network hosts: done. F1's shared list (`app/src/access.ts` `NETWORK_HOSTS`, rendered on the
+  access screen and mirrored in the README table) already had `api.warframe.market`; its row now
+  names F13's reads too (v2 order books and riven tables, deprecated v1 `/auctions/search`).
+- **Reserved map on feat/planner (056f934)**: `get_economy_view` takes F1's graph from
+  `ItemGraphState` and calls `completion::sets(graph, Holdings::from_collection(saved)).reserved()`
+  over the same saved collection the view counts, so spare = held − reserved compares one
+  inventory. While the graph loads or failed, `reserved` is `None` and the sell list says it waits.
+  The planner file (mode, rate, ledger, rivens) stays `None` here until F7's spine is on
+  feat/planner; `feat/planner-f13-wiring` carries that wiring on the integration head.

@@ -27,7 +27,9 @@ tauri-plugin-log = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"
 app-core = { path = "../../crates/app-core" }
+completion = { path = "../../crates/completion" }
 item-graph = { path = "../../crates/item-graph" }
+economy = { path = "../../crates/economy" }
 local-store = { path = "../../crates/local-store" }
 now-feed = { path = "../../crates/now-feed" }
 overlay-contexts = { path = "../../crates/overlay-contexts" }

@@ -168,7 +168,7 @@ pub fn start(state: Arc<ItemGraphState>, app_data: PathBuf) {
 }
 
 impl ItemGraphState {
-    fn graph(&self) -> Result<Arc<ItemGraph>, String> {
+    pub(crate) fn graph(&self) -> Result<Arc<ItemGraph>, String> {
         match &*self
             .slot
             .read()

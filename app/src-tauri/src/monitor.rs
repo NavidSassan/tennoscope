@@ -1386,6 +1386,12 @@ pub(crate) fn run(
         reward_cards.set_catalog(Some(shared_catalog));
         let _ = runtime.core.enrich_collection_from_catalog(catalog);
     }
+    // F13's trade ledger. Without a catalogue no item can be resolved to a path, and the ledger
+    // records nothing it cannot resolve, so there is no reader at all.
+    let trade_names = catalog
+        .as_ref()
+        .map(|catalog| economy::NameIndex::new(catalog.names()));
+    let mut trade_log: Option<economy::TradeLog> = None;
     let reward_catalog = catalog
         .as_ref()
         .map(CatalogIndex::reward_entries)
@@ -1543,6 +1549,12 @@ pub(crate) fn run(
                         path.is_some()
                     );
                     tracked_resolution = Some((process.pid(), path.clone()));
+                    // A new log is a new session: its trades key off that session's start, read
+                    // from the log's head because the live tail never sees the header.
+                    trade_log = path
+                        .as_deref()
+                        .zip(trade_names.as_ref())
+                        .map(|(ee_path, names)| new_trade_log(names.clone(), ee_path));
                     if let Some(ref ee_path) = path {
                         if let Ok(mut runtime) = shared.lock() {
                             runtime.last_ee_log_path = Some(ee_path.clone());
@@ -1596,6 +1608,24 @@ pub(crate) fn run(
                         .core
                         .record_log_monitor_failure("EE.log could not be read"),
                 };
+            }
+        }
+        if policy.observe_ee_log
+            && let Some(ledger) = trade_log.as_mut()
+        {
+            let trades = ledger.observe_bytes(&log_bytes);
+            if !trades.is_empty()
+                && let Ok(mut runtime) = shared.lock()
+            {
+                for trade in trades {
+                    if !runtime
+                        .session_trades
+                        .iter()
+                        .any(|seen| seen.key == trade.key)
+                    {
+                        runtime.session_trades.push(trade);
+                    }
+                }
             }
         }
         for event in reward_log.observe_bytes(&log_bytes) {
@@ -2691,6 +2721,34 @@ const KIOSK_TAIL_SCAN: u64 = 1024 * 1024;
 
 /// The last stretch of a file, for one-shot state recovery. Any failure reads as "no tail":
 /// the caller simply learns nothing, which is where it started.
+/// How much of EE.log's head to read for the session header, which the game writes in its first
+/// lines.
+const SESSION_HEADER_SCAN: u64 = 64 * 1024;
+
+/// A trade reader for the log at `path`, keyed by that log's session start. A log whose header is
+/// unreadable gets a reader with no session, which records nothing rather than unstable keys.
+fn new_trade_log(index: economy::NameIndex, path: &Path) -> economy::TradeLog {
+    let mut ledger = economy::TradeLog::new(move |name| index.resolve(name));
+    if let Some(start) = log_head(path, SESSION_HEADER_SCAN)
+        .as_deref()
+        .and_then(ee_log_session_start_utc)
+        .and_then(|start| i64::try_from(start).ok())
+    {
+        ledger.set_session_start(start);
+    }
+    ledger
+}
+
+fn log_head(path: &Path, limit: u64) -> Option<Vec<u8>> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)
+        .ok()?
+        .take(limit)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    Some(bytes)
+}
+
 fn log_tail(path: &Path, limit: u64) -> Vec<u8> {
     let Ok(metadata) = fs::metadata(path) else {
         return Vec::new();

@@ -71,6 +71,12 @@ Connect warframe.market only if you want to. Once linked, TennoScope flags listi
 items you no longer own or that oversell what you hold. You can also list, delist and change
 your online status without leaving the app.
 
+The planner's economy view reads public warframe.market data at `api.warframe.market`: the
+lowest live orders and order books of items you might buy or sell (v2), and riven auction prices
+from `api.warframe.market/v1/auctions/search` (v1, which warframe.market has deprecated; when it
+stops answering, rivens show no auction price). No account is needed for these reads, and no
+other player's name or ID is kept from them.
+
 ![The warframe.market orders page, with the listed platinum total, a count needing attention, the online status buttons, and each sell order with a remove button](docs/screenshots/market-orders.png)
 
 <div align="center">
@@ -108,7 +114,7 @@ TennoScope contacts these hosts and no others. The access screen shows the same 
 | `api.warframestat.us` | WFCD item catalog | Collection |
 | `raw.githubusercontent.com` | WFCD relic table and item images | Collection, reward overlay |
 | `relics.run` | Daily warframe.market price summary | Prices |
-| `api.warframe.market` | Live orders, and your listings once you link an account | warframe.market |
+| `api.warframe.market` | Live orders, and your listings once you link an account; for Economy, order books, the riven tables and riven auctions (v1 /auctions/search, deprecated) | warframe.market, Economy |
 | `github.com` | Update checks | Updates |
 | `content.warframe.com` | DE's public recipe export: credits and build times, at most daily | Item graph |
 | `drops.warframestat.us` | Official drop tables: bounty stages, standing prices, which relics are vaulted; at most daily | Item graph |

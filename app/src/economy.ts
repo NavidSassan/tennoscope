@@ -1,0 +1,99 @@
+import { invoke } from '@tauri-apps/api/core'
+
+/** G4: what value is counted in. Mirrors `planner_state::Economy`. */
+export type EconomyMode = 'both' | 'platinum' | 'ducats'
+
+export type SellRow = {
+  path: string
+  name: string
+  spare: number
+  platinum: number | null
+  ducats: number | null
+  ducats_per_plat: number | null
+  verdict: 'sell' | 'ducats'
+}
+
+export type SellList = {
+  mode: EconomyMode
+  rows: SellRow[]
+  total_platinum: number
+  total_ducats: number
+  yield_platinum: number
+  yield_ducats: number
+}
+
+export type RowLiquidity = { monthly_trades: number | null; months_to_sell: number | null }
+
+export type NamedLine = { path: string; name: string | null; quantity: number }
+
+export type LedgerRow = {
+  key: string
+  observed_unix: number
+  offered: NamedLine[]
+  received: NamedLine[]
+  platinum_delta: number
+  unsaved: boolean
+}
+
+export type RivenQuote = { sample: number; lowest: number; median: number }
+
+export type RivenPrice = {
+  path: string
+  veiled: boolean
+  weapon_path: string | null
+  weapon_name: string | null
+  weapon: RivenQuote | null
+  similar: RivenQuote | null
+  daily: number | null
+}
+
+export type CacheAge = { fetched_unix: number; age_secs: number; stale: boolean }
+
+/** `app_core::EconomyView`, the Orders page's Economy section (F13). */
+export type EconomyView = {
+  mode: EconomyMode
+  settings_stored: boolean
+  plat_per_run: number | null
+  sell: {
+    state: 'ready' | 'waiting_for_completion'
+    list: SellList | null
+    liquidity: Record<string, RowLiquidity>
+  }
+  ledger: { stored: boolean; trades: LedgerRow[] }
+  rivens: { known: boolean; rows: RivenPrice[] }
+  freshness: { prices_dump: string | null; quotes: CacheAge | null }
+}
+
+export const getEconomyView = () => invoke<EconomyView>('get_economy_view')
+
+export const MODE_LABELS: Record<EconomyMode, string> = {
+  both: 'Plat and ducats',
+  platinum: 'Plat only',
+  ducats: 'Ducats only',
+}
+
+/** "1 item" or "3 × Braton Prime Barrel"; an unresolved path shows its last segment. */
+export function lineLabel(line: NamedLine): string {
+  const name = line.name ?? line.path.split('/').pop() ?? line.path
+  return line.quantity === 1 ? name : `${line.quantity} × ${name}`
+}
+
+/** How long a spare stack takes to sell at this month's volume, in words. */
+export function monthsLabel(liquidity: RowLiquidity | undefined): string {
+  if (!liquidity || liquidity.months_to_sell === null) return 'No volume data'
+  const months = liquidity.months_to_sell
+  if (months < 1) return 'Under a month'
+  const rounded = Math.round(months * 10) / 10
+  return `${rounded} month${rounded === 1 ? '' : 's'}`
+}
+
+/** The market answers' age, said plainly; stale answers say so rather than passing for live. */
+export function quotesLabel(age: CacheAge | null): string {
+  if (!age) return 'No market answers cached'
+  const minutes = Math.floor(age.age_secs / 60)
+  const reading = minutes < 1 ? 'just now'
+    : minutes < 60 ? `${minutes} min ago`
+      : minutes < 1440 ? `${Math.floor(minutes / 60)} h ago`
+        : `${Math.floor(minutes / 1440)} d ago`
+  return age.stale ? `Market answers from ${reading} (stale; refreshes when online)` : `Market answers from ${reading}`
+}

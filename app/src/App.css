@@ -1611,3 +1611,11 @@ svg.set-glyph { background: none; fill: currentColor; padding: .125rem; }
   .route-list { grid-column: 1; }
   .plan-sources ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* F13 Economy section on the Orders page. */
+.economy { margin-top: var(--field); }
+.economy-part { display: grid; gap: var(--tight); padding: var(--course) 0; border-top: 1px solid var(--rule); }
+.economy-part h3, .economy .empty-state h3 { margin: 0; font-family: var(--face-mark); font-size: 1.1rem; text-transform: uppercase; color: var(--platinum-dim); }
+.economy-table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.economy-table th, .economy-table td { padding: .3rem .6rem .3rem 0; text-align: left; border-bottom: 1px solid var(--rule); }
+.economy-table tr[data-verdict="ducats"] td:nth-child(5) { color: var(--gold); }
+.economy-ledger { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; font-size: .8rem; }
