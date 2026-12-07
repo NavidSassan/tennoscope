@@ -260,7 +260,21 @@ rebase.
 - **Review round 4** (on f8aa2cf): `Craft { blueprint_held, ready }` ranks first only when
   `ready`: the blueprint, the ingredients and the credits for every missing copy are all known to
   be held. A shortfall or an unknown balance keeps it an ordinary alternative. Unknown blueprint stock buys one per missing copy.
-- **Open:** rebase on F1/F2/F4 and replace the mirrored types; build `ItemFacts` from the graph;
+- **Integration (2026-12-07):** rebased onto `feat/planner` 6e73362 (F3). F1's `item-graph`
+  is a snapshot of planner-integration 81d9103 (8dfbc14) plus the `Recipe.consume_on_use` F1
+  is adding (c9e9a2f); F1's merge replaces both. `Source` is F1's own type: a relic that can't
+  be refined cracks at its one chance and is held under its bare path; a syndicate rank may be
+  absent; a `Vendor` is a standing route only when `Always` on sale with a currency and a cost
+  (rotating and live stock only through the worldstate list); `Refine` is no route.
+  `facts_from_graph(&ItemGraph, paths, Option<&WikiCache>)` builds the facts.
+- **Integration review round 1** (on c1aed33): `ItemFacts.recipes` keeps every recipe; each is
+  its own `Craft { blueprint_held, ready, build }` route, ready ones first, then held
+  blueprints, then the graph's order, and `ItemRoutes.build` is the first one's. A build counts
+  batches (⌈missing ÷ quantity⌉, `Build.builds`) and needs one blueprint per build, or one in
+  all where DE says the build keeps it (`consumeOnUse` false); unknown plans as consumed. Wiki
+  text attaches only where the display name is the path's alone (the two Grimoires get none).
+  Wire changes for F7: `Craft.build`, `Build.builds`, a nullable `Standing.rank`.
+- **Open:** `Need` is still a mirror of F4's; `Location` waits on F1's `Item.location`;
   wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
   parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate
   tag table *(verify)* against a real `Affiliations` array (tags from SpaceNinjaServer); standing
