@@ -120,6 +120,7 @@ dependencies = [
  "local-store",
  "log",
  "mods-planner",
+ "now-feed",
  "planner-state",
  "relic-planner",
  "rusqlite",

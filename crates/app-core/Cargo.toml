@@ -16,6 +16,7 @@ serde.workspace = true
 thiserror.workspace = true
 local-store = { path = "../local-store" }
 mods-planner = { path = "../mods-planner" }
+now-feed = { path = "../now-feed" }
 planner-state = { path = "../planner-state" }
 completion = { path = "../completion" }
 item-graph = { path = "../item-graph" }
