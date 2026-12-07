@@ -1926,3 +1926,32 @@ planner file. The worldstate, Public Export, drop tables and daily prices were f
   - Economy passes G4, rate, ledger and rivens as `None`; the overlay director still reads
     `overlay-plan.json`; F15 stays gated.
   - A second reviewer has not read the wiring of F6, F7, F9, F11, F12, F13, F14 and F17.
+
+## F9: the Hyprland drawer for the overlay feed (2026-12-07, local)
+
+- **Nothing drew `overlay-feed.json`.** F9 left the drawing surface to the Python overlay, which
+  was to read the feed (a change in Dominik's repo that was never made), so on Hyprland the
+  planner's cards were never on screen. `packaging/hyprland/tennoscope_overlay.py` now draws
+  them: a GTK 3 layer-shell surface, click-through, no keyboard focus, hidden while Warframe is
+  not the focused window, scaled by the screen height. It reads only the feed and Hyprland's IPC
+  socket. Python because the layer-shell development headers are not installed and no system
+  package may be added; the `GtkLayerShell` typelib is what the Python overlay already uses.
+- **Placement, from the player's report** that the top-centre card covered the relic picker's
+  search. Screenshots of 2026-12-07 (2560x1440) showed the picker card over the tabs, the
+  refinement filter and the search box, and the Orbiter card over the ESC menu's squad loadouts.
+  The picker card moved to the right edge (29% down, below the minimap's corner) and the Orbiter
+  card to the bottom centre; the other kinds stay where the feed's `surface` says. The measured
+  game UI rectangles are the keep-out boxes of the placement tests.
+- **Checked:** 12 unit tests (feed validity and staleness, placement, scaling); with every kind
+  in the old top-centre slot two of them fail. Rendered in a headless sway session at 2560x1440
+  over the player's screenshots: the picker card clears the search row, the grid and the "Select
+  a Relic" text; the Orbiter card clears the menu list and the Nightwave widgets; a feed older
+  than 15 s removes the card. The drawer's IPC calls answer on the player's Hyprland 0.57.2.
+  CPU 0.0% in `top`, 58 MB resident.
+- **Open:**
+  - Not yet seen over the live game; the Foundry, reward and loading slots are unchanged and
+    unmeasured.
+  - With a relic selected in the picker, the game may draw its rewards where the card now is.
+  - A fourth wrapped row in the picker card would reach the "Select a Relic" text.
+  - Nothing starts the drawer with the app, and the Python overlay still draws its own cards
+    until the player stops it.
