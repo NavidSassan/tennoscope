@@ -40,6 +40,7 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
                     name: item.name.clone(),
                 }),
                 weight,
+                resource: false,
                 activities: activities(graph, path),
             }
         })
@@ -52,11 +53,12 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
         .filter(|weight| *weight > 0.0)
         .fold(f64::INFINITY, f64::min);
     let floor = if floor.is_finite() { floor } else { 1.0 };
-    let whole = |path: &str, name: String| Need {
+    let whole = |path: &str, name: String, resource: bool| Need {
         path: path.to_owned(),
         name,
         item: None,
         weight: floor,
+        resource,
         activities: activities(graph, path),
     };
 
@@ -80,6 +82,7 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
             needs.push(whole(
                 path,
                 graph.name_of(path).unwrap_or_else(|| name.to_owned()),
+                true,
             ));
         }
     }
@@ -93,7 +96,7 @@ pub fn now_inputs(inputs: &PlanInputs) -> NowInputs {
             Some(Goal::NextOfType { .. }) => false,
         };
         if wanted && let Some(name) = graph.name_of(path) {
-            needs.push(whole(path, name));
+            needs.push(whole(path, name, false));
         }
     }
 

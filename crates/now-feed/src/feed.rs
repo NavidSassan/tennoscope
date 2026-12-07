@@ -24,6 +24,9 @@ pub struct Need {
     pub item: Option<ItemRef>,
     /// How much the goal wants it, comparable within one call (F5's `Wants::weight`).
     pub weight: f64,
+    /// A build resource the goal is short of, not a part or an item. Some invasion pays one
+    /// almost every day, so an offer of nothing else is listed after every other offer.
+    pub resource: bool,
     /// Rotating activities whose reward pool holds it, with the chance where known (F1 sources).
     pub activities: Vec<ActivityDrop>,
 }
@@ -185,7 +188,8 @@ pub enum Kind {
 
 impl Kind {
     /// Order across kinds: the rarest windows and the ones that run out first lead. Within a
-    /// kind, entries are ranked by [`Entry::score`].
+    /// kind, entries are ranked by [`Entry::score`]. An offer of nothing but build resources
+    /// comes after all others, whatever its kind.
     const fn priority(self) -> u8 {
         match self {
             Self::Baro => 95,
@@ -343,10 +347,17 @@ pub fn build_feed(
         weekly(world, needs, catalog, now, &mut entries);
     }
     // Stable: ties keep the order each section produced, which carries its own tie-breaks.
+    let only_resources = |entry: &Entry| {
+        !entry.paths.is_empty()
+            && entry
+                .paths
+                .iter()
+                .all(|path| needs.get(path).is_some_and(|need| need.resource))
+    };
     entries.sort_by(|a, b| {
-        b.kind
-            .priority()
-            .cmp(&a.kind.priority())
+        only_resources(a)
+            .cmp(&only_resources(b))
+            .then(b.kind.priority().cmp(&a.kind.priority()))
             .then(b.score.total_cmp(&a.score))
     });
     for entry in &mut entries {

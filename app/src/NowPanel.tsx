@@ -3,6 +3,9 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { EmptyState } from './EmptyState'
 import { elapsed, getNowFeed, liveEntries, NOW_FEED_UPDATED, timeLeft, type NowFeed, type PlanUnavailable } from './nowFeed'
 
+/** Lines shown before "Show all": the best few, so the plan below stays on the first screen. */
+const NOW_ROWS = 4
+
 /** How often the countdowns move. The feed itself is re-read only when the worldstate is. */
 const TICK_MS = 30_000
 
@@ -20,6 +23,7 @@ const unavailableTitle: Record<PlanUnavailable, string> = {
 export function NowPanel({ snapshotAt, sourcesRevision = '', planRevision = '' }: { snapshotAt: number | null; sourcesRevision?: string; planRevision?: string }) {
   const [feed, setFeed] = useState<NowFeed | null>(null)
   const [now, setNow] = useState(() => new Date())
+  const [all, setAll] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -56,11 +60,14 @@ export function NowPanel({ snapshotAt, sourcesRevision = '', planRevision = '' }
         ? <EmptyState title={unavailableTitle[feed.unavailable]} detail="The feed only shows what serves your goal, so it waits for the plan."/>
         : entries.length === 0
           ? <EmptyState title="Nothing running serves your goal" detail="Fissures, traders, invasions and weekly rotations are checked against what you still need each time the worldstate is fetched."/>
-          : <ul className="plan-now-list">
-            {entries.map((entry, index) => <li key={`${entry.kind}-${index}`} className={`plan-now-entry ${entry.kind}`}>
-              <span className="plan-now-text">{entry.text}</span>
-              {entry.expiresAt !== null && <span className="plan-now-left"> {timeLeft(entry.expiresAt, now)}</span>}
-            </li>)}
-          </ul>}
+          : <>
+            <ul className="plan-now-list">
+              {(all ? entries : entries.slice(0, NOW_ROWS)).map((entry, index) => <li key={`${entry.kind}-${index}`} className={`plan-now-entry ${entry.kind}`}>
+                <span className="plan-now-text">{entry.text}</span>
+                {entry.expiresAt !== null && <span className="plan-now-left"> {timeLeft(entry.expiresAt, now)}</span>}
+              </li>)}
+            </ul>
+            {entries.length > NOW_ROWS && <button type="button" className="stamp plan-more" onClick={() => setAll(value => !value)}><span>{all ? 'Show fewer' : `Show all ${entries.length}`}</span></button>}
+          </>}
   </section>
 }

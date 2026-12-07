@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({ getNowFeed: vi.fn() }))
@@ -83,6 +83,18 @@ describe('the Now panel', () => {
     await open(feed({ state: 'offline', freshness: { fetchedAt: NOW - 3 * 3600, dataAt: NOW - 3 * 3600, offline: true } }))
     expect(screen.getByText(/Offline: counting down from the worldstate saved 3h 0m ago\. Invasions are hidden until it is live again/)).toBeTruthy()
     expect(shown()).toHaveLength(3)
+  })
+
+  it('shows the four best and the rest on request, so the plan below stays on the first screen', async () => {
+    const base = feed().entries[0]
+    const entries = Array.from({ length: 6 }, (_, index) => ({ ...base, text: `Offer ${index + 1}` }))
+    await open(feed({ entries }))
+    expect(shown()).toHaveLength(4)
+    expect(shown()[0]).toContain('Offer 1')
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 6' }))
+    expect(shown()).toHaveLength(6)
+    fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }))
+    expect(shown()).toHaveLength(4)
   })
 
   it('says when warframestat itself has fallen behind, and that invasions wait for it', async () => {
