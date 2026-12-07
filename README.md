@@ -40,6 +40,13 @@ mastered, built or started building read Unmastered beside the price.
 
 ![The Ducat Kiosk overlay, with a platinum figure or an Unmastered strip on every Prime part tile, the picked items and their values in a sell list on the right, and a running total at the bottom](docs/screenshots/ducat-kiosk.png)
 
+## Planner cards on Wayland
+
+On Hyprland and Sway, TennoScope shows planner cards above fullscreen Warframe in Overlay and
+Full access modes. The cards stay on the game's monitor, hide when the game loses focus, and
+pass clicks through to the game. The native Rust drawer starts with the feed and needs no Python
+helper, extra system libraries, or bundled fonts. See the [card placements and preview command](packaging/hyprland/README.md).
+
 <div align="center">
 
 ## Collection

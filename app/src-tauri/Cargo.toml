@@ -50,6 +50,7 @@ time = { version = "0.3", features = ["formatting"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
+overlay-drawer = { path = "../../crates/overlay-drawer" }
 xcb = "=1.7.0"
 # Direct native-Wayland capture for wlroots compositors. Exact pins keep the protocol probe and
 # capture implementation on the versions audited together here.

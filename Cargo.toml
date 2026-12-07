@@ -11,6 +11,7 @@ members = [
   "crates/mods-planner",
   "crates/now-feed",
   "crates/overlay-contexts",
+  "crates/overlay-drawer",
   "crates/planner-resets",
   "crates/planner-state",
   "crates/progression",
