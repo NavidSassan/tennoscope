@@ -18,7 +18,7 @@ const reason = (error: unknown, fallback: string) => typeof error === 'string' &
 
 /** F16: swap needed parts with one partner and rank my relics by both lists. Only item paths
  * cross: the file carries no name, ID or anything else about either player. */
-export function DuoPanel() {
+export function DuoPanel({ planRevision = '' }: { planRevision?: string }) {
   const [duo, setDuo] = useState<DuoView | null>(null)
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -31,7 +31,10 @@ export function DuoPanel() {
       .then(next => { if (active) setDuo(next) })
       .catch(failure => { if (active) setError(reason(failure, 'The duo plan could not be read.')) })
     return () => { active = false }
-  }, [])
+    // Ranked again when the plan changes (goals, scoring, a sync): the copy button exports the
+    // new goal list, so the table must not show the old one. A late answer for an older plan is
+    // dropped, and the pasted text is separate state, so it stays.
+  }, [planRevision])
 
   async function run(operation: () => Promise<void>, fallback: string) {
     setBusy(true)

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -83,6 +83,19 @@ describe('the duo panel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Import' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('entry 0 is not an item in the catalog')
     expect(field).toHaveValue('{"parts":["/Lotus/TestTenno"]}')
+  })
+
+  it('ranks again when the plan changes, keeping the pasted text', async () => {
+    api.getDuoView.mockResolvedValue(together)
+    const { rerender } = render(<DuoPanel planRevision="goals:a"/>)
+    const field = await screen.findByRole('textbox', { name: "Partner's needs" })
+    await userEvent.type(field, 'half a file')
+    expect(api.getDuoView).toHaveBeenCalledTimes(1)
+    api.getDuoView.mockResolvedValue({ ...together, relics: [together.relics[1]] })
+    rerender(<DuoPanel planRevision="goals:b"/>)
+    await waitFor(() => expect(api.getDuoView).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.queryByText('Lith Q3')).toBeNull())
+    expect(field).toHaveValue('half a file')
   })
 
   it('forgets the partner', async () => {

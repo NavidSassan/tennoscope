@@ -96,6 +96,19 @@ describe('the Now panel', () => {
     expect(shown()).toHaveLength(3)
   })
 
+  it('reads the feed again when the goals or the scoring change', async () => {
+    api.getNowFeed.mockResolvedValue(feed())
+    const { rerender } = render(<NowPanel snapshotAt={1} planRevision="goals:a"/>)
+    await act(async () => {})
+    expect(api.getNowFeed).toHaveBeenCalledTimes(1)
+    rerender(<NowPanel snapshotAt={1} planRevision="goals:a"/>)
+    await act(async () => {})
+    expect(api.getNowFeed).toHaveBeenCalledTimes(1)
+    rerender(<NowPanel snapshotAt={1} planRevision="goals:b"/>)
+    await act(async () => {})
+    expect(api.getNowFeed).toHaveBeenCalledTimes(2)
+  })
+
   it('says when no worldstate has been fetched yet', async () => {
     await open(feed({ entries: [], state: 'unavailable', freshness: { fetchedAt: null, dataAt: null, offline: true } }))
     expect(screen.getByText('No worldstate yet')).toBeTruthy()

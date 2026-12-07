@@ -13,11 +13,11 @@ const events = vi.hoisted(() => ({ handlers: new Map<string, () => void>() }))
 vi.mock('@tauri-apps/api/event', () => ({
   listen: vi.fn((name: string, handler: () => void) => { events.handlers.set(name, handler); return Promise.resolve(() => { events.handlers.delete(name) }) }),
 }))
-// The Now panel has its own test; here it reads an empty feed and listens for nothing.
-vi.mock('./nowFeed', async importOriginal => ({
-  ...await importOriginal<typeof import('./nowFeed')>(),
+// The Now panel has its own test; here it reads an empty feed, and the page's tests count its reads.
+const nowFeed = vi.hoisted(() => ({
   getNowFeed: vi.fn(() => Promise.resolve({ entries: [], freshness: { fetchedAt: null, dataAt: null, offline: true }, state: 'unavailable', unavailable: 'no_sync' })),
 }))
+vi.mock('./nowFeed', async importOriginal => ({ ...await importOriginal<typeof import('./nowFeed')>(), ...nowFeed }))
 
 import fixture from './planner.fixture.json'
 import { PLAN_ROWS, PlannerPage } from './PlannerPage'
@@ -62,6 +62,7 @@ const band = (summary: string) => document.querySelector(`[data-summary="${summa
 
 beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset()
+  nowFeed.getNowFeed.mockClear()
 })
 afterEach(cleanup)
 
@@ -430,6 +431,16 @@ describe('goals', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Akbolto Prime' }))
     expect(api.removePlannerGoal).toHaveBeenCalledWith(2)
     expect(await screen.findByRole('button', { name: 'Remove Game completion' })).toBeDisabled()
+  })
+
+  it('reads the Now feed again for the new goal list when a goal is removed', async () => {
+    const user = userEvent.setup()
+    await open()
+    await waitFor(() => expect(nowFeed.getNowFeed).toHaveBeenCalledTimes(1))
+    await user.click(screen.getByRole('button', { name: 'Edit goals' }))
+    api.removePlannerGoal.mockResolvedValue({ ...copy(), goals: [real.goals[0]] })
+    await user.click(screen.getByRole('button', { name: 'Remove Akbolto Prime' }))
+    await waitFor(() => expect(nowFeed.getNowFeed).toHaveBeenCalledTimes(2))
   })
 
   it('keeps the plan on screen and says so when a change fails', async () => {

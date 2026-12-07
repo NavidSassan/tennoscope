@@ -15,8 +15,9 @@ const unavailableTitle: Record<PlanUnavailable, string> = {
 
 /** What the live worldstate offers for the goal right now (F8). Expiries are absolute, so the
  * list counts down and drops what has ended between fetches, offline included. It is read again
- * when the worldstate is, when a sync lands, and when a source the plan reads (item data) changes. */
-export function NowPanel({ snapshotAt, sourcesRevision = '' }: { snapshotAt: number | null; sourcesRevision?: string }) {
+ * when the worldstate is, when a sync lands, when a source the plan reads (item data) changes, and
+ * when the plan itself does (`planRevision`: the goals and settings the feed is matched against). */
+export function NowPanel({ snapshotAt, sourcesRevision = '', planRevision = '' }: { snapshotAt: number | null; sourcesRevision?: string; planRevision?: string }) {
   const [feed, setFeed] = useState<NowFeed | null>(null)
   const [now, setNow] = useState(() => new Date())
 
@@ -34,7 +35,7 @@ export function NowPanel({ snapshotAt, sourcesRevision = '' }: { snapshotAt: num
       else stop()
     })
     return () => { active = false; unlisten?.() }
-  }, [snapshotAt, sourcesRevision])
+  }, [snapshotAt, sourcesRevision, planRevision])
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), TICK_MS)

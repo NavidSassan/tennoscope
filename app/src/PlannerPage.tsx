@@ -123,6 +123,10 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
     return () => { active = false }
   }, [snapshotAt, sourcesRevision, inputsRevision])
 
+  // What the Now feed and the duo ranking are computed against. They read their own commands,
+  // so they are told when the goals, the settings or the plan's background inputs change.
+  const planRevision = useMemo(() => plan ? JSON.stringify([plan.goals, plan.settings, inputsRevision]) : '', [plan, inputsRevision])
+
   const change = useCallback(async (operation: () => Promise<PlannerView>, failure: string) => {
     setBusy(true)
     try {
@@ -151,7 +155,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
           onRemove={id => change(() => removePlannerGoal(id), 'Could not remove that goal.')}
           onMove={(id, index) => change(() => movePlannerGoal(id, index), 'Could not reorder the goals.')}/>
         <LeadBand plan={plan}/>
-        <NowPanel snapshotAt={snapshotAt} sourcesRevision={sourcesRevision}/>
+        <NowPanel snapshotAt={snapshotAt} sourcesRevision={sourcesRevision} planRevision={planRevision}/>
         <div className="shield-strip plan-views" role="group" aria-label="Planner views">
           {(['sets', 'relics', 'refining', 'routes', 'foundry', 'mods', 'resets', 'duo'] as const).map(item => <button
             type="button"
@@ -168,7 +172,7 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
         {view === 'refining' && <RefiningPanel plan={plan}/>}
         {view === 'mods' && <ModsView view={plan.mods} rows={PLAN_ROWS}/>}
         {view === 'resets' && <ResetsView/>}
-        {view === 'duo' && <DuoPanel/>}
+        {view === 'duo' && <DuoPanel planRevision={`${planRevision}|${snapshotAt}|${sourcesRevision}`}/>}
         {view === 'routes' && <RoutesPanel plan={plan} busy={busy} onSources={sources => change(() => setPlannerSources(sources), 'Could not change the sources.')}/>}
         {view === 'foundry' && <FoundryPanel view={plan.foundry} now={now}/>}
         <FreshnessPanel rows={plan.freshness}/>
