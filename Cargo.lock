@@ -115,6 +115,8 @@ version = "0.14.0"
 dependencies = [
  "local-store",
  "log",
+ "mods-planner",
+ "planner-state",
  "serde",
  "serde_json",
  "tempfile",

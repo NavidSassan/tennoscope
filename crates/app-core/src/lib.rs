@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 
 mod fake_session;
+mod mods_view;
+
+pub use mods_view::mods_view;
 
 use std::path::Path;
 use std::sync::Arc;

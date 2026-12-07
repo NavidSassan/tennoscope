@@ -75,6 +75,9 @@ pub struct MissingCard {
     pub augment_for: Vec<String>,
     pub tradable: bool,
     pub platinum: Option<u32>,
+    /// F6's one-line route summary ("~9 runs of … or 12p"), filled in by the caller that runs
+    /// the source planner. `None` until it has.
+    pub summary: Option<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -188,6 +191,7 @@ fn missing(input: &ModsInput<'_>) -> Vec<MissingCard> {
             },
             tradable: card.tradable,
             platinum: input.prices.get(&card.path).copied(),
+            summary: None,
         })
         .collect();
     missing.sort_by(|a, b| {
