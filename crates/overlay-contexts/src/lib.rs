@@ -13,6 +13,7 @@
 //! read. Nothing here keeps a raw log line. Pick detection (F15) is deliberately absent.
 #![forbid(unsafe_code)]
 
+pub mod adapt;
 pub mod cards;
 pub mod eelog;
 pub mod feed;

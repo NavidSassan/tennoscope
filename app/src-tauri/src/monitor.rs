@@ -1354,9 +1354,10 @@ pub(crate) fn run(
         let generation = generation.clone();
         let reward_cards = reward_cards.clone();
         let feed_game = feed_game.clone();
+        let app = app.clone();
         std::thread::Builder::new()
             .name("overlay-feed".to_owned())
-            .spawn(move || overlay_feed::run(shared, generation, feed_game, reward_cards))
+            .spawn(move || overlay_feed::run(app, shared, generation, feed_game, reward_cards))
             .ok()
     });
     let mut announced_process = None;

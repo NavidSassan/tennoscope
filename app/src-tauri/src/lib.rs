@@ -46,6 +46,7 @@ mod mastery_report;
 pub mod monitor;
 mod now_feed;
 mod overlay_feed;
+mod overlay_plan;
 mod overlay_window;
 mod preferences;
 pub mod report;

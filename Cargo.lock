@@ -3829,6 +3829,7 @@ version = "0.14.0"
 dependencies = [
  "memchr",
  "regex",
+ "relic-planner",
  "serde",
  "serde_json",
  "tempfile",

@@ -151,9 +151,16 @@ fn relic_names(plan: &Plan) -> RelicNameFn {
     })
 }
 
+/// A plan with when it was made and how EE.log's projection paths name relics under it.
+type Sourced = (Plan, f64, RelicNameFn);
+
 /// The worker's state between polls.
 struct Worker {
     plans: PlanSource,
+    /// F7's planner, when the app runs (tests leave it out).
+    planner: Option<crate::overlay_plan::PlannerPlans>,
+    file_plan: Option<Sourced>,
+    planner_plan: Option<Sourced>,
     director: Director,
     /// The log followed, with the process it belongs to.
     follower: Option<(u32, Follower)>,
@@ -170,9 +177,44 @@ impl Worker {
                 seen: None,
                 polled: false,
             },
+            planner: None,
+            file_plan: None,
+            planner_plan: None,
             names: relic_names(director.plan()),
             director,
             follower: None,
+        }
+    }
+
+    /// The planner's plan wins; `overlay-plan.json` stands in while it has none.
+    fn refresh_plan(&mut self) {
+        let mut changed = false;
+        if let Some((plan, at)) = self.plans.poll() {
+            self.file_plan = plan.map(|plan| {
+                let names = relic_names(&plan);
+                (plan, at, names)
+            });
+            changed = true;
+        }
+        if let Some(update) = self.planner.as_mut().and_then(|p| p.poll()) {
+            self.planner_plan = update;
+            changed = true;
+        }
+        if !changed {
+            return;
+        }
+        match self.planner_plan.as_ref().or(self.file_plan.as_ref()) {
+            Some((plan, at, names)) => {
+                self.director.set_plan(plan.clone(), Some(*at));
+                self.names = Arc::clone(names);
+            }
+            None => {
+                self.director.clear_plan();
+                self.names = relic_names(self.director.plan());
+            }
+        }
+        if let Some((_, follower)) = &mut self.follower {
+            follower.set_relic_names(Some(Arc::clone(&self.names)));
         }
     }
 
@@ -184,16 +226,7 @@ impl Worker {
         rewards: Option<Vec<RewardCard>>,
         now: f64,
     ) -> Option<Feed> {
-        if let Some((plan, at)) = self.plans.poll() {
-            match plan {
-                Some(plan) => self.director.set_plan(plan, Some(at)),
-                None => self.director.clear_plan(),
-            }
-            self.names = relic_names(self.director.plan());
-            if let Some((_, follower)) = &mut self.follower {
-                follower.set_relic_names(Some(Arc::clone(&self.names)));
-            }
-        }
+        self.refresh_plan();
         let Some((pid, log)) = game else {
             self.detach();
             return None;
@@ -243,6 +276,7 @@ impl Worker {
 
 /// The worker body. Returns when the monitor generation ends.
 pub fn run(
+    app: tauri::AppHandle,
     shared: SharedRuntime,
     generation: MonitorGeneration,
     game: GameLogSlot,
@@ -253,6 +287,11 @@ pub fn run(
     };
     let mut writer = FeedWriter::new(app_data.join(FEED_FILE), HEARTBEAT_S);
     let mut worker = Worker::new(app_data.join(PLAN_FILE));
+    worker.planner = Some(crate::overlay_plan::PlannerPlans::new(
+        Arc::clone(&shared),
+        app,
+        &app_data,
+    ));
     while generation.is_current() {
         let game = game.get();
         let log = game

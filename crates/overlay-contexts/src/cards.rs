@@ -114,7 +114,8 @@ impl RewardRow {
 #[serde(default)]
 pub struct PartInfo {
     pub need: bool,
-    pub have: u32,
+    /// Copies held; `None` when unknown (F5's plan doesn't carry holdings).
+    pub have: Option<u32>,
     pub plat: Option<f64>,
     pub ducats: Option<f64>,
     /// The last missing part of its set.
@@ -1073,7 +1074,8 @@ impl Director {
         if let Some(r) = self.relic_by_base.get(name).map(|&i| &self.plan.relics[i]) {
             for rw in &r.rewards {
                 let p = self.plan.parts.get(&rw.0).cloned().unwrap_or_default();
-                let mut info = vec![format!("have {}", p.have)];
+                let mut info: Vec<String> =
+                    p.have.map(|n| format!("have {n}")).into_iter().collect();
                 let money: Vec<String> = [
                     p.plat.filter(|x| *x > 0.0).map(|x| format!("{x}p")),
                     p.ducats.filter(|x| *x > 0.0).map(|x| format!("{x}d")),
