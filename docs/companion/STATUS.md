@@ -274,6 +274,11 @@ rebase.
   all where DE says the build keeps it (`consumeOnUse` false); unknown plans as consumed. Wiki
   text attaches only where the display name is the path's alone (the two Grimoires get none).
   Wire changes for F7: `Craft.build`, `Build.builds`, a nullable `Standing.rank`.
+- **Integration review round 2** (on 2d72bc9): the wiki check now asks F1's whole name index
+  (`canonical_paths_named`, components included; mirrored in the snapshot at d757147 until F1
+  exposes it), so the two "Boot Trophy Blueprint"s and "Pride Blade"s get no text even asked
+  for alone. With blueprint stock unknown, a Market blueprint route buys what the preferred
+  recipe's builds take (one for a kept blueprint), not one per missing copy.
 - **Open:** `Need` is still a mirror of F4's; `Location` waits on F1's `Item.location`;
   wire `plan` and the wiki refresh into the app (refresh off the UI thread, never mid-mission);
   parity check against `index.html`'s "Almost done" routes on the eyes DB copy; the syndicate
