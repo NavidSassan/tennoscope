@@ -226,15 +226,33 @@ impl AppCore {
             self.prices.as_deref(),
         );
         // The Where column: F6's one-line route for each missing card.
-        let mut routes = crate::routes::summaries(
+        let mut routes: std::collections::BTreeMap<_, _> = crate::routes::card_routes(
             &inputs,
             &self.wiki,
             self.prices.as_deref(),
             self.vendor_stock(),
             view.missing.iter().map(|card| card.path.as_str()),
-        );
+        )
+        .items
+        .into_iter()
+        .map(|item| (item.path.clone(), item))
+        .collect();
         for card in &mut view.missing {
-            card.summary = routes.remove(&card.path);
+            let Some(item) = routes.remove(&card.path) else {
+                continue;
+            };
+            card.summary = Some(item.summary);
+            if let Some(url) = item.routes.into_iter().find_map(|route| match route {
+                source_planner::Route::Text { url, .. } => Some(url),
+                _ => None,
+            }) && let Some(entry) = self.wiki.get(&item.name)
+            {
+                let hint = source_planner::wiki::hint(entry);
+                if !hint.is_empty() {
+                    card.summary = Some(hint);
+                    card.wiki_url = Some(url);
+                }
+            }
         }
         view
     }

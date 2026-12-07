@@ -5,10 +5,13 @@
 //! TennoScope, and a batch stops at the first one rather than spending the rest of its requests
 //! against a server that has asked it to stop.
 
-use std::{collections::BTreeMap, sync::Mutex, time::Duration};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
 use serde::Deserialize;
-use warframe_acquisition::RequestPacer;
 use warframe_market::{
     API_V1, API_V2, MarketError, MarketItems, MarketRequest, MarketResponse, MarketTransport,
     Method,
@@ -20,12 +23,9 @@ use crate::{LotOffer, MarketQuoteCache, OrderBookDepth, RivenAuction, RivenCatal
 /// minute (docs.warframe.market, Rules). Four seconds apart is fifteen a minute at most.
 pub const RIVEN_SEARCH_GAP: Duration = Duration::from_secs(4);
 
-/// Held for the whole of one auction search: the gap claim and the send it spaces.
-///
-/// Claiming the 4 s slot and then sending are two steps, and the transport claims its own 334 ms
-/// slot in between. Without one lock over both, two searches can each clear the 4 s claim before
-/// either sends and then leave 334 ms apart. Process-wide, like the pacer it guards.
-static AUCTION_SEARCH: Mutex<()> = Mutex::new(());
+/// Only auction searches wait out the extra gap. Sleeping on the shared pacer would delay
+/// reward-screen prices by several seconds; the transport still takes a regular slot per read.
+static AUCTION_SEARCH: Mutex<Option<Instant>> = Mutex::new(None);
 
 fn get(transport: &dyn MarketTransport, url: String) -> Result<MarketResponse, MarketError> {
     let response = transport.send(MarketRequest {
@@ -150,7 +150,7 @@ pub fn live_offers(
     (offers, None)
 }
 
-/// What one refresh of the live sell lots did.
+/// What one bounded refresh of public market answers did.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct OfferRefresh {
     /// Listings asked about and answered.
@@ -219,6 +219,42 @@ pub fn fetch_order_book(
     OrderBookDepth::from_response(&response.body, listing.subtype, listing.rank).map(Some)
 }
 
+/// Cache visible order counts, including empty books, never the orders themselves.
+pub fn refresh_order_books(
+    transport: &dyn MarketTransport,
+    items: &MarketItems,
+    cache: &mut MarketQuoteCache,
+    paths: &[String],
+    limit: usize,
+    now: u64,
+) -> OfferRefresh {
+    let due: Vec<_> = paths
+        .iter()
+        .filter(|path| {
+            items.listing_for(path, false).is_some()
+                && cache.order_book(path, now).is_none_or(|(_, age)| age.stale)
+        })
+        .collect();
+    let mut result = OfferRefresh {
+        asked: 0,
+        remaining: due.len(),
+        stopped: None,
+    };
+    for path in due.into_iter().take(limit) {
+        match fetch_order_book(transport, items, path) {
+            Ok(Some(book)) => cache.insert_order_book(path, book, now),
+            Ok(None) => continue,
+            Err(error) => {
+                result.stopped = Some(error);
+                break;
+            }
+        }
+        result.asked += 1;
+        result.remaining -= 1;
+    }
+    result
+}
+
 /// warframe.market's riven weapons and attributes: two public requests, cached by the caller.
 pub fn fetch_riven_catalog(transport: &dyn MarketTransport) -> Result<RivenCatalog, MarketError> {
     let weapons = get(transport, format!("{API_V2}/riven/weapons"))?;
@@ -228,12 +264,9 @@ pub fn fetch_riven_catalog(transport: &dyn MarketTransport) -> Result<RivenCatal
 
 /// Open direct-sale riven auctions for one weapon, cheapest first.
 ///
-/// v1 is deprecated and the only API with auctions at all. `pacer` must be the one the transport
-/// paces with: the 4 s claim is measured from the last request of any kind, and the search lock
-/// keeps the claim and the send together, so two searches always leave at least 4 s apart.
+/// v1 is deprecated and the only API with auctions at all.
 pub fn fetch_riven_auctions(
     transport: &dyn MarketTransport,
-    pacer: &RequestPacer,
     weapon_slug: &str,
 ) -> Result<Vec<RivenAuction>, MarketError> {
     if weapon_slug.is_empty()
@@ -244,15 +277,72 @@ pub fn fetch_riven_auctions(
         return Err(MarketError::Malformed);
     }
     // A poisoned lock only means an earlier search panicked; the spacing it guards still holds.
-    let _search = AUCTION_SEARCH
+    let mut last = AUCTION_SEARCH
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    pacer.take_slot(RIVEN_SEARCH_GAP);
+    if let Some(wait) = last.and_then(|last| RIVEN_SEARCH_GAP.checked_sub(last.elapsed())) {
+        std::thread::sleep(wait);
+    }
     let response = get(
         transport,
         format!(
             "{API_V1}/auctions/search?type=riven&weapon_url_name={weapon_slug}&buyout_policy=direct&sort_by=price_asc"
         ),
-    )?;
-    RivenAuction::parse_search(&response.body)
+    );
+    *last = Some(Instant::now());
+    RivenAuction::parse_search(&response?.body)
+}
+
+/// Refresh the riven vocabulary and at most `limit` due weapon searches. Multiple rolls for
+/// one weapon share the same listing sample, and a search with no sellers still counts as read.
+pub fn refresh_riven_quotes(
+    transport: &dyn MarketTransport,
+    cache: &mut MarketQuoteCache,
+    weapons: &[String],
+    limit: usize,
+    now: u64,
+) -> OfferRefresh {
+    let mut result = OfferRefresh {
+        asked: 0,
+        remaining: 0,
+        stopped: None,
+    };
+    if weapons.is_empty() {
+        return result;
+    }
+    if cache.riven_catalog(now).is_none_or(|(_, age)| age.stale) {
+        match fetch_riven_catalog(transport) {
+            Ok(catalog) => {
+                cache.set_riven_catalog(catalog, now);
+                result.asked += 1;
+            }
+            Err(error) => {
+                result.stopped = Some(error);
+                return result;
+            }
+        }
+    }
+    let Some((catalog, _)) = cache.riven_catalog(now) else {
+        return result;
+    };
+    let due: BTreeSet<_> = weapons
+        .iter()
+        .filter_map(|path| catalog.weapon(path))
+        .map(|weapon| &weapon.slug)
+        .filter(|slug| cache.auctions(slug, now).is_none_or(|(_, age)| age.stale))
+        .cloned()
+        .collect();
+    result.remaining = due.len();
+    for slug in due.into_iter().take(limit) {
+        match fetch_riven_auctions(transport, &slug) {
+            Ok(auctions) => cache.insert_auctions(&slug, auctions, now),
+            Err(error) => {
+                result.stopped = Some(error);
+                break;
+            }
+        }
+        result.asked += 1;
+        result.remaining -= 1;
+    }
+    result
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import {
   arcaneLabel,
   arcaneStateLabel,
@@ -58,7 +59,9 @@ export function ModsView({ view, rows }: { view: ModsViewModel; rows: number }) 
           <th scope="row">{card.name}{isAugment(card) && <span className="hallmark">Augment · {card.augment_for.join(', ')}</span>}</th>
           <td>{groupLabel[card.group]}</td>
           <td>{card.platinum === null ? (card.tradable ? '–' : 'Untradable') : `${card.platinum}p`}</td>
-          <td className="route-summary">{card.summary ?? '–'}</td>
+          <td className="route-summary">{card.summary ?? 'No known source'}{card.wiki_url && <>{' '}
+            <a href={card.wiki_url} onClick={event => { event.preventDefault(); void openUrl(event.currentTarget.href) }}>Warframe Wiki, CC BY-NC-SA</a>
+          </>}</td>
         </tr>)}</tbody>
       </table>}/>}
     {part === 'upgrades' && <>

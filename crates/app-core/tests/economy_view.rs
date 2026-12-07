@@ -141,7 +141,18 @@ fn the_sell_list_says_why_there_is_no_plan() {
 
 #[test]
 fn with_the_reserved_map_spare_parts_are_listed_with_price_ducats_and_volume() {
-    let quotes = MarketQuoteCache::default();
+    let mut quotes = MarketQuoteCache::default();
+    quotes.insert_order_book(
+        STRING,
+        economy::OrderBookDepth {
+            buy_orders: 13,
+            buy_ingame: 3,
+            sell_orders: 28,
+            sell_ingame: 9,
+            sell_units: 42,
+        },
+        1_796_599_000,
+    );
     let reserved = BTreeMap::from([(STRING.to_owned(), 1), (GRIP.to_owned(), 1)]);
     let sync = sync();
     let basis = SellBasis {
@@ -161,6 +172,8 @@ fn with_the_reserved_map_spare_parts_are_listed_with_price_ducats_and_volume() {
     assert_eq!(rows[0]["verdict"], "sell");
     let liquidity = &json["sell"]["liquidity"][STRING];
     assert_eq!(liquidity["monthly_trades"], 40 * 30);
+    assert_eq!(liquidity["book"]["buy_ingame"], 3);
+    assert_eq!(liquidity["book"]["sell_orders"], 28);
     assert_eq!(json["freshness"]["prices_dump"], "2026-12-05");
 }
 

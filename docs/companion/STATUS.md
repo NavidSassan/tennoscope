@@ -2254,3 +2254,25 @@ the code afterwards; the others are the audit's and still to verify.
   run used the standalone drawer rather than launching the Tauri window.
 - Passed `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`, and `pnpm check` in `app`.
+
+## F6/F12/F13: Wiki source fallback and Economy quotes (2026-12-07)
+
+- Orders → Economy compares the platinum cost of buying all missing copies in live lots with
+  expected farm runs at the player's plat/run rate. Daily prices are flagged as estimates and
+  cannot beat a farm route. The sell list shows open order counts and recent trade volume;
+  owned rivens show auction asking prices for the weapon and similar rolls, not completed sales.
+- **Refresh market data** reads public listings through the same warframe.market pacer as the
+  Routes refresh. It checks up to 20 buy listings, 12 order books, and 3 riven weapons per press.
+  A request failure or rate limit stops the batch without clearing the last cached answers.
+  Cached order books are aggregate counts; quotes hold prices and roll data, not sellers.
+- **Look up missing sources on wiki** checks up to eight pages per press in Routes (Every source)
+  or Mods, only for unambiguous items without a primary route. Results stay in the local cache
+  and load on startup. Mods show the credited hint or **No known source**. Host and licence are
+  disclosed in setup and the README. Neither lookup runs on a timer or ships wiki content.
+- Checked Rust planner and economy behavior in the affected crates, and the built frontend in
+  Chromium with synthetic IPC. Separately smoke-tested the public listings, auction search, and
+  wiki fetch against the live hosts without an account. No game or live inventory was used.
+- `cargo fmt --all --check`, `pnpm check` (411 frontend tests and 7 Node tests), and `pnpm build`
+  passed. `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`
+  both stopped at `gdk-sys`: `pkg-config` could not find `gdk-3.0` (Debian/Ubuntu: `libgtk-3-dev`).
+  The native Tauri window and IPC remain unverified in this orb.

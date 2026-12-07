@@ -17,6 +17,7 @@ export interface MissingCard {
   tradable: boolean
   platinum: number | null
   summary: string | null
+  wiki_url?: string | null
 }
 
 /** An equipped mod below max rank. `cost` covers every installed copy, `null` when the rarity is unknown. */

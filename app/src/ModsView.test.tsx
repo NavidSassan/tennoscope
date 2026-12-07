@@ -18,6 +18,11 @@ describe('ModsView', () => {
     expect(screen.queryByRole('table')).toBeNull()
   })
 
+  it('identifies a card with no known source instead of leaving Where blank', () => {
+    render(<ModsView view={{ ...view, missing: [{ ...view.missing[0], summary: null }] }} rows={8}/>)
+    expect(within(screen.getByRole('table', { name: 'Missing mods' })).getByText('No known source')).toBeInTheDocument()
+  })
+
   it('opens on the augments for your Warframes, cut to the tab\'s rows', async () => {
     render(<ModsView view={view} rows={8}/>)
     const table = screen.getByRole('table', { name: 'Missing mods' })

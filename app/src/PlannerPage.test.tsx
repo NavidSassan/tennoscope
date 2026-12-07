@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const api = vi.hoisted(() => ({
   getPlannerView: vi.fn(), addPlannerGoal: vi.fn(), removePlannerGoal: vi.fn(), movePlannerGoal: vi.fn(),
   setPlannerSources: vi.fn(), setPlannerScoring: vi.fn(), setPlannerEconomy: vi.fn(),
-  refreshLivePrices: vi.fn(),
+  refreshLivePrices: vi.fn(), refreshWikiSources: vi.fn(),
 }))
 vi.mock('./planner', async importOriginal => ({ ...await importOriginal<typeof import('./planner')>(), ...api }))
 const opener = vi.hoisted(() => ({ openUrl: vi.fn(() => Promise.resolve()) }))
@@ -132,6 +132,31 @@ describe('views', () => {
     await open(unavailable())
     await userEvent.click(screen.getByRole('button', { name: 'Mods' }))
     expect(screen.getByRole('heading', { name: 'Mods not computed yet' })).toBeInTheDocument()
+  })
+
+  it('checks the wiki only on request and credits the refreshed mod source', async () => {
+    const before = copy()
+    before.settings.sources = 'everything'
+    before.mods.missing[0].summary = null
+    await open(before)
+    const after = structuredClone(before)
+    after.mods.missing[0].summary = 'Found in the synthetic test vault.'
+    after.mods.missing[0].wiki_url = 'https://wiki.warframe.com/w/Antimatter_Mine'
+    api.getPlannerView.mockResolvedValue(after)
+    api.refreshWikiSources.mockResolvedValue({ fetched: 1, remaining: 0, stopped: false })
+    await userEvent.click(screen.getByRole('button', { name: 'Mods' }))
+    expect(api.refreshWikiSources).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Look up missing sources on wiki' }))
+    expect(api.refreshWikiSources).toHaveBeenCalledExactlyOnceWith('mods')
+    const mods = within(screen.getByRole('table', { name: 'Missing mods' }))
+    expect(await mods.findByText(/Found in the synthetic test vault/)).toBeInTheDocument()
+    const credit = mods.getByRole('link', { name: 'Warframe Wiki, CC BY-NC-SA' })
+    await userEvent.click(credit)
+    expect(opener.openUrl).toHaveBeenLastCalledWith('https://wiki.warframe.com/w/Antimatter_Mine')
+    expect(screen.getByText('Checked 1 wiki page.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Routes' }))
+    expect(screen.getByRole('button', { name: 'Look up missing sources on wiki' })).toBeInTheDocument()
+    expect(screen.queryByText('Checked 1 wiki page.')).not.toBeInTheDocument()
   })
 
   it('opens on started sets, each part with its cheapest route', async () => {

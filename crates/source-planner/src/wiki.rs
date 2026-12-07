@@ -120,9 +120,11 @@ impl WikiCache {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]
 pub struct RefreshReport {
     pub fetched: usize,
+    /// Due pages not read in this batch, including pages with transient failures.
+    pub remaining: usize,
     /// The run stopped early: rate limited or offline. The rest waits for the next run.
     pub stopped: bool,
 }
@@ -144,7 +146,10 @@ pub fn refresh(
         }
     }
     todo.sort_by_key(|(name, _)| cache.get(name).map(|e| e.fetched));
-    let mut report = RefreshReport::default();
+    let mut report = RefreshReport {
+        remaining: todo.len(),
+        ..RefreshReport::default()
+    };
     let mut fails = 0;
     for (name, page) in todo.into_iter().take(budget) {
         match fetch(api, name, page.as_deref(), now) {
@@ -152,6 +157,7 @@ pub fn refresh(
                 fails = 0;
                 cache.insert(name.clone(), entry);
                 report.fetched += 1;
+                report.remaining -= 1;
             }
             Err(WikiError::RateLimited) => {
                 report.stopped = true;

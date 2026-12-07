@@ -31,6 +31,7 @@ import {
   REFINEMENTS,
   refinementLabel,
   refreshLivePrices,
+  refreshWikiSources,
   removePlannerGoal,
   routeLabel,
   ECONOMIES,
@@ -100,6 +101,8 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
   const [busy, setBusy] = useState(false)
   const [liveNote, setLiveNote] = useState<string | null>(null)
   const [pricing, setPricing] = useState(false)
+  const [lookingUpWiki, setLookingUpWiki] = useState(false)
+  const [wikiNotes, setWikiNotes] = useState<Partial<Record<'routes' | 'mods', string>>>({})
   const pricingRef = useRef(false)
   const stopPricing = useRef(false)
   const [view, setView] = useState<PlanView>('sets')
@@ -192,6 +195,25 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
     }
   }, [])
 
+  const lookupWiki = async (scope: 'routes' | 'mods') => {
+    const setNote = (note: string) => setWikiNotes(notes => ({ ...notes, [scope]: note }))
+    setLookingUpWiki(true)
+    setNote('Checking Warframe Wiki…')
+    try {
+      const { fetched, remaining, stopped } = await refreshWikiSources(scope)
+      setPlan(await getPlannerView())
+      const read = fetched ? `Checked ${fetched} wiki ${fetched === 1 ? 'page' : 'pages'}.` : ''
+      const next = stopped ? 'Wiki lookup stopped early. Last cached sources are kept.'
+        : remaining > 0 ? `${remaining} still due. Press again to continue.`
+          : !fetched ? 'No wiki pages due for this view.' : ''
+      setNote([read, next].filter(Boolean).join(' '))
+    } catch (reason) {
+      setNote(String(reason))
+    } finally {
+      setLookingUpWiki(false)
+    }
+  }
+
   return <section className="page planner" aria-labelledby="planner-title">
     <div className="mark-head">
       <h1 id="planner-title" className="mark">Planner</h1>
@@ -223,6 +245,11 @@ export function PlannerPage({ snapshotAt, sourcesRevision = '', snapshotOnly }: 
           onScoring={scoring => change(() => setPlannerScoring(scoring), 'Could not change the scoring.')}
           onEconomy={economy => change(() => setPlannerEconomy(economy), 'Could not change the currency.')}/>}
         {view === 'refining' && <RefiningPanel plan={plan}/>}
+        {((view === 'routes' && plan.routes.available && plan.settings.sources === 'everything') ||
+          (view === 'mods' && plan.mods.available && plan.mods.missing.length > 0)) && <div className="register-filters">
+          <button type="button" className="stamp" disabled={lookingUpWiki} onClick={() => { void lookupWiki(view) }}><span>Look up missing sources on wiki</span></button>
+          <span className="register-line" role="status">{wikiNotes[view]}</span>
+        </div>}
         {view === 'mods' && <ModsView view={plan.mods} rows={PLAN_ROWS}/>}
         {view === 'resets' && <ResetsView/>}
         {view === 'duo' && <DuoPanel planRevision={`${planRevision}|${snapshotAt}|${sourcesRevision}`}/>}

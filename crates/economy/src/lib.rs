@@ -22,7 +22,7 @@ pub use liquidity::{Liquidity, OrderBookDepth};
 mod market;
 pub use market::{
     OfferRefresh, RIVEN_SEARCH_GAP, fetch_order_book, fetch_riven_auctions, fetch_riven_catalog,
-    live_offers, refresh_offers, sell_offers_top,
+    live_offers, refresh_offers, refresh_order_books, refresh_riven_quotes, sell_offers_top,
 };
 
 mod cache;

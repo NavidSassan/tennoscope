@@ -11,7 +11,7 @@ use source_planner::{
 };
 use warframe_acquisition::PriceTable;
 
-use crate::{AppCore, PlanInputs};
+use crate::{AppCore, PlanInputs, catalog_from_graph, mods_view};
 
 impl AppCore {
     /// The wiki's acquisition pages, as the shell loaded or refreshed them. Replaces the last.
@@ -49,6 +49,47 @@ impl AppCore {
         self.live_offers = offers;
     }
 
+    /// Titles to look up at the wiki boundary. Only items with no structured route, and only
+    /// names that resolve back to the same game path. A price is not an acquisition source.
+    pub fn wiki_candidates(&self, mods: bool) -> Vec<(String, Option<String>)> {
+        let Ok(inputs) = self.plan_inputs() else {
+            return Vec::new();
+        };
+        let empty = WikiCache::default();
+        let routes = if mods {
+            let cards = mods_view(
+                Some(&catalog_from_graph(&inputs.graph)),
+                Some(&inputs.sync),
+                self.prices.as_deref(),
+            );
+            card_routes(
+                &inputs,
+                &empty,
+                None,
+                &self.vendor_stock,
+                cards.missing.iter().map(|card| card.path.as_str()),
+            )
+        } else {
+            routes(
+                &inputs,
+                &empty,
+                None,
+                &self.vendor_stock,
+                &BTreeMap::new(),
+                Sources::Everything,
+            )
+        };
+        routes
+            .no_source
+            .into_iter()
+            .filter(|item| {
+                inputs.graph.canonical_paths_named(&item.name)
+                    == [inputs.graph.canonical_path(&item.path)]
+            })
+            .map(|item| (item.name, None))
+            .collect()
+    }
+
     /// The items a live price would help with: every missing part and short resource, each
     /// once, in the plan's order. Empty until the plan's inputs are loaded.
     pub fn market_need_paths(&self) -> Vec<String> {
@@ -71,6 +112,10 @@ impl AppCore {
                 self.prices.as_deref(),
                 &self.vendor_stock,
                 &self.live_offers,
+                match inputs.settings.sources {
+                    planner_state::Sources::RelicsOnly => Sources::RelicsOnly,
+                    planner_state::Sources::Everything => Sources::Everything,
+                },
             ),
             // `available: false`: the tab says which input is missing, not "nothing to get".
             Err(_) => RoutesView::default(),
@@ -124,6 +169,7 @@ pub(crate) fn routes(
     prices: Option<&PriceTable>,
     stock: &[StockOffer],
     live: &BTreeMap<String, Vec<LotOffer>>,
+    sources: Sources,
 ) -> RoutesView {
     let needs = needs(inputs);
     let paths: BTreeSet<&str> = needs
@@ -152,22 +198,19 @@ pub(crate) fn routes(
             daily,
         },
         stock,
-        sources: match inputs.settings.sources {
-            planner_state::Sources::RelicsOnly => Sources::RelicsOnly,
-            planner_state::Sources::Everything => Sources::Everything,
-        },
+        sources,
     })
 }
 
-/// F6's one-line route for each of `paths`, one copy each: where to get a card the account
-/// holds no copy of. A path with no known source is left out.
-pub(crate) fn summaries<'a>(
+/// Where to get one copy of each missing card. Unlike the Routes tab, Mods always shows every
+/// source regardless of the player's relic-only filter.
+pub(crate) fn card_routes<'a>(
     inputs: &PlanInputs,
     wiki: &WikiCache,
     prices: Option<&PriceTable>,
     stock: &[StockOffer],
     paths: impl IntoIterator<Item = &'a str>,
-) -> BTreeMap<String, String> {
+) -> RoutesView {
     let needs: Vec<Need> = paths
         .into_iter()
         .map(|path| Need {
@@ -203,11 +246,6 @@ pub(crate) fn summaries<'a>(
         // The card list is not the goal's relic plan: every source counts.
         sources: Sources::Everything,
     })
-    .items
-    .into_iter()
-    .filter(|item| !item.summary.is_empty())
-    .map(|item| (item.path, item.summary))
-    .collect()
 }
 
 /// What the account holds, from the latest sync in F3's file and nothing else. Ranked copies
