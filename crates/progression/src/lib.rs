@@ -13,6 +13,7 @@ mod sources;
 
 use std::collections::BTreeMap;
 
+use planner_state::{AccountRecord, SyncView};
 use serde::{Deserialize, Deserializer, Serialize};
 
 pub use collection::{
@@ -20,6 +21,8 @@ pub use collection::{
     NemesisLine, ProgenitorFrame, ProgenitorLine, QuestLine, nemesis_bonus_pct,
 };
 pub use gear::{item_mastery_xp, rank_from_affinity};
+// The planner file's record types, so a stored sync feeds the report without a copy.
+pub use planner_state::{InstalledShard, NemesisWeapon, NodeProgress};
 pub use sources::{BundledNode, bundled_nodes, bundled_source};
 
 /// Mastery XP a junction's first win pays, once on the normal chart and once on the Steel Path.
@@ -122,34 +125,6 @@ pub struct HeldRow {
     pub path: String,
     pub quantity: u32,
     pub mastered: bool,
-}
-
-/// A star-chart node or junction as the inventory's `Missions` reports it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NodeProgress {
-    pub tag: String,
-    pub completes: u32,
-    /// `Some(false)` when the row says the Steel Path is not done, `None` when it can't tell.
-    pub steel_path: Option<bool>,
-}
-
-/// A Kuva, Tenet or Coda weapon's innate damage roll, parsed from its fingerprint.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NemesisWeapon {
-    pub path: String,
-    /// The inventory's tag, such as `InnateHeatDamage`; `None` when the row didn't carry one.
-    pub element: Option<String>,
-    /// The roll, 0..=0x3FFFFFFF; `None` when the row didn't carry one.
-    pub value: Option<u32>,
-}
-
-/// An Archon shard installed on a Warframe.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct InstalledShard {
-    pub suit: String,
-    /// The inventory's colour code, such as `ACC_RED` or `ACC_RED_MYTHIC`; `None` when unknown.
-    pub color: Option<String>,
-    pub upgrade: Option<String>,
 }
 
 /// The account sections of one sync. `None` is unknown; `Some` of an empty value is known empty.
@@ -379,6 +354,42 @@ impl Holdings {
 }
 
 /// Builds the whole mastery picture for one sync.
+impl From<&AccountRecord> for Account {
+    fn from(record: &AccountRecord) -> Self {
+        Self {
+            mastery_rank: record.mastery_rank,
+            affinity: record.affinity.clone(),
+            nodes: record.nodes.clone(),
+            junctions: record.junctions.clone(),
+            intrinsics: record.intrinsics.clone(),
+            // A Helminth record that doesn't list what it subsumed leaves that unknown.
+            helminth_subsumed: record
+                .helminth
+                .as_ref()
+                .and_then(|helminth| helminth.subsumed.clone()),
+            quests: record.quests.clone(),
+            nemesis_weapons: record.nemesis_weapons.clone(),
+            incarnon_evolution: record.incarnon_evolution.clone(),
+            incarnon_installed: record.incarnon_installed.clone(),
+            installed_shards: record.installed_shards.clone(),
+        }
+    }
+}
+
+/// The report for one sync the planner file stored.
+pub fn from_sync(catalog: &Catalog, view: &SyncView) -> Progression {
+    let rows: Vec<HeldRow> = view
+        .rows
+        .iter()
+        .map(|(id, row)| HeldRow {
+            path: id.clone(),
+            quantity: row.quantity,
+            mastered: row.mastered,
+        })
+        .collect();
+    progression(catalog, &rows, &Account::from(&view.account))
+}
+
 pub fn progression(catalog: &Catalog, rows: &[HeldRow], account: &Account) -> Progression {
     let holdings = Holdings::new(rows);
     let gear = gear::gear_lines(catalog, &holdings, account.affinity.as_ref());

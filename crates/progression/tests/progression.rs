@@ -876,3 +876,87 @@ fn quests_are_listed_from_the_catalog() {
         .collect();
     assert_eq!(done, [("The Archwing", None), ("Vor's Prize", Some(true))]);
 }
+
+/// The planner file is F11's only input: a stored sync reads back into the same report, with
+/// rank-variant rows folded and a Helminth record that doesn't list its subsumed frames kept
+/// unknown rather than empty.
+#[test]
+fn a_stored_sync_feeds_the_report() {
+    use planner_state::{
+        AccountRecord, Helminth, SnapshotId, SnapshotInfo, SnapshotRow, SyncId, SyncView,
+    };
+    use warframe_domain::Category;
+
+    let held = |name: &str, quantity, mastered| SnapshotRow {
+        name: name.to_owned(),
+        category: Category::Frame,
+        quantity,
+        mastered,
+        rank: None,
+        max_rank: None,
+        equipped: None,
+        pending: None,
+    };
+    let mut view = SyncView {
+        info: SnapshotInfo {
+            id: SnapshotId::from_raw(1),
+            sync_id: SyncId::new("sync-1").unwrap(),
+            audit_rowid: None,
+            observed_at: 0,
+            game_build: "test".to_owned(),
+            source: "test".to_owned(),
+            item_count: 3,
+        },
+        account: AccountRecord {
+            mastery_rank: Some(3),
+            helminth: Some(Helminth {
+                subsumed: None,
+                resources: None,
+                xp: Some(10),
+            }),
+            nemesis_weapons: Some(vec![planner_state::NemesisWeapon {
+                path: KUVA_KOHM.to_owned(),
+                element: Some("InnateHeatDamage".to_owned()),
+                value: Some(0x3FFF_FFFF),
+            }]),
+            ..AccountRecord::default()
+        },
+        rows: BTreeMap::from([
+            (format!("{EMBER}#0"), held("Ember", 1, false)),
+            (format!("{EMBER}#30"), held("Ember", 1, true)),
+            (RHINO.to_owned(), held("Rhino", 1, false)),
+        ]),
+    };
+
+    let report = progression::from_sync(&catalog(), &view);
+    assert_eq!(report.rank.rank, Some(3));
+    assert_eq!(gear(&report, EMBER).state, GearState::Mastered);
+    assert_eq!(gear(&report, RHINO).state, GearState::Leveling);
+    assert!(
+        report.helminth.is_none(),
+        "subsumed frames unknown, not none"
+    );
+    let kohm = report
+        .nemesis_weapons
+        .iter()
+        .find(|line| line.path == KUVA_KOHM)
+        .expect("the Kohm's roll is listed");
+    assert_eq!(kohm.element, Some(Element::Heat));
+
+    view.account.helminth = Some(Helminth {
+        subsumed: Some(vec![RHINO.to_owned()]),
+        resources: None,
+        xp: None,
+    });
+    let helminth = progression::from_sync(&catalog(), &view)
+        .helminth
+        .expect("subsumed frames known");
+    assert_eq!(
+        helminth
+            .subsumed
+            .iter()
+            .map(|frame| frame.name.as_str())
+            .collect::<Vec<_>>(),
+        ["Rhino"]
+    );
+}

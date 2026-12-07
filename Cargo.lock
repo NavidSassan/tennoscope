@@ -4146,9 +4146,11 @@ dependencies = [
 name = "progression"
 version = "0.14.0"
 dependencies = [
+ "planner-state",
  "rusqlite",
  "serde",
  "serde_json",
+ "warframe-domain",
 ]
 
 [[package]]
