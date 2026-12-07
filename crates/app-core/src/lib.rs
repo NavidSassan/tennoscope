@@ -1,6 +1,12 @@
 #![forbid(unsafe_code)]
 
+mod economy_view;
 mod fake_session;
+
+pub use economy_view::{
+    EconomyFreshness, EconomyInputs, EconomyView, LedgerRow, LedgerSection, NamedLine,
+    RivenSection, RowLiquidity, SellSection, SellState,
+};
 
 use std::path::Path;
 use std::sync::Arc;
