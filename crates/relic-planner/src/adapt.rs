@@ -1,0 +1,156 @@
+//! F5's inputs from the real data: F1's relic table, F4's sets report and the inventory rows.
+//!
+//! Everything is keyed by path. The relic key is F1's `drop_path()` (the Intact path, or the only
+//! path of a relic that cannot be refined).
+
+use std::collections::HashMap;
+
+use completion::{SetsReport, State};
+use item_graph::{Chances, ItemGraph};
+
+use crate::{Held, Location, NeededItem, NeededPart, Prices, Refinement, Relic, Reward};
+
+/// Void Traces in the inventory.
+pub const VOID_TRACES: &str = "/Lotus/Types/Items/MiscItems/VoidTearDrop";
+
+fn refinement(r: item_graph::Refinement) -> Refinement {
+    match r {
+        item_graph::Refinement::Intact => Refinement::Intact,
+        item_graph::Refinement::Exceptional => Refinement::Exceptional,
+        item_graph::Refinement::Flawless => Refinement::Flawless,
+        item_graph::Refinement::Radiant => Refinement::Radiant,
+    }
+}
+
+/// Every relic in F1's table, vaulted as F1 decides it (the official drop tables first).
+pub fn relics(graph: &ItemGraph) -> Vec<Relic> {
+    graph
+        .relics()
+        .iter()
+        .map(|r| Relic {
+            path: r.drop_path(),
+            name: r.base.clone(),
+            vaulted: r.vaulted,
+            rewards: r
+                .rewards
+                .iter()
+                .map(|w| Reward {
+                    path: w.path.clone(),
+                    name: w.name.clone(),
+                    // A relic that cannot be refined (Requiem Eterna) has one chance; the same
+                    // chance at every refinement means no step ever gains, so it is never refined.
+                    chances: match w.chances {
+                        Chances::Refinements(c) => c,
+                        Chances::Unrefinable(c) => [c; 4],
+                    },
+                })
+                .collect(),
+            locations: r
+                .locations
+                .iter()
+                .map(|l| Location {
+                    chance: l.chance,
+                    location: l.location.clone(),
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+/// The items you neither own nor mastered (F4's NotStarted, SomeParts and AllParts), in F4's
+/// order, each with its missing leaves (expanded masterable ingredients) and copies still short.
+/// `kind` is F4's gear type by its Rust name (`Warframe`, `Primary`, ...).
+pub fn needs(report: &SetsReport) -> Vec<NeededItem> {
+    report
+        .sets
+        .iter()
+        .filter(|s| {
+            matches!(
+                s.state,
+                State::NotStarted | State::SomeParts | State::AllParts
+            )
+        })
+        .map(|s| NeededItem {
+            path: s.path.clone(),
+            kind: gear_name(s.gear),
+            // Weighted scoring's ×1.5 follows plan.py (`have_n > 0`): a held ingredient weapon
+            // (one Vasto Prime of the two Akvasto Prime takes) or a held sub-part starts the
+            // set. F4's `started` (sets.py's rule) ignores an ingredient weapon alone.
+            started: s.started || s.parts_held > 0 || s.missing_leaves.iter().any(|p| p.held > 0),
+            missing: s
+                .missing_leaves
+                .iter()
+                .map(|p| NeededPart {
+                    path: p.path.clone(),
+                    held_as: p.held_as.clone(),
+                    copies: p.needed.saturating_sub(p.held).max(1),
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+fn gear_name(gear: completion::Gear) -> String {
+    format!("{gear:?}")
+}
+
+/// Relics held, from inventory rows (item path, quantity). Rows that are not relics are skipped.
+pub fn held<'a>(graph: &ItemGraph, rows: impl IntoIterator<Item = (&'a str, u32)>) -> Held {
+    let mut held = Held::new();
+    for (id, quantity) in rows {
+        if quantity == 0 {
+            continue;
+        }
+        let Some(decoded) = graph.decode_relic(id) else {
+            continue;
+        };
+        let Some(relic) = decoded
+            .base
+            .as_deref()
+            .and_then(|base| graph.relics().by_base(base))
+        else {
+            continue;
+        };
+        let at = decoded.refinement.map_or(Refinement::Intact, refinement);
+        held.entry(relic.drop_path()).or_default()[at.index()] += quantity;
+    }
+    held
+}
+
+/// Plat prices by part path, from prices by display name (`collection-prices.json`): each relic
+/// reward takes the price of its own name, as plan.py looks it up.
+pub fn prices(graph: &ItemGraph, by_name: &HashMap<String, f64>) -> Prices {
+    let mut prices = Prices::new();
+    for reward in graph.relics().iter().flat_map(|r| &r.rewards) {
+        if let (Some(path), Some(price)) = (&reward.path, by_name.get(&reward.name)) {
+            prices.insert(path.clone(), *price);
+        }
+    }
+    prices
+}
+
+/// The whole F5 plan from the real data, for the Planner tab and the overlay: `rows` are the
+/// latest snapshot's inventory rows (item path, quantity), `None` when there is no snapshot yet
+/// (then nothing is held and no traces are planned). `prices_by_name` is
+/// `collection-prices.json`'s `prices`.
+pub fn plan_from(
+    graph: &ItemGraph,
+    report: &SetsReport,
+    rows: Option<&[(&str, u32)]>,
+    goal: &crate::Goal,
+    scoring: crate::Scoring,
+    prices_by_name: &HashMap<String, f64>,
+) -> crate::RelicPlan {
+    let relics = relics(graph);
+    let prices = prices(graph, prices_by_name);
+    let wants = crate::Wants::new(&needs(report), goal, scoring, &prices, &relics);
+    let rows = rows.unwrap_or_default();
+    let held = held(graph, rows.iter().copied());
+    let void_traces = (!rows.is_empty()).then(|| {
+        rows.iter()
+            .filter(|(id, _)| *id == VOID_TRACES)
+            .map(|(_, q)| q)
+            .sum()
+    });
+    crate::plan(&relics, &wants, &held, void_traces, &prices)
+}

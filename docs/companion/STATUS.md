@@ -548,11 +548,40 @@ Void Traces):
   nested masterables (plan.py's rule, spec F1). relics.py doesn't expand them: Neo N2 is 2% there,
   27% with expanded Akvasto needs. The relics.py parity therefore feeds relics.py's needs.
 
+**Sort order** (from F16's review): every comparison uses `order_key`, the value rounded to a 1e-9
+grid. The old "|a − b| < 1e-12 is a tie" rule wasn't transitive and ordered three near-equal
+weighted scores by input order. duo-planner uses the same key.
+
+**Integration** (on `feat/planner` 056f934, F1 and F4 merged):
+- `relic_planner::adapt`:
+  - `relics(graph)`: F1's table, `drop_path()` as key, F1's vaulted flag, and Requiem Eterna's single
+    chance at all four refinements, so it is never refined.
+  - `needs(report)`: F4's NotStarted/SomeParts/AllParts sets, `missing_leaves`, copies = needed − held.
+  - `held(graph, rows)`: inventory rows decoded with `decode_relic`.
+  - `prices(graph, by_name)`, and `plan_from(graph, report, rows, goal, scoring, prices_by_name)`,
+    the one call F7 and F9 make.
+- `started` for the weighted ×1.5 follows plan.py's `have_n > 0`: a held ingredient weapon or
+  sub-part starts the set. F4's `started` is sets.py's rule and ignores an ingredient weapon.
+  Without this, Akvasto Prime's relics (Neo N2, Axi S7, Neo D1) scored below plan.py.
+- Real-input audit, `tests/real_data.rs` (ignored; `RELIC_PLANNER_REAL_DATA` with the eyes catalog,
+  relic-generation, prices, inventory rows and the official `all.json`). It runs F1 graph → F4 report
+  → adapter → plan, against relics.py (chance scoring, 489 traces) and plan.py (weighted). Every
+  difference is pinned in `tests/fixtures/real-data-deltas.json` with its cause, and the order
+  outside the deltas must match. Result:
+  - relics.py: same order, chances, (V) marks by part path and advice, 450 of 489 traces planned,
+    except 3 rows. Axi S7 and Neo D1 are new (25%) and Neo N2 goes 2% → 27% ("no" instead of
+    "later"): F4 expands Akvasto Prime's missing second Vasto Prime, so the Vasto Prime Barrel is
+    needed. relics.py doesn't expand nested masterables; plan.py and the spec do.
+  - plan.py: the crack list is identical (91 relics, chance and score). The farm list differs only by
+    the vault rule: the 15 conflicting relics leave it (plan.py reads relic-generation.json), and
+    Axi C13 joins it (current mission locations; no location shown, since relic-generation lists
+    none for it).
+- (V) audit (`vaulted_parts_match_relics_py`): relics.py marks 86 distinct parts (V) among the 119 it
+  shows (the coordinator's `relics-py-v-parts.txt`, the same 86 by path). F1's `vault_status` and
+  F5's per-reward mark agree on all 119: 0 mismatches.
+
 **Open**
-- Rebase onto F1 and wire `item-graph` and F4 (`completion::sets`), then run both parities through
-  the real adapters and audit the deltas. The review's final approval waits on this.
-- After the rebase: take vaulted flags from F1 (the rule above) and rerun this audit through it;
-  key the integrated parity by part path.
+- F7 and F9 wire `adapt::plan_from` into the Planner tab and the overlay (their crates).
 
 **Checks**: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace` and `pnpm check`, run on the whole workspace including the app crate

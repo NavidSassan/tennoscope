@@ -1,0 +1,242 @@
+{
+ "dominik": {
+  "farm Axi C13": {
+   "cause": "Vault rule (lead, F1): current mission drop locations (Tyana Pass, Ganymede, Miranda, Ophelia), so unvaulted and on the farm list although both WFCD files call it vaulted. Its best location is empty: relic-generation.json lists none for a relic it calls vaulted.",
+   "ours": {
+    "chance": 0.02,
+    "score": 0.27,
+    "where": ""
+   },
+   "tool": null
+  },
+  "farm Axi S20": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.3633,
+    "score": 2.72475,
+    "where": "Venus/Orb Vallis (Level 50 - 60 PROFIT-TAKER - PHASE 4), Rotation C"
+   }
+  },
+  "farm Axi T13": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.2715,
+    "where": "Sedna/Berehynia (Interception), Rotation C"
+   }
+  },
+  "farm Lith A12": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.24,
+    "score": 1.79,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
+  "farm Lith K12": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.3833,
+    "score": 1.9565,
+    "where": "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 2), Rotation C"
+   }
+  },
+  "farm Lith Q3": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.24,
+    "score": 1.575,
+    "where": "Venus/Orb Vallis (Level 40 - 60 PROFIT-TAKER - PHASE 1), Rotation C"
+   }
+  },
+  "farm Lith T14": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.24,
+    "score": 1.28,
+    "where": "Venus/Vesper (Spy), Rotation B"
+   }
+  },
+  "farm Meso K8": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.13,
+    "score": 0.76,
+    "where": "H\u00f6llvania/Legacyte Harvest (Legacyte Harvest), Rotation C"
+   }
+  },
+  "farm Meso L5": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.4165,
+    "where": "Uranus/Ur (Disruption), Rotation A"
+   }
+  },
+  "farm Meso V15": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.6366,
+    "score": 4.23125,
+    "where": "Sedna/Camenae (Defense), Rotation A"
+   }
+  },
+  "farm Meso X1": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.5266,
+    "score": 3.55625,
+    "where": "Uranus/Ur (Disruption), Rotation A"
+   }
+  },
+  "farm Neo C8": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.6166,
+    "score": 3.358,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  },
+  "farm Neo C9": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.2315,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  },
+  "farm Neo T11": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.0765,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  },
+  "farm Neo V11": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.4933,
+    "score": 2.8515,
+    "where": "H\u00f6llvania/Legacyte Harvest (Legacyte Harvest), Rotation C"
+   }
+  },
+  "farm Neo Y1": {
+   "cause": "Vault rule (lead, F1): no current mission or bounty drop location in the official drop tables, so vaulted and off the farm list. plan.py reads relic-generation.json, which still calls it unvaulted.",
+   "ours": null,
+   "tool": {
+    "chance": 0.3833,
+    "score": 2.2915,
+    "where": "Uranus/Ur (Disruption), Rotation B"
+   }
+  }
+ },
+ "navid": {
+  "Axi S7": {
+   "cause": "F4 expands Akvasto Prime's missing second Vasto Prime into its parts (plan.py's rule, spec F1); Vasto Prime Barrel becomes needed. relics.py doesn't expand nested masterables.",
+   "ours": {
+    "advice": [
+     "No",
+     null,
+     0,
+     0
+    ],
+    "chance": [
+     25.0,
+     25.0
+    ],
+    "parts": [
+     [
+      "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel",
+      25.0,
+      true
+     ]
+    ]
+   },
+   "tool": null
+  },
+  "Neo D1": {
+   "cause": "Same as Axi S7: drops Vasto Prime Barrel, needed through the Akvasto Prime expansion.",
+   "ours": {
+    "advice": [
+     "No",
+     null,
+     0,
+     0
+    ],
+    "chance": [
+     25.0,
+     25.0
+    ],
+    "parts": [
+     [
+      "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel",
+      25.0,
+      true
+     ]
+    ]
+   },
+   "tool": null
+  },
+  "Neo N2": {
+   "cause": "Same: Vasto Prime Barrel (25%) joins Vauban Prime Systems (2%), so 27%; Radiant drops the common to 16.67%, so refining gains nothing (no instead of later).",
+   "ours": {
+    "advice": [
+     "No",
+     null,
+     0,
+     0
+    ],
+    "chance": [
+     27.0,
+     27.0
+    ],
+    "parts": [
+     [
+      "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeSystemsBlueprint",
+      2.0,
+      true
+     ],
+     [
+      "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeBarrel",
+      25.0,
+      true
+     ]
+    ]
+   },
+   "tool": {
+    "advice": [
+     "Later",
+     "Radiant",
+     0,
+     100
+    ],
+    "chance": [
+     2.0,
+     2.0
+    ],
+    "parts": [
+     [
+      "/Lotus/Types/Recipes/WarframeRecipes/VaubanPrimeSystemsBlueprint",
+      2.0,
+      true
+     ]
+    ]
+   }
+  }
+ }
+}

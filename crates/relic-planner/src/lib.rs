@@ -10,6 +10,8 @@
 //!   (review note 3).
 #![forbid(unsafe_code)]
 
+pub mod adapt;
+
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
@@ -85,7 +87,8 @@ pub struct NeededItem {
     pub path: String,
     /// F4's gear type (Warframe, Primary, ...), used by [`Goal::NextOfType`].
     pub kind: String,
-    /// At least one part is held (F4's SomeParts).
+    /// At least one part is held, an ingredient weapon or an expanded sub-part included
+    /// (plan.py's `have_n > 0`). Only the weighted ×1.5 reads it.
     pub started: bool,
     /// F4's `missing_parts`: an expanded masterable part is replaced by its missing sub-parts.
     pub missing: Vec<NeededPart>,
